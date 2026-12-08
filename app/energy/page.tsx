@@ -16,6 +16,7 @@
  */
 "use client";
 import { useState, useEffect, useMemo } from "react"
+import { useHistoryRange, HistoryRangePicker, HistoryDayChart, entryDay } from "@/components/history/history-range"
 import { getPref } from "@/lib/prefs"
 import AppCanvas from "@/components/app-canvas"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -119,6 +120,12 @@ export default function EnergyPacingTracker() {
 
   // History
   const [historyRecords, setHistoryRecords] = useState<DailyEnergyRecord[]>([])
+  // 📅 History tab date range (Dustin's ask, 2026-12-08); the list + chart follow it.
+  const historyRange = useHistoryRange('30d')
+  const rangedHistory = useMemo(
+    () => historyRecords.filter(r => historyRange.inRange(entryDay(r))),
+    [historyRecords, historyRange.start, historyRange.end] // eslint-disable-line react-hooks/exhaustive-deps
+  )
 
   // ============================================================================
   // COMPUTED VALUES
@@ -594,6 +601,16 @@ export default function EnergyPacingTracker() {
           {/* ================================================================ */}
           <TabsContent value="history" className="space-y-4">
             <Card>
+              <CardContent className="pt-4 max-w-xs">
+                <HistoryRangePicker range={historyRange} idPrefix="energy" />
+              </CardContent>
+            </Card>
+            {/* 📈 Per-day chart (Dustin's ask, 2026-12-08). One energy record per day, so it starts on spoons spent. */}
+            {!isLoading && historyRecords.length > 0 && (
+              <HistoryDayChart entries={rangedHistory} range={historyRange} noun="days logged"
+                getValue={(r) => r.totalSpent} valueLabel="spoons spent" defaultMetric="avg" />
+            )}
+            <Card>
               <CardHeader>
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div>
@@ -617,17 +634,17 @@ export default function EnergyPacingTracker() {
                     <Activity className="h-8 w-8 mx-auto animate-pulse text-muted-foreground" />
                     <p className="text-muted-foreground mt-2">Loading history...</p>
                   </div>
-                ) : historyRecords.length === 0 ? (
+                ) : rangedHistory.length === 0 ? (
                   <div className="text-center py-8">
                     <Calendar className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-                    <h3 className="text-lg font-semibold mb-2">No history yet</h3>
+                    <h3 className="text-lg font-semibold mb-2">Nothing logged in these dates</h3>
                     <p className="text-muted-foreground">
                       Start tracking your daily energy to see patterns over time.
                     </p>
                   </div>
                 ) : (
                   <div className="space-y-4">
-                    {historyRecords.map((record) => {
+                    {rangedHistory.map((record) => {
                       const risk = getPEMRiskLevel(record.totalSpent, record.morningSpoons)
                       const remaining = record.morningSpoons - record.totalSpent + record.totalRestored
 

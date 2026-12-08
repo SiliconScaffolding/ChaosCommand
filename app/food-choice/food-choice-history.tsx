@@ -30,6 +30,7 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Edit, Trash2, Utensils, BarChart3 } from "lucide-react"
 import { useDailyData, CATEGORIES } from "@/lib/database"
+import { useHistoryRange, HistoryRangePicker, HistoryDayChart } from "@/components/history/history-range"
 import { useToast } from "@/hooks/use-toast"
 
 import { FoodChoiceEntry } from "./food-choice-types"
@@ -42,6 +43,7 @@ export default function FoodChoiceHistory() {
   
   const [historyEntries, setHistoryEntries] = useState<Array<{date: string, entry: FoodChoiceEntry}>>([])
   const [isLoading, setIsLoading] = useState(false)
+  const range = useHistoryRange('30d')
 
   useEffect(() => {
     loadHistory()
@@ -147,15 +149,31 @@ export default function FoodChoiceHistory() {
     )
   }
 
+  // Everything is loaded once (all time); the date picker narrows it here.
+  const inRangeDays = historyEntries.filter(({ date }) => range.inRange(date))
+  // One chart item per food logged that day (simple + detailed), so the bars
+  // count foods, not just "had a record". A notes-only day still counts as 1.
+  const chartItems = inRangeDays.flatMap(({ date, entry }) => {
+    const n = (entry.simpleEntries?.length || 0) + (entry.detailedEntries?.length || 0)
+    return Array.from({ length: Math.max(1, n) }, () => ({ date }))
+  })
+
   return (
+    <div className="space-y-4">
+    <Card><CardContent className="pt-4"><HistoryRangePicker range={range} idPrefix="food-choice" /></CardContent></Card>
+    {/* 📈 Per-day chart (Dustin's ask, 2026-12-08) — follows the same dates as the list. */}
+    <HistoryDayChart entries={chartItems} range={range} noun="food entries" />
     <Card>
       <CardHeader>
-        <CardTitle>Food Choice History - All Time</CardTitle>
+        <CardTitle>Food Choice History: {range.label}</CardTitle>
         <CardDescription>Your nourishment journey</CardDescription>
       </CardHeader>
       <CardContent>
         <div className="space-y-6">
-          {historyEntries.map(({ date, entry }) => (
+          {inRangeDays.length === 0 && (
+            <p className="text-center text-muted-foreground py-4">No food entries in these dates.</p>
+          )}
+          {inRangeDays.map(({ date, entry }) => (
             <div key={date} className="border rounded-lg p-4">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="font-semibold text-lg">
@@ -309,5 +327,6 @@ export default function FoodChoiceHistory() {
         </div>
       </CardContent>
     </Card>
+    </div>
   )
 }

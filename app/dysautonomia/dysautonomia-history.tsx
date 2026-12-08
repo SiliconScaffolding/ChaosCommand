@@ -23,7 +23,7 @@
  */
 /**
  * DYSAUTONOMIA HISTORY COMPONENT
- * Display 90-day history of dysautonomia episodes
+ * Display dysautonomia episode history for the dates the user picks
  */
 
 'use client'
@@ -41,6 +41,7 @@ import { getEpisodeTypeInfo, getSeverityLabel, getSeverityColor } from './dysaut
 
 // Database imports
 import { useDailyData, CATEGORIES } from '@/lib/database'
+import { useHistoryRange, HistoryRangePicker, HistoryDayChart, entryDay } from '@/components/history/history-range'
 
 interface DysautonomiaHistoryProps {
   onEdit: (entry: DysautonomiaEntry) => void
@@ -50,6 +51,7 @@ interface DysautonomiaHistoryProps {
 
 export function DysautonomiaHistory({ onEdit, onDelete, refreshTrigger }: DysautonomiaHistoryProps) {
   const { getCategoryData, getDateRange } = useDailyData()
+  const range = useHistoryRange('30d')
   const [historyEntries, setHistoryEntries] = useState<DysautonomiaEntry[]>([])
   const [historyLoading, setHistoryLoading] = useState(false)
 
@@ -121,8 +123,11 @@ export function DysautonomiaHistory({ onEdit, onDelete, refreshTrigger }: Dysaut
     )
   }
 
+  // Everything is loaded once (all time); the date picker narrows it here.
+  const inRangeEntries = historyEntries.filter(e => range.inRange(entryDay(e)))
+
   // Group entries by date for better organization
-  const entriesByDate = historyEntries.reduce((acc, entry) => {
+  const entriesByDate = inRangeEntries.reduce((acc, entry) => {
     const date = entry.date
     if (!acc[date]) {
       acc[date] = []
@@ -133,12 +138,14 @@ export function DysautonomiaHistory({ onEdit, onDelete, refreshTrigger }: Dysaut
 
   return (
     <div className="space-y-6">
+      <Card><CardContent className="pt-4"><HistoryRangePicker range={range} idPrefix="dysautonomia" /></CardContent></Card>
+
       {/* Summary Stats */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <Card>
           <CardContent className="p-4">
-            <div className="text-2xl font-bold text-foreground">{historyEntries.length}</div>
-            <div className="text-sm text-muted-foreground">Total Episodes</div>
+            <div className="text-2xl font-bold text-foreground">{inRangeEntries.length}</div>
+            <div className="text-sm text-muted-foreground">Episodes ({range.label})</div>
           </CardContent>
         </Card>
         
@@ -164,7 +171,7 @@ export function DysautonomiaHistory({ onEdit, onDelete, refreshTrigger }: Dysaut
                 // length would count an unanswered entry as a zero and drag the
                 // mean down — the same silent under-reporting we spent
                 // 2026-08-02 removing from every other tracker.
-                const sev = historyEntries
+                const sev = inRangeEntries
                   .map(e => e.severity)
                   .filter((v): v is number => v !== undefined)
                 return sev.length > 0
@@ -186,12 +193,16 @@ export function DysautonomiaHistory({ onEdit, onDelete, refreshTrigger }: Dysaut
         </Card>
       </div>
 
+      {/* 📈 Per-day chart (Dustin's ask, 2026-12-08) — follows the same dates as the list. */}
+      <HistoryDayChart entries={inRangeEntries} range={range} noun="episodes"
+        getValue={(e) => e.severity} valueLabel="severity (1–10)" />
+
       {/* Episode History */}
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Calendar className="h-5 w-5" />
-            Episode History (All Time)
+            Episode History ({range.label})
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">

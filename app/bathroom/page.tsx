@@ -22,6 +22,7 @@ import { MCP_DATA_CHANGED_EVENT } from '@/lib/mcp-bridge'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { format, differenceInDays, parseISO } from 'date-fns'
+import { useHistoryRange, HistoryRangePicker, HistoryDayChart, entryDay } from '@/components/history/history-range'
 
 import { BathroomEntry, BathroomEpisodeType } from './bathroom-types'
 import {
@@ -36,12 +37,10 @@ import { celebrate } from '@/lib/particle-physics-engine'
 import { useUser } from '@/lib/contexts/user-context'
 import { isCelebrationEnabled } from '@/lib/celebration-prefs'
 
-type TimeWindow = '7' | '30' | '90' | '180' | '365' | 'all'
-const TIME_WINDOWS: { value: TimeWindow; label: string }[] = [
-  { value: '7', label: 'Last 7 days' }, { value: '30', label: 'Last 30 days' },
-  { value: '90', label: 'Last 90 days' }, { value: '180', label: 'Last 6 months' },
-  { value: '365', label: 'Last year' }, { value: 'all', label: 'All time' },
-]
+/** How many bathroom trips one entry stands for: the +1 button counts up
+ *  urineCount / bowelCount on the same entry (same rule as the ×N badge). */
+const tripsIn = (e: BathroomEntry): number =>
+  (e.episodeType === 'urinary' ? e.urineCount : (e.bowelCount || e.count)) || 1
 
 export default function BathroomPage() {
   const { saveData, getDateRange, isLoading } = useDailyData()
@@ -55,7 +54,7 @@ export default function BathroomPage() {
   const [activeModal, setActiveModal] = useState<string | null>(null)
   const [initialEpisodeType, setInitialEpisodeType] = useState<BathroomEpisodeType | undefined>(undefined)
   const [editingEntry, setEditingEntry] = useState<BathroomEntry | null>(null)
-  const [timeWindow, setTimeWindow] = useState<TimeWindow>('30')
+  const range = useHistoryRange('30d')
   const [typeFilter, setTypeFilter] = useState<BathroomEpisodeType | 'all'>('all')
 
   useEffect(() => { loadEntries() }, [refreshTrigger])
@@ -183,15 +182,11 @@ export default function BathroomPage() {
 
   const filtered = useMemo(() => {
     let result = [...entries]
-    if (timeWindow !== 'all') {
-      const days = parseInt(timeWindow)
-      const now = new Date()
-      result = result.filter(e => { try { return differenceInDays(now, parseISO(e.date)) <= days } catch { return false } })
-    }
+    result = result.filter(e => range.inRange(entryDay(e)))
     if (typeFilter !== 'all') result = result.filter(e => e.episodeType === typeFilter)
     result.sort((a, b) => new Date(b.timestamp || b.date).getTime() - new Date(a.timestamp || a.date).getTime())
     return result
-  }, [entries, timeWindow, typeFilter])
+  }, [entries, range.start, range.end, typeFilter])
 
   const stats = useMemo(() => {
     const total = filtered.length
@@ -358,13 +353,7 @@ export default function BathroomPage() {
             <Card>
               <CardContent className="pt-4">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  <div>
-                    <label className="text-xs font-medium text-muted-foreground mb-1 block">Time window</label>
-                    <Select value={timeWindow} onValueChange={(v) => setTimeWindow(v as TimeWindow)}>
-                      <SelectTrigger><SelectValue /></SelectTrigger>
-                      <SelectContent>{TIME_WINDOWS.map(w => <SelectItem key={w.value} value={w.value}>{w.label}</SelectItem>)}</SelectContent>
-                    </Select>
-                  </div>
+                  <HistoryRangePicker range={range} idPrefix="bathroom" />
                   <div>
                     <label className="text-xs font-medium text-muted-foreground mb-1 block">Episode type</label>
                     <Select value={typeFilter} onValueChange={(v) => setTypeFilter(v as any)}>
@@ -386,6 +375,10 @@ export default function BathroomPage() {
               <Card><CardContent className="p-3"><div className="text-2xl font-bold">{stats.urinaryCount}</div><div className="text-xs text-muted-foreground">Urinary</div></CardContent></Card>
               <Card><CardContent className="p-3"><div className="text-2xl font-bold text-destructive">{stats.bloodEvents}</div><div className="text-xs text-muted-foreground">Blood events</div></CardContent></Card>
             </div>
+
+            {/* 📈 Per-day chart (Dustin's ask, 2026-12-08) — follows the same dates and filters as the list. */}
+            <HistoryDayChart entries={filtered} range={range} noun="bathroom trips" getCount={tripsIn}
+              getValue={(e) => (e.bristolScale ? Number(e.bristolScale) : undefined)} valueLabel="Bristol type (1–7)" />
 
             <Card>
               <CardHeader><CardTitle>History</CardTitle></CardHeader>
@@ -434,10 +427,7 @@ export default function BathroomPage() {
           <TabsContent value="analytics" className="space-y-4">
             <Card>
               <CardContent className="pt-4">
-                <Select value={timeWindow} onValueChange={(v) => setTimeWindow(v as TimeWindow)}>
-                  <SelectTrigger className="max-w-xs"><SelectValue /></SelectTrigger>
-                  <SelectContent>{TIME_WINDOWS.map(w => <SelectItem key={w.value} value={w.value}>{w.label}</SelectItem>)}</SelectContent>
-                </Select>
+                <div className="max-w-xs"><HistoryRangePicker range={range} idPrefix="bathroom-analytics" /></div>
               </CardContent>
             </Card>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">

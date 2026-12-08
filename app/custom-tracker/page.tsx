@@ -1,6 +1,7 @@
 'use client'
 
-import React, { useState, useEffect, useCallback } from 'react'
+import React, { useState, useEffect, useCallback, useMemo } from 'react'
+import { useHistoryRange, HistoryRangePicker, HistoryDayChart, entryDay } from '@/components/history/history-range'
 import { useSearchParams, useRouter } from 'next/navigation';
 import AppCanvas from '@/components/app-canvas'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -43,6 +44,12 @@ export default function CustomTrackerPage() {
   const [activeTab, setActiveTab] = useState('track')
   const [refreshTrigger, setRefreshTrigger] = useState(0)
   const [historyEntries, setHistoryEntries] = useState<HistoryEntry[]>([])
+  // 📅 History tab date range (Dustin's ask, 2026-12-08); list + chart follow it.
+  const historyRange = useHistoryRange('30d')
+  const rangedHistory = useMemo(
+    () => historyEntries.filter(e => historyRange.inRange(entryDay(e))),
+    [historyEntries, historyRange.start, historyRange.end] // eslint-disable-line react-hooks/exhaustive-deps
+  )
   const [historyLoading, setHistoryLoading] = useState(false)
   const [editingDate, setEditingDate] = useState<string | null>(null)
   const { getCategoryData, getAllCategoryData, saveData, getDateRange, deleteData } = useDailyData()
@@ -571,6 +578,20 @@ export default function CustomTrackerPage() {
 
           {/* History Tab */}
           <TabsContent value="history" className="space-y-4">
+            {!historyLoading && historyEntries.length > 0 && (
+              <>
+                <Card>
+                  <CardContent className="pt-4 max-w-xs">
+                    <HistoryRangePicker range={historyRange} idPrefix="custom-tracker" />
+                  </CardContent>
+                </Card>
+                {/* 📈 Per-day chart (Dustin's ask, 2026-12-08) — follows the same dates as the list. */}
+                <HistoryDayChart entries={rangedHistory} range={historyRange} noun="entries" />
+                {rangedHistory.length === 0 && (
+                  <p className="text-center text-muted-foreground py-4">Nothing logged in these dates.</p>
+                )}
+              </>
+            )}
             {historyLoading ? (
               <div className="text-center py-8">
                 <div className="inline-flex items-center gap-2 text-muted-foreground">
@@ -594,7 +615,7 @@ export default function CustomTrackerPage() {
                 </CardContent>
               </Card>
             ) : (
-              historyEntries.map((entry, idx) => (
+              rangedHistory.map((entry, idx) => (
                 <Card key={`${entry.date}-${idx}`}>
                   <CardHeader className="pb-2">
                     <div className="flex items-center justify-between">

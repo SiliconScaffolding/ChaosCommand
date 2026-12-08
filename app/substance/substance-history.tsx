@@ -9,20 +9,20 @@ import { format } from 'date-fns'
 import { SubstanceEntry } from './substance-types'
 import { getSubstanceTypeInfo } from './substance-constants'
 import { useDailyData, CATEGORIES } from '@/lib/database'
+import { useHistoryRange, HistoryRangePicker, HistoryDayChart } from '@/components/history/history-range'
 
 export function SubstanceHistory({ onEdit, onDelete, refreshTrigger }: { onEdit: (e: SubstanceEntry) => void; onDelete: (e: SubstanceEntry) => void; refreshTrigger: number }) {
   const { getDateRange } = useDailyData()
+  const range = useHistoryRange('90d')
   const [historyEntries, setHistoryEntries] = useState<SubstanceEntry[]>([])
   const [loading, setLoading] = useState(false)
 
-  useEffect(() => { load() }, [refreshTrigger])
+  useEffect(() => { load() }, [range.start, range.end, refreshTrigger])
 
   const load = async () => {
     setLoading(true)
     try {
-      const today = format(new Date(), 'yyyy-MM-dd')
-      const start = format(new Date(Date.now() - 90 * 86400000), 'yyyy-MM-dd')
-      const records = await getDateRange(start, today, CATEGORIES.TRACKER)
+      const records = await getDateRange(range.start, range.end, CATEGORIES.TRACKER)
       const recs = records.filter(r => r.subcategory === 'substance')
       const all: SubstanceEntry[] = []
       for (const rec of recs) {
@@ -37,15 +37,20 @@ export function SubstanceHistory({ onEdit, onDelete, refreshTrigger }: { onEdit:
     } catch (e) { console.error(e) } finally { setLoading(false) }
   }
 
-  if (loading) return <Card><CardContent className="pt-6 text-center text-muted-foreground">Loading 90-day history...</CardContent></Card>
-  if (historyEntries.length === 0) return <Card><CardContent className="pt-6 text-center text-muted-foreground"><Coffee className="h-12 w-12 mx-auto mb-3 opacity-30" /><p>No substance entries in the last 90 days.</p></CardContent></Card>
+  const picker = <Card><CardContent className="pt-4"><HistoryRangePicker range={range} idPrefix="substance" /></CardContent></Card>
+  if (loading) return <div className="space-y-4">{picker}<Card><CardContent className="pt-6 text-center text-muted-foreground">Loading history...</CardContent></Card></div>
+  if (historyEntries.length === 0) return <div className="space-y-4">{picker}<Card><CardContent className="pt-6 text-center text-muted-foreground"><Coffee className="h-12 w-12 mx-auto mb-3 opacity-30" /><p>No substance entries in these dates ({range.label}).</p></CardContent></Card></div>
 
   const grouped: Record<string, SubstanceEntry[]> = {}
   for (const e of historyEntries) { if (!grouped[e.date]) grouped[e.date] = []; grouped[e.date].push(e) }
 
   return (
     <div className="space-y-4">
-      <Card><CardHeader><CardTitle className="flex items-center gap-2"><Calendar className="h-5 w-5" /> 90-Day History ({historyEntries.length} entries)</CardTitle></CardHeader></Card>
+      {picker}
+      {/* 📈 Per-day chart (Dustin's ask, 2026-12-08) — follows the same dates as the list. */}
+      <HistoryDayChart entries={historyEntries} range={range} noun="entries"
+        getValue={(e) => e.effectIntensity} valueLabel="effect intensity (1–10)" />
+      <Card><CardHeader><CardTitle className="flex items-center gap-2"><Calendar className="h-5 w-5" /> History: {range.label} ({historyEntries.length} entries)</CardTitle></CardHeader></Card>
       {Object.keys(grouped).map(date => (
         <Card key={date}>
           <CardHeader className="pb-2"><CardTitle className="text-base">{format(new Date(date + 'T12:00:00'), 'EEEE, MMMM d, yyyy')}<Badge variant="secondary" className="ml-2">{grouped[date].length}</Badge></CardTitle></CardHeader>
