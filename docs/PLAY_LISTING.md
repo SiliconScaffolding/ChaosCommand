@@ -1,5 +1,7 @@
 # Google Play Store listing — Chaos Command
 
+> 🗄️ **History (noted 2026-12-08):** the pricing notes below (the $25 unlock, IAP, refunds) are from the paid era. Command is free with no in-app purchases, and the licence/unlock code is deleted. The listing copy itself should say free.
+
 ## Title (max 30)
 `Chaos Command`  (13 chars ✓)
 
