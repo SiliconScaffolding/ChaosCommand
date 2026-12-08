@@ -42,9 +42,15 @@ import {
   Phone
 } from 'lucide-react'
 import { COPING_STRATEGIES } from './crisis-constants'
+import { useEmergencyInfo } from '@/lib/emergency/use-emergency-info'
+import { firstCallLine } from '@/lib/emergency/emergency-info'
+import { telHref } from '@/lib/services/crisis-contact'
 
 export function CopingToolkit() {
   const [selectedStrategy, setSelectedStrategy] = useState<string | null>(null)
+  // 🌍 the crisis line for where the user said they are (falls back to their emergency number)
+  const emergency = useEmergencyInfo()
+  const crisisNumber = firstCallLine(emergency)?.call ?? emergency.emergencyNumber
   const [completedStrategies, setCompletedStrategies] = useState<string[]>([])
 
   const categoryIcons = {
@@ -58,7 +64,7 @@ export function CopingToolkit() {
   }
 
   const categoryColors = {
-    immediate: 'bg-red-100 text-red-800 border-red-200',
+    immediate: 'bg-destructive/15 text-destructive border-destructive/40', // danger = theme token, not hard-coded red (contrast on dark themes)
     grounding: 'bg-blue-100 text-blue-800 border-blue-200',
     physical: 'bg-green-100 text-green-800 border-green-200',
     social: 'bg-purple-100 text-purple-800 border-purple-200',
@@ -303,11 +309,11 @@ export function CopingToolkit() {
               
               {selectedStrategyData.category === 'immediate' && (
                 <Button
-                  onClick={() => openExternal('tel:988')}
+                  onClick={() => openExternal(telHref(crisisNumber))}
                   variant="destructive"
                 >
                   <Phone className="h-4 w-4 mr-2" />
-                  Call 988
+                  Call {crisisNumber}
                 </Button>
               )}
             </div>
