@@ -19,7 +19,7 @@ import { Button } from '@/components/ui/button'
 import { AlertTriangle, ChevronDown, ChevronUp } from 'lucide-react'
 import { getPref, setPref, removePref } from '@/lib/prefs'
 import { useEmergencyInfo } from '@/lib/emergency/use-emergency-info'
-import { localiseEmergencyText } from '@/lib/emergency/emergency-info'
+import { localiseEmergencyText, emergencyNumber } from '@/lib/emergency/emergency-text'
 
 interface Props {
   /** Unique key for localStorage ack — e.g., 'seizure-911-acknowledged' */
@@ -35,15 +35,18 @@ interface Props {
 export function EmergencyCriteriaCard({
   storageKey,
   criteria,
-  title = '🚨 Call 911 NOW if any of these:',
-  footerNote = 'This tracker is for documentation, NOT diagnosis. When in doubt, call 911.',
+  title,
+  footerNote,
 }: Props) {
   const [acknowledged, setAcknowledged] = useState(false)
   const [hydrated, setHydrated] = useState(false)
   // 🌍 Every tracker's red-flag text was written for the US ("call 911"). Swap in the
   // emergency number for where the user said they are (the picker on the Crisis Support page).
-  const { emergencyNumber } = useEmergencyInfo()
-  const loc = (t: string) => localiseEmergencyText(t, emergencyNumber)
+  const emergency = useEmergencyInfo()
+  const loc = (t: string) => localiseEmergencyText(t, emergency)
+  // Defaults use the user's own emergency number.
+  if (title === undefined) title = `🚨 Call ${emergencyNumber(emergency)} NOW if any of these:`
+  if (footerNote === undefined) footerNote = `This tracker is for documentation, NOT diagnosis. When in doubt, call ${emergencyNumber(emergency)}.`
 
   useEffect(() => {
     try {

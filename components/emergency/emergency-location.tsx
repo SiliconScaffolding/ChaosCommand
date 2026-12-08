@@ -52,7 +52,7 @@ export function EmergencyLocationPicker({ idPrefix = 'emergency' }: { idPrefix?:
   const updateLine = (i: number, patch: Partial<HelpLine>) =>
     setDraftLines(ls => ls.map((l, j) => (j === i ? { ...l, ...patch } : l)))
 
-  const save = () => {
+  const save = async () => {
     const lines = draftLines
       .map(l => ({
         ...l,
@@ -63,7 +63,7 @@ export function EmergencyLocationPicker({ idPrefix = 'emergency' }: { idPrefix?:
         note: l.note?.trim() || undefined,
       }))
       .filter(l => l.name || l.call || l.text)
-    saveEmergencyEdits({
+    await saveEmergencyEdits({
       emergencyNumber: draftNumber.trim() || info.emergencyNumber,
       emergencyNote: draftNote.trim() || undefined,
       lines,
@@ -78,7 +78,7 @@ export function EmergencyLocationPicker({ idPrefix = 'emergency' }: { idPrefix?:
           <label htmlFor={`${idPrefix}-region`} className="text-xs font-medium text-muted-foreground mb-1 flex items-center gap-1">
             <MapPin className="h-3 w-3" /> I&apos;m in
           </label>
-          <Select value={info.regionId} onValueChange={(v) => { chooseRegion(v as RegionId); setEditing(false) }}>
+          <Select value={info.regionId} onValueChange={(v) => { void chooseRegion(v as RegionId); setEditing(false) }}>
             <SelectTrigger id={`${idPrefix}-region`}><SelectValue /></SelectTrigger>
             <SelectContent>
               {REGION_ORDER.map(id => <SelectItem key={id} value={id}>{REGION_PRESETS[id].regionName}</SelectItem>)}
@@ -95,7 +95,7 @@ export function EmergencyLocationPicker({ idPrefix = 'emergency' }: { idPrefix?:
         Emergency number here: <strong className="text-foreground">{info.emergencyNumber}</strong>
         {info.emergencyNote ? ` (${info.emergencyNote})` : ''}
         {info.edited ? ' · your own numbers' : ' · preset'}.
-        {' '}Saved in this profile on this device. Command never looks up where you are.
+        {' '}Saved encrypted in this profile. Command never looks up where you are.
       </p>
 
       {editing && (
@@ -152,7 +152,7 @@ export function EmergencyLocationPicker({ idPrefix = 'emergency' }: { idPrefix?:
           </fieldset>
 
           <div className="flex flex-wrap gap-2 justify-end">
-            <Button variant="ghost" onClick={() => { resetToPreset(); setEditing(false) }}>
+            <Button variant="ghost" onClick={() => { void resetToPreset(); setEditing(false) }}>
               <RotateCcw className="h-4 w-4 mr-1" /> Back to the {info.regionName} preset
             </Button>
             <Button variant="outline" onClick={() => setEditing(false)}>
@@ -164,6 +164,60 @@ export function EmergencyLocationPicker({ idPrefix = 'emergency' }: { idPrefix?:
           </div>
         </div>
       )}
+    </div>
+  )
+}
+
+/**
+ * 📍 The short version for "About You" (onboarding, the first-login gate, Customize):
+ * where you are + "Emergency number (for auto-dialing)". Same saved settings as the
+ * full editor on the Crisis Support page — one source of truth. The number starts
+ * as the picked location's preset; typing your own wins.
+ */
+export function EmergencyQuickSetup({ idPrefix = 'about-emergency' }: { idPrefix?: string }) {
+  const info = useEmergencyInfo()
+  const [num, setNum] = useState(info.emergencyNumber)
+  useEffect(() => { setNum(info.emergencyNumber) }, [info.emergencyNumber])
+
+  const commit = () => {
+    const v = num.trim()
+    if (!v) { setNum(info.emergencyNumber); return }
+    if (v !== info.emergencyNumber) void saveEmergencyEdits({ emergencyNumber: v })
+  }
+
+  return (
+    <div className="space-y-3">
+      <div className="space-y-1.5">
+        <label htmlFor={`${idPrefix}-region`} className="text-sm font-medium flex items-center gap-1">
+          <MapPin className="h-4 w-4" /> Where you are
+        </label>
+        <Select value={info.regionId} onValueChange={(v) => void chooseRegion(v as RegionId)}>
+          <SelectTrigger id={`${idPrefix}-region`}><SelectValue /></SelectTrigger>
+          <SelectContent>
+            {REGION_ORDER.map(id => <SelectItem key={id} value={id}>{REGION_PRESETS[id].regionName}</SelectItem>)}
+          </SelectContent>
+        </Select>
+        <p className="text-xs text-muted-foreground">
+          Picks the emergency number and crisis lines Command shows you. You choose; Command never looks up where you are.
+        </p>
+      </div>
+      <div className="space-y-1.5">
+        <label htmlFor={`${idPrefix}-number`} className="text-sm font-medium">Emergency number (for auto-dialing)</label>
+        <Input
+          id={`${idPrefix}-number`}
+          inputMode="tel"
+          value={num}
+          onChange={e => setNum(e.target.value)}
+          onBlur={commit}
+          onKeyDown={e => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur() }}
+          className="max-w-xs"
+        />
+        <p className="text-xs text-muted-foreground">
+          Every emergency &ldquo;Call&rdquo; button and warning in Command uses this number.
+          {info.edited ? ' You changed it from the preset.' : ` Preset for ${info.regionName}.`}
+          {' '}Add crisis lines or your own contacts on the Crisis Support page.
+        </p>
+      </div>
     </div>
   )
 }

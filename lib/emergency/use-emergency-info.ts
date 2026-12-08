@@ -5,7 +5,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { getEmergencyInfo, EMERGENCY_INFO_CHANGED, REGION_PRESETS, type EmergencyInfo } from './emergency-info'
+import { getEmergencyInfo, loadEmergencySettings, EMERGENCY_INFO_CHANGED, REGION_PRESETS, type EmergencyInfo } from './emergency-info'
 
 /** Server render + first paint use the US preset (what Command always showed), then
  *  the saved choice loads on the device. Every screen using this updates together
@@ -15,13 +15,10 @@ export function useEmergencyInfo(): EmergencyInfo {
   useEffect(() => {
     const load = () => setInfo(getEmergencyInfo())
     load()
+    // Reads the encrypted profile database once per profile; fires the event when done.
+    void loadEmergencySettings()
     window.addEventListener(EMERGENCY_INFO_CHANGED, load)
-    // a PIN switch changes which profile's settings apply
-    window.addEventListener('storage', load)
-    return () => {
-      window.removeEventListener(EMERGENCY_INFO_CHANGED, load)
-      window.removeEventListener('storage', load)
-    }
+    return () => window.removeEventListener(EMERGENCY_INFO_CHANGED, load)
   }, [])
   return info
 }

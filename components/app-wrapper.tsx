@@ -12,6 +12,7 @@ import { getPref } from '@/lib/prefs'
 import { getNamespaceId } from '@/lib/database/session-crypto'
 import { useDatabase } from '@/lib/database/hooks/use-database'
 import { UserProvider, useUser } from '@/lib/contexts/user-context'
+import { loadEmergencySettings } from '@/lib/emergency/emergency-info'
 import { Toaster } from '@/components/ui/toaster'
 import PinLogin from '@/components/pin-login'
 import KonamiEasterEgg from '@/components/konami-easter-egg'
@@ -121,6 +122,14 @@ function AppContent({ children }: AppWrapperProps) {
       document.body.classList.add('no-animations')
     }
   }, [])
+
+  // 🆘 Load this profile's emergency settings (location + their own numbers) from the
+  // encrypted database right after login, so every "call …" warning says the right
+  // number from the first screen on. See lib/emergency/emergency-info.ts.
+  useEffect(() => {
+    if (!isLoggedIn || !userPin || !isInitialized) return
+    void loadEmergencySettings()
+  }, [isLoggedIn, userPin, isInitialized])
 
   // Push a fresh database snapshot into the Rust auto-sync server so any
   // peer that calls /sync gets current data. Fires on login, on tab focus,
