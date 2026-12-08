@@ -21,8 +21,8 @@ leftover `.next` state from the desktop pass breaks the Android one.
 
 - **MSIX (Microsoft Store):**
   `powershell -File scripts\pack-msix.ps1`
-  FREE edition is the default; `-Store` turns the trial/entitlement gating ON and is **not** used
-  for shipped builds (that code is dormant behind the flag on purpose).
+  There is one edition: free, everything open. (The old `-Store` switch and the
+  trial/licence code it armed were deleted 2026-12-08.)
   Output: `msix\dist\ChaosCommand_<ver>_x64.msix` → upload in Partner Center → Packages.
 
 - **AAB (Play Store):**

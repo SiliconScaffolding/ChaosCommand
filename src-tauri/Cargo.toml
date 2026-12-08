@@ -16,10 +16,6 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 
 [features]
 default = []
-# Legacy Polar sandbox flag — retained in case we ever switch BACK to a
-# hosted license server. Current v1 uses offline Ed25519 signed keys
-# (no network required). See src/license.rs.
-sandbox = []
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
@@ -44,17 +40,14 @@ tauri-plugin-dialog = "2"
 
 # (tokio, futures-util and reqwest's "stream" feature fed the MedGemma model
 # download in llm.rs — removed with it in CHA-466, 2026-11-02. reqwest stays:
-# license.rs + sync.rs use it.)
+# sync.rs uses it to talk to the user's OWN paired devices on their network.
+# The license/trial code that also used it was removed 2026-12-08: the app is free.)
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
 hostname = "0.4"
-
-# Offline license-key validation via Ed25519 signatures (no network needed)
-ed25519-dalek = { version = "2.1", default-features = false, features = ["std"] }
 base64 = "0.22"
 
 # Auto-sync persistent server: HMAC-SHA256 auth on /sync, secure RNG for
-# peer_ids and shared secrets. All four are already transitive deps via
-# tauri/ed25519-dalek/etc — declared explicitly so the new modules can use them.
+# peer_ids and shared secrets. Declared explicitly so the new modules can use them.
 hmac = "0.12"
 sha2 = "0.10"
 subtle = "2.6"

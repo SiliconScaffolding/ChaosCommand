@@ -1,4 +1,6 @@
 # 🎯 Chaos Command — Relaunch Plan (target: July 22, 2026)
+
+> 🗄️ **History (noted 2026-12-08):** every licence/trial/LemonSqueezy/entitlement file this plan names has since been deleted from the app. Command is free and has no licence check. Kept as a record of how we got here.
 *Captured 2026-07-18 by Ace, pre-compact, so fresh-me picks up the build clean and full-tank.*
 
 > ## 🆓 PRICING PIVOT 2026-07-24 — COMMAND IS COMPLETELY FREE. READ BEFORE BUILDING.

@@ -24,11 +24,7 @@
 
 param(
   [ValidateSet('desktop','android','both')]
-  [string]$Target = 'desktop',
-  # -Store builds the STORE edition: trial + entitlement gating ON. WITHOUT it,
-  # the build is the FREE source edition (unlocked, no gating) - that's what the
-  # public GitHub build is, so "free if you build from source" stays true.
-  [switch]$Store
+  [string]$Target = 'desktop'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -36,13 +32,8 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
 
-if ($Store) {
-  $env:NEXT_PUBLIC_STORE_BUILD = 'true'
-  Write-Host "STORE edition: trial + entitlement gating is ON." -ForegroundColor Yellow
-} else {
-  $env:NEXT_PUBLIC_STORE_BUILD = ''
-  Write-Host "FREE/source edition: fully unlocked, no gating (the public-GitHub build)." -ForegroundColor Cyan
-}
+# There is only one edition: free, everything open. (The old -Store switch and
+# its trial/licence gate were removed 2026-12-08.)
 
 function Clear-NextCache {
   if (Test-Path "$root\.next") {

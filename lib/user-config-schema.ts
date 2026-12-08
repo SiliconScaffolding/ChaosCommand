@@ -195,14 +195,6 @@ export interface UserConfiguration {
   accessibility: AccessibilityPreferences
   privacy: PrivacyPreferences
   
-  // Website Purchase Info (for licensing)
-  purchaseInfo?: {
-    orderId: string
-    purchaseDate: string
-    licenseKey: string
-    customerEmail: string
-  }
-  
   // Advanced Customizations
   advanced?: {
     customModules?: any[] // For future custom module support

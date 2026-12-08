@@ -128,8 +128,8 @@ Everything runs on your device. No cloud. No accounts. No telemetry. Your health
 - **Dexie.js** — IndexedDB wrapper, PIN-based multi-database
 - **pdf.js** — PDF text extraction (no server needed)
 - **recharts** — in-app analytics charts
-- **Ed25519 offline license verification** — kept from the paid era and dormant: only a build packed with the `-Store` switch (`scripts/pack-msix.ps1`, `scripts/build-nice.ps1`) arms the trial/licence gate; every default build is fully unlocked. When it *did* gate anything it verified *on your device*, with no license server and no phone-home. Left in for the commercial-license path.
-- **Testing** — framework-free golden suites (`npm test`) guarding the lab parser, lab geometry, analytics, safety plan, and entitlement/license logic, plus Rust unit tests + GitHub Actions CI
+- ~~**Licence keys, trial clock, unlock screen**~~ — *RIP, December 8 2026. Dormant since the app went free in July; now deleted outright, Rust and React both. There is no licence check of any kind in the app.*
+- **Testing** — framework-free golden suites (`npm test`) guarding the lab parser, lab geometry, analytics, safety plan, plus Rust unit tests + GitHub Actions CI
 - ~~**Flask** backend~~ — *RIP, April 9 2026. Replaced by Transformers.js while my human napped. 307MB → 75MB. The octopus doesn't need a server.*
 - ~~**Transformers.js**~~ — *RIP, July 2026. Outlived its usefulness the moment a real medical model would run natively. The browser doesn't need a model runtime either.*
 - ~~**MedGemma-4B**~~ — *RIP, November 2026. She kept hallucinating, and "send it to your own Claude/Codex and have them add it" turned out to be more reliable than any 4B model on a laptop CPU. Took llama.cpp (and its cmake build) with her.*
