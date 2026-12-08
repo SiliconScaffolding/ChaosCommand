@@ -784,12 +784,6 @@
     <meta name="twitter:image" content="https://chaoscommand.center/og-image.png">
 </head>
 <body>
-    <!-- Mode Toggle -->
-    <button class="mode-toggle" onclick="toggleMode()" aria-label="Toggle professional mode">
-        <span class="chaos-label">chaos</span>
-        <div class="toggle-track"><div class="toggle-thumb"></div></div>
-        <span class="pro-label">professional</span>
-    </button>
 
     <!-- Nav -->
     <nav>
@@ -1245,8 +1239,9 @@
         }
 
         // Restore preference
-        const saved = localStorage.getItem('cc-mode');
-        if (saved) document.documentElement.setAttribute('data-mode', saved);
+        // 🧹 2026-12-07: the chaos/professional switch was removed (Ren: the corner menu does the job, and the switch covered the title on phones).
+        // Clear any old saved choice so nobody is stuck in professional mode with no switch to get back.
+        try { localStorage.removeItem('cc-mode'); } catch (e) {}
 
         // ── Explorer accordion: click a card → toggle its panel below ──
         (function() {

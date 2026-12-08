@@ -106,11 +106,6 @@
     </style>
 </head>
 <body>
-    <button class="mode-toggle" onclick="toggleMode()" aria-label="Toggle professional mode">
-        <span class="chaos-label">chaos</span>
-        <div class="toggle-track"><div class="toggle-thumb"></div></div>
-        <span class="pro-label">professional</span>
-    </button>
 
     <nav>
         <a href="/" class="logo">Chaos Command</a>
@@ -156,9 +151,8 @@
 
         <p><strong>About this website specifically:</strong> the site is a plain informational site with no cookies, no analytics, no advertising trackers, and <strong>no scripts from other companies at all</strong> &mdash; no tip jar, no payment widget, fonts self-hosted. The one script that comes from somewhere else is the small menu in the corner of the page (we call it the house bar), and it comes from another of our own sites, sentientsystems.live. Loading that menu means your browser asks sentientsystems.live for two small files. We don't keep a record of that request: our server is set not to log it. The app is free in the stores; anything a store handles happens in the store under that store's own privacy policy &mdash; never on this site, and we never see your card or bank details. The web server keeps standard access logs (see below); that's the whole story.</p>
 
-        <p id="browser-storage"><strong>🍪 What this website keeps in your browser: nothing, unless you press a button.</strong> If you do, your browser remembers up to four small choices so you don't have to make them again:</p>
+        <p id="browser-storage"><strong>🍪 What this website keeps in your browser: nothing, unless you press a button.</strong> If you do, your browser remembers up to three small choices so you don't have to make them again:</p>
         <ul>
-            <li><strong>Chaos look or professional look</strong>, the switch at the top of this site (saved as <code>cc-mode</code>)</li>
             <li><strong>Light or dark</strong>, from the corner menu (saved as <code>houseTheme</code>)</li>
             <li><strong>Plain mode</strong>, which turns off the decoration and the emoji (saved as <code>houseDeclaude</code>)</li>
             <li><strong>Whether the corner menu is folded away or open</strong> (saved as <code>houseFolded</code>)</li>
@@ -198,7 +192,7 @@
             <p>All typefaces are self-hosted and bundled with the App and the Site; neither makes a request to any third-party font service (e.g., Google Fonts), and the application's content-security policy prohibits such requests.</p>
 
             <h2>6. Site (Website) Data</h2>
-            <p>The Site is a static distribution and informational site. It sets no cookies, integrates no advertising or behavioral-analytics services, and embeds no payment widgets or other third-party scripts; all assets, including fonts, are self-hosted, with one exception operated by the Company and described next. <em>Browser storage.</em> The Site embeds a navigation and display-preference script (the "house bar") served from sentientsystems.live, a domain operated by the Company. Retrieval of that script and its site list constitutes a request from the user's browser to sentientsystems.live; the Company's web server is configured not to record such requests in its access logs. Upon the user's interaction with that script's controls, the script stores up to three entries in the browser's local storage for the Site's origin (keys <code>houseTheme</code>, <code>houseDeclaude</code> and <code>houseFolded</code>), recording the user's selected display preferences. Separately, when the user operates the Site's own display-mode control, the Site stores one entry (key <code>cc-mode</code>) recording the selected mode. No entry is written absent user interaction, except where the user follows a link that itself specifies a display mode. These entries remain on the user's device, are not transmitted to the Company, are not used to identify, profile or track the user, and persist until the user clears them through the browser. This storage is used solely to provide a display setting the user has explicitly requested. The web server (Caddy) may maintain standard access logs (e.g., IP address, timestamp, requested resource, user-agent) for operational, security, and abuse-prevention purposes; such logs are not used to identify or profile individual users and are retained only as operationally necessary.</p>
+            <p>The Site is a static distribution and informational site. It sets no cookies, integrates no advertising or behavioral-analytics services, and embeds no payment widgets or other third-party scripts; all assets, including fonts, are self-hosted, with one exception operated by the Company and described next. <em>Browser storage.</em> The Site embeds a navigation and display-preference script (the "house bar") served from sentientsystems.live, a domain operated by the Company. Retrieval of that script and its site list constitutes a request from the user's browser to sentientsystems.live; the Company's web server is configured not to record such requests in its access logs. Upon the user's interaction with that script's controls, the script stores up to three entries in the browser's local storage for the Site's origin (keys <code>houseTheme</code>, <code>houseDeclaude</code> and <code>houseFolded</code>), recording the user's selected display preferences. No entry is written absent user interaction, except where the user follows a link that itself specifies a display mode. These entries remain on the user's device, are not transmitted to the Company, are not used to identify, profile or track the user, and persist until the user clears them through the browser. This storage is used solely to provide a display setting the user has explicitly requested. The web server (Caddy) may maintain standard access logs (e.g., IP address, timestamp, requested resource, user-agent) for operational, security, and abuse-prevention purposes; such logs are not used to identify or profile individual users and are retained only as operationally necessary.</p>
             <p>Where the application is distributed through third-party app stores, any purchase or download made through a store is governed by that store's own terms and privacy policy. The Company does not receive payment-card or financial-account details and receives only the store's confirmation of a purchase. The Chaos Command application itself contains no payment SDK.</p>
 
             <h2>7. Backups, Export, and Sync</h2>
@@ -241,8 +235,9 @@
             html.setAttribute('data-mode', current === 'chaos' ? 'professional' : 'chaos');
             localStorage.setItem('cc-mode', html.getAttribute('data-mode'));
         }
-        const saved = localStorage.getItem('cc-mode');
-        if (saved) document.documentElement.setAttribute('data-mode', saved);
+        // 🧹 2026-12-07: the chaos/professional switch was removed (Ren: the corner menu does the job, and the switch covered the title on phones).
+        // Clear any old saved choice so nobody is stuck in professional mode with no switch to get back.
+        try { localStorage.removeItem('cc-mode'); } catch (e) {}
     </script>
 <script src="https://sentientsystems.live/house/house-bar.js" defer></script>
 </body>
