@@ -11,6 +11,7 @@
  */
 
 import { CoughCharacter, BreathingPattern, PeakFlowZone } from './respiratory-types'
+import { emergencyNumber } from '../../lib/emergency/emergency-text'
 
 export const EPISODE_TYPES = [
   {
@@ -216,7 +217,7 @@ export const SEVERITY_LABELS = [
   { value: 7, label: 'Severe', color: 'text-destructive' },
   { value: 8, label: 'Very Severe', color: 'text-destructive' },
   { value: 9, label: 'Extreme', color: 'text-destructive' },
-  { value: 10, label: 'Crisis (call 911)', color: 'text-destructive' }
+  { value: 10, get label() { return `Crisis (call ${emergencyNumber()})` }, color: 'text-destructive' }
 ]
 
 export const RELATED_TRACKERS = [
@@ -261,25 +262,25 @@ export const getRedFlagWarnings = (entry: {
   const symptoms = entry.symptoms || []
 
   if (entry.severity && entry.severity >= 8) {
-    flags.push(`Severity ${entry.severity}/10 — call 911 for severe respiratory distress`)
+    flags.push(`Severity ${entry.severity}/10 — call ${emergencyNumber()} for severe respiratory distress`)
   }
   if (entry.spo2Lowest !== undefined && entry.spo2Lowest < 88) {
-    flags.push(`SpO2 ${entry.spo2Lowest}% — call 911 (below 88% is hypoxia)`)
+    flags.push(`SpO2 ${entry.spo2Lowest}% — call ${emergencyNumber()} (below 88% is hypoxia)`)
   }
   if (entry.peakFlowZone === 'red') {
-    flags.push(`Peak flow in RED zone (<50% personal best) — call 911`)
+    flags.push(`Peak flow in RED zone (<50% personal best) — call ${emergencyNumber()}`)
   }
   if (symptoms.includes('Blue Lips / Fingernails (cyanosis)')) {
-    flags.push(`Cyanosis — call 911 NOW (oxygenation failure)`)
+    flags.push(`Cyanosis — call ${emergencyNumber()} NOW (oxygenation failure)`)
   }
   if (symptoms.includes('Single-word Sentences (cannot complete phrases)')) {
-    flags.push(`Cannot speak in full sentences — call 911`)
+    flags.push(`Cannot speak in full sentences — call ${emergencyNumber()}`)
   }
   if (symptoms.includes('Confusion / Restlessness') || symptoms.includes('Drowsiness')) {
-    flags.push(`Altered mental status with respiratory symptoms — call 911 (CO2 retention or hypoxia)`)
+    flags.push(`Altered mental status with respiratory symptoms — call ${emergencyNumber()} (CO2 retention or hypoxia)`)
   }
   if (symptoms.includes('Tripod Position Needed') || symptoms.includes('Using Accessory Muscles')) {
-    flags.push(`Tripod position / accessory muscles in use — severe respiratory distress, call 911`)
+    flags.push(`Tripod position / accessory muscles in use — severe respiratory distress, call ${emergencyNumber()}`)
   }
   // Anaphylaxis: any 2+ of (skin/respiratory/GI/CV) involvement after exposure = anaphylaxis
   const skinInvolvement = entry.hivesPresent || entry.swelling || symptoms.includes('Hives / Welts') || symptoms.includes('Lip / Face / Tongue Swelling')
@@ -287,11 +288,11 @@ export const getRedFlagWarnings = (entry: {
   const breathingInvolvement = symptoms.includes('Shortness of Breath') || symptoms.includes('Wheezing') || symptoms.includes('Air Hunger / Cannot Get Enough Air')
   if ((skinInvolvement && airwayInvolvement) || (skinInvolvement && breathingInvolvement) || airwayInvolvement) {
     if (skinInvolvement || airwayInvolvement || breathingInvolvement) {
-      flags.push(`Possible ANAPHYLAXIS pattern — use EpiPen if available and call 911 IMMEDIATELY`)
+      flags.push(`Possible ANAPHYLAXIS pattern — use EpiPen if available and call ${emergencyNumber()} IMMEDIATELY`)
     }
   }
   if (entry.inhalerResponse !== undefined && entry.inhalerResponse <= 2) {
-    flags.push(`Rescue inhaler not helping — call 911 / consider ER`)
+    flags.push(`Rescue inhaler not helping — call ${emergencyNumber()} / consider ER`)
   }
   if (symptoms.includes('Coughing up blood')) {
     flags.push(`Hemoptysis (blood in cough) — needs emergency evaluation`)
@@ -313,7 +314,7 @@ export const getInterimMeasures = (entry: {
   const skinInvolvement = entry.hivesPresent || entry.swelling || symptoms.includes('Hives / Welts') || symptoms.includes('Lip / Face / Tongue Swelling')
   const airwayInvolvement = entry.throatTightness || symptoms.includes('Throat Tightness') || symptoms.includes('Stridor (high-pitched on inspiration)')
   if (skinInvolvement || airwayInvolvement || entry.episodeType === 'allergic-reaction') {
-    measures.push('If you have an EpiPen, USE IT NOW (outer thigh, hold 3 seconds). Then call 911. Lie flat and elevate legs unless breathing is worse lying down — then sit up.')
+    measures.push(`If you have an EpiPen, USE IT NOW (outer thigh, hold 3 seconds). Then call ${emergencyNumber()}. Lie flat and elevate legs unless breathing is worse lying down — then sit up.`)
   }
 
   // Asthma / wheezing / SOB

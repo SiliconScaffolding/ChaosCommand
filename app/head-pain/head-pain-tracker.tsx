@@ -16,6 +16,8 @@
 
 'use client'
 
+import { emergencyNumber } from '@/lib/emergency/emergency-text'
+import { useEmergencyInfo } from '@/lib/emergency/use-emergency-info'
 import React, { useState, useEffect } from 'react'
 import { getPref } from '@/lib/prefs'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
@@ -47,6 +49,8 @@ import { useUser } from '@/lib/contexts/user-context'
 import { isCelebrationEnabled } from '@/lib/celebration-prefs'
 
 export function HeadPainTracker() {
+  // 🆘 the user's own emergency number (their location + edits), live
+  const emergency = useEmergencyInfo()
   const { saveData, getDateRange, isLoading } = useDailyData()
   const { userPin } = useUser()
   const { toast } = useToast()
@@ -196,7 +200,7 @@ export function HeadPainTracker() {
       <EmergencyCriteriaCard
         storageKey="head-pain-911-acknowledged"
         criteria={RED_FLAG_911_CRITERIA}
-        footerNote="When in doubt, especially for sudden severe head pain, call 911."
+        footerNote={`When in doubt, especially for sudden severe head pain, call ${emergencyNumber(emergency)}.`}
       />
 
       <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as any)} className="w-full">

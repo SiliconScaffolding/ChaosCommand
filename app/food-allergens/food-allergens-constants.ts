@@ -7,6 +7,7 @@
  * "Dreamed by Ren, implemented by Ace, inspired by mitochondria on strike"
  */
 
+import { emergencyNumber } from '../../lib/emergency/emergency-text'
 import { FoodReactionEpisodeType } from './food-allergens-types'
 
 // === EPISODE TYPES ===
@@ -29,7 +30,7 @@ export const EPISODE_TYPES = [
     id: 'severe-anaphylaxis' as FoodReactionEpisodeType,
     name: 'Severe / Anaphylaxis',
     icon: '🚨',
-    description: 'Multisystem — skin + airway/breathing. EpiPen + 911 territory',
+    get description() { return `Multisystem — skin + airway/breathing. EpiPen + ${emergencyNumber()} territory` },
     color: 'bg-destructive/10 text-destructive border-destructive/20'
   },
   {
@@ -179,7 +180,7 @@ export const COMMON_TREATMENTS = [
   'IV fluids',
   'Oxygen therapy',
   'Emergency room visit',
-  'Called 911',
+  'Called 911', // ⚠️ stored value — saved into entries as-is; the modal DISPLAYS it with the user's own number (localiseEmergencyText)
   'Rest and monitoring',
   'Activated charcoal',
   'Zofran (ondansetron)',
@@ -207,14 +208,15 @@ export const RELATED_TRACKERS = [
 // Anaphylaxis = multisystem reaction. Two-organ-system rule: skin +
 // (airway OR breathing OR cardiovascular OR GI) = anaphylaxis criteria.
 // Single-system can still be life-threatening if airway alone.
-export const RED_FLAG_911_CRITERIA = [
+// A function, not a constant: the emergency number is the user's own (lib/emergency).
+export const getRedFlagCriteria = (): string[] => [
   'Throat tightness, difficulty swallowing, or hoarseness — airway involvement, anaphylaxis until proven otherwise',
-  'Difficulty breathing, wheezing, or chest tightness — give EpiPen and call 911',
+  `Difficulty breathing, wheezing, or chest tightness — give EpiPen and call ${emergencyNumber()}`,
   'Skin reaction (hives, swelling) PLUS any breathing, GI, or cardiovascular symptom — anaphylaxis pattern',
   'Loss of consciousness, severe dizziness, pale/clammy — possible anaphylactic shock',
-  'Tongue or face swelling — airway can close fast, EpiPen + 911',
+  `Tongue or face swelling — airway can close fast, EpiPen + ${emergencyNumber()}`,
   'Severe persistent vomiting or diarrhea after known allergen — escalating reaction',
-  'No improvement 5-10 minutes after EpiPen — second dose + 911',
+  `No improvement 5-10 minutes after EpiPen — second dose + ${emergencyNumber()}`,
   'Reaction to a never-before-eaten food (especially nuts, shellfish, sesame) — get evaluated',
   'Anything that feels different, scarier, or worse than previous reactions',
 ]
@@ -249,30 +251,30 @@ export const getRedFlagWarnings = (entry: {
 
   // Direct airway involvement = anaphylaxis until proven otherwise
   if (hasAirway) {
-    flags.push(`Airway involvement (throat tightness / swallowing / voice change / tongue swelling) — anaphylaxis until proven otherwise. Use EpiPen if prescribed and call 911.`)
+    flags.push(`Airway involvement (throat tightness / swallowing / voice change / tongue swelling) — anaphylaxis until proven otherwise. Use EpiPen if prescribed and call ${emergencyNumber()}.`)
   }
   if (hasBreathing) {
-    flags.push(`Breathing involvement (SOB / wheezing / chest tightness) — anaphylaxis pattern. Use EpiPen and call 911.`)
+    flags.push(`Breathing involvement (SOB / wheezing / chest tightness) — anaphylaxis pattern. Use EpiPen and call ${emergencyNumber()}.`)
   }
 
   // Two-system rule: skin + (airway/breathing/cardio/GI) = anaphylaxis
   if (hasSkin && (hasBreathing || hasCardio || hasGI) && !hasAirway && !hasBreathing) {
-    flags.push(`Skin + ${hasCardio ? 'cardiovascular' : 'GI'} symptoms — meets anaphylaxis criteria. Use EpiPen if prescribed and call 911.`)
+    flags.push(`Skin + ${hasCardio ? 'cardiovascular' : 'GI'} symptoms — meets anaphylaxis criteria. Use EpiPen if prescribed and call ${emergencyNumber()}.`)
   }
   if (hasSkin && hasAirway === false && hasBreathing === false && (hasCardio || hasGI)) {
     if (!flags.length) {
-      flags.push(`Multisystem reaction — possible anaphylaxis. Use EpiPen if prescribed and call 911.`)
+      flags.push(`Multisystem reaction — possible anaphylaxis. Use EpiPen if prescribed and call ${emergencyNumber()}.`)
     }
   }
 
   // Cardiovascular collapse alone
   if (hasCardio) {
-    flags.push(`Cardiovascular involvement (LOC / hypotension / pale clammy) — possible anaphylactic shock. EpiPen + 911 NOW.`)
+    flags.push(`Cardiovascular involvement (LOC / hypotension / pale clammy) — possible anaphylactic shock. EpiPen + ${emergencyNumber()} NOW.`)
   }
 
   // Life-threatening severity selected
   if (entry.reactionSeverity === 'Life-threatening' && flags.length === 0) {
-    flags.push(`Severity flagged life-threatening — call 911.`)
+    flags.push(`Severity flagged life-threatening — call ${emergencyNumber()}.`)
   }
 
   return flags
@@ -297,10 +299,10 @@ export const getInterimMeasures = (entry: {
     measures.push('If you have an EpiPen prescribed: USE IT NOW. Do not wait. Anaphylaxis kills via airway/circulatory collapse, and epinephrine is the only first-line treatment. Lay flat with legs elevated unless breathing is harder lying down (then sit upright).')
   }
   if (entry.epipenUsed) {
-    measures.push('After EpiPen: call 911 even if symptoms improve — biphasic reactions can occur 4-12 hours later. Bring used EpiPen to the ER. A second EpiPen dose is OK if no improvement after 5-10 min.')
+    measures.push(`After EpiPen: call ${emergencyNumber()} even if symptoms improve — biphasic reactions can occur 4-12 hours later. Bring used EpiPen to the ER. A second EpiPen dose is OK if no improvement after 5-10 min.`)
   }
   if (hasSkin && !hasAirway && !hasBreathing) {
-    measures.push('For skin-only reactions: oral antihistamine (Benadryl 25-50mg adult, weight-based for kids). Watch for airway/breathing changes — if any develop, EpiPen + 911.')
+    measures.push(`For skin-only reactions: oral antihistamine (Benadryl 25-50mg adult, weight-based for kids). Watch for airway/breathing changes — if any develop, EpiPen + ${emergencyNumber()}.`)
   }
   if (entry.episodeType === 'celiac-autoimmune') {
     measures.push('Celiac / autoimmune reactions don\'t respond to EpiPen. Hydrate, rest, and document the cross-contamination source for the next 7-14 days as inflammation subsides. Track GI / brain fog / joint symptoms over time.')

@@ -51,8 +51,11 @@ import { TagInput } from '@/components/tag-input'
 import { KeyboardAvoidingWrapper } from '@/components/ui/keyboard-avoiding-wrapper'
 import { EcgStripUploader } from '../components/ecg-strip-uploader'
 import { EntryDateTimePicker, todayISO, nowTime, dateTimeToISO, isoToDateTime } from '@/components/entry-datetime-picker'
+import { useEmergencyInfo } from '@/lib/emergency/use-emergency-info'
+import { emergencyNumber } from '@/lib/emergency/emergency-text'
 
 export function ArrhythmiaEventModal({ isOpen, onClose, onSave, editingEntry }: CardiacModalProps) {
+  const emergency = useEmergencyInfo() // 🆘 the user's own emergency number (lib/emergency)
   const [entryDate, setEntryDate] = useState(todayISO())
   const [entryTime, setEntryTime] = useState(nowTime())
   const [rhythmType, setRhythmType] = useState<string>('unknown')
@@ -246,7 +249,7 @@ export function ArrhythmiaEventModal({ isOpen, onClose, onSave, editingEntry }: 
 
                 <div className="ml-7 pt-2 border-t border-destructive-foreground/30 space-y-2">
                   <p className="text-sm text-destructive-foreground">
-                    <strong>If these are happening RIGHT NOW:</strong> call 911. Documenting can wait.
+                    <strong>If these are happening RIGHT NOW:</strong> call {emergencyNumber(emergency)}. Documenting can wait.
                   </p>
                   <p className="text-sm text-destructive-foreground">
                     <strong>If this is in the PAST and resolved:</strong> these symptoms qualify as an emergency event — document carefully here for your cardiologist, and follow up with your medical team. Multiple flagged events may warrant ER evaluation now even retrospectively.
@@ -267,7 +270,7 @@ export function ArrhythmiaEventModal({ isOpen, onClose, onSave, editingEntry }: 
                 )}
 
                 <p className="text-xs italic text-destructive-foreground ml-7">
-                  Automated heuristic, not a diagnosis. When in doubt, call 911 — saving this entry can wait.
+                  Automated heuristic, not a diagnosis. When in doubt, call {emergencyNumber(emergency)} — saving this entry can wait.
                 </p>
               </div>
             )

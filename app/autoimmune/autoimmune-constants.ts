@@ -12,6 +12,8 @@
  * CROSS_LIST_TARGET below.
  */
 
+import { emergencyNumber } from '../../lib/emergency/emergency-text'
+
 export const EPISODE_TYPES = [
   { id: 'sicca-eyes', name: 'Dry Eyes (Sicca)', icon: '👁️', description: 'Gritty, burning, dry eyes; needing artificial tears (Sjögren’s / sicca complex)', color: 'bg-sky-100 text-sky-800 border-sky-200' },
   { id: 'sicca-mouth', name: 'Dry Mouth / Hydration Failure', icon: '💧', description: 'Dry mouth, trouble swallowing dry food, can’t stay hydrated, salivary gland swelling (sicca)', color: 'bg-cyan-100 text-cyan-800 border-cyan-200' },
@@ -128,13 +130,14 @@ export const RELATED_TRACKERS = [
 
 // 🚨 Rheumatology / CTD red flags — emergencies that ride with autoimmune disease,
 // plus the immunosuppression-specific infection risk.
-export const RED_FLAG_911_CRITERIA = [
+// A function, not a constant: the emergency number is the user's own (lib/emergency).
+export const getRedFlagCriteria = (): string[] => [
   'Severe chest pain or shortness of breath, especially sharp/pleuritic or with a fast heart rate (serositis, pericardial effusion, or PE) — seek emergency care',
   'Sudden severe headache with very high blood pressure (scleroderma renal crisis) — emergency',
   'A digital (finger/toe) ulcer that is blackening, spreading, or looks infected — urgent vascular/rheum evaluation',
   'Fever while on immunosuppression (steroids, mycophenolate, etc.) — infection risk is higher and can escalate fast; call your team / urgent care',
   'Rapidly worsening muscle weakness with trouble swallowing or breathing (myositis crisis) — emergency',
-  'New confusion, seizure, or stroke-like symptoms (CNS vasculitis / lupus) — call 911',
+  `New confusion, seizure, or stroke-like symptoms (CNS vasculitis / lupus) — call ${emergencyNumber()}`,
 ]
 
 export const getSeverityLabel = (s: number) => SEVERITY_LABELS.find(x => x.value === s)?.label || 'Unknown'

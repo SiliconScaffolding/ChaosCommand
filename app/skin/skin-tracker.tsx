@@ -19,12 +19,15 @@ import { useUser } from '@/lib/contexts/user-context'
 import { isCelebrationEnabled } from '@/lib/celebration-prefs'
 
 import { SkinEntry } from './skin-types'
-import { EPISODE_TYPES, AUTOIMMUNE_TYPES, RELATED_TRACKERS, getEpisodeTypeInfo, RED_FLAG_911_CRITERIA } from './skin-constants'
+import { EPISODE_TYPES, AUTOIMMUNE_TYPES, RELATED_TRACKERS, getEpisodeTypeInfo, getRedFlag911Criteria } from './skin-constants'
 import { SkinHistory } from './skin-history'
 import { SkinAnalytics } from './skin-analytics'
 import { GeneralSkinModal } from './modals/general-skin-modal'
+import { useEmergencyInfo } from '@/lib/emergency/use-emergency-info'
+import { emergencyNumber } from '@/lib/emergency/emergency-text'
 
 export default function SkinTracker() {
+  const emergency = useEmergencyInfo() // 🆘 the user's own emergency number (lib/emergency)
   const { saveData, getCategoryData } = useDailyData()
   const { userPin } = useUser()
   const { toast } = useToast()
@@ -103,8 +106,8 @@ export default function SkinTracker() {
       {/* 🚨 Collapsible emergency criteria — auto-re-expands on recent emergency markers */}
       <EmergencyCriteriaCard
         storageKey="skin-911-acknowledged"
-        criteria={RED_FLAG_911_CRITERIA}
-        footerNote="Skin reactions can escalate fast. When in doubt, call 911 — especially with breathing or swallowing changes."
+        criteria={getRedFlag911Criteria()}
+        footerNote={`Skin reactions can escalate fast. When in doubt, call ${emergencyNumber(emergency)} — especially with breathing or swallowing changes.`}
       />
 
       <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as any)}>

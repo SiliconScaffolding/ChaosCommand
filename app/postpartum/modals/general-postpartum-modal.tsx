@@ -225,8 +225,8 @@ export function GeneralPostpartumModal({ isOpen, onClose, onSave, editingEntry, 
           </div>
 
           {/* RED FLAGS (always evaluated) */}
-          {hemorrhage && <RedFlag text={HEMORRHAGE_WARNING} />}
-          {moodCrisis && <RedFlag text={PP_MOOD_CRISIS_WARNING} />}
+          {hemorrhage && <RedFlag text={HEMORRHAGE_WARNING()} />}
+          {moodCrisis && <RedFlag text={PP_MOOD_CRISIS_WARNING()} />}
           {newbornFever && <RedFlag text={NEWBORN_FEVER_WARNING} />}
           {mastitis && <CautionNote text={MASTITIS_WARNING} />}
           {jaundiceFlag && <CautionNote text={JAUNDICE_WARNING} />}

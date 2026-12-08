@@ -34,6 +34,8 @@ import { LifeBuoy } from 'lucide-react'
 import { computeTrackerAnalytics, type TrackerEntry } from '@/lib/tracker-analytics'
 import { analyticsConfigFor } from '@/lib/tracker-analytics-config'
 import { TrackerAnalyticsPanel } from '@/components/analytics/tracker-analytics-panel'
+import { useEmergencyInfo } from '@/lib/emergency/use-emergency-info'
+import { reachCrisisLine, crisisTextOption } from '@/lib/emergency/emergency-text'
 
 const CONFIG = analyticsConfigFor('anxiety')
 
@@ -52,6 +54,7 @@ const TIME_WINDOWS: { value: TimeWindow; label: string }[] = [
 ]
 
 export function AnxietyAnalytics({ entries }: Props) {
+  const emergency = useEmergencyInfo()
   const [timeWindow, setTimeWindow] = useState<TimeWindow>('90')
 
   const filtered = useMemo(() => {
@@ -144,8 +147,8 @@ export function AnxietyAnalytics({ entries }: Props) {
                   )}
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  If any of that is true right now: in the US you can call or text{' '}
-                  <strong>988</strong>, or text <strong>HOME to 741741</strong>. Logging it counted.
+                  If any of that is true right now: reach out to{' '}
+                  <strong>{reachCrisisLine(emergency)}</strong>{crisisTextOption(emergency) ? <>, or <strong>{crisisTextOption(emergency)}</strong></> : null}. Logging it counted.
                   So did reaching out.
                 </p>
               </CardContent>

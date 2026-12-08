@@ -201,7 +201,7 @@ export function GeneralAdrenalModal({ isOpen, onClose, onSave, editingEntry }: A
           </div>
 
           {/* RED FLAGS (always evaluated, shown when triggered) */}
-          {crisisFlag && <RedFlag text={ADRENAL_CRISIS_WARNING} />}
+          {crisisFlag && <RedFlag text={ADRENAL_CRISIS_WARNING()} />}
           {stressDoseNoteFlag && <CautionNote text={STRESS_DOSE_NOTE} />}
 
           {/* SYMPTOMS / DIRECTION */}

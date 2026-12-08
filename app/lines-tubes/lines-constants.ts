@@ -23,6 +23,7 @@
  * This is documentation + triage guidance, NEVER diagnosis.
  */
 
+import { emergencyNumber } from '../../lib/emergency/emergency-text'
 import type { DeviceType, ProblemType, OutputColor, LinesEntry } from "./lines-types"
 
 export const LINES_SUBCATEGORY = "lines-tubes"
@@ -184,8 +185,8 @@ export function getRedFlags(e: {
   if (e.deviceType === "trach" && (e.breathingDifficulty || e.cantClearSecretions || e.fullyDislodged)) {
     flags.push({
       level: "emergency",
-      title: "Airway emergency — call 911",
-      body: "Trouble breathing, inability to clear secretions, or a dislodged trach is an airway emergency. Call 911 now. If trained and your trach came out, attempt to replace it per your emergency plan while help is on the way.",
+      title: `Airway emergency — call ${emergencyNumber()}`,
+      body: `Trouble breathing, inability to clear secretions, or a dislodged trach is an airway emergency. Call ${emergencyNumber()} now. If trained and your trach came out, attempt to replace it per your emergency plan while help is on the way.`,
     })
   }
 
@@ -203,7 +204,7 @@ export function getRedFlags(e: {
     flags.push({
       level: "emergency",
       title: "Central line damaged or dislodged — air-embolism risk",
-      body: "A cracked, open, or pulled central line can let air into your bloodstream, which is life-threatening. Clamp the line above the break if you can, lie on your LEFT side with your head down, and call 911.",
+      body: `A cracked, open, or pulled central line can let air into your bloodstream, which is life-threatening. Clamp the line above the break if you can, lie on your LEFT side with your head down, and call ${emergencyNumber()}.`,
     })
   }
 
@@ -242,7 +243,7 @@ export function getRedFlags(e: {
     flags.push({
       level: "urgent",
       title: "Bleeding at a central line site",
-      body: "Hold firm, steady pressure over the site. If bleeding doesn't stop with sustained pressure, or is heavy, call 911. Otherwise contact your care team promptly.",
+      body: `Hold firm, steady pressure over the site. If bleeding doesn't stop with sustained pressure, or is heavy, call ${emergencyNumber()}. Otherwise contact your care team promptly.`,
     })
   }
 

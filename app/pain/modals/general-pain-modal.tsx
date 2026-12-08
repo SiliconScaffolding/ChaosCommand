@@ -49,8 +49,11 @@ import { TagInput } from '@/components/tag-input'
 import { KeyboardAvoidingWrapper } from '@/components/ui/keyboard-avoiding-wrapper'
 import { EcgStripUploader } from '@/app/cardiac/components/ecg-strip-uploader'
 import { EntryDateTimePicker, todayISO, nowTime, dateTimeToISO, isoToDateTime } from '@/components/entry-datetime-picker'
+import { useEmergencyInfo } from '@/lib/emergency/use-emergency-info'
+import { emergencyNumber } from '@/lib/emergency/emergency-text'
 
 export function GeneralPainModal({ isOpen, onClose, onSave, editingEntry, initialEpisodeType }: PainModalProps) {
+  const emergency = useEmergencyInfo() // 🆘 the user's own emergency number (lib/emergency)
   const [entryDate, setEntryDate] = useState(todayISO())
   const [entryTime, setEntryTime] = useState(nowTime())
   const [episodeType, setEpisodeType] = useState<PainEpisodeType>(initialEpisodeType || 'general')
@@ -303,7 +306,7 @@ export function GeneralPainModal({ isOpen, onClose, onSave, editingEntry, initia
                 </ul>
                 <div className="ml-7 pt-2 border-t border-destructive-foreground/30 space-y-2">
                   <p className="text-sm text-destructive-foreground">
-                    <strong>If this is happening RIGHT NOW:</strong> call 911. Documenting can wait.
+                    <strong>If this is happening RIGHT NOW:</strong> call {emergencyNumber(emergency)}. Documenting can wait.
                   </p>
                   <p className="text-sm text-destructive-foreground">
                     <strong>If in the PAST and resolved:</strong> these patterns are emergency-level. Document carefully here for your medical team and follow up urgently.
@@ -318,7 +321,7 @@ export function GeneralPainModal({ isOpen, onClose, onSave, editingEntry, initia
                   </div>
                 )}
                 <p className="text-xs italic text-destructive-foreground ml-7">
-                  Automated heuristic, not a diagnosis. When in doubt, call 911.
+                  Automated heuristic, not a diagnosis. When in doubt, call {emergencyNumber(emergency)}.
                 </p>
               </div>
             )}
@@ -673,7 +676,7 @@ export function GeneralPainModal({ isOpen, onClose, onSave, editingEntry, initia
                 </div>
                 <div className="flex items-center space-x-2">
                   <Checkbox id="ems" checked={emergencyServicesCalled} onCheckedChange={(v) => setEmergencyServicesCalled(!!v)} />
-                  <Label htmlFor="ems" className="text-sm">911 / EMS called</Label>
+                  <Label htmlFor="ems" className="text-sm">{emergencyNumber(emergency)} / EMS called</Label>
                 </div>
               </CollapsibleContent>
             </Collapsible>

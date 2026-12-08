@@ -13,6 +13,7 @@
  */
 
 import type { AdrenalEpisodeType, InsufficiencySymptom, ExcessSymptom } from './adrenal-types'
+import { emergencyNumber, reachCrisisLine } from '../../lib/emergency/emergency-text'
 
 export const ADRENAL_SUBCATEGORY = 'adrenal'
 
@@ -62,7 +63,8 @@ export const SEVERITY_LABELS: { level: number; label: string; color: string }[] 
   { level: 10, label: 'Crisis', color: 'text-destructive' },
 ]
 
-export const ADRENAL_CRISIS_WARNING = `These are adrenal crisis warning signs. If you have adrenal insufficiency and you're vomiting or can't keep your steroids down, oral dosing will NOT work — you need an emergency injection (e.g. Solu-Cortef / hydrocortisone IM) and the ER now. Adrenal crisis is life-threatening and moves fast. Do not wait. Call 911 or go to the ER.`
+// 🆘 A function, not a constant: the number comes from the user's emergency settings.
+export const ADRENAL_CRISIS_WARNING = () => `These are adrenal crisis warning signs. If you have adrenal insufficiency and you're vomiting or can't keep your steroids down, oral dosing will NOT work — you need an emergency injection (e.g. Solu-Cortef / hydrocortisone IM) and the ER now. Adrenal crisis is life-threatening and moves fast. Do not wait. Call ${emergencyNumber()} or go to the ER.`
 
 export const STRESS_DOSE_NOTE = `Sick-day rules (adrenal insufficiency): for illness/fever/injury, oral steroids are typically doubled or tripled per your endocrinologist's plan. If you can't keep them down (vomiting), use your emergency injection and go to the ER. Log what you took here so you and your provider can see the pattern.`
 

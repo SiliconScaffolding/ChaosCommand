@@ -35,7 +35,7 @@ import {
   RELATED_TRACKERS,
   getEpisodeTypeInfo,
   getRandomSafetyMessage,
-  RED_FLAG_911_CRITERIA,
+  getRedFlag911Criteria,
   mapLegacyType,
 } from './seizure-constants'
 import { SeizureHistory } from './seizure-history'
@@ -239,7 +239,7 @@ export function SeizureTracker() {
       {/* 🚨 Collapsible emergency criteria — auto-re-expands on recent emergency markers */}
       <EmergencyCriteriaCard
         storageKey="seizure-911-acknowledged"
-        criteria={RED_FLAG_911_CRITERIA}
+        criteria={getRedFlag911Criteria()}
         footerNote="Status epilepticus (≥5 min) is a neurological emergency. This tracker is for documentation, NOT diagnosis."
       />
 

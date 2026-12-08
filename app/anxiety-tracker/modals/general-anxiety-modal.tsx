@@ -21,6 +21,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { useEmergencyInfo } from '@/lib/emergency/use-emergency-info'
+import { emergencyNumber, reachCrisisLine, crisisLineShort, crisisTextOption } from '@/lib/emergency/emergency-text'
 import { Textarea } from '@/components/ui/textarea'
 import { SeverityInput } from '@/components/ui/severity-input'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -47,6 +49,8 @@ import { KeyboardAvoidingWrapper } from '@/components/ui/keyboard-avoiding-wrapp
 import { EntryDateTimePicker, todayISO, nowTime, dateTimeToISO, isoToDateTime } from '@/components/entry-datetime-picker'
 
 export function GeneralAnxietyModal({ isOpen, onClose, onSave, editingEntry, initialEpisodeType }: AnxietyModalProps) {
+  // 🆘 crisis line + emergency number for where the user is
+  const emergency = useEmergencyInfo()
   const [entryDate, setEntryDate] = useState(todayISO())
   const [entryTime, setEntryTime] = useState(nowTime())
   const [episodeType, setEpisodeType] = useState<AnxietyEpisodeType>(initialEpisodeType || 'generalized')
@@ -259,10 +263,10 @@ export function GeneralAnxietyModal({ isOpen, onClose, onSave, editingEntry, ini
                 </ul>
                 <div className="ml-7 pt-2 border-t border-destructive-foreground/30 space-y-2">
                   <p className="text-sm text-destructive-foreground font-semibold">
-                    988 — call or text. Available 24/7. Free. Confidential.
+                    Reach out: {reachCrisisLine(emergency)}. Free. Confidential.
                   </p>
                   <p className="text-sm text-destructive-foreground">
-                    Crisis Text Line: text HOME to 741741. International: <a href="https://findahelpline.com" target="_blank" rel="noopener noreferrer" className="underline">findahelpline.com</a>
+                    {crisisTextOption(emergency) ? <>Or {crisisTextOption(emergency)}. </> : null}Anywhere: <a href="https://findahelpline.com" target="_blank" rel="noopener noreferrer" className="underline">findahelpline.com</a>
                   </p>
                 </div>
                 {interimMeasures.length > 0 && (
@@ -367,7 +371,7 @@ export function GeneralAnxietyModal({ isOpen, onClose, onSave, editingEntry, ini
                     <Select value={crisisContactType} onValueChange={setCrisisContactType}>
                       <SelectTrigger className="max-w-xs"><SelectValue placeholder="Select" /></SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="988">988 (call/text)</SelectItem>
+                        <SelectItem value="988">{/* stored value stays '988' for old entries; the label names the user's line */}{crisisLineShort(emergency)} (crisis line)</SelectItem>
                         <SelectItem value="therapist">Therapist</SelectItem>
                         <SelectItem value="crisis-line">Other crisis line</SelectItem>
                         <SelectItem value="friend">Trusted friend / family</SelectItem>
@@ -378,7 +382,7 @@ export function GeneralAnxietyModal({ isOpen, onClose, onSave, editingEntry, ini
                   </div>
                 )}
                 <div className="flex items-start space-x-2"><Checkbox id="hosp" checked={hospitalizationConsidered} onCheckedChange={(v) => setHospitalizationConsidered(!!v)} /><Label htmlFor="hosp" className="text-sm">Considered hospitalization</Label></div>
-                <div className="flex items-start space-x-2"><Checkbox id="ems" checked={emergencyServicesCalled} onCheckedChange={(v) => setEmergencyServicesCalled(!!v)} /><Label htmlFor="ems" className="text-sm">911 / EMS called</Label></div>
+                <div className="flex items-start space-x-2"><Checkbox id="ems" checked={emergencyServicesCalled} onCheckedChange={(v) => setEmergencyServicesCalled(!!v)} /><Label htmlFor="ems" className="text-sm">{emergencyNumber(emergency)} / emergency services called</Label></div>
                 <div className="flex items-start space-x-2"><Checkbox id="er" checked={erVisitRequired} onCheckedChange={(v) => setErVisitRequired(!!v)} /><Label htmlFor="er" className="text-sm">Required ER visit</Label></div>
               </CollapsibleContent>
             </Collapsible>

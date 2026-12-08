@@ -35,7 +35,7 @@ import {
   RELATED_TRACKERS_MIND_MOOD,
   getEpisodeTypeInfo,
   getEpisodeTypeColor,
-  RED_FLAG_988_CRITERIA,
+  getRedFlagCrisisCriteria,
   MOOD_OPTIONS,
   MENTAL_HEALTH_GOBLINISMS,
 } from './mental-health-constants'
@@ -43,6 +43,8 @@ import { MindMoodHistory } from './mental-health-history'
 import { MindMoodAnalytics } from './mental-health-analytics'
 import { GeneralMindMoodModal } from './modals/general-mind-mood-modal'
 import { EmergencyCriteriaCard } from '@/components/emergency-criteria-card'
+import { useEmergencyInfo } from '@/lib/emergency/use-emergency-info'
+import { reachCrisisLine, crisisLineShort } from '@/lib/emergency/emergency-text'
 
 import { useDailyData, CATEGORIES, formatDateForStorage } from '@/lib/database'
 import { celebrate } from '@/lib/particle-physics-engine'
@@ -50,6 +52,8 @@ import { useUser } from '@/lib/contexts/user-context'
 import { isCelebrationEnabled } from '@/lib/celebration-prefs'
 
 export default function MindMoodPage() {
+  // 🆘 crisis line for where the user is (re-renders if they change it)
+  const emergency = useEmergencyInfo()
   const { saveData, getDateRange, isLoading } = useDailyData()
   const { userPin } = useUser()
   const { toast } = useToast()
@@ -187,9 +191,9 @@ export default function MindMoodPage() {
 
         <EmergencyCriteriaCard
           storageKey="mind-mood-988-acknowledged"
-          criteria={RED_FLAG_988_CRITERIA}
-          title="💜 Crisis support — 988 (Suicide & Crisis Lifeline)"
-          footerNote="988 is free, confidential, 24/7. Call or text. Reaching out is brave, not weak."
+          criteria={getRedFlagCrisisCriteria()}
+          title={`💜 Crisis support — ${crisisLineShort(emergency)}`}
+          footerNote={`Reach out: ${reachCrisisLine(emergency)}. Reaching out is brave, not weak.`}
         />
 
         <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as any)} className="w-full">

@@ -19,6 +19,7 @@
  */
 
 import { SeizureEpisodeType, ConsciousnessLevel, DurationCategory } from './seizure-types'
+import { emergencyNumber } from '../../lib/emergency/emergency-text'
 
 // === EPISODE TYPES (v2 multi-modal interface) ===
 export const EPISODE_TYPES = [
@@ -278,7 +279,7 @@ export const SEVERITY_LABELS = [
   { value: 7, label: 'Severe', color: 'text-destructive' },
   { value: 8, label: 'Very Severe', color: 'text-destructive' },
   { value: 9, label: 'Extreme', color: 'text-destructive' },
-  { value: 10, label: 'Crisis (call 911)', color: 'text-destructive' }
+  { value: 10, get label() { return `Crisis (call ${emergencyNumber()})` }, color: 'text-destructive' }
 ]
 
 // === RELATED TRACKERS ===
@@ -324,8 +325,9 @@ export const isLongDuration = (cat?: DurationCategory): boolean => {
 // === 🚨 RED FLAG WARNINGS — Status Epilepticus + emergency criteria ===
 // Status epilepticus = a single seizure ≥5 min OR multiple seizures without recovery between.
 // This is a NEUROLOGICAL EMERGENCY with high mortality if untreated.
-export const RED_FLAG_911_CRITERIA = [
-  'Single seizure lasting 5 minutes or longer (status epilepticus — call 911)',
+// A function (not a constant) so the emergency number is read when shown, not at import.
+export const getRedFlag911Criteria = (): string[] => [
+  `Single seizure lasting 5 minutes or longer (status epilepticus — call ${emergencyNumber()})`,
   'Multiple seizures in a row without regaining awareness between them (status epilepticus)',
   'First-ever seizure — even if brief, get evaluated',
   'Seizure with serious injury (head injury, broken bone, deep cut)',
@@ -360,12 +362,12 @@ export const getRedFlagWarnings = (entry: {
     entry.durationCategory === 'over-10min' ||
     (entry.durationMinutes && entry.durationMinutes >= 5)
   ) {
-    flags.push(`Status epilepticus — seizure lasting 5 minutes or longer is a NEUROLOGICAL EMERGENCY. Call 911 NOW.`)
+    flags.push(`Status epilepticus — seizure lasting 5 minutes or longer is a NEUROLOGICAL EMERGENCY. Call ${emergencyNumber()} NOW.`)
   }
 
   // Multiple consecutive without recovery
   if (entry.multipleConsecutive && entry.noRecoveryBetween) {
-    flags.push(`Multiple seizures without recovery between — also status epilepticus. Call 911 NOW.`)
+    flags.push(`Multiple seizures without recovery between — also status epilepticus. Call ${emergencyNumber()} NOW.`)
   }
 
   // ER-level injury
@@ -375,12 +377,12 @@ export const getRedFlagWarnings = (entry: {
 
   // Severe symptoms during/after
   if (symptoms.includes('Cyanosis (Blue Lips)')) {
-    flags.push(`Cyanosis (blue lips) indicates oxygen problem — call 911 if not resolving immediately post-seizure.`)
+    flags.push(`Cyanosis (blue lips) indicates oxygen problem — call ${emergencyNumber()} if not resolving immediately post-seizure.`)
   }
 
   // Persistent unresponsiveness post-seizure
   if (entry.consciousness === 'unaware' && entry.durationMinutes && entry.durationMinutes >= 3) {
-    flags.push(`Prolonged unresponsiveness — confirm breathing, call 911 if not regaining awareness.`)
+    flags.push(`Prolonged unresponsiveness — confirm breathing, call ${emergencyNumber()} if not regaining awareness.`)
   }
 
   return flags
@@ -398,7 +400,7 @@ export const getInterimMeasures = (entry: {
 
   // Universal seizure first-aid for the witness/caregiver
   measures.push(
-    'STAY: stay with the person until fully alert. TIME: note when it started — duration drives 911 decision. SAFE: clear hard/sharp objects, cushion the head, loosen anything tight around the neck.'
+    `STAY: stay with the person until fully alert. TIME: note when it started — duration drives ${emergencyNumber()} decision. SAFE: clear hard/sharp objects, cushion the head, loosen anything tight around the neck.`
   )
   measures.push(
     'DO NOT put anything in their mouth. DO NOT hold them down. DO NOT try to stop the movements.'
@@ -413,7 +415,7 @@ export const getInterimMeasures = (entry: {
     (entry.durationMinutes && entry.durationMinutes >= 2 && entry.durationMinutes < 5)
   ) {
     measures.push(
-      'Duration approaching 5 minutes — start dialing 911 NOW. Do not wait for the 5-minute mark.'
+      `Duration approaching 5 minutes — start dialing ${emergencyNumber()} NOW. Do not wait for the 5-minute mark.`
     )
   }
 

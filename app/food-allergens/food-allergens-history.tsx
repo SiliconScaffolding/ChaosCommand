@@ -17,6 +17,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Edit, Trash2, AlertTriangle, Plus, Utensils } from 'lucide-react'
 import { format, differenceInDays } from 'date-fns'
 import { useHistoryRange, HistoryRangePicker, HistoryDayChart, entryDay } from '@/components/history/history-range'
+import { localiseEmergencyText } from '@/lib/emergency/emergency-text'
+import { useEmergencyInfo } from '@/lib/emergency/use-emergency-info'
 import { FoodAllergenEntry, FoodReactionEpisodeType } from './food-allergens-types'
 import { EPISODE_TYPES, getEpisodeTypeInfo, getEpisodeTypeColor } from './food-allergens-constants'
 
@@ -28,6 +30,8 @@ interface Props {
 }
 
 export function FoodAllergensHistory({ entries, onEdit, onDelete, onAddNew }: Props) {
+  // 🆘 saved entries say "Called 911"; show the user's own number instead
+  const emergency = useEmergencyInfo()
   const range = useHistoryRange('90d')
   const [typeFilter, setTypeFilter] = useState<FoodReactionEpisodeType | 'all'>('all')
   const [allergenFilter, setAllergenFilter] = useState('')
@@ -151,7 +155,7 @@ export function FoodAllergensHistory({ entries, onEdit, onDelete, onAddNew }: Pr
                       <div className="text-sm mb-1"><span className="font-medium">Recovery:</span> {entry.recoveryTime}</div>
                     )}
                     {entry.treatmentGiven && entry.treatmentGiven.length > 0 && (
-                      <div className="text-sm mb-1"><span className="font-medium">Treatment:</span> {entry.treatmentGiven.join(', ')}</div>
+                      <div className="text-sm mb-1"><span className="font-medium">Treatment:</span> {entry.treatmentGiven.map(t => localiseEmergencyText(t, emergency)).join(', ')}</div>
                     )}
                     {(entry.brainFogAfter || entry.jointPainAfter || entry.fatigueAfter || entry.moodChangesAfter) && (
                       <div className="text-sm mb-1 text-warning">

@@ -21,6 +21,8 @@
 
 'use client'
 
+import { emergencyNumber } from '@/lib/emergency/emergency-text'
+import { useEmergencyInfo } from '@/lib/emergency/use-emergency-info'
 import React, { useState, useEffect } from 'react'
 import { getPref } from '@/lib/prefs'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
@@ -38,7 +40,7 @@ import {
   RELATED_TRACKERS,
   getEpisodeTypeInfo,
   getEpisodeTypeColor,
-  RED_FLAG_911_CRITERIA,
+  getRedFlagCriteria,
 } from './food-allergens-constants'
 import { FoodAllergensHistory } from './food-allergens-history'
 import { FoodAllergensAnalytics } from './food-allergens-analytics'
@@ -75,6 +77,8 @@ export const COMMON_SYMPTOMS = [
 ]
 
 export function FoodAllergensTracker() {
+  // 🆘 the user's own emergency number (their location + edits), live
+  const emergency = useEmergencyInfo()
   const { saveData, getDateRange, getSpecificData, isLoading } = useDailyData()
   const { userPin } = useUser()
   const { toast } = useToast()
@@ -256,8 +260,8 @@ export function FoodAllergensTracker() {
 
       <EmergencyCriteriaCard
         storageKey="food-allergens-911-acknowledged"
-        criteria={RED_FLAG_911_CRITERIA}
-        footerNote="Anaphylaxis kills via airway / circulatory collapse. EpiPen first if prescribed, THEN 911. Under-using epinephrine is the #1 cause of anaphylaxis death."
+        criteria={getRedFlagCriteria()}
+        footerNote={`Anaphylaxis kills via airway / circulatory collapse. EpiPen first if prescribed, THEN ${emergencyNumber(emergency)}. Under-using epinephrine is the #1 cause of anaphylaxis death.`}
       />
 
       <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as any)} className="w-full">

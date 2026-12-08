@@ -24,6 +24,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { differenceInDays } from 'date-fns'
 import { PainEntry } from './pain-types'
 import { EPISODE_TYPES, getEpisodeTypeColor } from './pain-constants'
+import { useEmergencyInfo } from '@/lib/emergency/use-emergency-info'
+import { emergencyNumber } from '@/lib/emergency/emergency-text'
 
 interface Props { entries: PainEntry[] }
 
@@ -39,6 +41,7 @@ const TIME_WINDOWS: { value: TimeWindow; label: string }[] = [
 ]
 
 export function PainAnalytics({ entries }: Props) {
+  const emergency = useEmergencyInfo() // 🆘 the user's own emergency number (lib/emergency)
   const [timeWindow, setTimeWindow] = useState<TimeWindow>('90')
 
   const filtered = useMemo(() => {
@@ -210,7 +213,7 @@ export function PainAnalytics({ entries }: Props) {
             <Card><CardContent className="p-3"><div className="text-2xl font-bold text-destructive">{stats.peak}</div><div className="text-xs text-muted-foreground">Peak</div></CardContent></Card>
             <Card><CardContent className="p-3"><div className="text-2xl font-bold text-amber-600">{stats.redFlagCount}</div><div className="text-xs text-muted-foreground">Red flags</div></CardContent></Card>
             <Card><CardContent className="p-3"><div className="text-2xl font-bold">{stats.erCount}</div><div className="text-xs text-muted-foreground">ER visits</div></CardContent></Card>
-            <Card><CardContent className="p-3"><div className="text-2xl font-bold">{stats.emsCount}</div><div className="text-xs text-muted-foreground">911/EMS</div></CardContent></Card>
+            <Card><CardContent className="p-3"><div className="text-2xl font-bold">{stats.emsCount}</div><div className="text-xs text-muted-foreground">{emergencyNumber(emergency)}/EMS</div></CardContent></Card>
             {stats.flareCount > 0 && stats.avgFlareDelta !== null && (
               <Card><CardContent className="p-3"><div className="text-2xl font-bold">+{Math.round(stats.avgFlareDelta * 10) / 10}</div><div className="text-xs text-muted-foreground">Avg flare delta</div></CardContent></Card>
             )}
