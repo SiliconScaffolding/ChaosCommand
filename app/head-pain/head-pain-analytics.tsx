@@ -24,6 +24,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { differenceInDays } from 'date-fns'
 import { HeadPainEntry } from './head-pain-types'
 import { EPISODE_TYPES, getEpisodeTypeColor, TRIGGERS, TREATMENTS, AURA_SYMPTOMS, ASSOCIATED_SYMPTOMS } from './head-pain-constants'
+import { readPainLevel } from '@/lib/services/pain-level'
 
 interface Props { entries: HeadPainEntry[] }
 
@@ -54,7 +55,7 @@ export function HeadPainAnalytics({ entries }: Props) {
     const total = filtered.length
     // CHA-772: average only the episodes that HAVE a level. Counting "not recorded" as 0
     // dragged the average down, so the card under-reported how bad the headaches were.
-    const levels = filtered.map(e => e.painIntensity).filter((v): v is number => typeof v === 'number')
+    const levels = filtered.map(e => readPainLevel(e)).filter((v): v is number => v !== null)
     const avg = levels.length > 0 ? levels.reduce((s, v) => s + v, 0) / levels.length : 0
     const peak = levels.length > 0 ? Math.max(...levels) : 0
     const auraCount = filtered.filter(e => e.auraPresent).length
@@ -108,14 +109,14 @@ export function HeadPainAnalytics({ entries }: Props) {
       .slice(0, 10)
 
     // BASELINE-DELTA ANALYSIS (Ren's idea)
-    const flareEntries = filtered.filter(e => e.baselineHeadachePain !== undefined && typeof e.painIntensity === 'number')
+    const flareEntries = filtered.filter(e => e.baselineHeadachePain !== undefined && readPainLevel(e) !== null)
     const avgFlareDelta = flareEntries.length > 0
-      ? flareEntries.reduce((s, e) => s + ((e.painIntensity || 0) - (e.baselineHeadachePain || 0)), 0) / flareEntries.length
+      ? flareEntries.reduce((s, e) => s + ((readPainLevel(e) ?? 0) - (e.baselineHeadachePain || 0)), 0) / flareEntries.length
       : null
     // Distribution by delta bucket (the "needs Nurtec AND Imitrex" episodes are delta ≥5)
     const deltaBins = { mild: 0, moderate: 0, severe: 0, extreme: 0 }
     flareEntries.forEach(e => {
-      const d = (e.painIntensity || 0) - (e.baselineHeadachePain || 0)
+      const d = (readPainLevel(e) ?? 0) - (e.baselineHeadachePain || 0)
       if (d <= 1) deltaBins.mild++
       else if (d <= 3) deltaBins.moderate++
       else if (d <= 5) deltaBins.severe++
@@ -149,8 +150,9 @@ export function HeadPainAnalytics({ entries }: Props) {
       (e.triggers || []).forEach(t => {
         if (!trigStats[t]) trigStats[t] = { count: 0, intensitySum: 0, rated: 0, syms: {} }
         trigStats[t].count += 1
-        if (typeof e.painIntensity === 'number') { // unrated episodes count, but not as a 0
-          trigStats[t].intensitySum += e.painIntensity
+        const level = readPainLevel(e)
+        if (level !== null) { // unrated episodes count, but not as a 0
+          trigStats[t].intensitySum += level
           trigStats[t].rated += 1
         }
         ;(e.associatedSymptoms || []).forEach(s => { trigStats[t].syms[s] = (trigStats[t].syms[s] || 0) + 1 })

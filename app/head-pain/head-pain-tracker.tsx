@@ -45,6 +45,7 @@ import { useDailyData, CATEGORIES, formatDateForStorage } from '@/lib/database'
 import { celebrate } from '@/lib/particle-physics-engine'
 import { useUser } from '@/lib/contexts/user-context'
 import { isCelebrationEnabled } from '@/lib/celebration-prefs'
+import { readPainLevel } from '@/lib/services/pain-level'
 
 export function HeadPainTracker() {
   const { saveData, getDateRange, isLoading } = useDailyData()
@@ -236,6 +237,8 @@ export function HeadPainTracker() {
               <CardContent className="space-y-3">
                 {todaysEntries.map((entry) => {
                   const info = getEpisodeTypeInfo(entry.episodeType)
+                  // 🌈 CHA-772: the level, wherever this entry keeps it (see lib/services/pain-level.ts)
+                  const level = readPainLevel(entry)
                   return (
                     <Card key={entry.id} className="bg-muted/30">
                       <CardContent className="pt-4">
@@ -245,8 +248,8 @@ export function HeadPainTracker() {
                               <span className="text-lg">{info.icon}</span>
                               <span className="font-semibold">{info.name}</span>
                               {/* CHA-772: a missing level said "🌈 /10". Say what's true instead. */}
-                              {typeof entry.painIntensity === 'number'
-                                ? <Badge variant="destructive">{getGremlinEmoji(entry.painIntensity)} {entry.painIntensity}/10</Badge>
+                              {level !== null
+                                ? <Badge variant="destructive">{getGremlinEmoji(level)} {level}/10</Badge>
                                 : <Badge variant="outline" className="text-muted-foreground">level not recorded</Badge>}
                               {entry.auraPresent && <Badge variant="outline" className="bg-info/10 text-info border-info/30">Aura</Badge>}
                               {entry.rescueRedosed && <Badge variant="outline" className="bg-warning/10 text-warning border-warning/30">Multi-rescue</Badge>}
@@ -262,7 +265,7 @@ export function HeadPainTracker() {
                             <div className="text-xs text-muted-foreground">
                               {entry.timestamp && format(new Date(entry.timestamp), 'h:mm a')}
                               {entry.duration && ` • ${entry.duration}`}
-                              {entry.baselineHeadachePain !== undefined && ` • baseline ${entry.baselineHeadachePain}/10 (delta +${(entry.painIntensity || 0) - entry.baselineHeadachePain})`}
+                              {entry.baselineHeadachePain !== undefined && ` • baseline ${entry.baselineHeadachePain}/10${level !== null ? ` (delta +${level - entry.baselineHeadachePain})` : ''}`}
                             </div>
                           </div>
                           <div className="flex gap-1">

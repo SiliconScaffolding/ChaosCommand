@@ -25,8 +25,8 @@
 
 import React, { useState } from 'react'
 import { openExternal } from '@/lib/open-external'
-import { useReachOut, TapToCall } from '@/components/tap-to-reach'
-import { telHref, smsHref, parseTextInstruction } from '@/lib/services/crisis-contact'
+import { TapToCall, TapToText } from '@/components/tap-to-reach'
+import { parseTextInstruction } from '@/lib/services/crisis-contact'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -98,17 +98,6 @@ export function CrisisResources() {
     }
   }
 
-  // 📞 dialer on a phone; on a desktop it also copies the number (CHA-771)
-  const reachOut = useReachOut()
-  const openPhone = (phone: string) => {
-    void reachOut(telHref(phone), phone, 'call')
-  }
-  // 💬 "Text HOME to 741741" opens the messages app with HOME already typed
-  const openText = (text: string) => {
-    const t = parseTextInstruction(text)
-    if (t) void reachOut(smsHref(t.number, t.keyword), t.number, 'text', t.keyword)
-  }
-
   const openWebsite = (url: string) => {
     openExternal(url)
   }
@@ -126,13 +115,14 @@ export function CrisisResources() {
                 Call 911 (US), 999 (UK), 112 (EU), or your local emergency number immediately.
               </div>
             </div>
-            <Button
+            <Button asChild
               variant="destructive"
-              onClick={() => openPhone('911')}
               className="sm:ml-auto w-full sm:w-auto"
             >
+              <TapToCall phone="911" who="emergency services">
               <Phone className="h-4 w-4 mr-2" />
               Call 911
+              </TapToCall>
             </Button>
           </div>
         </CardContent>
@@ -149,13 +139,14 @@ export function CrisisResources() {
                 Free, confidential support 24/7 for people in distress
               </div>
             </div>
-            <Button
+            <Button asChild
               variant="default"
-              onClick={() => openPhone('988')}
               className="sm:ml-auto w-full sm:w-auto bg-blue-600 hover:bg-blue-700"
             >
+              <TapToCall phone="988" who="988 Suicide & Crisis Lifeline">
               <Phone className="h-4 w-4 mr-2" />
               Call 988
+              </TapToCall>
             </Button>
           </div>
         </CardContent>
@@ -273,7 +264,10 @@ export function CrisisResources() {
             </CardContent>
           </Card>
         ) : (
-          filteredResources.map((resource) => (
+          filteredResources.map((resource) => {
+            // 💬 "Text HOME to 741741" → the number and the word to send, or null if this resource has no text line
+            const textTo = parseTextInstruction(resource.text)
+            return (
             <Card key={resource.id} className="hover:shadow-md transition-shadow">
               <CardHeader>
                 <div className="flex items-start justify-between">
@@ -289,23 +283,22 @@ export function CrisisResources() {
                   </div>
                   <div className="flex flex-col sm:flex-row gap-2 shrink-0">
                     {resource.phone && (
-                      <Button
+                      <Button asChild
                         variant="default"
                         size="sm"
-                        onClick={() => openPhone(resource.phone!)}
                       >
+                        <TapToCall phone={resource.phone} who={resource.name}>
                         <Phone className="h-4 w-4 mr-2" />
                         Call
+                        </TapToCall>
                       </Button>
                     )}
-                    {resource.text && parseTextInstruction(resource.text) && (
-                      <Button
-                        variant="default"
-                        size="sm"
-                        onClick={() => openText(resource.text!)}
-                      >
-                        <MessageSquare className="h-4 w-4 mr-2" />
-                        Text
+                    {textTo && (
+                      <Button asChild variant="default" size="sm">
+                        <TapToText number={textTo.number} keyword={textTo.keyword || undefined} who={resource.name}>
+                          <MessageSquare className="h-4 w-4 mr-2" />
+                          Text
+                        </TapToText>
                       </Button>
                     )}
                     {resource.website && (
@@ -326,16 +319,23 @@ export function CrisisResources() {
                   {/* Contact Info */}
                   <div className="flex flex-wrap gap-4 text-sm">
                     {resource.phone && (
-                      <TapToCall phone={resource.phone} className="flex items-center gap-1 underline underline-offset-2">
+                      <TapToCall phone={resource.phone} who={resource.name} className="flex items-center gap-1 underline underline-offset-2">
                         <Phone className="h-3 w-3" />
                         <span className="font-mono">{resource.phone}</span>
                       </TapToCall>
                     )}
                     {resource.text && (
-                      <div className="flex items-center gap-1">
-                        <MessageSquare className="h-3 w-3" />
-                        <span>{resource.text}</span>
-                      </div>
+                      textTo ? (
+                        <TapToText number={textTo.number} keyword={textTo.keyword || undefined} who={resource.name} className="flex items-center gap-1 underline underline-offset-2">
+                          <MessageSquare className="h-3 w-3" />
+                          <span>{resource.text}</span>
+                        </TapToText>
+                      ) : (
+                        <div className="flex items-center gap-1">
+                          <MessageSquare className="h-3 w-3" />
+                          <span>{resource.text}</span>
+                        </div>
+                      )
                     )}
                     {resource.hours && (
                       <div className="flex items-center gap-1">
@@ -382,7 +382,7 @@ export function CrisisResources() {
                 </div>
               </CardContent>
             </Card>
-          ))
+          )})
         )}
       </div>
 
