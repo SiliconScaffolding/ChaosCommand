@@ -18,6 +18,7 @@ import { Edit, Trash2, AlertTriangle, Plus, Flame } from 'lucide-react'
 import { format, differenceInDays, parseISO } from 'date-fns'
 import { PainEntry, PainEpisodeType } from './pain-types'
 import { EPISODE_TYPES, getEpisodeTypeInfo, getEpisodeTypeColor, getGremlinEmoji } from './pain-constants'
+import { readRating, summarizeRatings, statText, ratedOfText, NOT_RATED } from '@/lib/services/rating'
 
 interface Props {
   entries: PainEntry[]
@@ -54,7 +55,8 @@ export function PainHistory({ entries, onEdit, onDelete, onAddNew }: Props) {
     if (typeFilter !== 'all') result = result.filter(e => e.episodeType === typeFilter)
     if (minLevel !== 'all') {
       const min = parseInt(minLevel)
-      result = result.filter(e => (e.painLevel || 0) >= min)
+      // 🌈 an unrated entry has no level, so it can't be "at least N"
+      result = result.filter(e => { const lvl = readRating(e.painLevel); return lvl !== null && lvl >= min })
     }
     result.sort((a, b) => {
       const ta = new Date(a.timestamp || a.date).getTime()
@@ -66,14 +68,14 @@ export function PainHistory({ entries, onEdit, onDelete, onAddNew }: Props) {
 
   const stats = useMemo(() => {
     const total = filtered.length
-    const avg = total > 0 ? filtered.reduce((s, e) => s + (e.painLevel || 0), 0) / total : 0
-    const peak = total > 0 ? Math.max(...filtered.map(e => e.painLevel || 0)) : 0
+    // 🌈 Blank level = "not rated", never a 0. Average and peak use rated entries only.
+    const levels = summarizeRatings(filtered.map(e => e.painLevel))
     const erCount = filtered.filter(e => e.erVisitRequired).length
     const flagsCount = filtered.filter(e =>
       e.tearingQuality || e.thunderclapPattern || e.legWeakness ||
       e.bowelBladderChanges || e.saddleAnesthesia || e.pulsatileMass
     ).length
-    return { total, avg: Math.round(avg * 10) / 10, peak, erCount, flagsCount }
+    return { total, avg: levels.avg, peak: levels.peak, levels, erCount, flagsCount }
   }, [filtered])
 
   if (entries.length === 0) {
@@ -133,8 +135,8 @@ export function PainHistory({ entries, onEdit, onDelete, onAddNew }: Props) {
 
       <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
         <Card><CardContent className="p-3"><div className="text-2xl font-bold">{stats.total}</div><div className="text-xs text-muted-foreground">Episodes</div></CardContent></Card>
-        <Card><CardContent className="p-3"><div className="text-2xl font-bold">{stats.avg}</div><div className="text-xs text-muted-foreground">Avg level</div></CardContent></Card>
-        <Card><CardContent className="p-3"><div className="text-2xl font-bold text-destructive">{stats.peak}</div><div className="text-xs text-muted-foreground">Peak level</div></CardContent></Card>
+        <Card><CardContent className="p-3"><div className="text-2xl font-bold">{statText(stats.avg)}</div><div className="text-xs text-muted-foreground">Avg level</div>{stats.levels.unrated > 0 && <div className="text-[10px] text-muted-foreground">{ratedOfText(stats.levels)}</div>}</CardContent></Card>
+        <Card><CardContent className="p-3"><div className="text-2xl font-bold text-destructive">{statText(stats.peak)}</div><div className="text-xs text-muted-foreground">Peak level</div></CardContent></Card>
         <Card><CardContent className="p-3"><div className="text-2xl font-bold text-amber-600">{stats.flagsCount}</div><div className="text-xs text-muted-foreground">Red flags</div></CardContent></Card>
         <Card><CardContent className="p-3"><div className="text-2xl font-bold">{stats.erCount}</div><div className="text-xs text-muted-foreground">ER visits</div></CardContent></Card>
       </div>
@@ -159,7 +161,9 @@ export function PainHistory({ entries, onEdit, onDelete, onAddNew }: Props) {
                         <Badge variant="secondary" style={{ backgroundColor: getEpisodeTypeColor(entry.episodeType) + '20' }}>
                           {info.icon} {info.name}
                         </Badge>
-                        <Badge variant="destructive">{getGremlinEmoji(entry.painLevel || 0)} {entry.painLevel}/10</Badge>
+                        {readRating(entry.painLevel) !== null
+                          ? <Badge variant="destructive">{getGremlinEmoji(readRating(entry.painLevel)!)} {readRating(entry.painLevel)}/10</Badge>
+                          : <Badge variant="outline" className="text-muted-foreground">{NOT_RATED}</Badge>}
                         {entry.tearingQuality && <Badge variant="destructive">Tearing</Badge>}
                         {entry.thunderclapPattern && <Badge variant="destructive">Thunderclap</Badge>}
                         {entry.legWeakness && <Badge variant="destructive">Leg weakness</Badge>}
@@ -213,8 +217,8 @@ export function PainHistory({ entries, onEdit, onDelete, onAddNew }: Props) {
                     {entry.episodeType === 'post-surgical' && entry.daysPostSurgery !== undefined && (
                       <div className="text-sm mb-1"><span className="font-medium">Day {entry.daysPostSurgery} post-op</span>{entry.surgeryType && ` — ${entry.surgeryType}`}</div>
                     )}
-                    {entry.episodeType === 'chronic-flare' && entry.baselinePainLevel !== undefined && (
-                      <div className="text-sm mb-1"><span className="font-medium">Baseline:</span> {entry.baselinePainLevel}/10 (flare delta: +{(entry.painLevel || 0) - entry.baselinePainLevel})</div>
+                    {entry.episodeType === 'chronic-flare' && readRating(entry.baselinePainLevel) !== null && (
+                      <div className="text-sm mb-1"><span className="font-medium">Baseline:</span> {entry.baselinePainLevel}/10 {readRating(entry.painLevel) !== null && <> (flare delta: +{readRating(entry.painLevel)! - readRating(entry.baselinePainLevel)!})</>}</div>
                     )}
                     {entry.notes && (
                       <div className="text-sm mb-1"><span className="font-medium">Notes:</span> {entry.notes}</div>

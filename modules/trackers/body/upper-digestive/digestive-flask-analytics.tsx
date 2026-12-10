@@ -21,6 +21,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Loader2 } from 'lucide-react'
 import { useDailyData, CATEGORIES } from '@/lib/database'
 import { differenceInDays, format, subDays } from 'date-fns'
+import { ratedOfText } from '@/lib/services/rating'
 
 interface UpperDigestiveEntry {
   id: string
@@ -250,6 +251,8 @@ export default function DigestiveFlaskAnalytics({}: Props) {
 
     return {
       total, avg: Math.round(avg * 10) / 10, peak,
+      // 🌈 how many were left out of avg/peak because nobody rated them
+      levels: { rated: sevNums.length, unrated: total - sevNums.length },
       sevDist, topSymptoms, topTriggers, topTreatments, periodCounts, perWeek, correlations,
       trend, trendDir, insights,
     }
@@ -323,7 +326,7 @@ export default function DigestiveFlaskAnalytics({}: Props) {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <Card><CardContent className="p-3"><div className="text-2xl font-bold">{stats.total}</div><div className="text-xs text-muted-foreground">Episodes</div></CardContent></Card>
             <Card><CardContent className="p-3"><div className="text-2xl font-bold">{stats.perWeek}/wk</div><div className="text-xs text-muted-foreground">Frequency</div></CardContent></Card>
-            <Card><CardContent className="p-3"><div className="text-2xl font-bold">{stats.avg || '—'}</div><div className="text-xs text-muted-foreground">Avg severity</div></CardContent></Card>
+            <Card><CardContent className="p-3"><div className="text-2xl font-bold">{stats.avg || '—'}</div><div className="text-xs text-muted-foreground">Avg severity</div>{stats.levels.unrated > 0 && <div className="text-[10px] text-muted-foreground">{ratedOfText(stats.levels)}</div>}</CardContent></Card>
             <Card><CardContent className="p-3"><div className="text-2xl font-bold text-destructive">{stats.peak || '—'}</div><div className="text-xs text-muted-foreground">Peak severity</div></CardContent></Card>
           </div>
 

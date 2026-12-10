@@ -10,7 +10,9 @@
  * by `answerMcpRequest()` below, and goes back with `invoke('mcp_respond')`.
  *
  * Writes are DIRECT (Ren's call, 2026-10-10: "read + write directly"), and every one
- * is stamped `source: 'ai-mcp'` and announced with a toast by the caller.
+ * is announced with a toast by the caller. An ADD is stamped `source: 'ai-mcp'`; an EDIT
+ * (chaos_update_entry, 2026-12-10) is stamped `aiEdited: true` and keeps the old values
+ * in `aiEditHistory`. There is no delete, on purpose.
  *
  * 🛡️ Hardened after a sister arm read every line (2026-10-10):
  *   • PER-PROFILE opt-in. The door is app-wide, but each PIN profile is a separate
@@ -31,6 +33,7 @@ import { getPref } from '@/lib/prefs'
 import { isDemoSandbox } from '@/lib/pwa-mode'
 import { format, parseISO, isValid } from 'date-fns'
 import { checkEntryShape } from '@/lib/services/mcp-entry-shape'
+import { applyEntryEdit, NOT_EDITABLE_SUBCATEGORIES } from '@/lib/services/mcp-entry-edit'
 
 export interface McpRequest {
   id: number
@@ -42,6 +45,10 @@ export interface McpRequest {
 export interface McpWriteNotice {
   date: string
   subcategory: string
+  /** 'added' (chaos_add_entry) or 'edited' (chaos_update_entry). Missing = added, for older callers. */
+  action?: 'added' | 'edited'
+  /** For an edit: which fields changed, so the notice can say. */
+  fields?: string[]
 }
 
 /** The per-profile switch. Lives in prefs, which are namespaced per PIN profile. */
@@ -61,6 +68,14 @@ export function getMcpAccessLevel(): McpAccessLevel {
 export const MCP_DATA_CHANGED_EVENT = 'chaos:mcp-data-changed'
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
+
+/**
+ * 🧪 Trackers that keep an entries list but may have NO days yet (brand new ones), so the
+ * "must already keep an entries list somewhere" typo-guard below would refuse the very first
+ * AI add. Each one here is a real page that reads `content.entries`. Add a tracker only
+ * when its page exists.
+ */
+export const ENTRY_LIST_TRACKERS_WITHOUT_DATA_YET = ['urine-dipstick'] as const
 const MAX_RECORDS = 400
 
 function isTombstoned(row: any): boolean {
@@ -190,7 +205,9 @@ export async function answerMcpRequest(
         // stops the AI inventing a shape that no page in the app knows how to read.
         const sameTracker = (await database.daily_data.where('category').equals(category).toArray())
           .filter(r => r.subcategory === subcategory && !isTombstoned(r))
-        if (!sameTracker.some(r => entriesOf(r.content) !== null)) {
+        const knownListTracker = category === 'tracker' &&
+          (ENTRY_LIST_TRACKERS_WITHOUT_DATA_YET as readonly string[]).includes(subcategory)
+        if (!knownListTracker && !sameTracker.some(r => entriesOf(r.content) !== null)) {
           throw new Error(
             `"${category}/${subcategory}" has no days with an entries list yet, so nothing was added. ` +
             `Call chaos_list_trackers to see the exact names; only trackers with keeps_entry_list: true can be added to.`,
@@ -261,6 +278,64 @@ export async function answerMcpRequest(
         }
         onWrite?.({ date, subcategory })
         return { saved: true, date, category, subcategory, entry: saved, entries_that_day: entries.length }
+      })
+    }
+
+    // ✏️ edit ONE existing entry, by the id the app gave it (Ren, 2026-12-10: "did you give yourself edit?")
+    // Same fences as add, plus: trackers only, the entry must already exist, its identity
+    // can't change, and the old value of everything changed is kept on the entry.
+    // There is deliberately NO delete tool.
+    case 'chaos_update_entry': {
+      if (level !== 'readwrite') {
+        throw new Error('This profile allows reading only, so nothing was changed. The user can switch it to "Read & write" in Settings → AI Access.')
+      }
+      if (isDemoSandbox()) throw new Error('This is the demo build; it never saves anything.')
+      const { date, subcategory, id, changes } = args
+      const category: string = args.category || 'tracker'
+      if (!DATE_RE.test(date || '')) throw new Error('date must be YYYY-MM-DD: the day the entry is stored under.')
+      if (!subcategory || typeof subcategory !== 'string') throw new Error('subcategory is required, e.g. "head-pain".')
+      if (category !== 'tracker') throw new Error('Only tracker entries can be edited (category "tracker"). Nothing was changed.')
+      if ((NOT_EDITABLE_SUBCATEGORIES as readonly string[]).includes(subcategory)) {
+        throw new Error(`"${subcategory}" belongs to the user to edit themselves; an AI can read it but not change it. Nothing was changed.`)
+      }
+
+      return serialized(async () => {
+        const sameTracker = (await database.daily_data.where('category').equals(category).toArray())
+          .filter(r => r.subcategory === subcategory && !isTombstoned(r))
+        const live = sameTracker.find(r => r.date === date)
+        const list = live ? entriesOf(live.content) : null
+        if (!live || list === null) {
+          throw new Error(`"${subcategory}" has no entries list on ${date}, so there is nothing to edit. Read the day with chaos_read_entries to find the entry and its date.`)
+        }
+
+        const now = getCurrentTimestamp()
+        // Throws a plain-English reason (wrong id, protected field, guessed number…), nothing saved.
+        const { entries, entry, changedFields } = applyEntryEdit(
+          list, id, changes, now,
+          sameTracker.flatMap(r => entriesOf(r.content) || []),
+        )
+
+        // 🔒 Last look before writing: same profile, still unlocked?
+        if (!hasSessionKey() || getNamespaceId() !== ns) {
+          throw new Error('Chaos Command locked while saving, so nothing was written. Ask the user to unlock, then read the day before trying again.')
+        }
+
+        await database.daily_data.update(live.id!, {
+          content: { ...live.content, entries },
+          metadata: {
+            ...(live.metadata || {}),
+            created_at: live.metadata?.created_at || now,
+            updated_at: now,
+            user_id: live.metadata?.user_id || 'default-user',
+            version: (live.metadata?.version || 1) + 1,
+          },
+        })
+
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent(MCP_DATA_CHANGED_EVENT, { detail: { date, category, subcategory } }))
+        }
+        onWrite?.({ date, subcategory, action: 'edited', fields: changedFields })
+        return { saved: true, date, category, subcategory, changed_fields: changedFields, entry }
       })
     }
 

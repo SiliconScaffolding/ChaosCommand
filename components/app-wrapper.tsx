@@ -223,12 +223,19 @@ function AppContent({ children }: AppWrapperProps) {
     listen<McpRequest>('chaos:mcp-request', async (event) => {
       const req = event.payload
       try {
-        const result = await answerMcpRequest(req, ({ date, subcategory }) => {
-          toast({
-            title: '🤖 Your AI added an entry',
-            description: `${subcategory} · ${date} (via AI Access). It's marked as AI-added.`,
-            duration: 6000,
-          })
+        const result = await answerMcpRequest(req, ({ date, subcategory, action, fields }) => {
+          // ✏️ An edit gets the same visible notice as an add, and says which fields changed.
+          toast(action === 'edited'
+            ? {
+                title: '🤖 Your AI edited an entry',
+                description: `${subcategory} · ${date}: changed ${(fields || []).join(', ') || 'a field'} (via AI Access). It's marked as AI-edited, and the old values are kept on the entry.`,
+                duration: 8000,
+              }
+            : {
+                title: '🤖 Your AI added an entry',
+                description: `${subcategory} · ${date} (via AI Access). It's marked as AI-added.`,
+                duration: 6000,
+              })
         })
         await invoke('mcp_respond', { id: req.id, ok: true, result })
       } catch (err) {

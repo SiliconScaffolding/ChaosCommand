@@ -32,6 +32,7 @@ import { useDailyData, CATEGORIES } from '@/lib/database'
 import { SensoryEntry } from './sensory-types'
 import { ENTRY_TYPES, SENSORY_TOOLS } from './sensory-constants'
 import { format, parseISO } from 'date-fns'
+import { ratingText } from '@/lib/services/rating'
 
 interface SensoryHistoryProps {
   refreshTrigger: number
@@ -170,7 +171,7 @@ export function SensoryHistory({ refreshTrigger, onEdit, onDelete }: SensoryHist
                     {entry.entryType === 'overload' && (
                       <div className="flex items-center gap-1">
                         <span className="font-medium">Overload Level:</span>
-                        <Badge variant="outline">{entry.overloadLevel}/10</Badge>
+                        <Badge variant="outline">{ratingText(entry.overloadLevel)}</Badge>
                       </div>
                     )}
                     {entry.location && (

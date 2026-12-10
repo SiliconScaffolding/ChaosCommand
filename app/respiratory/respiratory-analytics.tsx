@@ -12,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Wind, AlertCircle, TrendingDown } from 'lucide-react'
 import { format, subDays } from 'date-fns'
 import { useDailyData, CATEGORIES } from '@/lib/database'
+import { readRating } from '@/lib/services/rating'
 import { RespiratoryEntry } from './respiratory-types'
 import { getEpisodeTypeInfo } from './respiratory-constants'
 
@@ -70,12 +71,13 @@ export function RespiratoryAnalytics({ refreshTrigger }: { refreshTrigger: numbe
 
     // TRIGGER → symptom correlation. For each trigger logged ≥2×: avg severity of those
     // events + the symptoms that co-occurred. Co-occurrence, NOT proven cause.
-    const trigStats: Record<string, { count: number; sevSum: number; syms: Record<string, number> }> = {}
+    const trigStats: Record<string, { count: number; sevSum: number; rated: number; syms: Record<string, number> }> = {}
     for (const e of allEntries) {
       for (const t of (e.triggers || [])) {
-        if (!trigStats[t]) trigStats[t] = { count: 0, sevSum: 0, syms: {} }
+        if (!trigStats[t]) trigStats[t] = { count: 0, sevSum: 0, rated: 0, syms: {} }
         trigStats[t].count += 1
-        trigStats[t].sevSum += (e.severity || 0)
+        const sev = readRating(e.severity)
+        if (sev !== null) { trigStats[t].sevSum += sev; trigStats[t].rated += 1 } // 🌈 unrated events count, but not as a 0
         for (const s of (e.symptoms || [])) trigStats[t].syms[s] = (trigStats[t].syms[s] || 0) + 1
       }
     }
@@ -84,7 +86,7 @@ export function RespiratoryAnalytics({ refreshTrigger }: { refreshTrigger: numbe
       .map(([trigger, v]) => ({
         trigger,
         count: v.count,
-        avgSeverity: Math.round((v.sevSum / v.count) * 10) / 10,
+        avgSeverity: v.rated > 0 ? Math.round((v.sevSum / v.rated) * 10) / 10 : null,
         top: Object.entries(v.syms)
           .map(([sym, n]) => ({ label: sym, n, pct: Math.round((n / v.count) * 100) }))
           .sort((a, b) => b.n - a.n)
@@ -187,7 +189,7 @@ export function RespiratoryAnalytics({ refreshTrigger }: { refreshTrigger: numbe
                 <div key={c.trigger}>
                   <div className="flex items-center justify-between text-sm mb-1">
                     <span className="font-medium">{c.trigger}</span>
-                    <span className="text-muted-foreground">{c.count} logs · avg {c.avgSeverity}/10</span>
+                    <span className="text-muted-foreground">{c.count} logs · {c.avgSeverity === null ? 'none rated' : `avg ${c.avgSeverity}/10`}</span>
                   </div>
                   {c.top.length > 0 && (
                     <div className="flex flex-wrap gap-1.5">

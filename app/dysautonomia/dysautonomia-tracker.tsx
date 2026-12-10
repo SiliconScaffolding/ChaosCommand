@@ -59,6 +59,7 @@ import { format, addDays, subDays } from 'date-fns'
 import { celebrate } from '@/lib/particle-physics-engine'
 import { useUser } from '@/lib/contexts/user-context'
 import { isCelebrationEnabled } from '@/lib/celebration-prefs'
+import { readRating } from '@/lib/services/rating'
 
 export default function DysautonomiaTracker() {
   const { saveData, getCategoryData, getDateRange, deleteData, isLoading } = useDailyData()
@@ -349,10 +350,10 @@ export default function DysautonomiaTracker() {
                         <div>
                           <div className="font-medium">{episodeInfo.name}</div>
                           <div className="text-sm text-muted-foreground">
-                            {entry.severity === undefined
+                            {readRating(entry.severity) === null /* 🌈 null from an AI back-fill is blank too */
                               ? <span className="italic">Severity not reported</span>
-                              : <>Severity: <span className={getSeverityColor(entry.severity)}>
-                                  {getSeverityLabel(entry.severity)}
+                              : <>Severity: <span className={getSeverityColor(readRating(entry.severity)!)}>
+                                  {getSeverityLabel(readRating(entry.severity)!)}
                                 </span></>}
                             {entry.symptoms.length > 0 && (
                               <span> • {entry.symptoms.slice(0, 2).join(', ')}</span>

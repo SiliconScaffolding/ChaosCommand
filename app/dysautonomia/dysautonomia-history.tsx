@@ -41,6 +41,7 @@ import { getEpisodeTypeInfo, getSeverityLabel, getSeverityColor } from './dysaut
 
 // Database imports
 import { useDailyData, CATEGORIES } from '@/lib/database'
+import { readRating, summarizeRatings, statText, ratedOfText, NOT_RATED } from '@/lib/services/rating'
 
 interface DysautonomiaHistoryProps {
   onEdit: (entry: DysautonomiaEntry) => void
@@ -164,15 +165,15 @@ export function DysautonomiaHistory({ onEdit, onDelete, refreshTrigger }: Dysaut
                 // length would count an unanswered entry as a zero and drag the
                 // mean down — the same silent under-reporting we spent
                 // 2026-08-02 removing from every other tracker.
-                const sev = historyEntries
-                  .map(e => e.severity)
-                  .filter((v): v is number => v !== undefined)
-                return sev.length > 0
-                  ? (sev.reduce((a, b) => a + b, 0) / sev.length).toFixed(1)
-                  : '0'
+                // 🌈 null (an AI back-fill's "not recorded") is a blank too, never a 0.
+                return statText(summarizeRatings(historyEntries.map(e => e.severity)).avg, 1)
               })()}
             </div>
             <div className="text-sm text-muted-foreground">Avg Severity</div>
+            {(() => {
+              const s = summarizeRatings(historyEntries.map(e => e.severity))
+              return s.unrated > 0 ? <div className="text-xs text-muted-foreground">{ratedOfText(s)}</div> : null
+            })()}
           </CardContent>
         </Card>
         
@@ -217,10 +218,12 @@ export function DysautonomiaHistory({ onEdit, onDelete, refreshTrigger }: Dysaut
                           <div className="flex items-center gap-2 flex-wrap">
                             <span className="text-lg">{episodeInfo.icon}</span>
                             <span className="font-medium">{episodeInfo.name}</span>
-                            {entry.severity !== undefined && (
-                              <Badge variant="outline" className={getSeverityColor(entry.severity)}>
-                                {getSeverityLabel(entry.severity)}
+                            {readRating(entry.severity) !== null ? (
+                              <Badge variant="outline" className={getSeverityColor(readRating(entry.severity)!)}>
+                                {getSeverityLabel(readRating(entry.severity)!)}
                               </Badge>
+                            ) : (
+                              <Badge variant="outline" className="text-muted-foreground">severity {NOT_RATED}</Badge>
                             )}
                           </div>
                           <div className="flex gap-1">

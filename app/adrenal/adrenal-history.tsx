@@ -29,6 +29,7 @@ import type { AdrenalEntry, AdrenalEpisodeType } from './adrenal-types'
 import { EPISODE_TYPES, ADRENAL_SUBCATEGORY, SEVERITY_LABELS } from './adrenal-constants'
 import { useDailyData, CATEGORIES } from '@/lib/database'
 import { getDB } from '@/lib/database/dexie-db'
+import { summarizeRatings, statText, ratedOfText, ratingText } from '@/lib/services/rating'
 
 interface AdrenalHistoryProps {
   onEdit: (entry: AdrenalEntry) => void
@@ -131,11 +132,11 @@ export function AdrenalHistory({ onEdit, onDelete, refreshTrigger }: AdrenalHist
     // Averaged over REPORTED severities only. Dividing by `total` would treat
     // every unanswered entry as a zero and drag the mean down — the same class
     // of silent under-reporting we spent 2026-08-02 removing.
-    const _sev = filtered.map(e => e.severity).filter((v): v is number => v !== undefined)
-    const avgSeverity = _sev.length > 0
-      ? Math.round(_sev.reduce((a, b) => a + b, 0) / _sev.length * 10) / 10
-      : 0
-    return { total, crisisCount, stressDoseCount, erCount, avgSeverity }
+    // 🌈 2026-12-10: `!== undefined` let a stored null through, and null summed as 0.
+    // summarizeRatings skips every blank ("not rated") and counts how many it skipped.
+    const severitySummary = summarizeRatings(filtered.map(e => e.severity))
+    const avgSeverity = severitySummary.avg
+    return { total, crisisCount, stressDoseCount, erCount, avgSeverity, severitySummary }
   }, [filtered])
 
   if (loading) {
@@ -221,8 +222,9 @@ export function AdrenalHistory({ onEdit, onDelete, refreshTrigger }: AdrenalHist
         </Card>
         <Card>
           <CardContent className="p-3">
-            <div className="text-2xl font-bold">{stats.avgSeverity > 0 ? stats.avgSeverity : '—'}</div>
+            <div className="text-2xl font-bold">{statText(stats.avgSeverity)}</div>
             <div className="text-xs text-muted-foreground">Avg severity</div>
+            {stats.severitySummary.unrated > 0 && <div className="text-xs text-muted-foreground">{ratedOfText(stats.severitySummary)}</div>}
           </CardContent>
         </Card>
       </div>
@@ -258,7 +260,7 @@ export function AdrenalHistory({ onEdit, onDelete, refreshTrigger }: AdrenalHist
                           {info?.icon} {info?.name ?? entry.episodeType}
                         </Badge>
                         <Badge variant="outline" className={severityLabel?.color}>
-                          Severity {entry.severity}/10
+                          Severity {ratingText(entry.severity)}
                         </Badge>
                         {crisis && (
                           <Badge variant="destructive">🚨 Crisis warning</Badge>

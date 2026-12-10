@@ -125,8 +125,8 @@ export function AiAccessModal({ isOpen, onClose }: AiAccessModalProps) {
   const on = Boolean(status?.enabled && level !== "off")
   const LEVELS: { value: McpAccessLevel; label: string; hint: string }[] = [
     { value: "off", label: "Off", hint: "Nothing can connect." },
-    { value: "read", label: "Read only", hint: "Your AI can look, but can't add anything." },
-    { value: "readwrite", label: "Read & write", hint: "Your AI can look and add entries for you." },
+    { value: "read", label: "Read only", hint: "Your AI can look, but can't add or change anything." },
+    { value: "readwrite", label: "Read & write", hint: "Your AI can look, add entries, and fix entries in your trackers. Never delete." },
   ]
 
   return (
@@ -138,7 +138,7 @@ export function AiAccessModal({ isOpen, onClose }: AiAccessModalProps) {
             AI Access (MCP)
           </DialogTitle>
           <DialogDescription>
-            Let an AI you work with (like Claude) read your logs and add entries for you. Completely optional, and off
+            Let an AI you work with (like Claude) read your logs and add or fix entries for you. Completely optional, and off
             until you turn it on.
           </DialogDescription>
         </DialogHeader>
@@ -184,7 +184,7 @@ export function AiAccessModal({ isOpen, onClose }: AiAccessModalProps) {
               <li>Only programs on <strong>this computer</strong> that have your token can reach it. Anything that can read your files could find the token, so treat it like a password.</li>
               <li>It works while Chaos Command is <strong>running and unlocked</strong>, including minimized or tucked in the tray. Lock or quit the app and the AI is told to ask you.</li>
               <li>Each profile decides for itself. Turning it on here doesn't open anyone else's profile on this computer.</li>
-              <li>The AI can <strong>read everything</strong> in this profile (journals and therapy notes included). With <strong>Read &amp; write</strong> they can also <strong>add</strong> entries; anything they add is marked as AI-added, and you'll see a notice.</li>
+              <li>The AI can <strong>read everything</strong> in this profile (journals and therapy notes included). With <strong>Read &amp; write</strong> they can also <strong>add</strong> entries and <strong>edit</strong> tracker entries (to fill in a blank level, say). Anything they add is marked as AI-added, anything they edit is marked as AI-edited with the old values kept, and you'll see a notice each time. They can't delete anything, and they can't edit your safety plan or settings.</li>
               <li>What your AI does with what they read is up to their service. Only connect ones you trust with medical information, and be careful with an AI that also browses the web: a web page could try to talk them into doing things.</li>
             </ul>
 

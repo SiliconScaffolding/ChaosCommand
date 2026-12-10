@@ -42,6 +42,7 @@ import { CrisisEntry } from './crisis-types'
 import { useDailyData, CATEGORIES } from '@/lib/database'
 import { format, parseISO, subDays, isAfter } from 'date-fns'
 import { filterForAnalytics } from '@/lib/utils/analytics-filters'
+import { summarizeRatings, statText, ratedOfText } from '@/lib/services/rating'
 
 interface CrisisAnalyticsProps {
   refreshTrigger: number
@@ -110,10 +111,9 @@ export function CrisisAnalytics({ refreshTrigger }: CrisisAnalyticsProps) {
     // every unanswered field as a zero, so these means drifted downward the
     // more fields people left blank — on a crisis tracker, "average intensity"
     // would fall precisely because someone was too unwell to fill it in.
-    const meanOf = (pick: (e: typeof entries[number]) => number | undefined) => {
-      const vals = entries.map(pick).filter((v): v is number => v !== undefined)
-      return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0
-    }
+    // 🌈 2026-12-10: `!== undefined` let a stored null through as a 0, and "nothing answered"
+    // came out as an average of 0. Now: rated values only, and null when there are none.
+    const meanOf = (pick: (e: typeof entries[number]) => unknown) => summarizeRatings(entries.map(pick)).avg
     const avgIntensity = meanOf(e => e.intensityLevel)
     const avgSafety = meanOf(e => e.currentSafety)
     const avgCopingEffectiveness = meanOf(e => e.copingEffectiveness)
@@ -170,9 +170,10 @@ export function CrisisAnalytics({ refreshTrigger }: CrisisAnalyticsProps) {
     return {
       totalCrises,
       recentCrises,
-      avgIntensity: Math.round(avgIntensity * 10) / 10,
-      avgSafety: Math.round(avgSafety * 10) / 10,
-      avgCopingEffectiveness: Math.round(avgCopingEffectiveness * 10) / 10,
+      avgIntensity,
+      avgSafety,
+      avgCopingEffectiveness,
+      intensitySummary: summarizeRatings(entries.map(e => e.intensityLevel)),
       typeBreakdown,
       topTriggers,
       topCoping,
@@ -236,8 +237,9 @@ export function CrisisAnalytics({ refreshTrigger }: CrisisAnalyticsProps) {
             <div className="flex items-center gap-2">
               <AlertTriangle className="h-4 w-4 text-orange-500" />
               <div>
-                <div className="text-2xl font-bold">{analytics.avgIntensity}</div>
+                <div className="text-2xl font-bold">{statText(analytics.avgIntensity)}</div>
                 <div className="text-xs text-muted-foreground">Avg Intensity</div>
+                {analytics.intensitySummary.unrated > 0 && <div className="text-xs text-muted-foreground">{ratedOfText(analytics.intensitySummary)}</div>}
               </div>
             </div>
           </CardContent>
@@ -248,7 +250,7 @@ export function CrisisAnalytics({ refreshTrigger }: CrisisAnalyticsProps) {
             <div className="flex items-center gap-2">
               <Shield className="h-4 w-4 text-green-500" />
               <div>
-                <div className="text-2xl font-bold">{analytics.avgSafety}</div>
+                <div className="text-2xl font-bold">{statText(analytics.avgSafety)}</div>
                 <div className="text-xs text-muted-foreground">Avg Safety</div>
               </div>
             </div>
@@ -260,7 +262,7 @@ export function CrisisAnalytics({ refreshTrigger }: CrisisAnalyticsProps) {
             <div className="flex items-center gap-2">
               <Star className="h-4 w-4 text-yellow-500" />
               <div>
-                <div className="text-2xl font-bold">{analytics.avgCopingEffectiveness}</div>
+                <div className="text-2xl font-bold">{statText(analytics.avgCopingEffectiveness)}</div>
                 <div className="text-xs text-muted-foreground">Coping Effectiveness</div>
               </div>
             </div>
@@ -384,7 +386,7 @@ export function CrisisAnalytics({ refreshTrigger }: CrisisAnalyticsProps) {
         </CardHeader>
         <CardContent>
           <div className="space-y-3">
-            {analytics.avgCopingEffectiveness >= 7 && (
+            {analytics.avgCopingEffectiveness !== null && analytics.avgCopingEffectiveness >= 7 && (
               <div className="flex items-start gap-2 p-3 bg-success/10 rounded-lg">
                 <TrendingUp className="h-4 w-4 text-success mt-0.5" />
                 <div>
@@ -423,7 +425,7 @@ export function CrisisAnalytics({ refreshTrigger }: CrisisAnalyticsProps) {
               </div>
             )}
 
-            {analytics.avgIntensity <= 5 && (
+            {analytics.avgIntensity !== null && analytics.avgIntensity <= 5 && (
               <div className="flex items-start gap-2 p-3 bg-info/10 rounded-lg">
                 <Heart className="h-4 w-4 text-info mt-0.5" />
                 <div>

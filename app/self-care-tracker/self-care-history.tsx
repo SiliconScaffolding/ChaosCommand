@@ -35,6 +35,7 @@ import { format, parseISO } from 'date-fns'
 import { SelfCareEntry } from './self-care-types'
 import { SELF_CARE_CATEGORIES, SELF_CARE_ACTIVITIES } from './self-care-constants'
 import { useDailyData, CATEGORIES } from '@/lib/database'
+import { readRating, NOT_RATED } from '@/lib/services/rating'
 
 interface SelfCareHistoryProps {
   refreshTrigger: number
@@ -129,7 +130,7 @@ export function SelfCareHistory({ refreshTrigger, onEdit, onDelete }: SelfCareHi
       } else if (effectivenessFilter === 'medium') {
         filtered = filtered.filter(entry => entry.effectiveness !== undefined && entry.effectiveness >= 5 && entry.effectiveness < 8)
       } else if (effectivenessFilter === 'low') {
-        filtered = filtered.filter(entry => entry.effectiveness !== undefined && entry.effectiveness < 5)
+        filtered = filtered.filter(entry => { const r = readRating(entry.effectiveness); return r !== null && r < 5 }) // 🌈 unrated isn't "low"
       }
     }
 
@@ -152,14 +153,21 @@ export function SelfCareHistory({ refreshTrigger, onEdit, onDelete }: SelfCareHi
     return 'bg-destructive/10 text-destructive'
   }
 
-  const getEnergyChange = (before: number, after: number) => {
+  // 🌈 Blank before/after = "not rated": no change is computed from a made-up 5.
+  const shown = (v: unknown) => readRating(v) ?? '–'
+
+  const getEnergyChange = (beforeRaw: unknown, afterRaw: unknown) => {
+    const before = readRating(beforeRaw), after = readRating(afterRaw)
+    if (before === null || after === null) return { text: NOT_RATED, color: 'text-muted-foreground' }
     const change = after - before
     if (change > 0) return { text: `+${change}`, color: 'text-success' }
     if (change < 0) return { text: `${change}`, color: 'text-destructive' }
     return { text: '0', color: 'text-muted-foreground' }
   }
 
-  const getStressChange = (before: number, after: number) => {
+  const getStressChange = (beforeRaw: unknown, afterRaw: unknown) => {
+    const before = readRating(beforeRaw), after = readRating(afterRaw)
+    if (before === null || after === null) return { text: NOT_RATED, color: 'text-muted-foreground' }
     const change = before - after // Positive change means stress decreased (good)
     if (change > 0) return { text: `-${change}`, color: 'text-success' }
     if (change < 0) return { text: `+${Math.abs(change)}`, color: 'text-destructive' }
@@ -286,8 +294,8 @@ export function SelfCareHistory({ refreshTrigger, onEdit, onDelete }: SelfCareHi
         <div className="space-y-4">
           {filteredEntries.map((entry, index) => {
             const categoryInfo = getCategoryInfo(entry.category || '')
-            const energyChange = getEnergyChange(entry.energyBefore || 5, entry.energyAfter || 5)
-            const stressChange = getStressChange(entry.stressLevelBefore || 5, entry.stressLevelAfter || 5)
+            const energyChange = getEnergyChange(entry.energyBefore, entry.energyAfter)
+            const stressChange = getStressChange(entry.stressLevelBefore, entry.stressLevelAfter)
 
             // Create unique key from available data
             const uniqueKey = entry.id || `${entry.date || 'no-date'}-${entry.time || 'no-time'}-${entry.activity || 'no-activity'}-${index}`
@@ -306,9 +314,13 @@ export function SelfCareHistory({ refreshTrigger, onEdit, onDelete }: SelfCareHi
                           <span>•</span>
                           <span>{entry.duration || 'No duration'}</span>
                         </div>
-                        <Badge className={`mt-2 ${getEffectivenessColor(entry.effectiveness || 5)}`}>
-                          {entry.effectiveness || 5}/10 effective
-                        </Badge>
+                        {readRating(entry.effectiveness) !== null ? (
+                          <Badge className={`mt-2 ${getEffectivenessColor(readRating(entry.effectiveness)!)}`}>
+                            {readRating(entry.effectiveness)}/10 effective
+                          </Badge>
+                        ) : (
+                          <Badge variant="outline" className="mt-2 text-muted-foreground">effectiveness {NOT_RATED}</Badge>
+                        )}
                       </div>
                     </div>
                     <div className="flex flex-col gap-1 shrink-0">
@@ -327,13 +339,13 @@ export function SelfCareHistory({ refreshTrigger, onEdit, onDelete }: SelfCareHi
                     <div className="flex items-center gap-2">
                       <span>Energy:</span>
                       <span className={energyChange.color}>
-                        {entry.energyBefore || 5} → {entry.energyAfter || 5} ({energyChange.text})
+                        {shown(entry.energyBefore)} → {shown(entry.energyAfter)} ({energyChange.text})
                       </span>
                     </div>
                     <div className="flex items-center gap-2">
                       <span>Stress:</span>
                       <span className={stressChange.color}>
-                        {entry.stressLevelBefore || 5} → {entry.stressLevelAfter || 5} ({stressChange.text})
+                        {shown(entry.stressLevelBefore)} → {shown(entry.stressLevelAfter)} ({stressChange.text})
                       </span>
                     </div>
                   </div>

@@ -24,6 +24,7 @@ import type { LinesEntry, ProblemType } from "./lines-types"
 import { PROBLEM_TYPES, LINES_SUBCATEGORY, SEVERITY_LABELS, deviceName, deviceIcon } from "./lines-constants"
 import { useDailyData, CATEGORIES } from "@/lib/database"
 import { getDB } from "@/lib/database/dexie-db"
+import { summarizeRatings, statText, ratedOfText, ratingText, readRating } from '@/lib/services/rating'
 
 interface LinesHistoryProps {
   onEdit: (entry: LinesEntry) => void
@@ -100,9 +101,9 @@ export function LinesHistory({ onEdit, onDelete, refreshTrigger }: LinesHistoryP
     const erCount = filtered.filter(e => e.erVisit).length
     // Averaged over REPORTED severities only — dividing by `total` would treat
     // an unanswered entry as a zero and drag the mean down.
-    const _sev = filtered.map(e => e.severity).filter((v): v is number => v !== undefined)
-    const avgSeverity = _sev.length > 0 ? Math.round(_sev.reduce((a, b) => a + b, 0) / _sev.length * 10) / 10 : 0
-    return { total, infectionCount, dislodgedCount, erCount, avgSeverity }
+    // 🌈 2026-12-10: and a stored null is "not rated" too (`!== undefined` let it in as a 0).
+    const severitySummary = summarizeRatings(filtered.map(e => e.severity))
+    return { total, infectionCount, dislodgedCount, erCount, avgSeverity: severitySummary.avg, severitySummary }
   }, [filtered])
 
   if (loading) {
@@ -152,7 +153,7 @@ export function LinesHistory({ onEdit, onDelete, refreshTrigger }: LinesHistoryP
         <Card><CardContent className="p-3"><div className="text-2xl font-bold text-destructive">{stats.infectionCount}</div><div className="text-xs text-muted-foreground">Infection signs</div></CardContent></Card>
         <Card><CardContent className="p-3"><div className="text-2xl font-bold text-destructive">{stats.dislodgedCount}</div><div className="text-xs text-muted-foreground">Dislodged</div></CardContent></Card>
         <Card><CardContent className="p-3"><div className="text-2xl font-bold text-destructive">{stats.erCount}</div><div className="text-xs text-muted-foreground">ER visits</div></CardContent></Card>
-        <Card><CardContent className="p-3"><div className="text-2xl font-bold">{stats.avgSeverity > 0 ? stats.avgSeverity : "—"}</div><div className="text-xs text-muted-foreground">Avg severity</div></CardContent></Card>
+        <Card><CardContent className="p-3"><div className="text-2xl font-bold">{statText(stats.avgSeverity)}</div><div className="text-xs text-muted-foreground">Avg severity</div>{stats.severitySummary.unrated > 0 && <div className="text-xs text-muted-foreground">{ratedOfText(stats.severitySummary)}</div>}</CardContent></Card>
       </div>
 
       <Card>
@@ -174,7 +175,7 @@ export function LinesHistory({ onEdit, onDelete, refreshTrigger }: LinesHistoryP
                       <div className="flex items-center gap-2 flex-wrap">
                         <Badge variant="secondary">{deviceIcon(entry.deviceType)} {entry.deviceLabel || deviceName(entry.deviceType)}</Badge>
                         <Badge variant="outline">{info?.icon} {info?.name}</Badge>
-                        <Badge variant="outline" className={sev?.color}>Severity {entry.severity}/10</Badge>
+                        <Badge variant="outline" className={sev?.color}>Severity {ratingText(entry.severity)}</Badge>
                         {entry.feverPresent && <Badge variant="destructive">Fever</Badge>}
                         {(entry.fullyDislodged || entry.partiallyDislodged) && <Badge variant="destructive">Dislodged</Badge>}
                         {entry.erVisit && <Badge variant="destructive">ER</Badge>}
@@ -198,7 +199,7 @@ export function LinesHistory({ onEdit, onDelete, refreshTrigger }: LinesHistoryP
                       <div className="text-sm mb-1"><span className="font-medium">Output:</span> {entry.outputMl} mL{entry.outputColor && ` • ${entry.outputColor}`}{entry.outputBlood && " • blood present"}</div>
                     )}
                     {entry.noOutput && <div className="text-sm mb-1 text-destructive"><span className="font-medium">No output</span>{(entry.abdominalDistension || entry.cramping || entry.vomiting) && " + obstruction signs"}</div>}
-                    {entry.painSeverity != null && <div className="text-sm mb-1"><span className="font-medium">Pain:</span> {entry.painSeverity}/10</div>}
+                    {readRating(entry.painSeverity) !== null && <div className="text-sm mb-1"><span className="font-medium">Pain:</span> {entry.painSeverity}/10</div>}
                     {entry.notes && <div className="text-sm mb-1"><span className="font-medium">Notes:</span> {entry.notes}</div>}
                     {entry.tags && entry.tags.length > 0 && (
                       <div className="flex gap-1 mt-2 flex-wrap">{entry.tags.map((t, i) => <Badge key={i} variant="outline" className="text-xs">{t}</Badge>)}</div>

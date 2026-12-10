@@ -32,6 +32,7 @@ import { SensoryEntry } from './sensory-types'
 import { ENTRY_TYPES, SENSORY_TOOLS } from './sensory-constants'
 import { format } from 'date-fns'
 import { filterForAnalytics } from '@/lib/utils/analytics-filters'
+import { summarizeRatings, ratedOfText } from '@/lib/services/rating'
 
 interface SensoryAnalyticsProps {
   refreshTrigger: number
@@ -94,9 +95,8 @@ export function SensoryAnalytics({ refreshTrigger }: SensoryAnalyticsProps) {
     const toolkitEntries = entries.filter(e => e.entryType === 'toolkit')
 
     // Average overload level (only for overload entries)
-    const avgOverload = overloadEntries.length > 0
-      ? overloadEntries.reduce((sum, entry) => sum + (entry.overloadLevel || 0), 0) / overloadEntries.length
-      : 0
+    // 🌈 Blank overload level = "not rated": averaged over rated entries only, never as a 0
+    const overloadLevels = summarizeRatings(overloadEntries.map(entry => entry.overloadLevel))
 
     // Most common sensory types affected
     const sensoryTypeCounts = overloadEntries.reduce((acc, entry) => {
@@ -146,7 +146,8 @@ export function SensoryAnalytics({ refreshTrigger }: SensoryAnalyticsProps) {
       totalEntries,
       overloadCount: overloadEntries.length,
       toolkitCount: toolkitEntries.length,
-      avgOverload: Math.round(avgOverload * 10) / 10,
+      avgOverload: overloadLevels.avg,
+      overloadLevels,
       topSensoryTypes,
       topTriggers,
       topRecovery,
@@ -242,10 +243,13 @@ export function SensoryAnalytics({ refreshTrigger }: SensoryAnalyticsProps) {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{stats.avgOverload}/10</div>
+            <div className="text-2xl font-bold">{stats.avgOverload === null ? '—' : `${stats.avgOverload}/10`}</div>
             <p className="text-xs text-muted-foreground">
               Average intensity
             </p>
+            {stats.overloadLevels.unrated > 0 && (
+              <p className="text-xs text-muted-foreground">{ratedOfText(stats.overloadLevels)}</p>
+            )}
           </CardContent>
         </Card>
 

@@ -42,6 +42,7 @@ import {
   Moon
 } from 'lucide-react'
 import { ReproductiveHealthEntry, FLOW_LEVELS, OPK_LEVELS } from './reproductive-health-tracker'
+import { ratingText } from '@/lib/services/rating'
 
 interface ReproductiveHistoryProps {
   entries: ReproductiveHealthEntry[]
@@ -182,7 +183,7 @@ export function ReproductiveHistory({ entries, onDelete, onEdit }: ReproductiveH
                   <div className="flex items-center gap-2">
                     <Activity className="h-4 w-4 text-orange-500" />
                     <span className="text-sm font-medium">Pain:</span>
-                    <span className="text-sm">{entry.pain}/10</span>
+                    <span className="text-sm">{ratingText(entry.pain)}</span>
                   </div>
 
                   {entry.bbt && (
@@ -196,7 +197,7 @@ export function ReproductiveHistory({ entries, onDelete, onEdit }: ReproductiveH
                   <div className="flex items-center gap-2">
                     <Heart className="h-4 w-4 text-pink-500" />
                     <span className="text-sm font-medium">Libido:</span>
-                    <span className="text-sm">{entry.libido}/10</span>
+                    <span className="text-sm">{ratingText(entry.libido)}</span>
                   </div>
                 </div>
 

@@ -47,6 +47,7 @@ import { useDailyData, CATEGORIES, formatDateForStorage } from '@/lib/database'
 import { celebrate } from '@/lib/particle-physics-engine'
 import { useUser } from '@/lib/contexts/user-context'
 import { isCelebrationEnabled } from '@/lib/celebration-prefs'
+import { readRating, NOT_RATED } from '@/lib/services/rating'
 
 export default function PainTracker() {
   const { saveData, getDateRange, isLoading } = useDailyData()
@@ -283,7 +284,10 @@ export default function PainTracker() {
                             <div className="flex items-center gap-2 mb-1 flex-wrap">
                               <span className="text-lg">{info.icon}</span>
                               <span className="font-semibold">{info.name}</span>
-                              <Badge variant="destructive">{getGremlinEmoji(entry.painLevel || 0)} {entry.painLevel}/10</Badge>
+                              {/* 🌈 blank level = "not rated", never "🌈 /10" */}
+                              {readRating(entry.painLevel) !== null
+                                ? <Badge variant="destructive">{getGremlinEmoji(readRating(entry.painLevel)!)} {readRating(entry.painLevel)}/10</Badge>
+                                : <Badge variant="outline" className="text-muted-foreground">{NOT_RATED}</Badge>}
                               {entry.tearingQuality && <Badge variant="destructive">Tearing</Badge>}
                               {entry.thunderclapPattern && <Badge variant="destructive">Thunderclap</Badge>}
                               {entry.erVisitRequired && <Badge variant="destructive">ER</Badge>}

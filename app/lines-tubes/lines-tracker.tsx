@@ -29,6 +29,7 @@ import { GeneralLinesModal } from "./modals/general-lines-modal"
 import { useDailyData, CATEGORIES } from "@/lib/database"
 import { getDB } from "@/lib/database/dexie-db"
 import { useUser } from "@/lib/contexts/user-context"
+import { ratingText } from '@/lib/services/rating'
 
 export default function LinesTracker() {
   const { saveData, searchByContent } = useDailyData()
@@ -179,7 +180,7 @@ export default function LinesTracker() {
                               <span className="text-lg">{deviceIcon(entry.deviceType)}</span>
                               <span className="font-semibold">{entry.deviceLabel || deviceName(entry.deviceType)}</span>
                               <Badge variant="secondary">{info?.icon} {info?.name}</Badge>
-                              <Badge variant="outline" className={sev?.color}>Severity {entry.severity}/10</Badge>
+                              <Badge variant="outline" className={sev?.color}>Severity {ratingText(entry.severity)}</Badge>
                               {entry.feverPresent && <Badge variant="destructive">Fever</Badge>}
                               {(entry.fullyDislodged || entry.partiallyDislodged) && <Badge variant="destructive">Dislodged</Badge>}
                             </div>

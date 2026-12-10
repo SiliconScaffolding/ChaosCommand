@@ -31,13 +31,16 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { TrendingDown, TrendingUp, Minus, Clock, BarChart3, FlaskConical } from 'lucide-react'
 import type { TrackerAnalytics } from '@/lib/tracker-analytics'
+import { ratedOfText } from '@/lib/services/rating'
 
-function Tile({ label, value, tone }: { label: string; value: React.ReactNode; tone?: string }) {
+/** `sub` is an optional small line under the number, e.g. "avg of 3 rated · 6 not rated". */
+function Tile({ label, value, tone, sub }: { label: string; value: React.ReactNode; tone?: string; sub?: string }) {
   return (
     <Card>
       <CardContent className="pt-4 pb-4">
         <div className="text-xs uppercase text-muted-foreground">{label}</div>
         <div className={`text-2xl font-bold ${tone || ''}`}>{value}</div>
+        {sub && <div className="text-xs text-muted-foreground">{sub}</div>}
       </CardContent>
     </Card>
   )
@@ -156,7 +159,10 @@ export function TrackerAnalyticsPanel({
           label="Frequency"
           value={a.ratePerWeek === null ? '—' : `${a.ratePerWeek.toFixed(1)}/wk`}
         />
-        {hasSeverity && <Tile label={`Avg ${measureLabel}`} value={fmt(a.severityMean, 1, a.unit ? ` ${a.unit}` : '')} />}
+        {/* 🌈 2026-12-10: the engine already leaves blank ("not rated") entries out of the average;
+            this line says how many it left out, so the number can't pass for "all of them". */}
+        {hasSeverity && <Tile label={`Avg ${measureLabel}`} value={fmt(a.severityMean, 1, a.unit ? ` ${a.unit}` : '')}
+          sub={a.entries > a.severityN ? ratedOfText({ rated: a.severityN, unrated: a.entries - a.severityN }) : undefined} />}
         {hasSeverity && <Tile label="Peak" value={a.severityPeak ?? '—'} tone="text-red-500" />}
         {a.deltaN > 0 && (
           <Tile

@@ -18,6 +18,7 @@ import { Edit, Trash2, Heart, Plus } from 'lucide-react'
 import { format, differenceInDays, parseISO } from 'date-fns'
 import { AnxietyEntry, AnxietyEpisodeType } from './anxiety-types'
 import { EPISODE_TYPES, getEpisodeTypeInfo, getEpisodeTypeColor } from './anxiety-constants'
+import { summarizeRatings, statText, ratedOfText, ratingText } from '@/lib/services/rating'
 
 interface Props {
   entries: AnxietyEntry[]
@@ -54,12 +55,13 @@ export function AnxietyHistory({ entries, onEdit, onDelete, onAddNew }: Props) {
 
   const stats = useMemo(() => {
     const total = filtered.length
-    const avgAnx = total > 0 ? filtered.reduce((s, e) => s + (e.anxietyLevel || 0), 0) / total : 0
-    const avgPanic = total > 0 ? filtered.reduce((s, e) => s + (e.panicLevel || 0), 0) / total : 0
+    // 🌈 2026-12-10: a blank level is "not rated", not a 0. Average the rated ones only.
+    const anx = summarizeRatings(filtered.map(e => e.anxietyLevel))
+    const panic = summarizeRatings(filtered.map(e => e.panicLevel))
     const siCount = filtered.filter(e => e.suicidalIdeation).length
     const crisisContactCount = filtered.filter(e => e.crisisContactMade).length
     const meltdownCount = filtered.filter(e => (e.episodeType || e.anxietyType) === 'meltdown').length
-    return { total, avgAnx: Math.round(avgAnx * 10) / 10, avgPanic: Math.round(avgPanic * 10) / 10, siCount, crisisContactCount, meltdownCount }
+    return { total, avgAnx: anx.avg, avgPanic: panic.avg, anx, siCount, crisisContactCount, meltdownCount }
   }, [filtered])
 
   if (entries.length === 0) {
@@ -101,8 +103,8 @@ export function AnxietyHistory({ entries, onEdit, onDelete, onAddNew }: Props) {
 
       <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
         <Card><CardContent className="p-3"><div className="text-2xl font-bold">{stats.total}</div><div className="text-xs text-muted-foreground">Entries</div></CardContent></Card>
-        <Card><CardContent className="p-3"><div className="text-2xl font-bold">{stats.avgAnx}</div><div className="text-xs text-muted-foreground">Avg anxiety</div></CardContent></Card>
-        <Card><CardContent className="p-3"><div className="text-2xl font-bold">{stats.avgPanic}</div><div className="text-xs text-muted-foreground">Avg panic</div></CardContent></Card>
+        <Card><CardContent className="p-3"><div className="text-2xl font-bold">{statText(stats.avgAnx)}</div><div className="text-xs text-muted-foreground">Avg anxiety</div>{stats.anx.unrated > 0 && <div className="text-xs text-muted-foreground">{ratedOfText(stats.anx)}</div>}</CardContent></Card>
+        <Card><CardContent className="p-3"><div className="text-2xl font-bold">{statText(stats.avgPanic)}</div><div className="text-xs text-muted-foreground">Avg panic</div></CardContent></Card>
         <Card><CardContent className="p-3"><div className="text-2xl font-bold text-purple-600">{stats.meltdownCount}</div><div className="text-xs text-muted-foreground">Meltdowns</div></CardContent></Card>
         <Card><CardContent className="p-3"><div className="text-2xl font-bold text-destructive">{stats.siCount}</div><div className="text-xs text-muted-foreground">SI flagged</div></CardContent></Card>
       </div>
@@ -123,7 +125,7 @@ export function AnxietyHistory({ entries, onEdit, onDelete, onAddNew }: Props) {
                         <Badge variant="secondary" style={{ backgroundColor: getEpisodeTypeColor(entry.episodeType || entry.anxietyType) + '20' }}>
                           {info.icon} {info.name}
                         </Badge>
-                        <Badge variant="secondary">Anx {entry.anxietyLevel}/10</Badge>
+                        <Badge variant="secondary">Anx {ratingText(entry.anxietyLevel)}</Badge>
                         {entry.panicLevel !== undefined && entry.panicLevel > 0 && <Badge variant="destructive">Panic {entry.panicLevel}/10</Badge>}
                         {entry.suicidalIdeation && <Badge variant="destructive">SI</Badge>}
                         {entry.selfHarmUrges && <Badge variant="destructive">SH urges</Badge>}

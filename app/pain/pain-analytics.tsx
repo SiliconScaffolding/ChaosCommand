@@ -24,6 +24,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { differenceInDays } from 'date-fns'
 import { PainEntry } from './pain-types'
 import { EPISODE_TYPES, getEpisodeTypeColor } from './pain-constants'
+import { readRating, summarizeRatings, statText, ratedOfText } from '@/lib/services/rating'
 
 interface Props { entries: PainEntry[] }
 
@@ -52,8 +53,8 @@ export function PainAnalytics({ entries }: Props) {
 
   const stats = useMemo(() => {
     const total = filtered.length
-    const avg = total > 0 ? filtered.reduce((s, e) => s + (e.painLevel || 0), 0) / total : 0
-    const peak = total > 0 ? Math.max(...filtered.map(e => e.painLevel || 0)) : 0
+    // 🌈 Blank level = "not rated", never a 0. Average, peak and charts use rated entries only.
+    const levels = summarizeRatings(filtered.map(e => e.painLevel))
     const erCount = filtered.filter(e => e.erVisitRequired).length
     const emsCount = filtered.filter(e => e.emergencyServicesCalled).length
 
@@ -117,8 +118,8 @@ export function PainAnalytics({ entries }: Props) {
     // Severity distribution
     const sevBins: number[] = new Array(11).fill(0)
     filtered.forEach(e => {
-      const lvl = e.painLevel || 0
-      if (lvl >= 0 && lvl <= 10) sevBins[lvl] += 1
+      const lvl = readRating(e.painLevel)
+      if (lvl !== null) sevBins[Math.round(lvl)] += 1 // unrated entries aren't a bar at 0
     })
 
     // Red-flag count
@@ -129,20 +130,21 @@ export function PainAnalytics({ entries }: Props) {
     ).length
 
     // Chronic flare deltas
-    const flareEntries = filtered.filter(e => e.episodeType === 'chronic-flare' && e.baselinePainLevel !== undefined)
+    const flareEntries = filtered.filter(e => e.episodeType === 'chronic-flare' && readRating(e.painLevel) !== null && readRating(e.baselinePainLevel) !== null)
     const avgFlareDelta = flareEntries.length > 0
-      ? flareEntries.reduce((s, e) => s + ((e.painLevel || 0) - (e.baselinePainLevel || 0)), 0) / flareEntries.length
+      ? flareEntries.reduce((s, e) => s + (readRating(e.painLevel)! - readRating(e.baselinePainLevel)!), 0) / flareEntries.length
       : null
 
     // TRIGGER → outcome correlation. For each trigger logged ≥2×: avg pain level of
     // those episodes + the pain character that co-occurred. Co-occurrence, NOT proven
     // cause — but the doctor-useful pattern.
-    const trigStats: Record<string, { count: number; intensitySum: number; syms: Record<string, number> }> = {}
+    const trigStats: Record<string, { count: number; intensitySum: number; rated: number; syms: Record<string, number> }> = {}
     filtered.forEach(e => {
       (e.triggers || []).forEach(t => {
-        if (!trigStats[t]) trigStats[t] = { count: 0, intensitySum: 0, syms: {} }
+        if (!trigStats[t]) trigStats[t] = { count: 0, intensitySum: 0, rated: 0, syms: {} }
         trigStats[t].count += 1
-        trigStats[t].intensitySum += (e.painLevel || 0)
+        const lvl = readRating(e.painLevel)
+        if (lvl !== null) { trigStats[t].intensitySum += lvl; trigStats[t].rated += 1 } // unrated count, but not as a 0
         ;(e.painCharacter || []).forEach(s => { trigStats[t].syms[s] = (trigStats[t].syms[s] || 0) + 1 })
       })
     })
@@ -151,7 +153,7 @@ export function PainAnalytics({ entries }: Props) {
       .map(([trigger, v]) => ({
         trigger,
         count: v.count,
-        avgSeverity: Math.round((v.intensitySum / v.count) * 10) / 10,
+        avgSeverity: v.rated > 0 ? Math.round((v.intensitySum / v.rated) * 10) / 10 : null,
         top: Object.entries(v.syms)
           .map(([sym, n]) => ({ label: sym, n, pct: Math.round((n / v.count) * 100) }))
           .sort((a, b) => b.n - a.n)
@@ -167,7 +169,7 @@ export function PainAnalytics({ entries }: Props) {
     const perWeek = windowDays > 0 ? Math.round((total / windowDays * 7) * 10) / 10 : 0
 
     return {
-      total, avg: Math.round(avg * 10) / 10, peak, erCount, emsCount,
+      total, avg: levels.avg, peak: levels.peak, levels, erCount, emsCount,
       typeCount, topLocations, topCharacter, topPatterns, topTriggers,
       topTreatmentEffectiveness, hourBins, sevBins, redFlagCount,
       avgFlareDelta, perWeek, flareCount: flareEntries.length, correlations,
@@ -206,8 +208,8 @@ export function PainAnalytics({ entries }: Props) {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <Card><CardContent className="p-3"><div className="text-2xl font-bold">{stats.total}</div><div className="text-xs text-muted-foreground">Episodes</div></CardContent></Card>
             <Card><CardContent className="p-3"><div className="text-2xl font-bold">{stats.perWeek}/wk</div><div className="text-xs text-muted-foreground">Frequency</div></CardContent></Card>
-            <Card><CardContent className="p-3"><div className="text-2xl font-bold">{stats.avg}</div><div className="text-xs text-muted-foreground">Avg level</div></CardContent></Card>
-            <Card><CardContent className="p-3"><div className="text-2xl font-bold text-destructive">{stats.peak}</div><div className="text-xs text-muted-foreground">Peak</div></CardContent></Card>
+            <Card><CardContent className="p-3"><div className="text-2xl font-bold">{statText(stats.avg)}</div><div className="text-xs text-muted-foreground">Avg level</div>{stats.levels.unrated > 0 && <div className="text-[10px] text-muted-foreground">{ratedOfText(stats.levels)}</div>}</CardContent></Card>
+            <Card><CardContent className="p-3"><div className="text-2xl font-bold text-destructive">{statText(stats.peak)}</div><div className="text-xs text-muted-foreground">Peak</div></CardContent></Card>
             <Card><CardContent className="p-3"><div className="text-2xl font-bold text-amber-600">{stats.redFlagCount}</div><div className="text-xs text-muted-foreground">Red flags</div></CardContent></Card>
             <Card><CardContent className="p-3"><div className="text-2xl font-bold">{stats.erCount}</div><div className="text-xs text-muted-foreground">ER visits</div></CardContent></Card>
             <Card><CardContent className="p-3"><div className="text-2xl font-bold">{stats.emsCount}</div><div className="text-xs text-muted-foreground">911/EMS</div></CardContent></Card>
@@ -314,7 +316,7 @@ export function PainAnalytics({ entries }: Props) {
                     <div key={c.trigger}>
                       <div className="flex items-center justify-between text-sm mb-1">
                         <span className="font-medium">{c.trigger}</span>
-                        <span className="text-muted-foreground">{c.count} logs · avg {c.avgSeverity}/10</span>
+                        <span className="text-muted-foreground">{c.count} logs · {c.avgSeverity === null ? 'none rated' : `avg ${c.avgSeverity}/10`}</span>
                       </div>
                       {c.top.length > 0 && (
                         <div className="flex flex-wrap gap-1.5">
@@ -361,7 +363,7 @@ export function PainAnalytics({ entries }: Props) {
 
           {/* Severity distribution */}
           <Card>
-            <CardHeader><CardTitle className="text-base">Severity distribution</CardTitle></CardHeader>
+            <CardHeader><CardTitle className="text-base">Severity distribution</CardTitle>{stats.levels.unrated > 0 && <p className="text-xs text-muted-foreground">{stats.levels.unrated} not rated, so not shown</p>}</CardHeader>
             <CardContent>
               <div className="grid grid-cols-11 gap-1 items-end h-32">
                 {stats.sevBins.map((count, lvl) => {

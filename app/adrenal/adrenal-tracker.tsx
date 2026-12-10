@@ -37,6 +37,7 @@ import { GeneralAdrenalModal } from './modals/general-adrenal-modal'
 import { useDailyData, CATEGORIES } from '@/lib/database'
 import { getDB } from '@/lib/database/dexie-db'
 import { useUser } from '@/lib/contexts/user-context'
+import { ratingText } from '@/lib/services/rating'
 
 export default function AdrenalTracker() {
   const { saveData, searchByContent } = useDailyData()
@@ -266,7 +267,7 @@ export default function AdrenalTracker() {
                               <span className="text-lg">{info?.icon}</span>
                               <span className="font-semibold">{info?.name ?? entry.episodeType}</span>
                               <Badge variant="outline" className={severityLabel?.color}>
-                                Severity {entry.severity}/10
+                                Severity {ratingText(entry.severity)}
                               </Badge>
                               {crisisFlag && (
                                 <Badge variant="destructive">🚨 Crisis warning</Badge>

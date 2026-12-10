@@ -17,6 +17,7 @@ import { Edit, Trash2, Heart, Plus } from 'lucide-react'
 import { format, differenceInDays, parseISO } from 'date-fns'
 import { MentalHealthEntry, MindMoodEpisodeType } from './mental-health-types'
 import { EPISODE_TYPES, getEpisodeTypeInfo, getEpisodeTypeColor, MOOD_OPTIONS } from './mental-health-constants'
+import { summarizeRatings, statText, ratedOfText } from '@/lib/services/rating'
 
 interface Props {
   entries: MentalHealthEntry[]
@@ -53,16 +54,15 @@ export function MindMoodHistory({ entries, onEdit, onDelete, onAddNew }: Props) 
 
   const stats = useMemo(() => {
     const total = filtered.length
-    const avgDep = total > 0 ? filtered.reduce((s, e) => s + (e.depressionLevel || 0), 0) / total : 0
-    const avgMania = total > 0 ? filtered.reduce((s, e) => s + (e.maniaLevel || 0), 0) / total : 0
-    const avgEnergy = total > 0 ? filtered.reduce((s, e) => s + (e.energyLevel || 0), 0) / total : 0
+    // 🌈 Blank = "not rated", never a 0: each average uses only the check-ins that rated it
+    const dep = summarizeRatings(filtered.map(e => e.depressionLevel))
+    const mania = summarizeRatings(filtered.map(e => e.maniaLevel))
+    const energy = summarizeRatings(filtered.map(e => e.energyLevel))
     const meltdownCount = filtered.filter(e => e.meltdownOccurred).length
     const rapidCyclingCount = filtered.filter(e => e.moodSwingDirection === 'rapid-cycling').length
     return {
       total,
-      avgDep: Math.round(avgDep * 10) / 10,
-      avgMania: Math.round(avgMania * 10) / 10,
-      avgEnergy: Math.round(avgEnergy * 10) / 10,
+      dep, mania, energy,
       meltdownCount, rapidCyclingCount,
     }
   }, [filtered])
@@ -106,9 +106,9 @@ export function MindMoodHistory({ entries, onEdit, onDelete, onAddNew }: Props) 
 
       <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
         <Card><CardContent className="p-3"><div className="text-2xl font-bold">{stats.total}</div><div className="text-xs text-muted-foreground">Check-ins</div></CardContent></Card>
-        <Card><CardContent className="p-3"><div className="text-2xl font-bold">{stats.avgDep}</div><div className="text-xs text-muted-foreground">Avg dep</div></CardContent></Card>
-        <Card><CardContent className="p-3"><div className="text-2xl font-bold">{stats.avgMania}</div><div className="text-xs text-muted-foreground">Avg mania</div></CardContent></Card>
-        <Card><CardContent className="p-3"><div className="text-2xl font-bold">{stats.avgEnergy}</div><div className="text-xs text-muted-foreground">Avg energy</div></CardContent></Card>
+        <Card><CardContent className="p-3"><div className="text-2xl font-bold">{statText(stats.dep.avg)}</div><div className="text-xs text-muted-foreground">Avg dep</div>{stats.dep.unrated > 0 && <div className="text-[10px] text-muted-foreground">{ratedOfText(stats.dep)}</div>}</CardContent></Card>
+        <Card><CardContent className="p-3"><div className="text-2xl font-bold">{statText(stats.mania.avg)}</div><div className="text-xs text-muted-foreground">Avg mania</div>{stats.mania.unrated > 0 && <div className="text-[10px] text-muted-foreground">{ratedOfText(stats.mania)}</div>}</CardContent></Card>
+        <Card><CardContent className="p-3"><div className="text-2xl font-bold">{statText(stats.energy.avg)}</div><div className="text-xs text-muted-foreground">Avg energy</div>{stats.energy.unrated > 0 && <div className="text-[10px] text-muted-foreground">{ratedOfText(stats.energy)}</div>}</CardContent></Card>
         <Card><CardContent className="p-3"><div className="text-2xl font-bold text-purple-600">{stats.meltdownCount}</div><div className="text-xs text-muted-foreground">Meltdowns</div></CardContent></Card>
       </div>
 

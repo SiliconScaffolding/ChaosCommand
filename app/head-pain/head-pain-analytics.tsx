@@ -19,6 +19,7 @@
 
 import React, { useMemo, useState } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { summarizeRatings, readRatingFrom, statText, ratedOfText, NOT_RATED, readRating } from '@/lib/services/rating'
 import { Badge } from '@/components/ui/badge'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { differenceInDays } from 'date-fns'
@@ -161,7 +162,7 @@ export function HeadPainAnalytics({ entries }: Props) {
       .map(([trigger, v]) => ({
         trigger: labelFor(trigger, TRIGGERS),
         count: v.count,
-        avgIntensity: v.rated > 0 ? Math.round((v.intensitySum / v.rated) * 10) / 10 : 0,
+        avgIntensity: v.rated > 0 ? Math.round((v.intensitySum / v.rated) * 10) / 10 : null, // 🌈 none rated → "not rated", not 0
         top: Object.entries(v.syms)
           .map(([sym, n]) => ({ sym: labelFor(sym, ASSOCIATED_SYMPTOMS), n, pct: Math.round((n / v.count) * 100) }))
           .sort((a, b) => b.n - a.n)
@@ -189,6 +190,11 @@ export function HeadPainAnalytics({ entries }: Props) {
 
   const maxHourCount = Math.max(...stats.hourBins, 1)
 
+  // 🌈 2026-12-10: the Avg / Peak tiles read from THIS, not stats.avg/peak, so a window where
+  // nobody rated a level shows "—" instead of "Avg level 0 · Peak 0", and says how many
+  // episodes had no level. Same field list as lib/services/pain-level.ts (CHA-772).
+  const levelSummary = summarizeRatings(filtered.map(e => readRatingFrom(e, ['painIntensity', 'severity', 'intensity', 'painLevel', 'level'])))
+
   return (
     <div className="space-y-4">
       <Card>
@@ -208,8 +214,8 @@ export function HeadPainAnalytics({ entries }: Props) {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <Card><CardContent className="p-3"><div className="text-2xl font-bold">{stats.total}</div><div className="text-xs text-muted-foreground">Episodes</div></CardContent></Card>
             <Card><CardContent className="p-3"><div className="text-2xl font-bold">{stats.perMonth}</div><div className="text-xs text-muted-foreground">/ month</div></CardContent></Card>
-            <Card><CardContent className="p-3"><div className="text-2xl font-bold">{stats.avg}</div><div className="text-xs text-muted-foreground">Avg level</div></CardContent></Card>
-            <Card><CardContent className="p-3"><div className="text-2xl font-bold text-destructive">{stats.peak}</div><div className="text-xs text-muted-foreground">Peak</div></CardContent></Card>
+            <Card><CardContent className="p-3"><div className="text-2xl font-bold">{statText(levelSummary.avg)}</div><div className="text-xs text-muted-foreground">Avg level</div>{levelSummary.unrated > 0 && <div className="text-xs text-muted-foreground">{ratedOfText(levelSummary)}</div>}</CardContent></Card>
+            <Card><CardContent className="p-3"><div className="text-2xl font-bold text-destructive">{statText(levelSummary.peak)}</div><div className="text-xs text-muted-foreground">Peak</div></CardContent></Card>
             <Card><CardContent className="p-3"><div className="text-2xl font-bold text-purple-600">{stats.auraCount}</div><div className="text-xs text-muted-foreground">With aura</div></CardContent></Card>
             <Card><CardContent className="p-3"><div className="text-2xl font-bold text-amber-600">{stats.multiRescueCount}</div><div className="text-xs text-muted-foreground">Multi-rescue</div></CardContent></Card>
             <Card><CardContent className="p-3"><div className="text-2xl font-bold">{stats.erCount}</div><div className="text-xs text-muted-foreground">ER visits</div></CardContent></Card>
@@ -289,7 +295,7 @@ export function HeadPainAnalytics({ entries }: Props) {
                     <div key={c.trigger}>
                       <div className="flex items-center justify-between text-sm mb-1">
                         <span className="font-medium">{c.trigger}</span>
-                        <span className="text-muted-foreground">{c.count} logs · avg {c.avgIntensity}/10</span>
+                        <span className="text-muted-foreground">{c.count} logs · {c.avgIntensity !== null ? `avg ${c.avgIntensity}/10` : NOT_RATED}</span>
                       </div>
                       {c.top.length > 0 && (
                         <div className="flex flex-wrap gap-1.5">

@@ -445,7 +445,7 @@ fn handle_rpc(msg: &Value, state: &Arc<McpState>) -> Option<Value> {
                 "instructions": "Chaos Command is the user's personal health tracker. These tools read and add to THEIR medical logs, \
 on their own computer, only while the app is open and unlocked. Call chaos_today first so dates are right in the user's timezone. \
 Before adding to a tracker, read a recent day of it with chaos_read_entries and copy the shape of an existing entry. \
-Every entry you add shows the user a notice in the app and is marked as added by an AI."
+Every entry you add shows the user a notice in the app and is marked as added by an AI. To fix or fill in an existing tracker entry (e.g. a level that was left blank), use chaos_update_entry with the entry's id; every edit shows the user a notice, is marked as AI-edited, and keeps the old values. There is no delete."
             }))
         }
         "ping" => rpc_ok(id, json!({})),
@@ -475,7 +475,9 @@ Every entry you add shows the user a notice in the app and is marked as added by
 
 const SUPPORTED_VERSIONS: [&str; 3] = ["2024-11-05", "2025-03-26", "2025-06-18"];
 
-const TOOL_NAMES: [&str; 4] = ["chaos_today", "chaos_list_trackers", "chaos_read_entries", "chaos_add_entry"];
+/// ✏️ chaos_update_entry added 2026-12-10 (Ren: "did you give yourself edit?"). There is deliberately
+/// NO delete tool: an AI can add and fix, and only the person can remove.
+const TOOL_NAMES: [&str; 5] = ["chaos_today", "chaos_list_trackers", "chaos_read_entries", "chaos_add_entry", "chaos_update_entry"];
 
 fn tool_definitions() -> Value {
     json!([
@@ -518,6 +520,22 @@ fn tool_definitions() -> Value {
                 "required": ["date", "subcategory", "entry"],
                 "additionalProperties": false
             }
+        },
+        {
+            "name": "chaos_update_entry",
+            "description": "Change fields of ONE existing tracker entry, found by its id (read the day with chaos_read_entries first and copy the id exactly). Only the fields you send change; send null to mark a number as not recorded. Number fields the app always fills in must be numbers or null; never guess a number. You can't change id, date, createdAt or source (an entry can't be moved to another day), and the safety plan can't be edited. The app marks the entry as AI-edited, keeps the old value of every changed field on the entry, and shows the user a notice. There is no delete.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "date": {"type": "string", "description": "YYYY-MM-DD, the day the entry is stored under"},
+                    "subcategory": {"type": "string", "description": "The tracker, e.g. 'head-pain'"},
+                    "category": {"type": "string", "description": "Must be 'tracker' (the default)"},
+                    "id": {"type": "string", "description": "The entry's id, exactly as chaos_read_entries shows it"},
+                    "changes": {"type": "object", "description": "Field: new value, e.g. {\"painIntensity\": 6}. Only these fields change."}
+                },
+                "required": ["date", "subcategory", "id", "changes"],
+                "additionalProperties": false
+            }
         }
     ])
 }
@@ -542,7 +560,7 @@ fn ask_frontend(state: &Arc<McpState>, tool: &str, args: Value) -> Result<Value,
         Ok(answer) => answer,
         Err(_) => {
             state.pending.lock().map_err(|e| e.to_string())?.remove(&id);
-            Err("Chaos Command didn't answer in time. It may be locked or busy. If this was chaos_add_entry it MAY still have saved: read that day with chaos_read_entries before trying again, so nothing gets added twice.".into())
+            Err("Chaos Command didn't answer in time. It may be locked or busy. If this was chaos_add_entry or chaos_update_entry it MAY still have saved: read that day with chaos_read_entries before trying again, so nothing gets added twice.".into())
         }
     }
 }
@@ -687,11 +705,35 @@ mod tests {
         assert_eq!(init["result"]["serverInfo"]["name"], "chaos-command");
         assert!(handle_rpc(&json!({"jsonrpc":"2.0","method":"notifications/initialized"}), &st).is_none());
         let list = handle_rpc(&json!({"jsonrpc":"2.0","id":2,"method":"tools/list"}), &st).unwrap();
-        assert_eq!(list["result"]["tools"].as_array().unwrap().len(), 4);
+        assert_eq!(list["result"]["tools"].as_array().unwrap().len(), 5);
         let bad = handle_rpc(&json!({"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"rm_rf"}}), &st).unwrap();
         assert_eq!(bad["error"]["code"], -32602);
         // No webview attached: a real tool call must come back as a readable tool ERROR, not a hang.
         let call = handle_rpc(&json!({"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"chaos_today","arguments":{}}}), &st).unwrap();
+        assert_eq!(call["result"]["isError"], true);
+    }
+
+    /// ✏️ Edit exists, delete doesn't, and every listed tool is one the server will actually run.
+    #[test]
+    fn edit_tool_listed_and_no_delete() {
+        let st = fresh_state("edit");
+        let list = handle_rpc(&json!({"jsonrpc":"2.0","id":1,"method":"tools/list"}), &st).unwrap();
+        let tools = list["result"]["tools"].as_array().unwrap();
+        let names: Vec<&str> = tools.iter().map(|t| t["name"].as_str().unwrap()).collect();
+        assert!(names.contains(&"chaos_update_entry"), "edit is offered");
+        for n in &names {
+            assert!(TOOL_NAMES.contains(n), "listed tool {} must be callable", n);
+            assert!(!n.contains("delete") && !n.contains("remove"), "no delete tool, ever: {}", n);
+        }
+        let edit = tools.iter().find(|t| t["name"] == "chaos_update_entry").unwrap();
+        let required: Vec<&str> = edit["inputSchema"]["required"].as_array().unwrap().iter().map(|v| v.as_str().unwrap()).collect();
+        assert_eq!(required, vec!["date", "subcategory", "id", "changes"]);
+        for bad in ["chaos_delete_entry", "chaos_remove_entry"] {
+            let r = handle_rpc(&json!({"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":bad,"arguments":{}}}), &st).unwrap();
+            assert_eq!(r["error"]["code"], -32602, "{} must be unknown", bad);
+        }
+        // Same door as add: with no unlocked app window to answer, an edit is a readable tool ERROR, never a silent success.
+        let call = handle_rpc(&json!({"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"chaos_update_entry","arguments":{"date":"2026-11-20","subcategory":"head-pain","id":"x","changes":{"painIntensity":5}}}}), &st).unwrap();
         assert_eq!(call["result"]["isError"], true);
     }
 

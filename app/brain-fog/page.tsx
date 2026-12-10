@@ -47,6 +47,7 @@ import { EntryDateTimePicker } from '@/components/entry-datetime-picker'
 
 import Link from "next/link";
 import { confirmAsync } from "@/components/ui/confirm-host"
+import { summarizeRatings, statText, ratedOfText, ratingText } from '@/lib/services/rating'
 
 interface BrainFogEntry {
   id: string
@@ -149,7 +150,8 @@ function BrainFogAnalytics({
   }
 
   // Calculate statistics
-  const avgSeverity = analyticsData.reduce((sum, e) => sum + parseInt(e.severity || '0'), 0) / analyticsData.length
+  // 🌈 2026-12-10: a blank severity is "not rated". `|| '0'` used to average it in as a zero.
+  const severitySummary = summarizeRatings(analyticsData.map(e => e.severity))
   const totalEpisodes = analyticsData.length
   const daysWithEpisodes = new Set(analyticsData.map(e => e.date)).size
 
@@ -216,8 +218,9 @@ function BrainFogAnalytics({
         </Card>
         <Card>
           <CardContent className="pt-6 text-center">
-            <div className="text-4xl font-bold text-primary">{avgSeverity.toFixed(1)}</div>
+            <div className="text-4xl font-bold text-primary">{statText(severitySummary.avg, 1)}</div>
             <div className="text-sm text-muted-foreground mt-1">Avg Severity (1-10)</div>
+            {severitySummary.unrated > 0 && <div className="text-xs text-muted-foreground">{ratedOfText(severitySummary)}</div>}
           </CardContent>
         </Card>
         <Card>
@@ -696,7 +699,7 @@ export default function BrainFogTracker() {
                               {entry.date && entry.time ? format(new Date(`${entry.date}T${entry.time}`), 'MMM d, h:mm a') : 'Invalid Date/Time'}
                             </h3>
                             <p className="text-sm text-muted-foreground">
-                              Severity: {entry.severity}/10 • {entry.date && format(parseISO(entry.date), 'EEEE')}
+                              Severity: {ratingText(entry.severity)} • {entry.date && format(parseISO(entry.date), 'EEEE')}
                             </p>
                           </div>
                         </div>

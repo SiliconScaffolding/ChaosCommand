@@ -46,6 +46,7 @@ import { useUser } from '@/lib/contexts/user-context'
 import { isCelebrationEnabled } from '@/lib/celebration-prefs'
 import Link from "next/link";
 import { confirmAsync } from "@/components/ui/confirm-host"
+import { readRating, NOT_RATED } from "@/lib/services/rating"
 // GraphAnalytics moved to Patterns page
 
 interface UpperDigestiveEntry {
@@ -437,7 +438,12 @@ export default function UpperDigestiveTracker() {
                         <div className="space-y-2">
                           <div className="flex items-center gap-2">
                             <Badge variant="outline">{entry.time}</Badge>
-                            <Badge variant="secondary">Severity: {entry.severity}/10</Badge>
+                            {/* 🌈 blank severity = "not rated", never "/10" */}
+                            {readRating(entry.severity) !== null
+                              ? <Badge variant="secondary">Severity: {readRating(entry.severity)}/10</Badge>
+                              : typeof entry.severity === 'string' && entry.severity.trim()
+                                ? <Badge variant="secondary">Severity: {entry.severity}</Badge>
+                                : <Badge variant="outline" className="text-muted-foreground">severity {NOT_RATED}</Badge>}
                           </div>
                           <div className="flex flex-wrap gap-1">
                             {entry.symptoms.map((symptom) => (

@@ -46,6 +46,7 @@ const TRACKER_OPTIONS = [
   { id: 'joint', label: 'Joint / MSK', category: 'body' },
   { id: 'upper-digestive', label: 'Upper Digestive', category: 'body' },
   { id: 'bathroom', label: 'Bathroom (bowel + urinary)', category: 'body' },
+  { id: 'urine-dipstick', label: 'Urine Dipstick (home test strips)', category: 'body' },
   { id: 'food-allergens', label: 'Food Reactions / Allergens', category: 'body' },
   { id: 'reproductive-health', label: 'Reproductive Health', category: 'body' },
   { id: 'postpartum', label: 'Postpartum & Newborn', category: 'body' },
@@ -160,7 +161,7 @@ const SPECIALTY_DEFAULTS: Record<string, string[]> = {
   'dermatologist': ['skin', 'food-allergens'],
   'allergist': ['food-allergens', 'skin', 'respiratory'],
   'orthopedist': ['joint', 'pain', 'movement'],
-  'urologist': ['bathroom', 'pain'],
+  'urologist': ['bathroom', 'urine-dipstick', 'pain'],
   // Mental health deliberately removed. Perinatal mood disorders are a real
   // reason to share it with an OB — and disclosing suicidal ideation while
   // pregnant or postpartum is also a documented route to a child-welfare

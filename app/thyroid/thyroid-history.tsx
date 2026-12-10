@@ -28,6 +28,7 @@ import type { ThyroidEntry, ThyroidEpisodeType } from './thyroid-types'
 import { EPISODE_TYPES, THYROID_SUBCATEGORY, SEVERITY_LABELS } from './thyroid-constants'
 import { useDailyData, CATEGORIES } from '@/lib/database'
 import { getDB } from '@/lib/database/dexie-db'
+import { readRating, statText, NOT_RATED } from '@/lib/services/rating'
 
 interface ThyroidHistoryProps {
   onEdit: (entry: ThyroidEntry) => void
@@ -121,10 +122,11 @@ export function ThyroidHistory({ onEdit, onDelete, refreshTrigger }: ThyroidHist
     // Averaged over REPORTED severities only. Dividing by `total` would treat
     // every unanswered entry as a zero and drag the mean down — the same class
     // of silent under-reporting we spent 2026-08-02 removing.
-    const _sev = filtered.map(e => e.severity).filter((v): v is number => v !== undefined)
+    // 🌈 null (an AI back-fill's "not recorded") is a blank too, never a 0
+    const _sev = filtered.map(e => readRating(e.severity)).filter((v): v is number => v !== null)
     const avgSeverity = _sev.length > 0
       ? Math.round(_sev.reduce((a, b) => a + b, 0) / _sev.length * 10) / 10
-      : 0
+      : null
     return { total, hyperCount, hypoCount, stormCount, erCount, avgSeverity }
   }, [filtered])
 
@@ -211,7 +213,7 @@ export function ThyroidHistory({ onEdit, onDelete, refreshTrigger }: ThyroidHist
         </Card>
         <Card>
           <CardContent className="p-3">
-            <div className="text-2xl font-bold">{stats.avgSeverity > 0 ? stats.avgSeverity : '—'}</div>
+            <div className="text-2xl font-bold">{statText(stats.avgSeverity)}</div>
             <div className="text-xs text-muted-foreground">Avg severity</div>
           </CardContent>
         </Card>
@@ -248,9 +250,9 @@ export function ThyroidHistory({ onEdit, onDelete, refreshTrigger }: ThyroidHist
                         <Badge variant="secondary">
                           {info?.icon} {info?.name ?? entry.episodeType}
                         </Badge>
-                        <Badge variant="outline" className={severityLabel?.color}>
-                          Severity {entry.severity}/10
-                        </Badge>
+                        {readRating(entry.severity) !== null
+                          ? <Badge variant="outline" className={severityLabel?.color}>Severity {readRating(entry.severity)}/10</Badge>
+                          : <Badge variant="outline" className="text-muted-foreground">severity {NOT_RATED}</Badge>}
                         {storm && (
                           <Badge variant="destructive">⚠ Thyroid storm</Badge>
                         )}
