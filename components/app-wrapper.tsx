@@ -10,6 +10,7 @@
 import { useState, useEffect } from 'react'
 import { getPref } from '@/lib/prefs'
 import { getNamespaceId } from '@/lib/database/session-crypto'
+import { profileKeyId } from '@/lib/profile-key'
 import { useDatabase } from '@/lib/database/hooks/use-database'
 import { LicenseProvider } from '@/lib/contexts/license-context'
 import LicenseGate from '@/components/license-gate'
@@ -43,17 +44,26 @@ interface AppWrapperProps {
  * New User Welcome — shown when a PIN has no data in its database.
  * Offers onboarding or skip.
  */
-function NewUserWelcome({ pin, onDismiss }: { pin: string; onDismiss: () => void }) {
+function NewUserWelcome({ onDismiss }: { onDismiss: () => void }) {
   const router = useRouter()
 
+  // 🔑 The "welcome card handled" flag is named with the HASHED profile id, the same
+  // name the check further down reads. It used to be saved under the raw PIN, which
+  // (a) put the PIN in a localStorage key anyone could read and (b) never matched
+  // the check, so the flag did nothing (CHA-838). This component no longer even
+  // receives the PIN, so it can't make that mistake again.
+  const markWelcomeHandled = () => {
+    try { localStorage.setItem(`chaos-onboarding-complete-${profileKeyId()}`, 'true') } catch {}
+  }
+
   const startOnboarding = () => {
-    localStorage.setItem(`chaos-onboarding-complete-${pin}`, 'true')
+    markWelcomeHandled()
     onDismiss()
     router.push('/onboarding')
   }
 
   const skipOnboarding = () => {
-    localStorage.setItem(`chaos-onboarding-complete-${pin}`, 'true')
+    markWelcomeHandled()
     onDismiss()
     router.push('/')
   }
@@ -344,7 +354,7 @@ function AppContent({ children }: AppWrapperProps) {
 
   // New user — show welcome choice (but not if already on onboarding/logout)
   if (isNewUser && !pathname?.startsWith('/onboarding') && !pathname?.startsWith('/logout')) {
-    return <NewUserWelcome pin={userPin!} onDismiss={() => setIsNewUser(false)} />
+    return <NewUserWelcome onDismiss={() => setIsNewUser(false)} />
   }
 
   // Existing user who predates personalization — one-time "Make It Yours" gate.

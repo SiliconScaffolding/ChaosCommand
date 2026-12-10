@@ -13,19 +13,23 @@
  * a fresh checklist. No time-windows to configure; the USER sets the cadence by
  * running it when they need it.
  *
- * Persisted per-routine in localStorage (pin-keyed) so the run survives a reload
+ * Persisted per-routine in localStorage (keyed by the hashed profile id) so the run survives a reload
  * and is shared by the run page and the flow bar. Navigating *back* to a run
  * (flow bar's "← routine") does NOT re-stamp — only the explicit Run button does.
  */
 
-import { formatDateForStorage } from '@/lib/database'
+// Relative imports (not "@/…") so the plain-node golden tests can load this file.
+import { formatDateForStorage } from '../database/dexie-db'
 import { clearAllSkipped } from './routine-skipped'
 import { clearAllCleared } from './routine-cleared'
+import { profileKeyId } from '../profile-key'
 
 const KEY_PREFIX = 'chaos-routine-run-'
 
-function storageKey(pin: string, routineId: string): string {
-  return `${KEY_PREFIX}${pin}-${routineId}`
+// 🔑 The key is named with the HASHED profile id, never the PIN (CHA-838). The `pin`
+// argument is kept only as the "is anyone logged in?" gate callers already pass.
+function storageKey(_pin: string, routineId: string): string {
+  return `${KEY_PREFIX}${profileKeyId()}-${routineId}`
 }
 
 /** Epoch ms of when this routine's current run started, or null if never run. */

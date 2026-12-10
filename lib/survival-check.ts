@@ -39,8 +39,10 @@
  * reinterpreting them.
  */
 
-import { db } from '@/lib/database/dexie-db'
-import { shouldPersist } from '@/lib/pwa-mode'
+// Relative imports (not "@/…") so the plain-node golden tests can load this file.
+import { db } from './database/dexie-db'
+import { shouldPersist } from './pwa-mode'
+import { profileKeyId } from './profile-key'
 
 export const SURVIVAL_CATEGORY = 'survival'
 const CHECK_SUB = 'check'
@@ -73,8 +75,11 @@ export function todayKey(d: Date = new Date()): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 
+// 🔑 Named with the HASHED profile id, never the PIN (CHA-838). `pin` is only the
+// "is anyone logged in?" gate. Old `<base>_<PIN>` keys are renamed at login by
+// migrateProfileKeys (lib/prefs.ts), so an existing streak is carried over.
 function lsKey(base: string, pin: string | null): string {
-  return pin ? `${base}_${pin}` : base
+  return pin ? `${base}_${profileKeyId()}` : base
 }
 
 // ── raw row helpers ─────────────────────────────────────────────────────────

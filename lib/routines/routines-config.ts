@@ -7,7 +7,7 @@
  * patients have multi-tracker routines (morning meds + glucose + mood + pain) and
  * the "open each separately" friction is the first thing dropped on a bad day.
  *
- * Storage shape: localStorage key chaos-routines-${pin}, value is a JSON array of
+ * Storage shape: localStorage key chaos-routines-<hashed profile id>, value is a JSON array of
  * Routine objects. Pin-keyed so each profile owns its own routines, same posture
  * as celebration-prefs. Routines start EMPTY — no first-run seeding; the user
  * builds the ones that match their actual life.
@@ -16,6 +16,8 @@
  * and autofill prior-entry matching are daily_data queries that live with the
  * routine run page.
  */
+
+import { profileKeyId } from '../profile-key'
 
 const KEY_PREFIX = 'chaos-routines-'
 
@@ -43,8 +45,10 @@ export interface Routine {
   createdAt: string
 }
 
-function storageKey(pin: string): string {
-  return `${KEY_PREFIX}${pin}`
+// 🔑 The key is named with the HASHED profile id, never the PIN (CHA-838). The `pin`
+// argument is kept only as the "is anyone logged in?" gate callers already pass.
+function storageKey(_pin: string): string {
+  return `${KEY_PREFIX}${profileKeyId()}`
 }
 
 function isRoutineTracker(x: unknown): x is RoutineTracker {

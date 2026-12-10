@@ -81,8 +81,20 @@ export class TestPinManager {
    * Create a new test PIN with bland data
    */
   static async createTestPin(config: TestPinConfig): Promise<void> {
+    // 🛑 SWITCHED OFF (CHA-838). This developer tool named a database after the raw
+    // test PIN and kept a plain list of those PINs in localStorage. It also cannot
+    // be "just fixed" by pointing it at the hashed database: the next lines CLEAR
+    // that database, so typing a real profile's PIN here would wipe real data.
+    // The database layer now refuses PIN-named databases anyway; this says so
+    // plainly instead of failing with a puzzling error. Use the demo profile.
+    throw new Error(
+      'Test profiles are switched off: this tool stored PINs where they could be read. ' +
+      'Use the built-in demo profile instead.'
+    )
+    // (Kept below, unreachable, so the bland-data recipe isn't lost.)
+    // eslint-disable-next-line no-unreachable
     try {
-      console.log(`🧪 Creating test PIN: ${config.testPin}`)
+      console.log('🧪 Creating test profile')
       
       // Initialize database for the test PIN
       await initializeDatabase(config.testPin)

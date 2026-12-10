@@ -793,11 +793,11 @@ export default function OnboardingPage() {
 
     // Mark complete globally AND per-PIN
     localStorage.setItem('chaos-onboarding-complete', 'true')
-    const pin = getNamespaceId()
-    if (pin) {
-      localStorage.setItem(`chaos-onboarding-complete-${pin}`, 'true')
+    const profileId = getNamespaceId()
+    if (profileId) {
+      localStorage.setItem(`chaos-onboarding-complete-${profileId}`, 'true')
       // They set personalization in the "Make It Yours" step — don't re-prompt.
-      localStorage.setItem(`chaos-personalization-prompted-${pin}`, 'true')
+      localStorage.setItem(`chaos-personalization-prompted-${profileId}`, 'true')
     }
 
     // Save symptom selections for potential future reference
@@ -808,10 +808,10 @@ export default function OnboardingPage() {
 
   const skipOnboarding = () => {
     localStorage.setItem('chaos-onboarding-complete', 'true')
-    const pin = getNamespaceId()
-    if (pin) {
-      localStorage.setItem(`chaos-onboarding-complete-${pin}`, 'true')
-      localStorage.setItem(`chaos-personalization-prompted-${pin}`, 'true')
+    const profileId = getNamespaceId()
+    if (profileId) {
+      localStorage.setItem(`chaos-onboarding-complete-${profileId}`, 'true')
+      localStorage.setItem(`chaos-personalization-prompted-${profileId}`, 'true')
     }
     router.push('/')
   }

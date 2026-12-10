@@ -144,7 +144,24 @@ export function hasSessionKey(): boolean {
  */
 export function getNamespaceId(): string | null {
   if (_namespaceId) return _namespaceId
-  try { return localStorage.getItem(NS_KEY) } catch { return null }
+  try {
+    // The pointer names databases and storage keys, so it is only trusted if it
+    // LOOKS like one of our hashes. Anything else (a hand-edited or pre-hash
+    // value) is treated as "nobody is logged in" rather than used as a name.
+    const stored = localStorage.getItem(NS_KEY)
+    return isNamespaceId(stored) ? stored : null
+  } catch { return null }
+}
+
+/**
+ * Is this string shaped like a profile namespace id (32 lowercase hex chars, what
+ * computeNamespaceId produces)? The login screen caps a PIN at 20 characters, so a
+ * PIN can never be shaped like this,
+ * so the database layer uses this check to REFUSE to name anything after a raw PIN
+ * (CHA-838).
+ */
+export function isNamespaceId(v: unknown): v is string {
+  return typeof v === 'string' && /^[0-9a-f]{32}$/.test(v)
 }
 
 /** Clear the persisted namespace pointer (full logout). */

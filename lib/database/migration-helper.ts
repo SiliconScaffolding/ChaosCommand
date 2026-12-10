@@ -30,6 +30,7 @@
 
 import { db, DailyDataRecord, CATEGORIES, getCurrentTimestamp } from './dexie-db';
 import { getNamespaceId } from './session-crypto';
+import { rekeyImportedKey } from '../profile-key';
 import { parseAndValidateImportPayload } from './import-schema';
 
 /**
@@ -90,48 +91,53 @@ export async function migrateLocalStorageJournals(): Promise<void> {
  * checklist, schedule) write to PIN-suffixed localStorage keys instead
  * of Dexie. Without these in the export, users see different counts /
  * tasks / states across paired devices even though daily_data syncs
- * correctly. The export collects every syncable PIN-scoped key for the
- * active PIN. Pass the PIN explicitly — exportAllData has no other way
- * to know which user's localStorage to walk.
+ * correctly. The export collects every syncable per-profile key for the
+ * profile that is unlocked right now.
+ *
+ * 🔑 CHA-838: these keys are named with the HASHED profile id (profileKeyId()),
+ * never the PIN. They used to be looked up by the raw PIN, which wrote the PIN
+ * into every backup file and every sync payload as part of the key names. The
+ * `id` below is always the hashed id; the same PIN gives the same hashed id on
+ * every device, so paired devices still agree on the names.
  */
-const SYNCABLE_LS_SINGLETONS = (pin: string) => [
+const SYNCABLE_LS_SINGLETONS = (profileId: string) => [
   // Item definitions (lists merged by id on import)
-  `selfcare-items-${pin}`,
-  `gear-items-${pin}`,
+  `selfcare-items-${profileId}`,
+  `gear-items-${profileId}`,
   // Schedule (LWW)
-  `schedule-${pin}`,
+  `schedule-${profileId}`,
   // Survival button (counter / date / checked-flag)
-  `survivalCount_${pin}`,
-  `lastCheckedDate_${pin}`,
-  `survivalChecked_${pin}`,
+  `survivalCount_${profileId}`,
+  `lastCheckedDate_${profileId}`,
+  `survivalChecked_${profileId}`,
   // Hidden custom trackers (JSON array of tracker ids hidden from /custom)
-  `chaos-custom-trackers-hidden-${pin}`,
+  `chaos-custom-trackers-hidden-${profileId}`,
   // Per-tracker celebration opt-out (JSON array of tracker ids that suppress
   // confetti on save). LWW across devices.
-  `chaos-celebration-disabled-${pin}`,
+  `chaos-celebration-disabled-${profileId}`,
   // Routines (0.5.2): named sets of trackers, JSON array of {id,...}. Were
   // device-local before this — a routine built on the desktop never reached
   // the phone. Merged by id like the item-definition lists below (union, so no
   // routine is ever lost across devices).
-  `chaos-routines-${pin}`,
+  `chaos-routines-${profileId}`,
 ];
 
-const SYNCABLE_LS_DATED_PREFIXES = (pin: string) => [
-  `selfcare-state-${pin}-`,
-  `gear-check-${pin}-`,
-  `daily-tasks-${pin}-`,
+const SYNCABLE_LS_DATED_PREFIXES = (profileId: string) => [
+  `selfcare-state-${profileId}-`,
+  `gear-check-${profileId}-`,
+  `daily-tasks-${profileId}-`,
 ];
 
-function collectSyncableLocalStorage(pin: string): Record<string, string> {
-  if (typeof window === 'undefined' || !pin) return {};
+function collectSyncableLocalStorage(profileId: string): Record<string, string> {
+  if (typeof window === 'undefined' || !profileId) return {};
   const out: Record<string, string> = {};
 
-  for (const key of SYNCABLE_LS_SINGLETONS(pin)) {
+  for (const key of SYNCABLE_LS_SINGLETONS(profileId)) {
     const v = localStorage.getItem(key);
     if (v !== null) out[key] = v;
   }
 
-  const datedPrefixes = SYNCABLE_LS_DATED_PREFIXES(pin);
+  const datedPrefixes = SYNCABLE_LS_DATED_PREFIXES(profileId);
   for (let i = 0; i < localStorage.length; i++) {
     const key = localStorage.key(i);
     if (!key) continue;
@@ -143,18 +149,17 @@ function collectSyncableLocalStorage(pin: string): Record<string, string> {
   return out;
 }
 
-export async function exportAllData(pin?: string): Promise<string> {
+export async function exportAllData(_pin?: string): Promise<string> {
   try {
     const allData = await db.daily_data.toArray();
     const allTags = await db.user_tags.toArray();
     const allImages = await db.image_blobs.toArray();
 
-    // Best-effort PIN resolution if caller didn't pass one — fall back
-    // to whatever the user-context wrote to localStorage. Without a PIN
-    // we can't safely walk keys; we simply skip the localStorage block.
-    const effectivePin = pin || (typeof window !== 'undefined'
-      ? (getNamespaceId() || '')
-      : '');
+    // Which profile's small settings to pack: ALWAYS the hashed id of whoever is
+    // unlocked. The `_pin` argument is ignored on purpose (older callers still
+    // pass the raw PIN; it must never reach a key name or the export). With
+    // nobody unlocked we skip the localStorage block entirely.
+    const effectiveProfileId = typeof window !== 'undefined' ? (getNamespaceId() || '') : '';
 
     const exportData = {
       version: '1.1',
@@ -162,7 +167,7 @@ export async function exportAllData(pin?: string): Promise<string> {
       daily_data: allData,
       user_tags: allTags,
       image_blobs: allImages,
-      local_storage: collectSyncableLocalStorage(effectivePin),
+      local_storage: collectSyncableLocalStorage(effectiveProfileId),
     };
 
     return JSON.stringify(exportData, null, 2);
@@ -188,10 +193,8 @@ export async function exportAllData(pin?: string): Promise<string> {
  *
  * Incoming device-local IDs get stripped so Dexie assigns fresh ones.
  *
- * NOTE: This is duplicated in shared/database/migration-helper.ts for
- * historical reasons — the sync page imports from here, the QR-sync
- * modal imports from the shared copy. TODO: unify so future fixes
- * only need to happen once.
+ * (This is the only copy. An old unused duplicate under shared/database/, which
+ * still named databases after the raw PIN, was removed in CHA-838.)
  */
 export async function importData(jsonData: string): Promise<void> {
   try {
@@ -288,8 +291,25 @@ export async function importData(jsonData: string): Promise<void> {
     //     both sides' new items instead of clobbering one
     //   - schedule-<pin>: LWW, incoming wins
     let lsImported = 0;
-    if (typeof window !== 'undefined' && payload.local_storage && typeof payload.local_storage === 'object') {
-      const ls = payload.local_storage as Record<string, string>;
+    const importIntoId = typeof window !== 'undefined' ? getNamespaceId() : null;
+    if (typeof window !== 'undefined' && importIntoId && payload.local_storage && typeof payload.local_storage === 'object') {
+      // 🔑 CHA-838: re-name every incoming key for the profile unlocked right now.
+      // A backup or a paired device running an OLDER version names these keys with
+      // the raw PIN; writing them as-is would put the PIN back into this device's
+      // storage. So: old backups still restore, and no PIN-named key is ever
+      // written. Keys that aren't one of our synced families are skipped (as before).
+      const incomingLs = payload.local_storage as Record<string, unknown>;
+      const ls: Record<string, string> = {};
+      // Two passes so that if a file holds BOTH an old-named and a new-named copy
+      // of the same setting, the new-named (more recent app) one is the one kept.
+      for (const alreadyNamed of [false, true]) {
+        for (const [incomingKey, value] of Object.entries(incomingLs)) {
+          if (typeof value !== 'string') continue;
+          const key = rekeyImportedKey(incomingKey, importIntoId);
+          if (!key) continue;
+          if ((key === incomingKey) === alreadyNamed) ls[key] = value;
+        }
+      }
 
       // First pass: extract survival metadata so we can resolve survivalChecked
       // alongside lastCheckedDate consistently.
@@ -297,15 +317,15 @@ export async function importData(jsonData: string): Promise<void> {
       for (const [key, value] of Object.entries(ls)) {
         const m = key.match(/^lastCheckedDate_(.+)$/);
         if (m && typeof value === 'string') {
-          const pin = m[1];
-          if (!survivalDates[pin]) survivalDates[pin] = { incomingDate: value, incomingChecked: null };
-          else survivalDates[pin].incomingDate = value;
+          const profileId = m[1];
+          if (!survivalDates[profileId]) survivalDates[profileId] = { incomingDate: value, incomingChecked: null };
+          else survivalDates[profileId].incomingDate = value;
         }
         const m2 = key.match(/^survivalChecked_(.+)$/);
         if (m2 && typeof value === 'string') {
-          const pin = m2[1];
-          if (!survivalDates[pin]) survivalDates[pin] = { incomingDate: '', incomingChecked: value };
-          else survivalDates[pin].incomingChecked = value;
+          const profileId = m2[1];
+          if (!survivalDates[profileId]) survivalDates[profileId] = { incomingDate: '', incomingChecked: value };
+          else survivalDates[profileId].incomingChecked = value;
         }
       }
 
@@ -325,12 +345,12 @@ export async function importData(jsonData: string): Promise<void> {
 
         // lastCheckedDate: later wins, and we set survivalChecked atomically
         if (key.startsWith('lastCheckedDate_')) {
-          const pin = key.slice('lastCheckedDate_'.length);
+          const profileId = key.slice('lastCheckedDate_'.length);
           const local = localStorage.getItem(key) || '';
           if (value > local) {
             localStorage.setItem(key, value);
             // Carry the matching survivalChecked from the incoming side
-            const checkedKey = `survivalChecked_${pin}`;
+            const checkedKey = `survivalChecked_${profileId}`;
             const incomingChecked = ls[checkedKey];
             if (typeof incomingChecked === 'string') {
               localStorage.setItem(checkedKey, incomingChecked);
@@ -338,7 +358,7 @@ export async function importData(jsonData: string): Promise<void> {
             lsImported++;
           } else if (value === local && value !== '') {
             // Same date — survivalChecked is true if either side is true
-            const checkedKey = `survivalChecked_${pin}`;
+            const checkedKey = `survivalChecked_${profileId}`;
             const localChecked = localStorage.getItem(checkedKey) === 'true';
             const incomingChecked = ls[checkedKey] === 'true';
             if (incomingChecked && !localChecked) {

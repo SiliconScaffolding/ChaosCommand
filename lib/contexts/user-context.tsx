@@ -69,15 +69,25 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
     migrateProfileKeys(pin, namespace)
 
     // 2) One-time, verified, non-destructive migration of any legacy plaintext
-    //    profile (`ChaosCommand_<rawPIN>`) into this encrypted namespace DB.
+    //    profile (`ChaosCommand_<rawPIN>`) into this encrypted namespace DB. This is
+    //    also what removes the empty PIN-named database older versions kept
+    //    re-creating on every login (CHA-838).
     try {
       const result = await migratePlaintextProfileIfNeeded(pin)
       if (result.migrated) {
         console.log('🔐 Migrated legacy profile to encrypted store:', result.counts)
+      } else if (result.parked) {
+        // Rare: an old PIN-named database AND the current one both held rows. The old
+        // rows were moved (encrypted, counted) into a parked database rather than
+        // merged, so nothing was lost and nothing was overwritten. See
+        // migrate-to-encrypted.ts, case C. There is no screen for parked rows yet.
+        console.warn('🔐 Older data for this profile was parked, not merged:', result.counts)
       } else {
         // Diagnostic: if your data DOESN'T appear after login, this reason says why.
-        // 'no-legacy-db' = nothing at ChaosCommand_<rawPIN> (data may be in the default DB);
-        // 'new-db-already-populated' = already migrated (normal on 2nd+ login).
+        // 'no-legacy-db' = no old PIN-named database (normal);
+        // 'removed-empty-legacy-db' = an empty PIN-named leftover was cleaned up (CHA-838);
+        // 'legacy-db-kept-…' = an old database was left untouched because it could
+        //   not be carried over safely.
         console.log('🔐 Migration skipped:', result.reason)
       }
     } catch (err) {
@@ -105,7 +115,8 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
       await initializeDatabase().catch(console.error)
     }
 
-    console.log(`🔐 Profile unlocked (encrypted) for PIN: ${pin.replace(/./g, '*')}`)
+    // Says nothing about the PIN, not even its length (it used to print one * per character).
+    console.log('🔐 Profile unlocked (encrypted).')
   }
 
   const logout = () => {

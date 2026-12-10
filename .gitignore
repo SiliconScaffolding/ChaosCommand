@@ -118,6 +118,7 @@ a11y-report.md
 # Local build scratch / packaging output
 .tmp-migtest/
 .tmp-rp/
+.tmp-pin-leak-real/
 msix/
 
 # Build error logs (transient — a failed build writes these, they are not work)

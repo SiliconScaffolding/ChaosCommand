@@ -304,14 +304,14 @@ export default function CommandZone() {
 
   const isSectionVisible = (sectionId: string) => !hiddenSections.includes(sectionId)
 
-  // Load data from localStorage (all keys include userPin for multi-user isolation)
+  // Load data from localStorage (all keys include profileId for multi-user isolation)
   useEffect(() => {
     const today = new Date().toDateString()
-    const userPin = getNamespaceId() || 'default'
-    const savedTasks = localStorage.getItem(`daily-tasks-${userPin}-${today}`)
-    const savedGearState = localStorage.getItem(`gear-check-${userPin}-${today}`)
-    const savedGearItems = localStorage.getItem(`gear-items-${userPin}`)
-    const savedSchedule = localStorage.getItem(`schedule-${userPin}`)
+    const profileId = getNamespaceId() || 'default'
+    const savedTasks = localStorage.getItem(`daily-tasks-${profileId}-${today}`)
+    const savedGearState = localStorage.getItem(`gear-check-${profileId}-${today}`)
+    const savedGearItems = localStorage.getItem(`gear-items-${profileId}`)
+    const savedSchedule = localStorage.getItem(`schedule-${profileId}`)
 
     if (savedTasks) setDailyTasks(JSON.parse(savedTasks))
 
@@ -345,8 +345,8 @@ export default function CommandZone() {
     setGearCheck(gearItems)
 
     // Load self-care checklist (items are persistent, checks reset daily)
-    const savedSelfCareItems = localStorage.getItem(`selfcare-items-${userPin}`)
-    const savedSelfCareState = localStorage.getItem(`selfcare-state-${userPin}-${today}`)
+    const savedSelfCareItems = localStorage.getItem(`selfcare-items-${profileId}`)
+    const savedSelfCareState = localStorage.getItem(`selfcare-state-${profileId}-${today}`)
     const items: Omit<SelfCareItem, 'checked'>[] = savedSelfCareItems
       ? JSON.parse(savedSelfCareItems)
       : DEFAULT_SELF_CARE
@@ -356,13 +356,13 @@ export default function CommandZone() {
 
   const saveTasks = (tasks: DailyTask[]) => {
     const today = new Date().toDateString()
-    const userPin = getNamespaceId() || 'default'
-    localStorage.setItem(`daily-tasks-${userPin}-${today}`, JSON.stringify(tasks))
+    const profileId = getNamespaceId() || 'default'
+    localStorage.setItem(`daily-tasks-${profileId}-${today}`, JSON.stringify(tasks))
   }
 
   const saveGear = (gear: GearItem[]) => {
     const today = new Date().toDateString()
-    const userPin = getNamespaceId() || 'default'
+    const profileId = getNamespaceId() || 'default'
 
     // Save persistent items list (names and essential status) per user
     const gearItems = gear.map(item => ({
@@ -371,27 +371,27 @@ export default function CommandZone() {
       essential: item.essential,
       completed: false
     }))
-    localStorage.setItem(`gear-items-${userPin}`, JSON.stringify(gearItems))
+    localStorage.setItem(`gear-items-${profileId}`, JSON.stringify(gearItems))
 
     // Save daily state (which items are checked today)
     const gearState: { [key: string]: boolean } = {}
     gear.forEach(item => {
       gearState[item.id] = item.completed
     })
-    localStorage.setItem(`gear-check-${userPin}-${today}`, JSON.stringify(gearState))
+    localStorage.setItem(`gear-check-${profileId}-${today}`, JSON.stringify(gearState))
   }
 
   // Self-care persistence
   const saveSelfCare = (items: SelfCareItem[]) => {
     const today = new Date().toDateString()
-    const userPin = getNamespaceId() || 'default'
+    const profileId = getNamespaceId() || 'default'
     // Save persistent item definitions
     const defs = items.map(({ id, label, link }) => ({ id, label, link }))
-    localStorage.setItem(`selfcare-items-${userPin}`, JSON.stringify(defs))
+    localStorage.setItem(`selfcare-items-${profileId}`, JSON.stringify(defs))
     // Save daily check state
     const stateMap: Record<string, boolean> = {}
     items.forEach(i => { stateMap[i.id] = i.checked })
-    localStorage.setItem(`selfcare-state-${userPin}-${today}`, JSON.stringify(stateMap))
+    localStorage.setItem(`selfcare-state-${profileId}-${today}`, JSON.stringify(stateMap))
     // Also save to Dexie for pattern engine / history
     const dateKey = new Date().toISOString().split('T')[0]
     saveDailyData(dateKey, CATEGORIES.TRACKER, 'self-care', {
@@ -429,8 +429,8 @@ export default function CommandZone() {
   const selfCareCompleted = selfCare.filter(i => i.checked).length
 
   const saveSchedule = (blocks: ScheduleBlock[]) => {
-    const userPin = getNamespaceId() || 'default'
-    localStorage.setItem(`schedule-${userPin}`, JSON.stringify(blocks))
+    const profileId = getNamespaceId() || 'default'
+    localStorage.setItem(`schedule-${profileId}`, JSON.stringify(blocks))
   }
 
   const openAddBlock = () => {

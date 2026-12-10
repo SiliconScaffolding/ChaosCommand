@@ -33,6 +33,7 @@
 'use client';
 
 import Database from '@tauri-apps/plugin-sql';
+import { getNamespaceId } from './session-crypto';
 
 // 🎯 MEDICAL DATA INTERFACES
 export interface MedicalEvent {
@@ -93,7 +94,9 @@ export class MedicalSQLiteDB {
 
   constructor(userPin?: string) {
     this.userPin = userPin || 'default';
-    this.dbName = `medical_data_${this.userPin}.db`;
+    // 🔑 The FILE is named with the hashed profile id, never the PIN (CHA-838).
+    // `userPin` is only kept to notice "a different profile is asking now".
+    this.dbName = `medical_data_${getNamespaceId() || 'default'}.db`;
   }
 
   // 🚀 INITIALIZE DATABASE WITH MEDICAL SCHEMA
@@ -177,7 +180,7 @@ export class MedicalSQLiteDB {
       await this.db.execute(`CREATE INDEX IF NOT EXISTS idx_appointments_date ON appointments(appointment_date)`);
       await this.db.execute(`CREATE INDEX IF NOT EXISTS idx_appointments_provider ON appointments(provider_id)`);
 
-      console.log(`🏥 SQLite database initialized for PIN: ${this.userPin}`);
+      console.log('🏥 SQLite database initialized.');
     } catch (error) {
       console.error('❌ Failed to initialize SQLite database:', error);
       throw error;

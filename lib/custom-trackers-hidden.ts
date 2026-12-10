@@ -7,15 +7,19 @@
  * PIN-scoped Set of hidden ids in localStorage and filter on render.
  * Unhide is reversible from Settings -> Customize.
  *
- * The localStorage key (`chaos-custom-trackers-hidden-${pin}`) is added
+ * The localStorage key (`chaos-custom-trackers-hidden-<hashed profile id>`) is added
  * to the auto-sync allowlist in lib/database/migration-helper.ts so the
  * hidden state crosses devices.
  */
 
+import { profileKeyId } from './profile-key';
+
 const KEY_PREFIX = 'chaos-custom-trackers-hidden-';
 
-function storageKey(pin: string): string {
-  return `${KEY_PREFIX}${pin}`;
+// 🔑 The key is named with the HASHED profile id, never the PIN (CHA-838). The `pin`
+// argument is kept only as the "is anyone logged in?" gate callers already pass.
+function storageKey(_pin: string): string {
+  return `${KEY_PREFIX}${profileKeyId()}`;
 }
 
 export function getHiddenCustomTrackers(pin: string): Set<string> {

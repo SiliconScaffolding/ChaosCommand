@@ -120,10 +120,8 @@ function TestPinManagerComponent({ onClose }: TestPinManagerProps) {
   }
 
   const handleSwitchToPin = (pin: string) => {
-    console.log('🔄 Switching to PIN:', pin)
+    // (No PIN in the console: these lines used to print it. CHA-838)
     login(pin)
-    console.log('✅ PIN switch complete, current PIN:', localStorage.getItem('currentUserPin'))
-    console.log('✅ Database PIN:', localStorage.getItem('chaos-user-pin'))
     alert(`✅ Switched to PIN: ${pin}\n\nRefresh the page (F5) to see the test data!`)
     if (onClose) onClose()
   }

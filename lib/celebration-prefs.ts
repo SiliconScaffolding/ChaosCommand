@@ -7,13 +7,15 @@
  * places to fire dopamine confetti (logging a panic attack, filling out a
  * safety plan). This module owns the per-tracker opt-OUT list.
  *
- * Storage shape: localStorage key chaos-celebration-disabled-${pin}, value is
+ * Storage shape: localStorage key chaos-celebration-disabled-<hashed profile id>, value is
  * a JSON array of tracker IDs the user has opted out of. Default is empty
  * (celebrate everywhere) so newly added trackers celebrate without an opt-in
  * step. The first time the key is written for a PIN, we pre-populate a small
  * sensitivity list so crisis/mental-health surfaces don't celebrate on first
  * run.
  */
+
+import { profileKeyId } from './profile-key'
 
 const KEY_PREFIX = 'chaos-celebration-disabled-'
 const FIRST_RUN_FLAG_PREFIX = 'chaos-celebration-defaults-applied-'
@@ -28,12 +30,14 @@ export const SENSITIVITY_DEFAULTS: readonly string[] = [
   'anxiety-tracker',
 ]
 
-function storageKey(pin: string): string {
-  return `${KEY_PREFIX}${pin}`
+// 🔑 The key is named with the HASHED profile id, never the PIN (CHA-838). The `pin`
+// argument is kept only as the "is anyone logged in?" gate callers already pass.
+function storageKey(_pin: string): string {
+  return `${KEY_PREFIX}${profileKeyId()}`
 }
 
-function firstRunFlag(pin: string): string {
-  return `${FIRST_RUN_FLAG_PREFIX}${pin}`
+function firstRunFlag(_pin: string): string {
+  return `${FIRST_RUN_FLAG_PREFIX}${profileKeyId()}`
 }
 
 function readRaw(pin: string): string[] | null {
