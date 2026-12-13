@@ -20,6 +20,7 @@ import { analyzeV2Patterns } from '@/lib/pattern-engine-v2'
 import { collectEntries, computeTrackerAnalytics, trackerKeyOf } from '@/lib/tracker-analytics'
 import { analyticsConfigFor } from '@/lib/tracker-analytics-config'
 import { isNumericFieldType, severityMaxFor, summarizeSeverity } from '@/lib/services/forge-field-types'
+import { painScaleLines, PAIN_SCALE_TITLE, type PainScale } from '@/lib/services/pain-scale'
 // Seizure episode-type canon (single source of truth) so the report collapses
 // the slug ("focal-aware") and the legacy human label ("Focal Aware (Simple
 // Partial)") into ONE row instead of fragmenting — a case mergeVariants can't
@@ -335,6 +336,8 @@ interface ReportData {
    *  Built-in sections can't cover these, so without this block a custom
    *  tracker's data is silently absent from the record. */
   customTrackers?: { definitions: any[]; entries: any[] }
+  /** 📏 the person's own pain scale (lib/services/pain-scale.ts). Empty = no block. */
+  painScale?: PainScale | null
   /** If set, the exported PDF is encrypted with this password (real PDF
    *  encryption) so the file isn't plaintext PHI at rest in Downloads. */
   encryptionPassword?: string
@@ -683,6 +686,18 @@ export function generateMedicalReport(data: ReportData): Blob {
   w.subtitle(subtitleParts.join(' | '))
   w.hr()
   w.spacer(6)
+
+  // === 📏 HOW TO READ MY PAIN NUMBERS (Ren, 2026-12-13) ===
+  // Right under the header, before any pain number appears, so every number below is read on
+  // THIS person's scale: "1-10 means nothing if you don't know if someone's 9.5 is bilateral PEs
+  // or broken wrist." Every report style: it is the patient's own words about their own numbers.
+  // Nothing filled in → nothing printed (no "not provided" line).
+  const scaleLines = painScaleLines(data.painScale)
+  if (scaleLines.length) {
+    w.subSection(PAIN_SCALE_TITLE)
+    for (const line of scaleLines) w.body(asciiGlyphs(line))
+    w.spacer(6)
+  }
 
   // === EXECUTIVE SUMMARY ===
   const uniqueDates = new Set(trackerData.map(r => r.date).filter(Boolean))

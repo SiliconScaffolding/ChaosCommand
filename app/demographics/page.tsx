@@ -70,6 +70,7 @@ import {
 import { useDailyData, CATEGORIES, SUBCATEGORIES, formatDateForStorage } from '@/lib/database';
 
 import Link from "next/link";
+import PainScaleCard from '@/components/pain-scale-card';
 
 // Define types locally since we're migrating away from old storage types
 interface UserDemographics {
@@ -578,6 +579,9 @@ export default function DemographicsPage() {
           )}
         </div>
       </Card>
+
+      {/* 📏 My pain scale: what MY numbers mean (Ren, 2026-12-13). Its own card and its own saved row. */}
+      <PainScaleCard />
 
       {/* Insurance Information */}
       <Card className="p-6">

@@ -21,6 +21,7 @@ import { useDailyData } from "@/lib/database/hooks/use-daily-data"
 import { CATEGORIES, formatDateForStorage, db } from "@/lib/database/dexie-db"
 import { useToast } from "@/hooks/use-toast"
 import { generateMedicalReport } from "@/lib/pdf-report-generator"
+import { normalizePainScale, PAIN_SCALE_SUBCATEGORY } from "@/lib/services/pain-scale"
 import { KeyboardAvoidingWrapper } from '@/components/ui/keyboard-avoiding-wrapper'
 import { saveExportFile } from "@/lib/export-file"
 
@@ -362,6 +363,9 @@ export function PrintExportModal({ isOpen, onClose }: PrintExportModalProps) {
       const demographics = demoRecords.length > 0
         ? (typeof demoRecords[0].content === 'string' ? JSON.parse(demoRecords[0].content) : demoRecords[0].content)
         : null
+      // 📏 the person's own pain scale (one fixed-date row; tombstoned = none)
+      const painScaleRec = (allUserDataFull || []).find((r: any) => r.subcategory === PAIN_SCALE_SUBCATEGORY && !r.metadata?.deleted_at)
+      const painScale = painScaleRec ? normalizePainScale(painScaleRec.content) : null
 
       // Get lab results
       const labRecords = includeLabs
@@ -482,6 +486,7 @@ export function PrintExportModal({ isOpen, onClose }: PrintExportModalProps) {
       // Generate PDF client-side
       const blob = generateMedicalReport({
         demographics,
+        painScale,
         providerName,
         specialty: audience === 'attorney' ? 'ssdi' : specialty,
         audience,
