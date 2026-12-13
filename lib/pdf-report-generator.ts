@@ -21,6 +21,7 @@ import { collectEntries, computeTrackerAnalytics, trackerKeyOf } from '@/lib/tra
 import { analyticsConfigFor } from '@/lib/tracker-analytics-config'
 import { isNumericFieldType, severityMaxFor, summarizeSeverity } from '@/lib/services/forge-field-types'
 import { painScaleLines, PAIN_SCALE_TITLE, type PainScale } from '@/lib/services/pain-scale'
+import { unpackTrackerEntries } from '@/lib/services/tracker-entries'
 // Seizure episode-type canon (single source of truth) so the report collapses
 // the slug ("focal-aware") and the legacy human label ("Focal Aware (Simple
 // Partial)") into ONE row instead of fragmenting — a case mergeVariants can't
@@ -651,12 +652,9 @@ export function generateMedicalReport(data: ReportData): Blob {
     const out: any[] = []
     for (const r of trackerData) {
       if (!match(r.subcategory || '')) continue
-      let content: any = r.content
-      if (typeof content === 'string') { try { content = JSON.parse(content) } catch { continue } }
-      if (content == null) continue
-      if (Array.isArray(content)) { for (const e of content) if (e) out.push({ ...e, _date: r.date }) }
-      else if (Array.isArray(content.entries)) { for (const e of content.entries) if (e) out.push({ ...e, _date: r.date }) }
-      else { out.push({ ...content, _date: r.date }) }
+      // 🛟 every saved shape (array, { entries }, one object, any of them stringified) reads the
+      // same way: lib/services/tracker-entries.ts, Step 1 of Lumen's 2026-12-13 shape plan
+      for (const e of unpackTrackerEntries(r.content)) out.push({ ...e, _date: r.date })
     }
     return out
   }
@@ -2197,7 +2195,8 @@ export function generateMedicalReport(data: ReportData): Blob {
 
   // === CRISIS & SAFETY EPISODES ===
   {
-    const cr = gatherEntries(s => s.startsWith('crisis-')).filter(e => e && e.crisisType)
+    // 🛟 'crisis', 'crisis-support' and 'crisis-<id>' rows all count (Lumen's audit: it needed the hyphen)
+    const cr = gatherEntries(s => s === 'crisis' || s === 'crisis-support' || s.startsWith('crisis-')).filter(e => e && e.crisisType)
     if (cr.length && isDoctor) {
       w.sectionHeader('Crisis & Safety Episodes')
       const types: Record<string, number> = {}
@@ -2456,18 +2455,12 @@ export function generateMedicalReport(data: ReportData): Blob {
   }
 
   // === SLEEP ===
-  const sleepEntries = trackerData.filter(r => (r.subcategory || '').startsWith('sleep'))
-  if (sleepEntries.length) {
+  // 🛟 Every night, whatever shape it was saved in (Lumen's audit, 2026-12-13: this used to read
+  // each row as ONE object, so a row holding { entries: [...] } or an array lost its nights).
+  // Field names verified against app/sleep/sleep-form.tsx + sleep-constants.ts (SleepEntry shape).
+  const nights: any[] = gatherEntries(s => s.startsWith('sleep'))
+  if (nights.length) {
     w.sectionHeader(isDoctor ? 'Sleep Assessment' : 'Sleep Summary')
-
-    // Parse each night's content once. Field names verified against
-    // app/sleep/sleep-form.tsx + sleep-constants.ts (SleepEntry shape).
-    const nights: any[] = []
-    for (const r of sleepEntries) {
-      let content: any = r.content || {}
-      if (typeof content === 'string') { try { content = JSON.parse(content) } catch { continue } }
-      nights.push(content)
-    }
 
     // --- Duration ---
     const hoursList = nights.map(n => Number(n.hoursSlept)).filter(h => !isNaN(h) && h > 0)
