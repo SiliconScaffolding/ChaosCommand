@@ -1,5 +1,7 @@
 # Chaos Command v0.7.0 — Test Plan
 
+> 🗄️ **History (noted 2026-12-08):** the store/trial/unlock section below tested code that no longer exists; Command is free and that code was deleted.
+
 Everything changed since v0.6.2, grouped by how to test it. Tick as you go.
 
 ---

@@ -12,16 +12,13 @@ import { getPref } from '@/lib/prefs'
 import { getNamespaceId } from '@/lib/database/session-crypto'
 import { profileKeyId } from '@/lib/profile-key'
 import { useDatabase } from '@/lib/database/hooks/use-database'
-import { LicenseProvider } from '@/lib/contexts/license-context'
-import LicenseGate from '@/components/license-gate'
-import { EntitlementProvider } from '@/lib/contexts/entitlement-context'
 import { UserProvider, useUser } from '@/lib/contexts/user-context'
+import { loadEmergencySettings } from '@/lib/emergency/emergency-info'
 import { Toaster } from '@/components/ui/toaster'
 import PinLogin from '@/components/pin-login'
 import KonamiEasterEgg from '@/components/konami-easter-egg'
 import ReminderTicker from '@/components/reminder-ticker'
 import DailyCheckinRouter from '@/components/daily-checkin-router'
-import TrialReminder from '@/components/trial-reminder'
 import MedicationReminderSync from '@/components/medication-reminder-sync'
 import DesktopReminderFirer from '@/components/desktop-reminder-firer'
 import PersonalizationWelcome from '@/components/personalization-welcome'
@@ -135,6 +132,14 @@ function AppContent({ children }: AppWrapperProps) {
       document.body.classList.add('no-animations')
     }
   }, [])
+
+  // 🆘 Load this profile's emergency settings (location + their own numbers) from the
+  // encrypted database right after login, so every "call …" warning says the right
+  // number from the first screen on. See lib/emergency/emergency-info.ts.
+  useEffect(() => {
+    if (!isLoggedIn || !userPin || !isInitialized) return
+    void loadEmergencySettings()
+  }, [isLoggedIn, userPin, isInitialized])
 
   // Push a fresh database snapshot into the Rust auto-sync server so any
   // peer that calls /sync gets current data. Fires on login, on tab focus,
@@ -378,28 +383,16 @@ function AppContent({ children }: AppWrapperProps) {
       <MedicationReminderSync />
       <DesktopReminderFirer />
       <KonamiEasterEgg />
-      <TrialReminder />
       <Toaster />
     </>
   )
 }
 
 export function AppWrapper({ children }: AppWrapperProps) {
-  // TODO: Uncomment LicenseProvider + LicenseGate when Polar.sh is ready
-  // return (
-  //   <LicenseProvider>
-  //     <LicenseGate>
-  //       <UserProvider>
-  //         <AppContent>{children}</AppContent>
-  //       </UserProvider>
-  //     </LicenseGate>
-  //   </LicenseProvider>
-  // )
+  // No licence, no trial, no gate: Chaos Command is free. 💜
   return (
-    <EntitlementProvider>
-      <UserProvider>
-        <AppContent>{children}</AppContent>
-      </UserProvider>
-    </EntitlementProvider>
+    <UserProvider>
+      <AppContent>{children}</AppContent>
+    </UserProvider>
   )
 }

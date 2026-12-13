@@ -23,6 +23,7 @@ import { useToast } from "@/hooks/use-toast"
 import type { LinesEntry, ProblemType } from "./lines-types"
 import { PROBLEM_TYPES, LINES_SUBCATEGORY, SEVERITY_LABELS, deviceName, deviceIcon } from "./lines-constants"
 import { useDailyData, CATEGORIES } from "@/lib/database"
+import { useHistoryRange, HistoryRangePicker, HistoryDayChart } from '@/components/history/history-range'
 import { getDB } from "@/lib/database/dexie-db"
 
 interface LinesHistoryProps {
@@ -31,30 +32,20 @@ interface LinesHistoryProps {
   refreshTrigger: number
 }
 
-type TimeWindow = "7" | "30" | "90" | "all"
-const TIME_WINDOWS: { value: TimeWindow; label: string }[] = [
-  { value: "7", label: "Last 7 days" },
-  { value: "30", label: "Last 30 days" },
-  { value: "90", label: "Last 90 days" },
-  { value: "all", label: "All time" },
-]
-
 export function LinesHistory({ onEdit, onDelete, refreshTrigger }: LinesHistoryProps) {
   const { getDateRange } = useDailyData()
   const { toast } = useToast()
-  const [timeWindow, setTimeWindow] = useState<TimeWindow>("30")
+  const range = useHistoryRange('30d')
   const [typeFilter, setTypeFilter] = useState<ProblemType | "all">("all")
   const [allEntries, setAllEntries] = useState<LinesEntry[]>([])
   const [loading, setLoading] = useState(false)
 
-  useEffect(() => { loadEntries() }, [timeWindow, refreshTrigger])
+  useEffect(() => { loadEntries() }, [range.start, range.end, refreshTrigger])
 
   const loadEntries = async () => {
     setLoading(true)
     try {
-      const today = format(new Date(), "yyyy-MM-dd")
-      const startDate = timeWindow === "all" ? "2000-01-01" : format(subDays(new Date(), parseInt(timeWindow)), "yyyy-MM-dd")
-      const records = await getDateRange(startDate, today, CATEGORIES.TRACKER)
+      const records = await getDateRange(range.start, range.end, CATEGORIES.TRACKER)
       const mine = records.filter(r => r.subcategory.startsWith(`${LINES_SUBCATEGORY}-`) && !r.metadata?.deleted_at)
       const loaded: LinesEntry[] = mine.map(r => r.content as LinesEntry)
       loaded.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
@@ -109,7 +100,7 @@ export function LinesHistory({ onEdit, onDelete, refreshTrigger }: LinesHistoryP
     return <Card><CardContent className="pt-6 text-center text-muted-foreground">Loading history…</CardContent></Card>
   }
 
-  if (allEntries.length === 0 && timeWindow === "all") {
+  if (allEntries.length === 0 && range.preset === 'all') {
     return (
       <Card>
         <CardContent className="p-6 text-center">
@@ -126,13 +117,7 @@ export function LinesHistory({ onEdit, onDelete, refreshTrigger }: LinesHistoryP
       <Card>
         <CardContent className="pt-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <div>
-              <label className="text-xs font-medium text-muted-foreground mb-1 block">Time window</label>
-              <Select value={timeWindow} onValueChange={(v) => setTimeWindow(v as TimeWindow)}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>{TIME_WINDOWS.map(w => <SelectItem key={w.value} value={w.value}>{w.label}</SelectItem>)}</SelectContent>
-              </Select>
-            </div>
+            <HistoryRangePicker range={range} idPrefix="lines" />
             <div>
               <label className="text-xs font-medium text-muted-foreground mb-1 block">Event type</label>
               <Select value={typeFilter} onValueChange={(v) => setTypeFilter(v as any)}>
@@ -155,6 +140,11 @@ export function LinesHistory({ onEdit, onDelete, refreshTrigger }: LinesHistoryP
         <Card><CardContent className="p-3"><div className="text-2xl font-bold">{stats.avgSeverity > 0 ? stats.avgSeverity : "—"}</div><div className="text-xs text-muted-foreground">Avg severity</div></CardContent></Card>
       </div>
 
+      {/* 📈 Per-day chart (Dustin's ask, 2026-12-08) — follows the same dates and filters as the list. */}
+      <HistoryDayChart entries={filtered} range={range} noun="entries"
+        getValue={(e) => e.severity} valueLabel="severity (0–10)" />
+
+      {/* Entry list */}
       <Card>
         <CardHeader><CardTitle>Event History</CardTitle></CardHeader>
         <CardContent>

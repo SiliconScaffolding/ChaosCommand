@@ -30,6 +30,7 @@ import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { format, parseISO } from 'date-fns'
+import { useHistoryRange, HistoryRangePicker, HistoryDayChart, entryDay } from '@/components/history/history-range'
 import {
   Search,
   Edit,
@@ -52,8 +53,11 @@ interface ReproductiveHistoryProps {
 export function ReproductiveHistory({ entries, onDelete, onEdit }: ReproductiveHistoryProps) {
   const [searchQuery, setSearchQuery] = useState('')
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null)
+  // This history always showed everything, so 'All time' stays the default.
+  const range = useHistoryRange('all')
 
   const filteredEntries = entries.filter(entry => {
+    if (!range.inRange(entryDay(entry))) return false
     const searchLower = searchQuery.toLowerCase()
     return (
       entry.notes?.toLowerCase().includes(searchLower) ||
@@ -100,8 +104,18 @@ export function ReproductiveHistory({ entries, onDelete, onEdit }: ReproductiveH
               className="flex-1"
             />
           </div>
+          <div className="mt-3">
+            <HistoryRangePicker range={range} idPrefix="reproductive" />
+          </div>
         </CardContent>
       </Card>
+
+      {/* 📈 Per-day chart (Dustin's ask, 2026-12-08) — follows the same dates and search as the list.
+          (Basal body temperature already has its own chart on the BBT tab.) */}
+      {filteredEntries.length > 0 && (
+        <HistoryDayChart entries={filteredEntries} range={range} noun="entries"
+          getValue={(e) => e.pain} valueLabel="pain (0–10)" />
+      )}
 
       {/* Entries List */}
       <div className="space-y-4">
@@ -111,6 +125,7 @@ export function ReproductiveHistory({ entries, onDelete, onEdit }: ReproductiveH
               <div className="text-muted-foreground">
                 {searchQuery ?
                   "No entries match your search criteria." :
+                  range.preset !== 'all' ? `No reproductive health entries in these dates (${range.label}).` :
                   "No reproductive health entries yet. Start tracking to see your history here! 🌸"
                 }
               </div>

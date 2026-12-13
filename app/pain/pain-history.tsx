@@ -16,6 +16,7 @@ import { Badge } from '@/components/ui/badge'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Edit, Trash2, AlertTriangle, Plus, Flame } from 'lucide-react'
 import { format, differenceInDays, parseISO } from 'date-fns'
+import { useHistoryRange, HistoryRangePicker, HistoryDayChart, entryDay } from '@/components/history/history-range'
 import { PainEntry, PainEpisodeType } from './pain-types'
 import { EPISODE_TYPES, getEpisodeTypeInfo, getEpisodeTypeColor, getGremlinEmoji } from './pain-constants'
 
@@ -26,31 +27,14 @@ interface Props {
   onAddNew: () => void
 }
 
-type TimeWindow = '7' | '30' | '90' | '180' | '365' | 'all'
-
-const TIME_WINDOWS: { value: TimeWindow; label: string }[] = [
-  { value: '7', label: 'Last 7 days' },
-  { value: '30', label: 'Last 30 days' },
-  { value: '90', label: 'Last 90 days' },
-  { value: '180', label: 'Last 6 months' },
-  { value: '365', label: 'Last year' },
-  { value: 'all', label: 'All time' },
-]
-
 export function PainHistory({ entries, onEdit, onDelete, onAddNew }: Props) {
-  const [timeWindow, setTimeWindow] = useState<TimeWindow>('30')
+  const range = useHistoryRange('30d')
   const [typeFilter, setTypeFilter] = useState<PainEpisodeType | 'all'>('all')
   const [minLevel, setMinLevel] = useState<string>('all')
 
   const filtered = useMemo(() => {
     let result = [...entries]
-    if (timeWindow !== 'all') {
-      const days = parseInt(timeWindow)
-      const now = new Date()
-      result = result.filter(e => {
-        try { return differenceInDays(now, new Date(e.date)) <= days } catch { return false }
-      })
-    }
+    result = result.filter(e => range.inRange(entryDay(e)))
     if (typeFilter !== 'all') result = result.filter(e => e.episodeType === typeFilter)
     if (minLevel !== 'all') {
       const min = parseInt(minLevel)
@@ -62,7 +46,7 @@ export function PainHistory({ entries, onEdit, onDelete, onAddNew }: Props) {
       return tb - ta
     })
     return result
-  }, [entries, timeWindow, typeFilter, minLevel])
+  }, [entries, range.start, range.end, typeFilter, minLevel])
 
   const stats = useMemo(() => {
     const total = filtered.length
@@ -96,15 +80,7 @@ export function PainHistory({ entries, onEdit, onDelete, onAddNew }: Props) {
       <Card>
         <CardContent className="pt-4">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <div>
-              <label className="text-xs font-medium text-muted-foreground mb-1 block">Time window</label>
-              <Select value={timeWindow} onValueChange={(v) => setTimeWindow(v as TimeWindow)}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  {TIME_WINDOWS.map(w => <SelectItem key={w.value} value={w.value}>{w.label}</SelectItem>)}
-                </SelectContent>
-              </Select>
-            </div>
+            <HistoryRangePicker range={range} idPrefix="pain" />
             <div>
               <label className="text-xs font-medium text-muted-foreground mb-1 block">Episode type</label>
               <Select value={typeFilter} onValueChange={(v) => setTypeFilter(v as any)}>
@@ -138,6 +114,10 @@ export function PainHistory({ entries, onEdit, onDelete, onAddNew }: Props) {
         <Card><CardContent className="p-3"><div className="text-2xl font-bold text-amber-600">{stats.flagsCount}</div><div className="text-xs text-muted-foreground">Red flags</div></CardContent></Card>
         <Card><CardContent className="p-3"><div className="text-2xl font-bold">{stats.erCount}</div><div className="text-xs text-muted-foreground">ER visits</div></CardContent></Card>
       </div>
+
+      {/* 📈 Per-day chart (Dustin's ask, 2026-12-08) — follows the same dates and filters as the list. */}
+      <HistoryDayChart entries={filtered} range={range} noun="episodes"
+        getValue={(e) => e.painLevel} valueLabel="pain level (0–10)" />
 
       <Card>
         <CardHeader><CardTitle>Episode History</CardTitle></CardHeader>

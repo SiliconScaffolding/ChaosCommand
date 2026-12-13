@@ -27,6 +27,7 @@ import { format } from 'date-fns'
 import { CardiacEntry } from './cardiac-types'
 import { getEpisodeTypeInfo, getSeverityLabel, getSeverityColor } from './cardiac-constants'
 import { useDailyData, CATEGORIES } from '@/lib/database'
+import { useHistoryRange, HistoryRangePicker, HistoryDayChart } from '@/components/history/history-range'
 
 interface CardiacHistoryProps {
   onEdit: (entry: CardiacEntry) => void
@@ -44,21 +45,19 @@ const DURATION_FILTERS = [
 
 export function CardiacHistory({ onEdit, onDelete, refreshTrigger }: CardiacHistoryProps) {
   const { getDateRange } = useDailyData()
+  const range = useHistoryRange('90d')
   const [historyEntries, setHistoryEntries] = useState<CardiacEntry[]>([])
   const [historyLoading, setHistoryLoading] = useState(false)
   const [durationFilter, setDurationFilter] = useState('all')
 
   useEffect(() => {
     loadHistoryEntries()
-  }, [refreshTrigger])
+  }, [range.start, range.end, refreshTrigger])
 
   const loadHistoryEntries = async () => {
     setHistoryLoading(true)
     try {
-      const today = format(new Date(), 'yyyy-MM-dd')
-      const ninetyDaysAgo = format(new Date(Date.now() - 90 * 24 * 60 * 60 * 1000), 'yyyy-MM-dd')
-
-      const records = await getDateRange(ninetyDaysAgo, today, CATEGORIES.TRACKER)
+      const records = await getDateRange(range.start, range.end, CATEGORIES.TRACKER)
       const cardiacRecords = records.filter(r => r.subcategory === 'cardiac')
 
       const allEntries: CardiacEntry[] = []
@@ -93,25 +92,33 @@ export function CardiacHistory({ onEdit, onDelete, refreshTrigger }: CardiacHist
     return true
   })
 
+  const picker = <Card><CardContent className="pt-4"><HistoryRangePicker range={range} idPrefix="cardiac" /></CardContent></Card>
+
   if (historyLoading) {
     return (
-      <Card>
-        <CardContent className="pt-6 text-center text-muted-foreground">
-          Loading 90-day cardiac history...
-        </CardContent>
-      </Card>
+      <div className="space-y-4">
+        {picker}
+        <Card>
+          <CardContent className="pt-6 text-center text-muted-foreground">
+            Loading cardiac history...
+          </CardContent>
+        </Card>
+      </div>
     )
   }
 
   if (historyEntries.length === 0) {
     return (
-      <Card>
-        <CardContent className="pt-6 text-center text-muted-foreground">
-          <Heart className="h-12 w-12 mx-auto mb-3 opacity-30" />
-          <p>No cardiac events recorded in the last 90 days.</p>
-          <p className="text-sm mt-2">Log an event from the "Today's Events" tab to start building your history.</p>
-        </CardContent>
-      </Card>
+      <div className="space-y-4">
+        {picker}
+        <Card>
+          <CardContent className="pt-6 text-center text-muted-foreground">
+            <Heart className="h-12 w-12 mx-auto mb-3 opacity-30" />
+            <p>No cardiac events recorded in these dates ({range.label}).</p>
+            <p className="text-sm mt-2">Log an event from the "Today's Events" tab to start building your history.</p>
+          </CardContent>
+        </Card>
+      </div>
     )
   }
 
@@ -127,7 +134,8 @@ export function CardiacHistory({ onEdit, onDelete, refreshTrigger }: CardiacHist
       {/* Filters */}
       <Card>
         <CardContent className="pt-4">
-          <div className="grid grid-cols-1 gap-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <HistoryRangePicker range={range} idPrefix="cardiac" />
             <div>
               <label className="text-xs font-medium text-muted-foreground mb-1 block">Duration</label>
               <Select value={durationFilter} onValueChange={setDurationFilter}>
@@ -141,11 +149,15 @@ export function CardiacHistory({ onEdit, onDelete, refreshTrigger }: CardiacHist
         </CardContent>
       </Card>
 
+      {/* 📈 Per-day chart (Dustin's ask, 2026-12-08) — follows the same dates and filter as the list. */}
+      <HistoryDayChart entries={filteredEntries} range={range} noun="events"
+        getValue={(e) => e.symptomSeverity} valueLabel="symptom severity (1–10)" />
+
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Calendar className="h-5 w-5" />
-            90-Day Cardiac History ({filteredEntries.length} events)
+            Cardiac History: {range.label} ({filteredEntries.length} events)
           </CardTitle>
         </CardHeader>
       </Card>

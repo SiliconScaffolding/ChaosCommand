@@ -7,10 +7,10 @@
 import { useEffect, useState } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Activity, FileText, Watch } from 'lucide-react'
-import { format, subDays } from 'date-fns'
+import { format } from 'date-fns'
 import { useDailyData, CATEGORIES } from '@/lib/database'
+import { useHistoryRange, HistoryRangePicker, HistoryDayChart } from '@/components/history/history-range'
 import { useToast } from '@/hooks/use-toast'
 import type { PulseOxEntry } from './pulse-oximetry-tracker'
 
@@ -39,19 +39,17 @@ function summarize(e: PulseOxEntry): string {
 export function PulseOximetryHistory({ refreshTrigger, onChanged }: PulseOxHistoryProps) {
   const { getDateRange, getCategoryData, saveData } = useDailyData()
   const { toast } = useToast()
-  const [windowDays, setWindowDays] = useState(90)
+  const range = useHistoryRange('90d')
   const [entries, setEntries] = useState<PulseOxEntry[]>([])
   const [loading, setLoading] = useState(false)
   const [localRefresh, setLocalRefresh] = useState(0)
 
-  useEffect(() => { load() }, [windowDays, refreshTrigger, localRefresh]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { load() }, [range.start, range.end, refreshTrigger, localRefresh]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const load = async () => {
     setLoading(true)
     try {
-      const today = format(new Date(), 'yyyy-MM-dd')
-      const start = format(subDays(new Date(), windowDays), 'yyyy-MM-dd')
-      const records = await getDateRange(start, today, CATEGORIES.TRACKER)
+      const records = await getDateRange(range.start, range.end, CATEGORIES.TRACKER)
       const out: PulseOxEntry[] = []
       for (const rec of records.filter(r => r.subcategory === 'pulse-oximetry')) {
         let list = rec?.content?.entries ?? []
@@ -94,20 +92,18 @@ export function PulseOximetryHistory({ refreshTrigger, onChanged }: PulseOxHisto
     <div className="space-y-4">
       <Card>
         <CardHeader className="pb-3">
-          <div className="flex items-center justify-between gap-2">
-            <CardTitle className="text-base">History</CardTitle>
-            <Select value={String(windowDays)} onValueChange={v => setWindowDays(parseInt(v))}>
-              <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="30">Last 30 days</SelectItem>
-                <SelectItem value="90">Last 90 days</SelectItem>
-                <SelectItem value="180">Last 6 months</SelectItem>
-                <SelectItem value="365">Last 12 months</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
+          <CardTitle className="text-base">History</CardTitle>
         </CardHeader>
+        <CardContent>
+          <HistoryRangePicker range={range} idPrefix="pulse-ox" />
+        </CardContent>
       </Card>
+
+      {/* 📈 Per-day chart (Dustin's ask, 2026-12-08) — follows the same dates as the list. */}
+      {!loading && entries.length > 0 && (
+        <HistoryDayChart entries={entries} range={range} noun="readings"
+          getValue={(e) => (e.kind === 'spot' ? e.spo2 : e.spo2Min)} valueLabel="SpO₂ % (spot reading, or a session's lowest)" />
+      )}
 
       {loading ? (
         <Card><CardContent className="pt-6 text-center text-muted-foreground">Loading history…</CardContent></Card>
@@ -115,7 +111,7 @@ export function PulseOximetryHistory({ refreshTrigger, onChanged }: PulseOxHisto
         <Card>
           <CardContent className="pt-6 text-center text-muted-foreground">
             <Activity className="h-12 w-12 mx-auto mb-3 opacity-30" />
-            <p className="font-medium">No entries in this window.</p>
+            <p className="font-medium">No entries in these dates ({range.label}).</p>
             <p className="text-sm mt-2">Log a reading or a session to start building history.</p>
           </CardContent>
         </Card>

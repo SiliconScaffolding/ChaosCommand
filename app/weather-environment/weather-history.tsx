@@ -25,70 +25,49 @@
 
 import React, { useState, useEffect } from 'react'
 import { Badge } from "@/components/ui/badge"
-import { useDailyData, formatDateForStorage, CATEGORIES } from '@/lib/database'
-import { format } from 'date-fns'
+import { useDailyData, CATEGORIES } from '@/lib/database'
+import { format, parse } from 'date-fns'
+import { useHistoryRange, HistoryRangePicker, HistoryDayChart } from '@/components/history/history-range'
 import { Cloud, TreePine } from 'lucide-react'
 import type { WeatherData, AllergenData } from './weather-types'
 import { WEATHER_ICONS, getWeatherColor, getSeverityColor, impactDisplay } from './weather-constants'
 
+/** Stored content can be a JSON string, a single object, or an array
+ *  (older saves double-encoded it). Always hand back an array of entries. */
+function parseWeatherContent(content: any): any[] {
+  let entries = content
+  if (typeof entries === 'string') {
+    try { entries = JSON.parse(entries) } catch { return [] }
+  }
+  if (!Array.isArray(entries)) entries = [entries]
+  return entries.filter(Boolean)
+}
+
 // Weather History Component
 export function WeatherHistory() {
-  const { getSpecificData, isLoading } = useDailyData()
+  const { getDateRange, isLoading } = useDailyData()
   const [weatherHistory, setWeatherHistory] = useState<WeatherData[]>([])
+  // This widget always showed the last week, so that stays the default.
+  const range = useHistoryRange('7d')
 
   useEffect(() => {
     loadWeatherHistory()
-  }, [isLoading])
+  }, [isLoading, range.start, range.end]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const loadWeatherHistory = async () => {
     if (isLoading) return
 
     try {
       const history: WeatherData[] = []
-      const today = new Date()
-
-      // Load last 7 days of weather data
-      for (let i = 0; i < 7; i++) {
-        const date = new Date(today)
-        date.setDate(date.getDate() - i)
-        const formattedDate = formatDateForStorage(date)
-
-        const data = await getSpecificData(formattedDate, CATEGORIES.TRACKER, 'weather')
-        if (data?.content) {
-          console.log('🔍 Raw data.content:', data.content)
-          console.log('🔍 Type of data.content:', typeof data.content)
-
-          // ✅ JSON PARSING: Handle string, array, and object formats
-          let entries = data.content
-
-          // If it's a string, parse it
-          if (typeof entries === 'string') {
-            console.log('🔧 Parsing string data...')
-            try {
-              entries = JSON.parse(entries)
-            } catch (e) {
-              console.error('❌ Failed to parse JSON string:', e)
-              entries = []
-            }
-          }
-
-          // Ensure it's an array
-          if (!Array.isArray(entries)) {
-            entries = [entries]
-          }
-
-          console.log('🔍 Final parsed entries:', entries)
-
-          entries.forEach((entry: any) => {
-            console.log('🔍 Individual entry:', entry)
-            console.log('🔍 Entry impact:', entry.impact)
-            console.log('🔍 Entry weatherTypes:', entry.weatherTypes)
-
-            history.push({
-              ...entry,
-              date: formattedDate,
-              displayDate: format(date, "MMM d")
-            })
+      // 📅 One query for the whole chosen date range (was: 7 one-day lookups).
+      const records = await getDateRange(range.start, range.end, CATEGORIES.TRACKER)
+      for (const rec of records) {
+        if (rec.subcategory !== 'weather' || rec.metadata?.deleted_at || !rec.content) continue
+        for (const entry of parseWeatherContent(rec.content)) {
+          history.push({
+            ...entry,
+            date: rec.date,
+            displayDate: format(parse(rec.date, 'yyyy-MM-dd', new Date()), "MMM d")
           })
         }
       }
@@ -100,16 +79,26 @@ export function WeatherHistory() {
     }
   }
 
+  // The picker shows even when the chosen dates are empty, so you can widen them.
+  const picker = <HistoryRangePicker range={range} idPrefix="weather" />
+
   if (weatherHistory.length === 0) {
     return (
-      <div className="text-center py-4">
-        <Cloud className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
-        <p className="text-sm text-muted-foreground">No weather entries yet</p>
+      <div className="space-y-3">
+        {picker}
+        <div className="text-center py-4">
+          <Cloud className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
+          <p className="text-sm text-muted-foreground">No weather entries in these dates ({range.label})</p>
+        </div>
       </div>
     )
   }
 
   return (
+    <div className="space-y-3">
+    {picker}
+    {/* 📈 Per-day chart (Dustin's ask, 2026-12-08) — follows the same dates as the list. */}
+    <HistoryDayChart entries={weatherHistory} range={range} noun="weather entries" />
     <div className="space-y-3 max-h-64 overflow-y-auto">
       {weatherHistory.map((entry, index) => {
         // ✅ BACKWARD COMPATIBILITY: Handle both old weatherType and new weatherTypes array
@@ -141,67 +130,34 @@ export function WeatherHistory() {
         )
       })}
     </div>
+    </div>
   )
 }
 
 // Allergen History Component
 export function AllergenHistory() {
-  const { getSpecificData, isLoading } = useDailyData()
+  const { getDateRange, isLoading } = useDailyData()
   const [allergenHistory, setAllergenHistory] = useState<AllergenData[]>([])
+  const range = useHistoryRange('7d')
 
   useEffect(() => {
     loadAllergenHistory()
-  }, [isLoading])
+  }, [isLoading, range.start, range.end]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const loadAllergenHistory = async () => {
     if (isLoading) return
 
     try {
       const history: AllergenData[] = []
-      const today = new Date()
-
-      // Load last 7 days of allergen data
-      for (let i = 0; i < 7; i++) {
-        const date = new Date(today)
-        date.setDate(date.getDate() - i)
-        const formattedDate = formatDateForStorage(date)
-
-        const data = await getSpecificData(formattedDate, CATEGORIES.TRACKER, 'environmental-allergens')
-        if (data?.content) {
-          console.log('🔍 Raw allergen data.content:', data.content)
-          console.log('🔍 Type of allergen data.content:', typeof data.content)
-
-          // ✅ JSON PARSING: Handle string, array, and object formats
-          let entries = data.content
-
-          // If it's a string, parse it
-          if (typeof entries === 'string') {
-            console.log('🔧 Parsing allergen string data...')
-            try {
-              entries = JSON.parse(entries)
-            } catch (e) {
-              console.error('❌ Failed to parse allergen JSON string:', e)
-              entries = []
-            }
-          }
-
-          // Ensure it's an array
-          if (!Array.isArray(entries)) {
-            entries = [entries]
-          }
-
-          console.log('🔍 Final parsed allergen entries:', entries)
-
-          entries.forEach((entry: any) => {
-            console.log('🔍 Individual allergen entry:', entry)
-            console.log('🔍 Allergen severity:', entry.severity)
-            console.log('🔍 Allergen name:', entry.allergenName)
-
-            history.push({
-              ...entry,
-              date: formattedDate,
-              displayDate: format(date, "MMM d")
-            })
+      // 📅 One query for the whole chosen date range (was: 7 one-day lookups).
+      const records = await getDateRange(range.start, range.end, CATEGORIES.TRACKER)
+      for (const rec of records) {
+        if (rec.subcategory !== 'environmental-allergens' || rec.metadata?.deleted_at || !rec.content) continue
+        for (const entry of parseWeatherContent(rec.content)) {
+          history.push({
+            ...entry,
+            date: rec.date,
+            displayDate: format(parse(rec.date, 'yyyy-MM-dd', new Date()), "MMM d")
           })
         }
       }
@@ -213,16 +169,25 @@ export function AllergenHistory() {
     }
   }
 
+  const picker = <HistoryRangePicker range={range} idPrefix="env-allergen" />
+
   if (allergenHistory.length === 0) {
     return (
-      <div className="text-center py-4">
-        <TreePine className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
-        <p className="text-sm text-muted-foreground">No allergen entries yet</p>
+      <div className="space-y-3">
+        {picker}
+        <div className="text-center py-4">
+          <TreePine className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
+          <p className="text-sm text-muted-foreground">No allergen entries in these dates ({range.label})</p>
+        </div>
       </div>
     )
   }
 
   return (
+    <div className="space-y-3">
+    {picker}
+    {/* 📈 Per-day chart (Dustin's ask, 2026-12-08) — follows the same dates as the list. */}
+    <HistoryDayChart entries={allergenHistory} range={range} noun="allergen entries" />
     <div className="space-y-3 max-h-64 overflow-y-auto">
       {allergenHistory.map((entry, index) => (
         <div key={index} className="flex items-center gap-3 p-2 rounded-md bg-muted/30">
@@ -252,6 +217,7 @@ export function AllergenHistory() {
           </div>
         </div>
       ))}
+    </div>
     </div>
   )
 }

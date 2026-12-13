@@ -6,12 +6,10 @@
  * Revolutionary healthcare tools built with consciousness and care.
  */
 
-mod license;
 mod mcp;
 mod peers;
 mod server;
 mod sync;
-mod trial;
 
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
@@ -186,11 +184,6 @@ pub fn run() {
     })
     .invoke_handler(tauri::generate_handler![
       set_background_mode,
-      license::validate_license,
-      license::activate_license,
-      license::deactivate_license,
-      license::get_cached_license,
-      trial::get_trial_status,
       // Deprecated one-shot commands — return a clear error for any
       // frontend that hasn't been migrated yet.
       sync::sync_start_host,

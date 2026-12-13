@@ -30,6 +30,8 @@ import {
   type TrackerEntry,
 } from '@/lib/tracker-analytics'
 import { analyticsConfigFor } from '@/lib/tracker-analytics-config'
+import { useEmergencyInfo } from '@/lib/emergency/use-emergency-info'
+import { emergencyNumber } from '@/lib/emergency/emergency-text'
 
 const SEIZURE_CONFIG = analyticsConfigFor('seizure')
 
@@ -49,6 +51,7 @@ const TIME_WINDOWS: { value: TimeWindow; label: string }[] = [
 ]
 
 export function SeizureAnalytics({ entries }: Props) {
+  const emergency = useEmergencyInfo() // 🆘 the user's own emergency number (lib/emergency)
   const [timeWindow, setTimeWindow] = useState<TimeWindow>('90')
 
   const filtered = useMemo(() => {
@@ -241,7 +244,7 @@ export function SeizureAnalytics({ entries }: Props) {
             <Card><CardContent className="p-3"><div className="text-2xl font-bold">{stats.perWeek}/wk</div><div className="text-xs text-muted-foreground">~{stats.perMonth}/mo</div></CardContent></Card>
             <Card><CardContent className="p-3"><div className="text-2xl font-bold text-destructive">{stats.statusEpiCount}</div><div className="text-xs text-muted-foreground">Status epi.</div></CardContent></Card>
             <Card><CardContent className="p-3"><div className="text-2xl font-bold text-amber-600">{stats.rescueMedCount}</div><div className="text-xs text-muted-foreground">Rescue med</div></CardContent></Card>
-            <Card><CardContent className="p-3"><div className="text-2xl font-bold">{stats.emsCount}</div><div className="text-xs text-muted-foreground">911 / EMS</div></CardContent></Card>
+            <Card><CardContent className="p-3"><div className="text-2xl font-bold">{stats.emsCount}</div><div className="text-xs text-muted-foreground">{emergencyNumber(emergency)} / EMS</div></CardContent></Card>
             <Card><CardContent className="p-3"><div className="text-2xl font-bold">{stats.injuryCount}</div><div className="text-xs text-muted-foreground">Injuries</div></CardContent></Card>
             <Card><CardContent className="p-3"><div className="text-2xl font-bold">{stats.erCount}</div><div className="text-xs text-muted-foreground">ER required</div></CardContent></Card>
             <Card><CardContent className="p-3"><div className="text-2xl font-bold">{stats.auraCount}</div><div className="text-xs text-muted-foreground">With aura</div></CardContent></Card>

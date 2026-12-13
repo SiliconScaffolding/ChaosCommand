@@ -50,7 +50,14 @@ export interface PendingInputs {
   crisisContact?: CrisisContactDraft
 }
 
-export function createDefaultSafetyPlan(nowIso: string): SafetyPlan {
+/** The crisis line a brand-new plan starts with. The Safety Plan screen passes the
+ *  user's own line (from their emergency settings, lib/emergency/). This file stays
+ *  free of app imports so the golden tests can compile it alone, so its built-in
+ *  fallback is the US preset: 988. */
+export type DefaultHotline = { name: string; phone: string; available: string; notes: string }
+export const US_DEFAULT_HOTLINE: DefaultHotline = { name: '988 Suicide & Crisis Lifeline', phone: '988', available: '24/7', notes: 'Free, confidential support' }
+
+export function createDefaultSafetyPlan(nowIso: string, hotline: DefaultHotline | null = US_DEFAULT_HOTLINE): SafetyPlan {
   return {
     id: 'safety-plan-default',
     name: 'My Safety Plan',
@@ -62,9 +69,7 @@ export function createDefaultSafetyPlan(nowIso: string): SafetyPlan {
     copingStrategiesDistraction: [],
     supportPeopleInformal: [],
     supportPeopleProfessional: [],
-    crisisHotlines: [
-      { name: '988 Suicide & Crisis Lifeline', phone: '988', available: '24/7', notes: 'Free, confidential support' },
-    ],
+    crisisHotlines: hotline ? [{ ...hotline }] : [],
     emergencyContacts: [],
     environmentChanges: [],
     itemsToRemove: [],

@@ -2030,7 +2030,7 @@ export function generateMedicalReport(data: ReportData): Blob {
       if (si > 0) w.finding(`Suicidal ideation flagged: ${plural(si, 'entry', 'entries')}.`)
       if (sh > 0) w.finding(`Self-harm urges flagged: ${plural(sh, 'entry', 'entries')}.`)
       if (hopeless > 0) w.finding(`Hopelessness flagged: ${plural(hopeless, 'entry', 'entries')}.`)
-      if (crisisContact > 0) w.body(`Patient reached out for crisis support: ${crisisContact}× (988 / therapist / etc.) — protective factor documented.`)
+      if (crisisContact > 0) w.body(`Patient reached out for crisis support: ${crisisContact}× (crisis line / therapist / etc.) — protective factor documented.`)
       if (hospConsidered > 0) w.finding(`Hospitalization considered: ${hospConsidered}×.`)
     }
     const typeRows = mergeVariants(types).map(([t, c]) => [t, String(c)])

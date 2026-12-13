@@ -10,21 +10,13 @@ import { format, differenceInDays } from 'date-fns'
 import { JointEntry } from './joint-types'
 import { getEpisodeTypeInfo, getSeverityLabel, getSeverityColor } from './joint-constants'
 import { useDailyData, CATEGORIES } from '@/lib/database'
-
-type TimeWindow = '7' | '30' | '90' | 'all'
-
-const TIME_WINDOWS: { value: TimeWindow; label: string }[] = [
-  { value: '7', label: 'Last 7 days' },
-  { value: '30', label: 'Last 30 days' },
-  { value: '90', label: 'Last 90 days' },
-  { value: 'all', label: 'All time' },
-]
+import { useHistoryRange, HistoryRangePicker, HistoryDayChart, entryDay } from '@/components/history/history-range'
 
 export function JointHistory({ onEdit, onDelete, refreshTrigger }: { onEdit: (e: JointEntry) => void; onDelete: (e: JointEntry) => void; refreshTrigger: number }) {
   const { getDateRange } = useDailyData()
   const [historyEntries, setHistoryEntries] = useState<JointEntry[]>([])
   const [loading, setLoading] = useState(false)
-  const [timeWindow, setTimeWindow] = useState<TimeWindow>('90')
+  const range = useHistoryRange('90d')
 
   useEffect(() => { load() }, [refreshTrigger])
 
@@ -49,14 +41,10 @@ export function JointHistory({ onEdit, onDelete, refreshTrigger }: { onEdit: (e:
     } catch (e) { console.error(e) } finally { setLoading(false) }
   }
 
-  const filtered = useMemo(() => {
-    if (timeWindow === 'all') return historyEntries
-    const days = parseInt(timeWindow)
-    const now = new Date()
-    return historyEntries.filter(e => {
-      try { return differenceInDays(now, new Date(e.date)) <= days } catch { return false }
-    })
-  }, [historyEntries, timeWindow])
+  const filtered = useMemo(
+    () => historyEntries.filter(e => range.inRange(entryDay(e))),
+    [historyEntries, range.start, range.end] // eslint-disable-line react-hooks/exhaustive-deps
+  )
 
   if (loading) return <Card><CardContent className="pt-6 text-center text-muted-foreground">Loading joint history...</CardContent></Card>
   if (historyEntries.length === 0) return <Card><CardContent className="pt-6 text-center text-muted-foreground"><Bone className="h-12 w-12 mx-auto mb-3 opacity-30" /><p>No joint events recorded yet.</p></CardContent></Card>
@@ -69,23 +57,19 @@ export function JointHistory({ onEdit, onDelete, refreshTrigger }: { onEdit: (e:
       {/* Timeframe picker */}
       <Card>
         <CardContent className="pt-4">
-          <div>
-            <label className="text-xs font-medium text-muted-foreground mb-1 block">Time window</label>
-            <Select value={timeWindow} onValueChange={(v) => setTimeWindow(v as TimeWindow)}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
-              <SelectContent>
-                {TIME_WINDOWS.map(w => <SelectItem key={w.value} value={w.value}>{w.label}</SelectItem>)}
-              </SelectContent>
-            </Select>
-          </div>
+          <HistoryRangePicker range={range} idPrefix="joint" />
         </CardContent>
       </Card>
+
+      {/* 📈 Per-day chart (Dustin's ask, 2026-12-08) — follows the same dates as the list. */}
+      <HistoryDayChart entries={filtered} range={range} noun="events"
+        getValue={(e) => e.severity} valueLabel="severity (1–10)" />
 
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Calendar className="h-5 w-5" />
-            Joint History ({filtered.length} events)
+            Joint History: {range.label} ({filtered.length} events)
           </CardTitle>
         </CardHeader>
       </Card>

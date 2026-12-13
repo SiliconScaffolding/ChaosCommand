@@ -16,6 +16,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { EmergencyQuickSetup } from "@/components/emergency/emergency-location"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
@@ -171,6 +172,12 @@ export default function PersonalizationPanel() {
       </div>
       </>
       )}
+
+      {/* 🆘 Where you are + the emergency number call buttons dial (Ren, 2026-12-08: set it at first run).
+          Same saved settings as the Crisis Support page's editor. Always shown, whatever the toggle above. */}
+      <div className="space-y-1.5 border-t border-border pt-4">
+        <EmergencyQuickSetup idPrefix="pz-emergency" />
+      </div>
     </div>
   )
 }

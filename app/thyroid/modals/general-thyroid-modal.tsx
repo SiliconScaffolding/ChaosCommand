@@ -196,7 +196,7 @@ export function GeneralThyroidModal({ isOpen, onClose, onSave, editingEntry }: T
           </div>
 
           {/* RED FLAGS (always evaluated, shown when triggered) */}
-          {thyroidStorm && <RedFlag text={THYROID_STORM_WARNING} />}
+          {thyroidStorm && <RedFlag text={THYROID_STORM_WARNING()} />}
           {myxedema && <RedFlag text={MYXEDEMA_WARNING} />}
           {gravesEye && <CautionNote text={GRAVES_EYE_NOTE} />}
 

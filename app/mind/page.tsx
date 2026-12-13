@@ -106,7 +106,7 @@ export default function MentalHealthIndex() {
       id: 'mental-health-general',
       name: 'Mind & Mood',
       shortDescription: 'Mood, cognitive, energy, motivation, connection, regulation — all valid check-ins',
-      helpContent: 'Multi-modal mental wellness tracking: mood (depression / mania / mood swings), cognitive (brain fog, focus, processing), energy (mental fatigue, drive), motivation (anhedonia, executive function), connection (loneliness, social engagement), and regulation (frustration tolerance, meltdown precursors — AuDHD-aware). Includes 988 crisis support and pattern detection for mixed-state and rapid-cycling.',
+      helpContent: 'Multi-modal mental wellness tracking: mood (depression / mania / mood swings), cognitive (brain fog, focus, processing), energy (mental fatigue, drive), motivation (anhedonia, executive function), connection (loneliness, social engagement), and regulation (frustration tolerance, meltdown precursors — AuDHD-aware). Includes crisis-line support and pattern detection for mixed-state and rapid-cycling.',
       icon: <Brain className="h-5 w-5" />,
       status: 'available',
       href: '/mental-health'

@@ -7,6 +7,7 @@
  */
 "use client";
 import { useState, useEffect } from "react"
+import { useHistoryRange, HistoryRangePicker, HistoryDayChart } from "@/components/history/history-range"
 import { getPref } from "@/lib/prefs"
 import AppCanvas from "@/components/app-canvas"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -43,6 +44,8 @@ export default function SleepTracker() {
   const [selectedDate, setSelectedDate] = useState(format(new Date(), 'yyyy-MM-dd'))
   const [entries, setEntries] = useState<SleepEntry[]>([])
   const [historyEntries, setHistoryEntries] = useState<SleepEntry[]>([])
+  // 📅 History tab date range (Dustin's ask, 2026-12-08). Was a fixed 90 days.
+  const historyRange = useHistoryRange('30d')
   const [editingEntry, setEditingEntry] = useState<SleepEntry | null>(null)
   const [isLoading, setIsLoading] = useState(false)
   const [historyLoading, setHistoryLoading] = useState(false)
@@ -55,12 +58,12 @@ export default function SleepTracker() {
     loadEntries()
   }, [selectedDate])
 
-  // Load history entries (90-day range) when history tab is active or refresh triggered
+  // Load history for the picked dates when the history tab is active or refresh triggered
   useEffect(() => {
     if (activeTab === 'history') {
       loadHistoryEntries()
     }
-  }, [activeTab, refreshTrigger])
+  }, [activeTab, refreshTrigger, historyRange.start, historyRange.end]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const loadEntries = async () => {
     try {
@@ -102,9 +105,7 @@ export default function SleepTracker() {
   const loadHistoryEntries = async () => {
     setHistoryLoading(true)
     try {
-      const today = format(new Date(), 'yyyy-MM-dd')
-      const ninetyDaysAgo = format(new Date(Date.now() - 90 * 24 * 60 * 60 * 1000), 'yyyy-MM-dd')
-      const records = await getDateRange(ninetyDaysAgo, today, CATEGORIES.TRACKER)
+      const records = await getDateRange(historyRange.start, historyRange.end, CATEGORIES.TRACKER)
       const sleepRecords = records.filter(
         record => record.subcategory === 'sleep' || record.subcategory.startsWith('sleep-')
       )
@@ -294,7 +295,17 @@ export default function SleepTracker() {
           </TabsContent>
 
           <TabsContent value="history" className="space-y-4">
-            {/* Sleep History — 90-day range */}
+            <Card>
+              <CardContent className="pt-4 max-w-xs">
+                <HistoryRangePicker range={historyRange} idPrefix="sleep" />
+              </CardContent>
+            </Card>
+            {/* 📈 Per-day chart (Dustin's ask, 2026-12-08). Sleep is about one night a day, so it starts on hours slept. */}
+            {!historyLoading && historyEntries.length > 0 && (
+              <HistoryDayChart entries={historyEntries} range={historyRange} noun="nights logged"
+                getValue={(e) => e.hoursSlept} valueLabel="hours slept" defaultMetric="avg" />
+            )}
+            {/* Sleep History — the picked dates */}
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
@@ -302,7 +313,7 @@ export default function SleepTracker() {
                   Sleep History
                 </CardTitle>
                 <CardDescription>
-                  Your documented sleep adventures — last 90 days ({historyEntries.length} entries)
+                  Your documented sleep adventures — {historyRange.label} ({historyEntries.length} entries)
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -315,7 +326,7 @@ export default function SleepTracker() {
                   <div className="text-center py-8">
                     <Moon className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
                     <p className="text-muted-foreground">
-                      No sleep entries in the last 90 days
+                      No sleep entries in these dates
                     </p>
                     <p className="text-sm mt-2 text-muted-foreground">
                       The dream goblins are waiting for your sleep data!

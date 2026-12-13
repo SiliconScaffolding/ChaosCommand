@@ -22,6 +22,7 @@
  * "Dreamed by Ren, implemented by Ace, inspired by mitochondria on strike"
  */
 import { AnxietyTypeOption, CopingStrategy, AnxietyEpisodeType } from './anxiety-types'
+import { emergencyNumber, reachCrisisLine, crisisLineShort, crisisChatNote, crisisPoliceNote, crisisTextOption } from '../../lib/emergency/emergency-text'
 
 // === v2 EPISODE TYPES (multi-modal) ===
 export const EPISODE_TYPES = [
@@ -65,17 +66,18 @@ export const RELATED_TRACKERS = [
   { id: 'mind-mood', name: 'Mind & Mood', icon: '🧠', description: 'Mood / depression tracking', path: '/mental-health' },
   { id: 'sleep', name: 'Sleep', icon: '😴', description: 'Sleep ↔ anxiety correlation', path: '/sleep' },
   { id: 'medications', name: 'Medications', icon: '💊', description: 'PRN benzo / SSRI tracking', path: '/medications' },
-  { id: 'crisis-support', name: 'Crisis Support', icon: '🆘', description: '988 + safety planning', path: '/crisis-support' },
+  { id: 'crisis-support', name: 'Crisis Support', icon: '🆘', get description() { return `${crisisLineShort()} + safety planning` }, path: '/crisis-support' },
 ]
 
-// === 🚨 988 / CRISIS RED FLAGS ===
-// Different from 911 — mental health crisis line. The Suicide & Crisis Lifeline.
-export const RED_FLAG_988_CRITERIA = [
-  'Thoughts of suicide, dying, or "not being here" — call/text 988 (Suicide & Crisis Lifeline)',
-  'Urges to harm yourself — reach out NOW: 988 (call/text) or chat at 988lifeline.org',
+// === 🚨 CRISIS-LINE RED FLAGS ===
+// A mental health crisis line, not the emergency number. Numbers come from the user's
+// emergency settings (lib/emergency/emergency-text.ts), so this is a function.
+export const getRedFlagCrisisCriteria = (): string[] => [
+  `Thoughts of suicide, dying, or "not being here" — reach out: ${reachCrisisLine()}`,
+  `Urges to harm yourself — reach out NOW: ${reachCrisisLine()}${crisisChatNote()}`,
   'Intrusive thoughts about harming yourself or others that feel hard to resist',
   'Feeling completely hopeless, like nothing will ever get better',
-  'Considering the means / making a plan — this is an emergency, please call 988 or 911',
+  `Considering the means / making a plan — this is an emergency, please call ${crisisLineShort()} or ${emergencyNumber()}`,
   'Substance use combined with crisis thoughts — extra-high risk',
   'Recent loss / trauma combined with severe anxiety + isolation',
   'Severe panic with chest pain that doesn\'t resolve — also rule out cardiac (use Cardiac tracker)',
@@ -95,19 +97,19 @@ export const getRedFlagWarnings = (entry: {
 }): string[] => {
   const flags: string[] = []
   if (entry.suicidalIdeation) {
-    flags.push(`Thoughts of suicide / dying — please reach out: 988 (call or text), 988lifeline.org for chat. You don\'t have to be alone in this.`)
+    flags.push(`Thoughts of suicide / dying — please reach out: ${reachCrisisLine()}${crisisChatNote()}. You don\'t have to be alone in this.`)
   }
   if (entry.selfHarmUrges) {
-    flags.push(`Urges to harm yourself — please reach out NOW: 988 (call/text). If urges feel imminent, call 911 or go to ER.`)
+    flags.push(`Urges to harm yourself — please reach out NOW: ${reachCrisisLine()}. If urges feel imminent, call ${emergencyNumber()} or go to ER.`)
   }
   if (entry.intrusiveThoughtsHarm) {
-    flags.push(`Intrusive thoughts about harm — these are usually anxiety/OCD, not intent. But if hard to resist, reach out: 988.`)
+    flags.push(`Intrusive thoughts about harm — these are usually anxiety/OCD, not intent. But if hard to resist, reach out: ${reachCrisisLine()}.`)
   }
   if (entry.feelingHopeless && (entry.suicidalIdeation || entry.selfHarmUrges)) {
-    flags.push(`Hopelessness + crisis thoughts — this combination is a high-risk pattern. 988 NOW.`)
+    flags.push(`Hopelessness + crisis thoughts — this combination is a high-risk pattern. ${crisisLineShort()} NOW.`)
   }
   if (entry.hospitalizationConsidered) {
-    flags.push(`If you\'re considering hospitalization, that\'s a signal to get evaluated. Call 988, your therapist, or go to ER.`)
+    flags.push(`If you\'re considering hospitalization, that\'s a signal to get evaluated. Call ${crisisLineShort()}, your therapist, or go to ER.`)
   }
   // Severe panic + chest = consider cardiac
   const physicalSymptoms = entry.physicalSymptoms || []
@@ -125,8 +127,9 @@ export const getInterimMeasures = (entry: {
 }): string[] => {
   const measures: string[] = []
   if (entry.suicidalIdeation || entry.selfHarmUrges) {
-    measures.push('988 — call or text. Available 24/7. Free. Confidential. They will NOT automatically dispatch police; you can ask for chat-only support.')
-    measures.push('Crisis Text Line: text HOME to 741741.')
+    measures.push(`${reachCrisisLine()}. Free and confidential.${crisisPoliceNote()}`)
+    const textOpt = crisisTextOption()
+    if (textOpt) measures.push(`Prefer texting? ${textOpt}.`)
     measures.push('If alone and unsafe: remove access to means (medications, weapons), tell someone you trust where you are, get to a safer space if possible.')
   }
   if (entry.panicLevel && entry.panicLevel >= 7) {

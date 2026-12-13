@@ -27,6 +27,7 @@
  * All the options, constants, and configuration for head pain tracking
  */
 
+import { emergencyNumber } from '../../lib/emergency/emergency-text'
 import {
   PainLocationOption,
   PainTypeOption,
@@ -366,16 +367,16 @@ export const getRedFlagWarnings = (entry: {
   const flags: string[] = []
 
   if (entry.worstHeadacheOfLife || entry.episodeType === 'worst-of-life') {
-    flags.push(`"Worst headache of life" — possible subarachnoid hemorrhage (SAH). Call 911 NOW.`)
+    flags.push(`"Worst headache of life" — possible subarachnoid hemorrhage (SAH). Call ${emergencyNumber()} NOW.`)
   }
   if (entry.thunderclapOnset) {
-    flags.push(`Thunderclap onset (peaked in <60 sec) — high SAH suspicion. Call 911 NOW.`)
+    flags.push(`Thunderclap onset (peaked in <60 sec) — high SAH suspicion. Call ${emergencyNumber()} NOW.`)
   }
   if (entry.neckStiffness && entry.fever) {
     flags.push(`Neck stiffness + fever — possible meningitis. ER evaluation NOW.`)
   }
   if (entry.focalNeuroDeficit || entry.oneSidedWeakness || entry.speechDifficulty) {
-    flags.push(`Focal neurological deficit (weakness / speech / vision) — possible stroke. Call 911 NOW (FAST: Face/Arms/Speech/Time).`)
+    flags.push(`Focal neurological deficit (weakness / speech / vision) — possible stroke. Call ${emergencyNumber()} NOW (FAST: Face/Arms/Speech/Time).`)
   }
   if (entry.visionLoss && entry.newAfterAge50) {
     flags.push(`New headache after 50 with vision loss — possible giant cell arteritis. Same-day evaluation needed (vision-threatening).`)
@@ -417,7 +418,7 @@ export const GREMLIN_LABELS = [
   { value: 7,  label: 'Triptan time',                   emoji: '💊' },
   { value: 8,  label: 'NEED THE GOOD MEDS',             emoji: '💀' },
   { value: 9,  label: 'Brain on fire',                  emoji: '🔥' },
-  { value: 10, label: 'CALL FOR HELP — 911 if WHOL or focal deficits', emoji: '🚨' },
+  { value: 10, get label() { return `CALL FOR HELP — ${emergencyNumber()} if WHOL or focal deficits` }, emoji: '🚨' },
 ]
 export const getGremlinLabel = (level: number) =>
   GREMLIN_LABELS.find(g => g.value === level)?.label || 'Unknown'

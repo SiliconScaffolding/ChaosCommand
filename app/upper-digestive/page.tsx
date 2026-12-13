@@ -22,7 +22,8 @@
  * "Dreamed by Ren, implemented by Ace, inspired by mitochondria on strike"
  */
 "use client";
-import { useState, useEffect } from "react"
+import { useState, useEffect, useMemo } from "react"
+import { useHistoryRange, HistoryRangePicker, HistoryDayChart, entryDay } from "@/components/history/history-range"
 import { getPref } from "@/lib/prefs"
 import AppCanvas from "@/components/app-canvas"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -118,6 +119,12 @@ export default function UpperDigestiveTracker() {
   // UI state
   const [entries, setEntries] = useState<UpperDigestiveEntry[]>([])
   const [allEntries, setAllEntries] = useState<UpperDigestiveEntry[]>([]) // ALL-TIME, for History tab
+  // 📅 History tab date range (Dustin's ask, 2026-12-08); list + chart follow it.
+  const historyRange = useHistoryRange('30d')
+  const rangedEntries = useMemo(
+    () => allEntries.filter(e => historyRange.inRange(entryDay(e))),
+    [allEntries, historyRange.start, historyRange.end] // eslint-disable-line react-hooks/exhaustive-deps
+  )
   const [editingEntry, setEditingEntry] = useState<UpperDigestiveEntry | null>(null)
   const [activeTab, setActiveTab] = useState("entry")
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false)
@@ -495,6 +502,15 @@ export default function UpperDigestiveTracker() {
 
           <TabsContent value="history" className="space-y-4">
             <Card>
+              <CardContent className="pt-4 max-w-xs">
+                <HistoryRangePicker range={historyRange} idPrefix="upper-digestive" />
+              </CardContent>
+            </Card>
+            {/* 📈 Per-day chart (Dustin's ask, 2026-12-08) — follows the same dates as the list. */}
+            {allEntries.length > 0 && (
+              <HistoryDayChart entries={rangedEntries} range={historyRange} noun="entries" />
+            )}
+            <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Calendar className="h-5 w-5" />
@@ -505,15 +521,15 @@ export default function UpperDigestiveTracker() {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                {allEntries.length === 0 ? (
+                {rangedEntries.length === 0 ? (
                   <div className="text-center py-8 text-muted-foreground">
                     <AlertCircle className="h-12 w-12 mx-auto mb-4 opacity-50" />
-                    <p>No entries yet</p>
+                    <p>{allEntries.length === 0 ? 'No entries yet' : 'Nothing logged in these dates'}</p>
                     <p className="text-sm">Start tracking your upper digestive symptoms!</p>
                   </div>
                 ) : (
                   <div className="space-y-4">
-                    {allEntries.map((entry) => (
+                    {rangedEntries.map((entry) => (
                       <Card key={entry.id} className="border-l-4 border-l-orange-500">
                         <CardContent className="pt-4">
                           <div className="flex justify-between items-start mb-3">

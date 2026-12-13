@@ -213,7 +213,7 @@ export default function PhysicalHealthIndex() {
       id: 'cardiac',
       name: 'Cardiac Tracker',
       shortDescription: 'Arrhythmias, chest pain, syncope, palpitations',
-      helpContent: 'Track cardiac events including arrhythmias (PAC, PVC, SVT, AFib), chest pain, syncope/presyncope, and palpitations. Captures rhythm classification, ECG strip uploads, vitals, triggers, and resolution methods. Includes 911 red-flag detection and Valsalva-style interim measures.',
+      helpContent: 'Track cardiac events including arrhythmias (PAC, PVC, SVT, AFib), chest pain, syncope/presyncope, and palpitations. Captures rhythm classification, ECG strip uploads, vitals, triggers, and resolution methods. Includes emergency red-flag detection and Valsalva-style interim measures.',
       icon: <Activity className="h-5 w-5" />,
       edition: 'cares'
     },

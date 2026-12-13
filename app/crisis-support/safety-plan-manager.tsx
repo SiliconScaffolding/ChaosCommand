@@ -52,6 +52,8 @@ import { formatPhoneNumber } from '@/lib/utils/medication-utils'
 import { format } from 'date-fns'
 import { isDemoSandbox } from '@/lib/pwa-mode'
 import { TapToCall } from '@/components/tap-to-reach'
+import { useEmergencyInfo } from '@/lib/emergency/use-emergency-info'
+import { crisisLine } from '@/lib/emergency/emergency-text'
 import {
   createDefaultSafetyPlan,
   normalizeSafetyPlan,
@@ -81,6 +83,12 @@ const createMapLink = (address: string): string => {
 }
 
 export function SafetyPlanManager({ refreshTrigger }: SafetyPlanManagerProps) {
+  // 🆘 A brand-new plan starts with the crisis line for where the user is (their emergency settings).
+  const emergency = useEmergencyInfo()
+  const myLine = crisisLine(emergency)
+  const newPlanHotline = myLine?.call
+    ? { name: myLine.name, phone: myLine.call, available: '', notes: myLine.note ?? '' }
+    : null
   const [safetyPlan, setSafetyPlan] = useState<SafetyPlan | null>(null)
   const [isEditing, setIsEditing] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
@@ -121,7 +129,7 @@ export function SafetyPlanManager({ refreshTrigger }: SafetyPlanManagerProps) {
           setSafetyPlan(normalizeSafetyPlan(record.content, new Date().toISOString()))
           setPlanDate(record.date)
         } else {
-          setSafetyPlan(createDefaultSafetyPlan(new Date().toISOString()))
+          setSafetyPlan(createDefaultSafetyPlan(new Date().toISOString(), newPlanHotline))
           setPlanDate(null)
         }
       } catch (error) {

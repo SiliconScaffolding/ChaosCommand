@@ -18,6 +18,7 @@
 import { DailyDataRecord } from './database/dexie-db'
 import { PatternInsight, TrackerData } from './pattern-engine'
 import { differenceInDays, parseISO } from 'date-fns'
+import { reachCrisisLine, crisisTextOption } from './emergency/emergency-text'
 
 // ============================================================================
 // SEMANTIC EXTRACTORS — read v2 entry shapes per tracker
@@ -521,7 +522,7 @@ function detectAnxietyPatterns(opts: InsightOpts): PatternInsight[] {
       id: newId('anx-crisis'),
       type: 'trend',
       title: `💜 ${siCount} crisis check${siCount !== 1 ? 's' : ''} flagged in window`,
-      description: `Crisis-level anxiety entries detected. If active: 988 (call/text). For pattern context: bring count + dates to therapist/psychiatrist. Crisis Text Line: HOME to 741741.`,
+      description: `Crisis-level anxiety entries detected. If active: ${reachCrisisLine()}. For pattern context: bring count + dates to therapist/psychiatrist.${crisisTextOption() ? ` Or ${crisisTextOption()}.` : ''}`,
       confidence: 100, impact: 'high', data: { siCount },
     })
   }

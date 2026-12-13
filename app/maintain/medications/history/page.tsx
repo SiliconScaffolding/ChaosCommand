@@ -17,10 +17,9 @@ import { useState, useEffect, useMemo } from "react"
 import AppCanvas from "@/components/app-canvas"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { ArrowLeft, Pill, TrendingUp, AlertTriangle } from "lucide-react"
-import { format, subDays } from "date-fns"
-import { useDailyData, CATEGORIES, formatDateForStorage } from "@/lib/database"
+import { useDailyData, CATEGORIES } from "@/lib/database"
+import { useHistoryRange, HistoryRangePicker, HistoryDayChart } from "@/components/history/history-range"
 import {
   ADHERENCE_SUBCATEGORY,
   parseAdherence,
@@ -29,14 +28,6 @@ import {
 } from "@/lib/medications/adherence"
 
 import Link from "next/link";
-
-type Window = "7" | "30" | "90" | "all"
-const WINDOWS: { value: Window; label: string }[] = [
-  { value: "7", label: "Last 7 days" },
-  { value: "30", label: "Last 30 days" },
-  { value: "90", label: "Last 90 days" },
-  { value: "all", label: "All time" },
-]
 
 function rateColor(rate: number): string {
   if (rate >= 0.9) return "text-success"
@@ -55,19 +46,17 @@ function prettyDate(d: string): string {
 
 export default function MedAdherenceHistoryPage() {
   const { getDateRange } = useDailyData()
-  const [window, setWindow] = useState<Window>("30")
+  const range = useHistoryRange("30d")
   const [records, setRecords] = useState<AdherenceRecord[]>([])
   const [loading, setLoading] = useState(false)
   const [expanded, setExpanded] = useState<string | null>(null)
 
-  useEffect(() => { load() }, [window])
+  useEffect(() => { load() }, [range.start, range.end])
 
   const load = async () => {
     setLoading(true)
     try {
-      const today = formatDateForStorage(new Date())
-      const start = window === "all" ? "2000-01-01" : format(subDays(new Date(), parseInt(window)), "yyyy-MM-dd")
-      const rows = await getDateRange(start, today, CATEGORIES.TRACKER)
+      const rows = await getDateRange(range.start, range.end, CATEGORIES.TRACKER)
       const adherence = rows
         .filter((r: any) => r.subcategory === ADHERENCE_SUBCATEGORY && !r.metadata?.deleted_at)
         .map((r: any) => parseAdherence(r.content))
@@ -83,6 +72,13 @@ export default function MedAdherenceHistoryPage() {
 
   const { perMed, overallRate, loggedDays } = useMemo(() => summarizeAdherence(records), [records])
 
+  // 📈 One chart point per dose taken (only meds that were on that day's list),
+  // so the bars read "doses taken per day". Adherence records are one-per-day,
+  // so charting the records themselves would just be a row of 1s.
+  const dosesTaken = useMemo(() => records.flatMap(r =>
+    r.expected.filter(m => r.taken[m.id] !== undefined).map(m => ({ date: r.date, medId: m.id }))
+  ), [records])
+
   return (
     <AppCanvas currentPage="maintain">
       <div className="max-w-2xl mx-auto space-y-5">
@@ -94,12 +90,11 @@ export default function MedAdherenceHistoryPage() {
           <p className="text-muted-foreground">What you're actually taking — and what's slipping</p>
         </header>
 
-        <div className="flex justify-center">
-          <Select value={window} onValueChange={(v) => setWindow(v as Window)}>
-            <SelectTrigger className="w-48"><SelectValue /></SelectTrigger>
-            <SelectContent>{WINDOWS.map(w => <SelectItem key={w.value} value={w.value}>{w.label}</SelectItem>)}</SelectContent>
-          </Select>
-        </div>
+        <Card>
+          <CardContent className="pt-4">
+            <HistoryRangePicker range={range} idPrefix="med-adherence" />
+          </CardContent>
+        </Card>
 
         {loading ? (
           <Card><CardContent className="py-8 text-center text-muted-foreground">Loading…</CardContent></Card>
@@ -107,7 +102,7 @@ export default function MedAdherenceHistoryPage() {
           <Card>
             <CardContent className="py-8 text-center space-y-2 text-muted-foreground">
               <Pill className="h-8 w-8 mx-auto opacity-50" />
-              <p className="font-medium text-foreground">No adherence logged in this window yet</p>
+              <p className="font-medium text-foreground">No adherence logged in these dates ({range.label})</p>
               <p className="text-sm">Check meds off in <Link href="/maintain/medications" className="underline text-primary">Today's Medications</Link> and your history builds here.</p>
             </CardContent>
           </Card>
@@ -128,6 +123,9 @@ export default function MedAdherenceHistoryPage() {
                 <div className="text-xs text-muted-foreground">Meds tracked</div>
               </CardContent></Card>
             </div>
+
+            {/* 📈 Per-day chart (Dustin's ask, 2026-12-08) — follows the same dates as the summary. */}
+            <HistoryDayChart entries={dosesTaken} range={range} noun="doses taken" />
 
             {/* Per-med — worst adherence first (the clinically interesting end) */}
             <Card>

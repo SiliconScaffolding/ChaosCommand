@@ -42,9 +42,14 @@ import {
   Phone
 } from 'lucide-react'
 import { COPING_STRATEGIES } from './crisis-constants'
+import { useEmergencyInfo } from '@/lib/emergency/use-emergency-info'
+import { firstCallLine } from '@/lib/emergency/emergency-info'
 
 export function CopingToolkit() {
   const [selectedStrategy, setSelectedStrategy] = useState<string | null>(null)
+  // 🌍 the crisis line for where the user said they are (falls back to their emergency number)
+  const emergency = useEmergencyInfo()
+  const crisisNumber = firstCallLine(emergency)?.call ?? emergency.emergencyNumber
   const [completedStrategies, setCompletedStrategies] = useState<string[]>([])
 
   const categoryIcons = {
@@ -58,7 +63,7 @@ export function CopingToolkit() {
   }
 
   const categoryColors = {
-    immediate: 'bg-red-100 text-red-800 border-red-200',
+    immediate: 'bg-destructive/15 text-destructive border-destructive/40', // danger = theme token, not hard-coded red (contrast on dark themes)
     grounding: 'bg-blue-100 text-blue-800 border-blue-200',
     physical: 'bg-green-100 text-green-800 border-green-200',
     social: 'bg-purple-100 text-purple-800 border-purple-200',
@@ -301,13 +306,15 @@ export function CopingToolkit() {
                 {completedStrategies.includes(selectedStrategyData.id) ? 'Completed' : 'Mark as Tried'}
               </Button>
               
+              {/* 🔀 merge (BAce, 2026-12-13): a REAL tap-to-call link (CHA-771, safety-plan branch)
+                  to the person's OWN crisis line (free-forever: never a hard-coded 988). */}
               {selectedStrategyData.category === 'immediate' && (
                 <Button asChild
                   variant="destructive"
                 >
-                  <TapToCall phone="988" who="988 Suicide & Crisis Lifeline">
+                  <TapToCall phone={crisisNumber} who={firstCallLine(emergency)?.name || 'your crisis line'}>
                   <Phone className="h-4 w-4 mr-2" />
-                  Call 988
+                  Call {crisisNumber}
                   </TapToCall>
                 </Button>
               )}

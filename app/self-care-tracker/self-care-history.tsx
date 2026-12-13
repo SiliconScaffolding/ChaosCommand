@@ -24,6 +24,7 @@
 "use client"
 
 import React, { useState, useEffect } from 'react'
+import { useHistoryRange, HistoryRangePicker, HistoryDayChart, entryDay } from '@/components/history/history-range'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -51,7 +52,10 @@ export function SelfCareHistory({ refreshTrigger, onEdit, onDelete }: SelfCareHi
   // Filters
   const [searchTerm, setSearchTerm] = useState('')
   const [categoryFilter, setCategoryFilter] = useState<string>('all')
-  const [dateFilter, setDateFilter] = useState('')
+  // 📅 Start/end dates (replaces the old single-day filter; pick the same day
+  // for From and To to see just one day). Self-care always showed everything,
+  // so 'All time' stays the default.
+  const range = useHistoryRange('all')
   const [effectivenessFilter, setEffectivenessFilter] = useState<string>('all')
 
   // Load entries
@@ -62,7 +66,7 @@ export function SelfCareHistory({ refreshTrigger, onEdit, onDelete }: SelfCareHi
   // Apply filters
   useEffect(() => {
     applyFilters()
-  }, [entries, searchTerm, categoryFilter, dateFilter, effectivenessFilter])
+  }, [entries, searchTerm, categoryFilter, range.start, range.end, effectivenessFilter])
 
   const loadEntries = async () => {
     try {
@@ -117,10 +121,8 @@ export function SelfCareHistory({ refreshTrigger, onEdit, onDelete }: SelfCareHi
       filtered = filtered.filter(entry => entry.category === categoryFilter)
     }
 
-    // Date filter
-    if (dateFilter) {
-      filtered = filtered.filter(entry => entry.date === dateFilter)
-    }
+    // Date range filter
+    filtered = filtered.filter(entry => range.inRange(entryDay(entry)))
 
     // Effectiveness filter
     if (effectivenessFilter !== 'all') {
@@ -218,15 +220,7 @@ export function SelfCareHistory({ refreshTrigger, onEdit, onDelete }: SelfCareHi
               </select>
             </div>
 
-            <div>
-              <Label htmlFor="date-filter">Date</Label>
-              <Input
-                id="date-filter"
-                type="date"
-                value={dateFilter}
-                onChange={(e) => setDateFilter(e.target.value)}
-              />
-            </div>
+            <HistoryRangePicker range={range} idPrefix="self-care" />
 
             <div>
               <Label htmlFor="effectiveness-filter">Effectiveness</Label>
@@ -244,7 +238,7 @@ export function SelfCareHistory({ refreshTrigger, onEdit, onDelete }: SelfCareHi
             </div>
           </div>
 
-          {(searchTerm || categoryFilter !== 'all' || dateFilter || effectivenessFilter !== 'all') && (
+          {(searchTerm || categoryFilter !== 'all' || range.preset !== 'all' || effectivenessFilter !== 'all') && (
             <div className="flex items-center gap-2">
               <span className="text-sm text-muted-foreground">
                 Showing {filteredEntries.length} of {entries.length} entries
@@ -255,7 +249,7 @@ export function SelfCareHistory({ refreshTrigger, onEdit, onDelete }: SelfCareHi
                 onClick={() => {
                   setSearchTerm('')
                   setCategoryFilter('all')
-                  setDateFilter('')
+                  range.setPreset('all')
                   setEffectivenessFilter('all')
                 }}
               >
@@ -265,6 +259,12 @@ export function SelfCareHistory({ refreshTrigger, onEdit, onDelete }: SelfCareHi
           )}
         </CardContent>
       </Card>
+
+      {/* 📈 Per-day chart (Dustin's ask, 2026-12-08) — follows the same dates and filters as the list. */}
+      {filteredEntries.length > 0 && (
+        <HistoryDayChart entries={filteredEntries} range={range} noun="self-care entries"
+          getValue={(e) => e.effectiveness} valueLabel="effectiveness (1–10)" />
+      )}
 
       {/* Entries */}
       {filteredEntries.length === 0 ? (

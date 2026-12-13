@@ -28,6 +28,7 @@ import { useToast } from '@/hooks/use-toast'
 import type { AdrenalEntry, AdrenalEpisodeType } from './adrenal-types'
 import { EPISODE_TYPES, ADRENAL_SUBCATEGORY, SEVERITY_LABELS } from './adrenal-constants'
 import { useDailyData, CATEGORIES } from '@/lib/database'
+import { useHistoryRange, HistoryRangePicker, HistoryDayChart } from '@/components/history/history-range'
 import { getDB } from '@/lib/database/dexie-db'
 
 interface AdrenalHistoryProps {
@@ -35,15 +36,6 @@ interface AdrenalHistoryProps {
   onDelete: (entry: AdrenalEntry) => void
   refreshTrigger: number
 }
-
-type TimeWindow = '7' | '30' | '90' | 'all'
-
-const TIME_WINDOWS: { value: TimeWindow; label: string }[] = [
-  { value: '7', label: 'Last 7 days' },
-  { value: '30', label: 'Last 30 days' },
-  { value: '90', label: 'Last 90 days' },
-  { value: 'all', label: 'All time' },
-]
 
 function isCrisis(entry: AdrenalEntry): boolean {
   return !!(
@@ -58,24 +50,19 @@ function isCrisis(entry: AdrenalEntry): boolean {
 export function AdrenalHistory({ onEdit, onDelete, refreshTrigger }: AdrenalHistoryProps) {
   const { getDateRange } = useDailyData()
   const { toast } = useToast()
-  const [timeWindow, setTimeWindow] = useState<TimeWindow>('30')
+  const range = useHistoryRange('30d')
   const [typeFilter, setTypeFilter] = useState<AdrenalEpisodeType | 'all'>('all')
   const [allEntries, setAllEntries] = useState<AdrenalEntry[]>([])
   const [loading, setLoading] = useState(false)
 
   useEffect(() => {
     loadEntries()
-  }, [timeWindow, refreshTrigger])
+  }, [range.start, range.end, refreshTrigger])
 
   const loadEntries = async () => {
     setLoading(true)
     try {
-      const today = format(new Date(), 'yyyy-MM-dd')
-      const startDate = timeWindow === 'all'
-        ? '2000-01-01'
-        : format(subDays(new Date(), parseInt(timeWindow)), 'yyyy-MM-dd')
-
-      const records = await getDateRange(startDate, today, CATEGORIES.TRACKER)
+      const records = await getDateRange(range.start, range.end, CATEGORIES.TRACKER)
       const adrenalRecords = records.filter(r =>
         r.subcategory.startsWith(`${ADRENAL_SUBCATEGORY}-`) &&
         !r.metadata?.deleted_at
@@ -146,7 +133,7 @@ export function AdrenalHistory({ onEdit, onDelete, refreshTrigger }: AdrenalHist
     )
   }
 
-  if (allEntries.length === 0 && timeWindow === 'all') {
+  if (allEntries.length === 0 && range.preset === 'all') {
     return (
       <Card>
         <CardContent className="p-6">
@@ -166,17 +153,7 @@ export function AdrenalHistory({ onEdit, onDelete, refreshTrigger }: AdrenalHist
       <Card>
         <CardContent className="pt-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <div>
-              <label className="text-xs font-medium text-muted-foreground mb-1 block">Time window</label>
-              <Select value={timeWindow} onValueChange={(v) => setTimeWindow(v as TimeWindow)}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  {TIME_WINDOWS.map(w => (
-                    <SelectItem key={w.value} value={w.value}>{w.label}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+            <HistoryRangePicker range={range} idPrefix="adrenal" />
             <div>
               <label className="text-xs font-medium text-muted-foreground mb-1 block">Episode type</label>
               <Select value={typeFilter} onValueChange={(v) => setTypeFilter(v as any)}>
@@ -226,6 +203,10 @@ export function AdrenalHistory({ onEdit, onDelete, refreshTrigger }: AdrenalHist
           </CardContent>
         </Card>
       </div>
+
+      {/* 📈 Per-day chart (Dustin's ask, 2026-12-08) — follows the same dates and filters as the list. */}
+      <HistoryDayChart entries={filtered} range={range} noun="episodes"
+        getValue={(e) => e.severity} valueLabel="severity (0–10)" />
 
       {/* Episode list */}
       <Card>

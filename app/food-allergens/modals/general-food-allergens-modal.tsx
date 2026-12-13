@@ -16,6 +16,8 @@
 
 'use client'
 
+import { emergencyNumber, localiseEmergencyText } from '@/lib/emergency/emergency-text'
+import { useEmergencyInfo } from '@/lib/emergency/use-emergency-info'
 import React, { useState, useEffect } from 'react'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
@@ -45,6 +47,8 @@ import { EcgStripUploader } from '@/app/cardiac/components/ecg-strip-uploader'
 import { EntryDateTimePicker, todayISO, nowTime, dateTimeToISO, isoToDateTime } from '@/components/entry-datetime-picker'
 
 export function GeneralFoodAllergensModal({ isOpen, onClose, onSave, editingEntry, initialEpisodeType, knownAllergens }: FoodAllergensModalProps) {
+  // 🆘 the user's own emergency number (their location + edits), live
+  const emergency = useEmergencyInfo()
   const [entryDate, setEntryDate] = useState(todayISO())
   const [entryTime, setEntryTime] = useState(nowTime())
   const [episodeType, setEpisodeType] = useState<FoodReactionEpisodeType>(initialEpisodeType || 'mild')
@@ -281,7 +285,7 @@ export function GeneralFoodAllergensModal({ isOpen, onClose, onSave, editingEntr
                 </ul>
                 <div className="ml-7 pt-2 border-t border-destructive-foreground/30 space-y-2">
                   <p className="text-sm text-destructive-foreground">
-                    <strong>If happening RIGHT NOW:</strong> EpiPen first if prescribed, THEN call 911. Don't hesitate — under-using epinephrine is the #1 cause of anaphylaxis death.
+                    <strong>If happening RIGHT NOW:</strong> EpiPen first if prescribed, THEN call {emergencyNumber(emergency)}. Don't hesitate — under-using epinephrine is the #1 cause of anaphylaxis death.
                   </p>
                   <p className="text-sm text-destructive-foreground">
                     <strong>If in PAST and resolved:</strong> document carefully — even resolved anaphylaxis warrants follow-up + an allergy/immunology referral.
@@ -296,7 +300,7 @@ export function GeneralFoodAllergensModal({ isOpen, onClose, onSave, editingEntr
                   </div>
                 )}
                 <p className="text-xs italic text-destructive-foreground ml-7">
-                  Automated heuristic, not a diagnosis. When in doubt, EpiPen + 911.
+                  Automated heuristic, not a diagnosis. When in doubt, EpiPen + {emergencyNumber(emergency)}.
                 </p>
               </div>
             )}
@@ -526,7 +530,7 @@ export function GeneralFoodAllergensModal({ isOpen, onClose, onSave, editingEntr
                     {COMMON_TREATMENTS.map(t => (
                       <div key={t} className="flex items-center space-x-2">
                         <Checkbox id={`tx-${t}`} checked={treatmentGiven.includes(t)} onCheckedChange={() => toggleArr(treatmentGiven, setTreatmentGiven)(t)} />
-                        <Label htmlFor={`tx-${t}`} className="text-sm">{t}</Label>
+                        <Label htmlFor={`tx-${t}`} className="text-sm">{localiseEmergencyText(t, emergency)}</Label>
                       </div>
                     ))}
                   </div>
@@ -543,7 +547,7 @@ export function GeneralFoodAllergensModal({ isOpen, onClose, onSave, editingEntr
                 </Button>
               </CollapsibleTrigger>
               <CollapsibleContent className="pt-3 space-y-2">
-                <div className="flex items-center space-x-2"><Checkbox id="ems" checked={emergencyServicesCalled} onCheckedChange={(v) => setEmergencyServicesCalled(!!v)} /><Label htmlFor="ems" className="text-sm">911 / EMS called</Label></div>
+                <div className="flex items-center space-x-2"><Checkbox id="ems" checked={emergencyServicesCalled} onCheckedChange={(v) => setEmergencyServicesCalled(!!v)} /><Label htmlFor="ems" className="text-sm">{emergencyNumber(emergency)} / EMS called</Label></div>
                 <div className="flex items-center space-x-2"><Checkbox id="er" checked={erVisitRequired} onCheckedChange={(v) => setErVisitRequired(!!v)} /><Label htmlFor="er" className="text-sm">Required ER visit</Label></div>
                 <div className="flex items-center space-x-2"><Checkbox id="hosp" checked={hospitalizedOvernight} onCheckedChange={(v) => setHospitalizedOvernight(!!v)} /><Label htmlFor="hosp" className="text-sm">Hospitalized overnight</Label></div>
                 <div className="flex items-center space-x-2"><Checkbox id="recov" checked={fullyRecovered} onCheckedChange={(v) => setFullyRecovered(!!v)} /><Label htmlFor="recov" className="text-sm">Fully recovered</Label></div>

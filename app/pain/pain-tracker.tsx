@@ -47,8 +47,11 @@ import { useDailyData, CATEGORIES, formatDateForStorage } from '@/lib/database'
 import { celebrate } from '@/lib/particle-physics-engine'
 import { useUser } from '@/lib/contexts/user-context'
 import { isCelebrationEnabled } from '@/lib/celebration-prefs'
+import { useEmergencyInfo } from '@/lib/emergency/use-emergency-info'
+import { emergencyNumber } from '@/lib/emergency/emergency-text'
 
 export default function PainTracker() {
+  const emergency = useEmergencyInfo() // 🆘 the user's own emergency number (lib/emergency)
   const { saveData, getDateRange, isLoading } = useDailyData()
   const { userPin } = useUser()
   const { toast } = useToast()
@@ -207,7 +210,7 @@ export default function PainTracker() {
       <EmergencyCriteriaCard
         storageKey="pain-911-acknowledged"
         criteria={RED_FLAG_911_CRITERIA}
-        footerNote="Pain tracker covers MI / AAA / cauda equina / dissection / SAH red flags. When in doubt, call 911."
+        footerNote={`Pain tracker covers MI / AAA / cauda equina / dissection / SAH red flags. When in doubt, call ${emergencyNumber(emergency)}.`}
       />
 
       <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as any)} className="w-full">

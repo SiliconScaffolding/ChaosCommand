@@ -23,6 +23,7 @@
  */
 import { CrisisResource, CopingStrategy, HopeReminder } from './crisis-types'
 import { POISON_HELP } from '../../lib/services/crisis-contact'
+import { reachCrisisLine } from '../../lib/emergency/emergency-text'
 
 // Crisis Resources - Hotlines and Support
 export const CRISIS_RESOURCES: CrisisResource[] = [
@@ -169,12 +170,15 @@ export const COPING_STRATEGIES: CopingStrategy[] = [
     name: 'Call Crisis Hotline',
     category: 'immediate',
     description: 'Reach out to trained crisis counselors immediately',
-    instructions: [
-      'Call 988 (US) or your local crisis line',
-      'Stay on the line even if you feel scared',
-      'Be honest about how you\'re feeling',
-      'Ask for help creating a safety plan'
-    ],
+    // a getter: the crisis line comes from the user's emergency settings
+    get instructions() {
+      return [
+        `Reach out: ${reachCrisisLine()}`,
+        'Stay on the line even if you feel scared',
+        'Be honest about how you\'re feeling',
+        'Ask for help creating a safety plan',
+      ]
+    },
     timeNeeded: '10-60 minutes'
   },
   {

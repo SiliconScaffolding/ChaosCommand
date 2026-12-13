@@ -22,6 +22,7 @@
  * "Dreamed by Ren, implemented by Ace, inspired by mitochondria on strike"
  */
 import { MoodOption, EmotionalState, Trigger, CopingStrategy, MindMoodEpisodeType } from './mental-health-types'
+import { reachCrisisLine, crisisLineShort } from '../../lib/emergency/emergency-text'
 
 // === v2 EPISODE TYPES (Mind & Mood) ===
 export const EPISODE_TYPES = [
@@ -66,14 +67,15 @@ export const RELATED_TRACKERS_MIND_MOOD = [
   { id: 'anxiety', name: 'Anxiety', icon: '💜', description: 'Anxiety / panic / OCD-shaped', path: '/anxiety-tracker' },
   { id: 'sleep', name: 'Sleep', icon: '😴', description: 'Sleep ↔ mood correlation', path: '/sleep' },
   { id: 'medications', name: 'Medications', icon: '💊', description: 'Track psych meds + adherence', path: '/medications' },
-  { id: 'crisis-support', name: 'Crisis Support', icon: '🆘', description: '988 + safety planning', path: '/crisis-support' },
+  { id: 'crisis-support', name: 'Crisis Support', icon: '🆘', get description() { return `${crisisLineShort()} + safety planning` }, path: '/crisis-support' },
 ]
 
-// === 988 RED FLAGS ===
-export const RED_FLAG_988_CRITERIA = [
-  'Persistent thoughts of suicide, dying, or "not being here" — call/text 988',
+// === CRISIS-LINE RED FLAGS ===
+// Numbers come from the user's emergency settings (lib/emergency/emergency-text.ts).
+export const getRedFlagCrisisCriteria = (): string[] => [
+  `Persistent thoughts of suicide, dying, or "not being here" — reach out: ${reachCrisisLine()}`,
   'Severe hopelessness combined with mood/energy collapse',
-  'New mania symptoms (no sleep, racing thoughts, risky decisions, grandiosity) — call your prescriber + 988 if unsafe',
+  `New mania symptoms (no sleep, racing thoughts, risky decisions, grandiosity) — call your prescriber + ${crisisLineShort()} if unsafe`,
   'Mixed states (depression + mania at once) carry highest suicide risk — get same-day evaluation',
   'Anhedonia + low motivation severe enough that basic self-care has stopped',
   'Substance use combined with worsening mood — extra-high risk',
@@ -90,10 +92,10 @@ export const getRedFlagWarnings = (entry: {
 }): string[] => {
   const flags: string[] = []
   if ((entry.depressionLevel || 0) >= 8 && (entry.maniaLevel || 0) >= 6) {
-    flags.push(`Mixed state pattern (high depression + high mania) — highest suicide risk window. Please reach out: 988.`)
+    flags.push(`Mixed state pattern (high depression + high mania) — highest suicide risk window. Please reach out: ${reachCrisisLine()}.`)
   }
   if ((entry.maniaLevel || 0) >= 8) {
-    flags.push(`Severe mania symptoms — risky decisions, no sleep, grandiosity. Call your prescriber. 988 if unsafe.`)
+    flags.push(`Severe mania symptoms — risky decisions, no sleep, grandiosity. Call your prescriber. ${crisisLineShort()} if unsafe.`)
   }
   if (entry.moodSwingDirection === 'rapid-cycling') {
     flags.push(`Rapid cycling — clinically significant pattern. Track carefully and bring to next psych appointment.`)

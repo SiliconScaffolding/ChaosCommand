@@ -16,6 +16,8 @@
 
 'use client'
 
+import { emergencyNumber } from '@/lib/emergency/emergency-text'
+import { useEmergencyInfo } from '@/lib/emergency/use-emergency-info'
 import React, { useState, useEffect } from 'react'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
@@ -52,6 +54,8 @@ import { EcgStripUploader } from '@/app/cardiac/components/ecg-strip-uploader'
 import { EntryDateTimePicker, todayISO, nowTime, dateTimeToISO, isoToDateTime } from '@/components/entry-datetime-picker'
 
 export function GeneralHeadPainModal({ isOpen, onClose, onSave, editingEntry, initialEpisodeType }: HeadPainModalProps) {
+  // 🆘 the user's own emergency number (their location + edits), live
+  const emergency = useEmergencyInfo()
   const [entryDate, setEntryDate] = useState(todayISO())
   const [entryTime, setEntryTime] = useState(nowTime())
   const [episodeType, setEpisodeType] = useState<HeadPainEpisodeType>(initialEpisodeType || 'general')
@@ -291,7 +295,7 @@ export function GeneralHeadPainModal({ isOpen, onClose, onSave, editingEntry, in
                 </ul>
                 <div className="ml-7 pt-2 border-t border-destructive-foreground/30 space-y-2">
                   <p className="text-sm text-destructive-foreground">
-                    <strong>If this is happening RIGHT NOW:</strong> call 911. Documenting can wait.
+                    <strong>If this is happening RIGHT NOW:</strong> call {emergencyNumber(emergency)}. Documenting can wait.
                   </p>
                   <p className="text-sm text-destructive-foreground">
                     <strong>If in the PAST and resolved:</strong> these are emergency-level patterns. Document carefully here for your neurologist and follow up urgently.
@@ -306,7 +310,7 @@ export function GeneralHeadPainModal({ isOpen, onClose, onSave, editingEntry, in
                   </div>
                 )}
                 <p className="text-xs italic text-destructive-foreground ml-7">
-                  Automated heuristic, not a diagnosis. When in doubt, call 911.
+                  Automated heuristic, not a diagnosis. When in doubt, call {emergencyNumber(emergency)}.
                 </p>
               </div>
             )}
@@ -640,13 +644,13 @@ export function GeneralHeadPainModal({ isOpen, onClose, onSave, editingEntry, in
             <Collapsible open={openSections.emergency} onOpenChange={() => toggleSection('emergency')}>
               <CollapsibleTrigger asChild>
                 <Button variant="outline" className="w-full justify-between h-auto py-3">
-                  <span className="font-medium">ER / 911 (Optional)</span>
+                  <span className="font-medium">ER / {emergencyNumber(emergency)} (Optional)</span>
                   {openSections.emergency ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
                 </Button>
               </CollapsibleTrigger>
               <CollapsibleContent className="pt-3 space-y-2">
                 <div className="flex items-center space-x-2"><Checkbox id="er" checked={erVisitRequired} onCheckedChange={(v) => setErVisitRequired(!!v)} /><Label htmlFor="er" className="text-sm">Required ER visit</Label></div>
-                <div className="flex items-center space-x-2"><Checkbox id="ems" checked={emergencyServicesCalled} onCheckedChange={(v) => setEmergencyServicesCalled(!!v)} /><Label htmlFor="ems" className="text-sm">911 / EMS called</Label></div>
+                <div className="flex items-center space-x-2"><Checkbox id="ems" checked={emergencyServicesCalled} onCheckedChange={(v) => setEmergencyServicesCalled(!!v)} /><Label htmlFor="ems" className="text-sm">{emergencyNumber(emergency)} / EMS called</Label></div>
               </CollapsibleContent>
             </Collapsible>
 

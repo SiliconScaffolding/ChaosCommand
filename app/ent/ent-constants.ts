@@ -17,6 +17,7 @@
  */
 
 import type { ENTEpisodeType, EarSymptom, SinusSymptom, ThroatSymptom, VertigoType } from './ent-types'
+import { emergencyNumber, reachCrisisLine } from '../../lib/emergency/emergency-text'
 
 export const ENT_SUBCATEGORY = 'ent'
 
@@ -92,7 +93,8 @@ export const PULSATILE_TINNITUS_WARNING = `Pulsatile tinnitus (ringing that puls
 
 export const HOARSENESS_WARNING = `Hoarseness lasting more than 2-3 weeks should be examined with a laryngoscopy to rule out laryngeal causes. Worth scheduling an ENT visit.`
 
-export const AIRWAY_WARNING = `Difficulty breathing, drooling, or being unable to swallow your own saliva can signal airway swelling (e.g. epiglottitis). This is an emergency — call 911 or go to the ER now.`
+// 🆘 A function, not a constant: the number comes from the user's emergency settings.
+export const AIRWAY_WARNING = () => `Difficulty breathing, drooling, or being unable to swallow your own saliva can signal airway swelling (e.g. epiglottitis). This is an emergency — call ${emergencyNumber()} or go to the ER now.`
 
 export const MASTOIDITIS_WARNING = `Ear infection with fever plus redness, swelling, or tenderness behind the ear can signal mastoiditis, which needs urgent treatment. Go to urgent care or the ER.`
 

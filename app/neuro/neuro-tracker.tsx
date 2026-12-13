@@ -2,6 +2,8 @@
 
 'use client'
 
+import { emergencyNumber } from '@/lib/emergency/emergency-text'
+import { useEmergencyInfo } from '@/lib/emergency/use-emergency-info'
 import React, { useState, useEffect } from 'react'
 import { getPref } from '@/lib/prefs'
 import { Button } from '@/components/ui/button'
@@ -19,7 +21,7 @@ import { useUser } from '@/lib/contexts/user-context'
 import { isCelebrationEnabled } from '@/lib/celebration-prefs'
 
 import { NeuroEntry } from './neuro-types'
-import { EPISODE_TYPES, RELATED_TRACKERS, getEpisodeTypeInfo, RED_FLAG_911_CRITERIA } from './neuro-constants'
+import { EPISODE_TYPES, RELATED_TRACKERS, getEpisodeTypeInfo, getRedFlagCriteria } from './neuro-constants'
 import { NeuroHistory } from './neuro-history'
 import { NeuroAnalytics } from './neuro-analytics'
 import { GeneralNeuroModal } from './modals/general-neuro-modal'
@@ -27,6 +29,8 @@ import { crossListSave, crossListDelete, isCrossListed } from '@/lib/cross-list'
 import { neuroJointTranslate } from '@/lib/cross-list-neuro-joint'
 
 export default function NeuroTracker() {
+  // 🆘 the user's own emergency number (their location + edits), live
+  const emergency = useEmergencyInfo()
   const { saveData, getCategoryData } = useDailyData()
   const { userPin } = useUser()
   const { toast } = useToast()
@@ -123,8 +127,8 @@ export default function NeuroTracker() {
       {/* 🚨 Collapsible emergency criteria — auto-re-expands on recent emergency markers */}
       <EmergencyCriteriaCard
         storageKey="neuro-911-acknowledged"
-        criteria={RED_FLAG_911_CRITERIA}
-        footerNote="Sudden one-sided weakness, facial droop, or slurred speech = stroke until proven otherwise. Note the time it started and call 911."
+        criteria={getRedFlagCriteria()}
+        footerNote={`Sudden one-sided weakness, facial droop, or slurred speech = stroke until proven otherwise. Note the time it started and call ${emergencyNumber(emergency)}.`}
       />
 
       <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as any)}>

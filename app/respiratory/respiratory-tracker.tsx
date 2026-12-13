@@ -28,8 +28,11 @@ import { format, addDays, subDays } from 'date-fns'
 import { celebrate } from '@/lib/particle-physics-engine'
 import { useUser } from '@/lib/contexts/user-context'
 import { isCelebrationEnabled } from '@/lib/celebration-prefs'
+import { useEmergencyInfo } from '@/lib/emergency/use-emergency-info'
+import { emergencyNumber } from '@/lib/emergency/emergency-text'
 
 export default function RespiratoryTracker() {
+  const emergency = useEmergencyInfo() // 🆘 the user's own emergency number (lib/emergency)
   const { saveData, getCategoryData } = useDailyData()
   const { userPin } = useUser()
   const { toast } = useToast()
@@ -121,7 +124,7 @@ export default function RespiratoryTracker() {
       <EmergencyCriteriaCard
         storageKey="respiratory-911-acknowledged"
         criteria={RED_FLAG_911_CRITERIA}
-        footerNote="When in doubt, call 911. Documentation can wait."
+        footerNote={`When in doubt, call ${emergencyNumber(emergency)}. Documentation can wait.`}
       />
 
       <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as any)} className="w-full">

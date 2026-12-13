@@ -2,6 +2,8 @@
 
 'use client'
 
+import { emergencyNumber } from '@/lib/emergency/emergency-text'
+import { useEmergencyInfo } from '@/lib/emergency/use-emergency-info'
 import React, { useState, useEffect } from 'react'
 import { getPref } from '@/lib/prefs'
 import { Button } from '@/components/ui/button'
@@ -19,12 +21,14 @@ import { useUser } from '@/lib/contexts/user-context'
 import { isCelebrationEnabled } from '@/lib/celebration-prefs'
 
 import { AutoimmuneEntry } from './autoimmune-types'
-import { EPISODE_TYPES, RELATED_TRACKERS, getEpisodeTypeInfo, RED_FLAG_911_CRITERIA } from './autoimmune-constants'
+import { EPISODE_TYPES, RELATED_TRACKERS, getEpisodeTypeInfo, getRedFlagCriteria } from './autoimmune-constants'
 import { AutoimmuneHistory } from './autoimmune-history'
 import { AutoimmuneAnalytics } from './autoimmune-analytics'
 import { GeneralAutoimmuneModal } from './modals/general-autoimmune-modal'
 
 export default function AutoimmuneTracker() {
+  // 🆘 the user's own emergency number (their location + edits), live
+  const emergency = useEmergencyInfo()
   const { saveData, getCategoryData } = useDailyData()
   const { userPin } = useUser()
   const { toast } = useToast()
@@ -101,8 +105,8 @@ export default function AutoimmuneTracker() {
 
       <EmergencyCriteriaCard
         storageKey="autoimmune-911-acknowledged"
-        criteria={RED_FLAG_911_CRITERIA}
-        footerNote="Autoimmune disease carries real emergencies — serositis, renal crisis, myositis crisis, and infection while immunosuppressed. When in doubt, call your team or 911."
+        criteria={getRedFlagCriteria()}
+        footerNote={`Autoimmune disease carries real emergencies — serositis, renal crisis, myositis crisis, and infection while immunosuppressed. When in doubt, call your team or ${emergencyNumber(emergency)}.`}
       />
 
       <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as any)}>

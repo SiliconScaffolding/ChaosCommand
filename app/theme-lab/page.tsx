@@ -13,6 +13,7 @@
  */
 'use client'
 
+import { emergencyNumber } from '@/lib/emergency/emergency-text'
 import { useEffect, useState } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -112,13 +113,13 @@ export default function ThemeLabPage() {
       {/* SEMANTIC CALLOUTS — the tinted pattern (serious, not screaming) */}
       <section className="space-y-3">
         <h2 className="text-xl font-bold">Semantic callouts (token tints)</h2>
-        <Callout token="destructive" icon={<AlertTriangle className="h-5 w-5" />} title="🚨 Call 911 NOW if any of these:">
+        <Callout token="destructive" icon={<AlertTriangle className="h-5 w-5" />} title={`🚨 Call ${emergencyNumber()} NOW if any of these:`}>
           <ul className="space-y-1">
             <li className="flex gap-2"><span className="text-destructive font-bold">•</span> Lips or face turning blue (cyanosis)</li>
             <li className="flex gap-2"><span className="text-destructive font-bold">•</span> Cannot speak more than 1–2 words</li>
             <li className="flex gap-2"><span className="text-destructive font-bold">•</span> SpO2 below 88%</li>
           </ul>
-          <p className="pt-2 italic text-muted-foreground">When in doubt, call 911. Documentation can wait.</p>
+          <p className="pt-2 italic text-muted-foreground">When in doubt, call {emergencyNumber()}. Documentation can wait.</p>
         </Callout>
         <Callout token="warning" icon={<TriangleAlert className="h-5 w-5" />} title="Heads up">
           Your peak flow is trending down this week — worth a check-in.

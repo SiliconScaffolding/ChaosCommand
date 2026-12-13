@@ -24,8 +24,11 @@ import { TagInput } from '@/components/tag-input'
 import { KeyboardAvoidingWrapper } from '@/components/ui/keyboard-avoiding-wrapper'
 import { AttachmentUploader } from '../components/attachment-uploader'
 import { EntryDateTimePicker, todayISO, nowTime, dateTimeToISO, isoToDateTime } from '@/components/entry-datetime-picker'
+import { useEmergencyInfo } from '@/lib/emergency/use-emergency-info'
+import { emergencyNumber } from '@/lib/emergency/emergency-text'
 
 export function AsthmaAttackModal({ isOpen, onClose, onSave, editingEntry }: RespiratoryModalProps) {
+  const emergency = useEmergencyInfo() // 🆘 the user's own emergency number (lib/emergency)
   const [entryDate, setEntryDate] = useState(todayISO())
   const [entryTime, setEntryTime] = useState(nowTime())
   const [severity, setSeverity] = useState<number | undefined>(undefined)
@@ -148,7 +151,7 @@ export function AsthmaAttackModal({ isOpen, onClose, onSave, editingEntry }: Res
                 <div className="flex items-start gap-2"><AlertTriangle className="h-5 w-5 text-destructive-foreground mt-0.5" /><div className="font-bold text-destructive-foreground">🚨 Red flags detected</div></div>
                 <ul className="space-y-1 text-sm text-destructive-foreground ml-7">{flags.map((f, i) => <li key={i}>• {f}</li>)}</ul>
                 <div className="ml-7 pt-2 border-t border-destructive-foreground/30 space-y-2">
-                  <p className="text-sm text-destructive-foreground"><strong>If happening RIGHT NOW:</strong> call 911. Documenting can wait.</p>
+                  <p className="text-sm text-destructive-foreground"><strong>If happening RIGHT NOW:</strong> call {emergencyNumber(emergency)}. Documenting can wait.</p>
                   <p className="text-sm text-destructive-foreground"><strong>If this is in the PAST:</strong> these symptoms qualified as emergency-level. Document for your pulmonologist.</p>
                 </div>
                 {measures.length > 0 && (

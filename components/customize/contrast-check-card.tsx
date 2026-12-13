@@ -58,7 +58,7 @@ const PAIRS: Pair[] = [
   { label: 'ℹ️ Info note', bgVar: '--background', fgVar: '--info', threshold: 4.5, sample: 'Helpful tip' },
   { label: '✓ Success note', bgVar: '--background', fgVar: '--success', threshold: 4.5, sample: 'Saved!' },
   { label: '⚠️ Warning note', bgVar: '--background', fgVar: '--warning', threshold: 4.5, sample: 'Heads up' },
-  { label: '🚨 Danger / 911 card', bgVar: '--destructive', fgVar: '--destructive-foreground', threshold: 4.5, critical: true, sample: 'Call 911 NOW' },
+  { label: '🚨 Danger / emergency card', bgVar: '--destructive', fgVar: '--destructive-foreground', threshold: 4.5, critical: true, sample: 'Call for help NOW' },
   { label: 'Border visibility', bgVar: '--background', fgVar: '--border', threshold: 3, sample: '———————' },
 ]
 
@@ -101,7 +101,7 @@ export function ContrastCheckCard({ theme, embedded }: Props) {
         <div className="flex items-start justify-between gap-2">
           <p className="text-xs text-muted-foreground">
             Live colors from your current theme. Flip themes or tweak your colors and watch these —
-            if the 🚨 danger swatch ever shows ⚠️/❌, the 911 text is hard to read on that theme.
+            if the 🚨 danger swatch ever shows ⚠️/❌, the emergency warning text is hard to read on that theme.
           </p>
           <button
             type="button"

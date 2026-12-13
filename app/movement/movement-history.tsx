@@ -32,6 +32,7 @@ import { MovementEntry } from './movement-types'
 import { getMovementType, getIntensityLevel } from './movement-constants'
 import { useDailyData, CATEGORIES } from "@/lib/database"
 import { format } from "date-fns"
+import { useHistoryRange, HistoryRangePicker, HistoryDayChart } from "@/components/history/history-range"
 
 interface MovementHistoryProps {
   selectedDate: string
@@ -49,13 +50,12 @@ export function MovementHistory({
   const { getDateRange } = useDailyData()
   const [entries, setEntries] = useState<MovementEntry[]>([])
   const [isLoading, setIsLoading] = useState(false)
+  const range = useHistoryRange('90d')
 
   const loadEntries = useCallback(async () => {
     setIsLoading(true)
     try {
-      const today = format(new Date(), 'yyyy-MM-dd')
-      const ninetyDaysAgo = format(new Date(Date.now() - 90 * 24 * 60 * 60 * 1000), 'yyyy-MM-dd')
-      const allData = await getDateRange(ninetyDaysAgo, today, CATEGORIES.TRACKER)
+      const allData = await getDateRange(range.start, range.end, CATEGORIES.TRACKER)
       const data = allData.filter(record => record.subcategory.startsWith('movement-'))
       const movementEntries = data
         .map(data => {
@@ -134,15 +134,26 @@ export function MovementHistory({
     } finally {
       setIsLoading(false)
     }
-  }, [getDateRange])
+  }, [getDateRange, range.start, range.end])
 
   // Load entries when date changes or refresh is triggered
   useEffect(() => {
     loadEntries()
   }, [loadEntries, refreshTrigger])
 
+  // 📅 The "which dates?" control — rendered above both the loading and loaded states.
+  const picker = (
+    <Card>
+      <CardContent className="pt-4">
+        <HistoryRangePicker range={range} idPrefix="movement" />
+      </CardContent>
+    </Card>
+  )
+
   if (isLoading) {
     return (
+      <div className="space-y-4">
+      {picker}
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
@@ -160,10 +171,18 @@ export function MovementHistory({
           </div>
         </CardContent>
       </Card>
+      </div>
     )
   }
 
   return (
+    <div className="space-y-4">
+    {picker}
+    {/* 📈 Per-day chart (Dustin's ask, 2026-12-08) — follows the same dates as the list. */}
+    {entries.length > 0 && (
+      <HistoryDayChart entries={entries} range={range} noun="sessions"
+        getValue={(e) => e.energyAfter} valueLabel="energy after (1–10)" />
+    )}
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
@@ -171,7 +190,7 @@ export function MovementHistory({
           Movement History
         </CardTitle>
         <CardDescription>
-          Your movement journey — last 90 days ({entries.length} entries)
+          Your movement journey — {range.label} ({entries.length} entries)
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -179,7 +198,7 @@ export function MovementHistory({
           <div className="text-center py-8">
             <Heart className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
             <p className="text-muted-foreground">
-              No movement logged in the last 90 days
+              No movement logged in these dates ({range.label})
             </p>
             <p className="text-sm text-muted-foreground mt-2">
               Every movement counts! Tap &quot;Track Movement&quot; to celebrate your body in motion! 💖
@@ -285,5 +304,6 @@ export function MovementHistory({
         )}
       </CardContent>
     </Card>
+    </div>
   )
 }

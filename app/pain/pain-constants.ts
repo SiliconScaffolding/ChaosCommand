@@ -14,6 +14,7 @@
  */
 
 import { PainEpisodeType } from './pain-types'
+import { emergencyNumber } from '../../lib/emergency/emergency-text'
 
 // === EPISODE TYPES (v2 multi-modal) ===
 export const EPISODE_TYPES = [
@@ -226,7 +227,7 @@ export const SEVERITY_LABELS = [
   { value: 7, label: 'Severe', color: 'text-destructive' },
   { value: 8, label: 'Very severe', color: 'text-destructive' },
   { value: 9, label: 'Extreme', color: 'text-destructive' },
-  { value: 10, label: 'Crisis (call 911)', color: 'text-destructive' }
+  { value: 10, get label() { return `Crisis (call ${emergencyNumber()})` }, color: 'text-destructive' }
 ]
 
 // === 👹 GREMLIN LABELS (the fun ones — for the modal slider) ===
@@ -242,7 +243,7 @@ export const GREMLIN_LABELS = [
   { value: 7,  label: 'Severe gremlin invasion',       emoji: '😤' },
   { value: 8,  label: 'GREMLIN APOCALYPSE',            emoji: '💀' },
   { value: 9,  label: 'Cosmic gremlin event',          emoji: '🌋' },
-  { value: 10, label: 'TOTAL GREMLIN CRISIS — 911 if you can\'t function', emoji: '🚨' },
+  { value: 10, get label() { return `TOTAL GREMLIN CRISIS — ${emergencyNumber()} if you can\'t function` }, emoji: '🚨' },
 ]
 
 export const getGremlinLabel = (level: number) =>
@@ -325,40 +326,40 @@ export const getRedFlagWarnings = (entry: {
 
   // Severity gate
   if (entry.painLevel && entry.painLevel >= 9) {
-    flags.push(`Pain ${entry.painLevel}/10 — call 911 if you can\'t function`)
+    flags.push(`Pain ${entry.painLevel}/10 — call ${emergencyNumber()} if you can\'t function`)
   }
 
   // Tearing/ripping = aortic dissection until proven otherwise
   if (entry.tearingQuality || character.some(c => /tearing|ripping/i.test(c))) {
-    flags.push(`Tearing or ripping pain — possible aortic dissection. Call 911 NOW.`)
+    flags.push(`Tearing or ripping pain — possible aortic dissection. Call ${emergencyNumber()} NOW.`)
   }
 
   // Thunderclap = SAH until proven otherwise
   if (entry.thunderclapPattern || pattern.some(p => /thunderclap/i.test(p))) {
-    flags.push(`Thunderclap pain (peaked in seconds) — possible subarachnoid hemorrhage. Call 911 NOW.`)
+    flags.push(`Thunderclap pain (peaked in seconds) — possible subarachnoid hemorrhage. Call ${emergencyNumber()} NOW.`)
   }
 
   // Chest + radiation = MI
   const hasChest = locations.some(l => /chest/i.test(l))
   const hasMIRadiation = radiatesTo.some(r => /arm|jaw|shoulder blade|back/i.test(r))
   if (hasChest && hasMIRadiation) {
-    flags.push(`Chest pain with radiation — possible MI. Call 911. (Also: Cardiac tracker has better fields for this.)`)
+    flags.push(`Chest pain with radiation — possible MI. Call ${emergencyNumber()}. (Also: Cardiac tracker has better fields for this.)`)
   }
   if (hasChest && (entry.shortnessOfBreath || entry.sweatingNausea)) {
-    flags.push(`Chest pain with shortness of breath / sweating / nausea — possible MI. Call 911 NOW.`)
+    flags.push(`Chest pain with shortness of breath / sweating / nausea — possible MI. Call ${emergencyNumber()} NOW.`)
   }
 
   // Back + leg weakness / bowel-bladder = cauda equina
   const hasBack = locations.some(l => /back|tailbone/i.test(l))
   if (hasBack && (entry.legWeakness || entry.bowelBladderChanges || entry.saddleAnesthesia)) {
-    flags.push(`Back pain with leg weakness / bowel-bladder change / saddle numbness — possible cauda equina syndrome. Surgical emergency. Call 911 / go to ER NOW.`)
+    flags.push(`Back pain with leg weakness / bowel-bladder change / saddle numbness — possible cauda equina syndrome. Surgical emergency. Call ${emergencyNumber()} / go to ER NOW.`)
   }
 
   // Severe abdominal — AAA / peritonitis
   const hasAbdomen = locations.some(l => /abdomen|pelvis/i.test(l))
   if (hasAbdomen && entry.painLevel && entry.painLevel >= 7) {
     if (entry.pulsatileMass) {
-      flags.push(`Severe abdominal pain with pulsating mass — possible AAA (abdominal aortic aneurysm). Call 911 NOW.`)
+      flags.push(`Severe abdominal pain with pulsating mass — possible AAA (abdominal aortic aneurysm). Call ${emergencyNumber()} NOW.`)
     }
     if (entry.abdominalRigidity || entry.feverPresent) {
       flags.push(`Severe abdominal pain with rigidity or fever — possible peritonitis or surgical abdomen. ER evaluation needed.`)
@@ -382,7 +383,7 @@ export const getInterimMeasures = (entry: {
 
   // Suspected MI / chest pain with red flag character
   if (locations.some(l => /chest/i.test(l)) && character.some(c => /crushing|tight|pressure|tearing/i.test(c))) {
-    measures.push('Sit or lie down, loosen tight clothing, stay still. If you have no aspirin allergy, no bleeding disorder, and no recent surgery, chew (do not swallow whole) one regular 325mg aspirin while waiting for EMS. Confirm with the 911 dispatcher.')
+    measures.push(`Sit or lie down, loosen tight clothing, stay still. If you have no aspirin allergy, no bleeding disorder, and no recent surgery, chew (do not swallow whole) one regular 325mg aspirin while waiting for EMS. Confirm with the ${emergencyNumber()} dispatcher.`)
   }
 
   // Suspected cauda equina

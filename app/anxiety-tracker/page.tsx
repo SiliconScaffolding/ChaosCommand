@@ -34,13 +34,15 @@ import {
   RELATED_TRACKERS,
   getEpisodeTypeInfo,
   getEpisodeTypeColor,
-  RED_FLAG_988_CRITERIA,
+  getRedFlagCrisisCriteria,
   ANXIETY_GOBLINISMS,
 } from './anxiety-constants'
 import { AnxietyHistory } from './anxiety-history'
 import { AnxietyAnalytics } from './anxiety-analytics'
 import { GeneralAnxietyModal } from './modals/general-anxiety-modal'
 import { EmergencyCriteriaCard } from '@/components/emergency-criteria-card'
+import { useEmergencyInfo } from '@/lib/emergency/use-emergency-info'
+import { emergencyNumber, reachCrisisLine, crisisLineShort, crisisTextOption } from '@/lib/emergency/emergency-text'
 
 import { useDailyData, CATEGORIES, formatDateForStorage } from '@/lib/database'
 import { format } from 'date-fns'
@@ -49,6 +51,8 @@ import { useUser } from '@/lib/contexts/user-context'
 import { isCelebrationEnabled } from '@/lib/celebration-prefs'
 
 export default function AnxietyTrackerPage() {
+  // 🆘 crisis line + emergency number for where the user is (re-renders if they change it)
+  const emergency = useEmergencyInfo()
   const { saveData, getDateRange, isLoading } = useDailyData()
   const { userPin } = useUser()
   const { toast } = useToast()
@@ -197,15 +201,15 @@ export default function AnxietyTrackerPage() {
             💜 Brain Weather
           </h1>
           <p className="text-muted-foreground mt-1">
-            Panic, generalized, social, OCD-shaped, meltdown, shutdown — and 988 in your pocket if you need it
+            Panic, generalized, social, OCD-shaped, meltdown, shutdown — and {crisisLineShort(emergency)} in your pocket if you need it
           </p>
         </div>
 
         <EmergencyCriteriaCard
           storageKey="anxiety-988-acknowledged"
-          criteria={RED_FLAG_988_CRITERIA}
-          title="💜 Crisis support — 988 (Suicide & Crisis Lifeline)"
-          footerNote="988 is free, confidential, 24/7. Call or text. Reaching out is brave, not weak."
+          criteria={getRedFlagCrisisCriteria()}
+          title={`💜 Crisis support — ${crisisLineShort(emergency)}`}
+          footerNote={`Reach out: ${reachCrisisLine(emergency)}. Reaching out is brave, not weak.`}
         />
 
         <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as any)} className="w-full">
@@ -256,7 +260,7 @@ export default function AnxietyTrackerPage() {
                                 <Badge variant="secondary">Anx {entry.anxietyLevel}/10</Badge>
                                 {entry.panicLevel !== undefined && entry.panicLevel > 0 && <Badge variant="destructive">Panic {entry.panicLevel}/10</Badge>}
                                 {entry.suicidalIdeation && <Badge variant="destructive">SI flagged</Badge>}
-                                {entry.crisisContactMade && <Badge variant="outline" className="bg-info/10 text-info border-info/30">988/contacted</Badge>}
+                                {entry.crisisContactMade && <Badge variant="outline" className="bg-info/10 text-info border-info/30">Reached out</Badge>}
                                 {entry.shutdownAfter && <Badge variant="outline">Shutdown after</Badge>}
                               </div>
                               <div className="text-xs text-muted-foreground">

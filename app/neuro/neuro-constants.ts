@@ -7,6 +7,8 @@
  * Co-invented by Ren (vision) + an MS friend (the findability catch) + Ace.
  */
 
+import { emergencyNumber } from '../../lib/emergency/emergency-text'
+
 export const EPISODE_TYPES = [
   { id: 'weakness', name: 'Weakness', icon: '💪', description: 'Muscle weakness — note distribution: proximal (shoulders/hips → myopathy), distal (hands/feet → neuropathy), one-sided, or generalized. Also tracked under MSK.', color: 'bg-rose-100 text-rose-800 border-rose-200' },
   { id: 'numbness-tingling', name: 'Numbness / Tingling', icon: '🫥', description: 'Paresthesia — numbness, pins-and-needles, or reduced sensation. Distribution matters: stocking-glove, a single dermatome/nerve, or one side of the body.', color: 'bg-indigo-100 text-indigo-800 border-indigo-200' },
@@ -106,7 +108,7 @@ export const SEVERITY_LABELS = [
   { value: 7, label: 'Severe', color: 'text-destructive' },
   { value: 8, label: 'Very Severe', color: 'text-destructive' },
   { value: 9, label: 'Extreme', color: 'text-destructive' },
-  { value: 10, label: 'Crisis (call 911)', color: 'text-destructive' },
+  { value: 10, get label() { return `Crisis (call ${emergencyNumber()})` }, color: 'text-destructive' },
 ]
 
 export const RELATED_TRACKERS = [
@@ -118,8 +120,9 @@ export const RELATED_TRACKERS = [
 ]
 
 // 🚨 Neuro red flags (FAST stroke, cord/cauda, GBS, raised-ICP signs)
-export const RED_FLAG_911_CRITERIA = [
-  'SUDDEN one-sided weakness or numbness, facial droop, or slurred/garbled speech (FAST — stroke): note the time it started and call 911 NOW',
+// A function, not a constant: the emergency number is the user's own (lib/emergency).
+export const getRedFlagCriteria = (): string[] => [
+  `SUDDEN one-sided weakness or numbness, facial droop, or slurred/garbled speech (FAST — stroke): note the time it started and call ${emergencyNumber()} NOW`,
   'Sudden loss of vision in one or both eyes, or sudden double vision',
   'Weakness or numbness that is rapidly climbing upward from the feet/legs over hours-to-days (Guillain-Barré concern) — urgent evaluation',
   'New loss of bladder or bowel control with saddle (groin/inner-thigh) numbness or new leg weakness (cauda equina / cord compression) — emergency',

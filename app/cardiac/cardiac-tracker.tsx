@@ -50,8 +50,11 @@ import { format, addDays, subDays } from 'date-fns'
 import { celebrate } from '@/lib/particle-physics-engine'
 import { useUser } from '@/lib/contexts/user-context'
 import { isCelebrationEnabled } from '@/lib/celebration-prefs'
+import { useEmergencyInfo } from '@/lib/emergency/use-emergency-info'
+import { emergencyNumber } from '@/lib/emergency/emergency-text'
 
 export default function CardiacTracker() {
+  const emergency = useEmergencyInfo() // 🆘 the user's own emergency number (lib/emergency)
   const { saveData, getCategoryData } = useDailyData()
   const { userPin } = useUser()
   const { toast } = useToast()
@@ -208,7 +211,7 @@ export default function CardiacTracker() {
       <EmergencyCriteriaCard
         storageKey="cardiac-911-acknowledged"
         criteria={RED_FLAG_911_CRITERIA}
-        footerNote="This tracker is for documentation, NOT for diagnosis. When in doubt, call 911. Better one false-alarm trip than a missed heart attack."
+        footerNote={`This tracker is for documentation, NOT for diagnosis. When in doubt, call ${emergencyNumber(emergency)}. Better one false-alarm trip than a missed heart attack.`}
       />
 
       <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as any)} className="w-full">

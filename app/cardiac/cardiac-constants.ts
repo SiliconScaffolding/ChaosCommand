@@ -20,6 +20,7 @@
  */
 
 import { RhythmType, ResolutionMethod, PositionType } from './cardiac-types'
+import { emergencyNumber } from '../../lib/emergency/emergency-text'
 
 // Episode Types for Multi-Modal Interface
 export const EPISODE_TYPES = [
@@ -209,7 +210,7 @@ export const RESOLUTION_METHODS: { value: ResolutionMethod; label: string }[] = 
   { value: 'pacing-rest', label: 'Pacing / Rest' },
   { value: 'medication', label: 'PRN Medication' },
   { value: 'spontaneous', label: 'Spontaneously Resolved' },
-  { value: '911', label: '911 / EMS Called' },
+  { value: '911', get label() { return `${emergencyNumber()} / EMS Called` } },
   { value: 'cardioversion', label: 'Cardioversion' },
   { value: 'other', label: 'Other' }
 ]
@@ -275,7 +276,7 @@ export const SEVERITY_LABELS = [
   { value: 7, label: 'Severe', color: 'text-destructive' },
   { value: 8, label: 'Very Severe', color: 'text-destructive' },
   { value: 9, label: 'Extreme', color: 'text-destructive' },
-  { value: 10, label: 'Crisis (call 911)', color: 'text-destructive' }
+  { value: 10, get label() { return `Crisis (call ${emergencyNumber()})` }, color: 'text-destructive' }
 ]
 
 // Duration Units (matches dysautonomia)
@@ -369,25 +370,25 @@ export const getRedFlagWarnings = (entry: {
 
   // Severity threshold
   if (entry.symptomSeverity && entry.symptomSeverity >= 8) {
-    flags.push(`Severity ${entry.symptomSeverity}/10 — call 911 for severe symptoms`)
+    flags.push(`Severity ${entry.symptomSeverity}/10 — call ${emergencyNumber()} for severe symptoms`)
   }
 
   // Heart rate extremes
   if (entry.hrPeak && entry.hrPeak >= 180) {
-    flags.push(`Sustained HR ≥180 bpm — call 911`)
+    flags.push(`Sustained HR ≥180 bpm — call ${emergencyNumber()}`)
   }
   if (entry.hrPeak && entry.hrPeak < 40) {
-    flags.push(`HR <40 bpm — call 911 if symptomatic (dizziness, fainting)`)
+    flags.push(`HR <40 bpm — call ${emergencyNumber()} if symptomatic (dizziness, fainting)`)
   }
 
   // SpO2
   if (entry.spo2AtEvent && entry.spo2AtEvent < 88) {
-    flags.push(`SpO2 <88% — call 911`)
+    flags.push(`SpO2 <88% — call ${emergencyNumber()}`)
   }
 
   // Rhythm type — VT is always an emergency
   if (entry.rhythmType === 'VT') {
-    flags.push(`Ventricular Tachycardia — call 911 NOW`)
+    flags.push(`Ventricular Tachycardia — call ${emergencyNumber()} NOW`)
   }
 
   // Syncope (true LOC) — high-risk for cardiac cause
@@ -400,12 +401,12 @@ export const getRedFlagWarnings = (entry: {
     (entry.episodeType === 'chest-pain' || symptoms.some(s => s.toLowerCase().includes('chest'))) &&
     entry.chestPainRadiation && entry.chestPainRadiation.length > 0
   ) {
-    flags.push(`Chest pain with radiation — possible MI, call 911`)
+    flags.push(`Chest pain with radiation — possible MI, call ${emergencyNumber()}`)
   }
 
   // Chest pain character
   if (entry.chestPainCharacter === 'crushing' || entry.chestPainCharacter === 'tearing') {
-    flags.push(`${entry.chestPainCharacter === 'tearing' ? 'Tearing/ripping' : 'Crushing'} chest pain — call 911 (MI / aortic dissection concern)`)
+    flags.push(`${entry.chestPainCharacter === 'tearing' ? 'Tearing/ripping' : 'Crushing'} chest pain — call ${emergencyNumber()} (MI / aortic dissection concern)`)
   }
 
   // Chest pain + multiple sympathetic surge symptoms
@@ -413,7 +414,7 @@ export const getRedFlagWarnings = (entry: {
     const surgeSymptoms = ['Sweating', 'Nausea', 'Anxiety/Doom', 'Shortness of Breath', 'Air Hunger']
     const surgeCount = surgeSymptoms.filter(s => symptoms.includes(s)).length
     if (surgeCount >= 2) {
-      flags.push(`Chest pain with multiple sympathetic symptoms (sweating/nausea/SOB/doom) — call 911`)
+      flags.push(`Chest pain with multiple sympathetic symptoms (sweating/nausea/SOB/doom) — call ${emergencyNumber()}`)
     }
   }
 
@@ -449,7 +450,7 @@ export const getInterimMeasures = (entry: {
     symptoms.some(s => s.toLowerCase().includes('chest'))
   const hasRadiation = entry.chestPainRadiation && entry.chestPainRadiation.length > 0
   if (hasChestPain && (hasRadiation || entry.chestPainCharacter === 'crushing')) {
-    measures.push('Sit or lie down, loosen tight clothing, stay still. If you have no aspirin allergy, no bleeding disorder, and no recent surgery, chew (do not swallow whole) one regular 325mg aspirin while waiting for EMS. Confirm with the 911 dispatcher.')
+    measures.push(`Sit or lie down, loosen tight clothing, stay still. If you have no aspirin allergy, no bleeding disorder, and no recent surgery, chew (do not swallow whole) one regular 325mg aspirin while waiting for EMS. Confirm with the ${emergencyNumber()} dispatcher.`)
   }
 
   // Severe shortness of breath

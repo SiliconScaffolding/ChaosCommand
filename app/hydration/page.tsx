@@ -23,6 +23,7 @@
  */
 "use client";
 import { useState, useEffect } from "react"
+import { useHistoryRange, HistoryRangePicker, HistoryDayChart } from "@/components/history/history-range"
 import { getPref } from "@/lib/prefs"
 import AppCanvas from "@/components/app-canvas"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -118,6 +119,8 @@ export default function HydrationTracker() {
 
   // History state (90-day range, separate from single-date entries)
   const [historyEntries, setHistoryEntries] = useState<HydrationEntry[]>([])
+  // 📅 History tab date range (Dustin's ask, 2026-12-08). Was a fixed 90 days.
+  const historyRange = useHistoryRange('30d')
   const [historyLoading, setHistoryLoading] = useState(false)
 
   // Analytics state
@@ -138,12 +141,12 @@ export default function HydrationTracker() {
     loadGoals()
   }, [selectedDate])
 
-  // Load 90-day history when history tab is active
+  // Load history for the picked dates when the history tab is active
   useEffect(() => {
     if (activeTab === 'history') {
       loadHistoryEntries()
     }
-  }, [activeTab])
+  }, [activeTab, historyRange.start, historyRange.end]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const loadEntries = async () => {
     try {
@@ -194,9 +197,7 @@ export default function HydrationTracker() {
   const loadHistoryEntries = async () => {
     setHistoryLoading(true)
     try {
-      const today = format(new Date(), 'yyyy-MM-dd')
-      const ninetyDaysAgo = format(new Date(Date.now() - 90 * 24 * 60 * 60 * 1000), 'yyyy-MM-dd')
-      const records = await getDateRange(ninetyDaysAgo, today, CATEGORIES.TRACKER)
+      const records = await getDateRange(historyRange.start, historyRange.end, CATEGORIES.TRACKER)
       const hydrationRecords = records.filter(r => r.subcategory.startsWith('hydration-'))
 
       const allEntries: HydrationEntry[] = hydrationRecords
@@ -614,7 +615,17 @@ export default function HydrationTracker() {
           </TabsContent>
 
           <TabsContent value="history" className="space-y-4">
-            {/* Hydration History — 90-day range */}
+            <Card>
+              <CardContent className="pt-4 max-w-xs">
+                <HistoryRangePicker range={historyRange} idPrefix="hydration" />
+              </CardContent>
+            </Card>
+            {/* 📈 Ounces per day (Dustin's ask, 2026-12-08) — each drink counts as its ounces, so the bar is the day's total. */}
+            {!historyLoading && historyEntries.length > 0 && (
+              <HistoryDayChart entries={historyEntries} range={historyRange} noun="ounces"
+                title="Ounces per day" getCount={(e) => (typeof e === 'object' && e ? Number(e.amount) || 0 : 0)} />
+            )}
+            {/* Hydration History — the picked dates */}
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
@@ -622,7 +633,7 @@ export default function HydrationTracker() {
                   Hydration History
                 </CardTitle>
                 <CardDescription>
-                  Your documented liquid adventures — last 90 days ({historyEntries.length} entries)
+                  Your documented liquid adventures — {historyRange.label} ({historyEntries.length} entries)
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -635,7 +646,7 @@ export default function HydrationTracker() {
                   <div className="text-center py-8">
                     <Droplets className="h-12 w-12 text-secondary-foreground mx-auto mb-4" />
                     <p className="text-secondary-foreground">
-                      No hydration entries in the last 90 days
+                      No hydration entries in these dates
                     </p>
                     <p className="text-sm text-secondary-foreground mt-2">
                       The water sprites are waiting for your drink data!

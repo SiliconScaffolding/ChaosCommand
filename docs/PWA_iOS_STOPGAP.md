@@ -90,7 +90,7 @@ an informed choice about your own data — here's the information; the choice is
   AND the native-migration path)
 - **Backup reminders** — `lib/backup-reminder.ts` + `backup-reminder-banner.tsx` ✅
   (already nags export — lean on it hard for the eviction risk)
-- **Free in-browser** — `!STORE_BUILD` + `!inTauri()` → fully unlocked, no trial ✅
+- **Free in-browser** — free everywhere; there is no trial or licence code at all (deleted 2026-12-08) ✅
 - Medical disclaimer + onboarding patterns to model the interstitial on ✅
 
 ## 4. THE MIGRATION STORY (say it out loud to users)

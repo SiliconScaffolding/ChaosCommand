@@ -9,6 +9,8 @@
 
 'use client'
 
+import { emergencyNumber } from '@/lib/emergency/emergency-text'
+import { useEmergencyInfo } from '@/lib/emergency/use-emergency-info'
 import React, { useMemo, useState } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -30,6 +32,8 @@ const TIME_WINDOWS: { value: TimeWindow; label: string }[] = [
 ]
 
 export function FoodAllergensAnalytics({ entries }: Props) {
+  // 🆘 the user's own emergency number (their location + edits), live
+  const emergency = useEmergencyInfo()
   const [timeWindow, setTimeWindow] = useState<TimeWindow>('90')
 
   const filtered = useMemo(() => {
@@ -168,7 +172,7 @@ export function FoodAllergensAnalytics({ entries }: Props) {
             <Card><CardContent className="p-3"><div className="text-2xl font-bold">{stats.hospCount}</div><div className="text-xs text-muted-foreground">Hospitalized</div></CardContent></Card>
             <Card><CardContent className="p-3"><div className="text-2xl font-bold text-amber-600">{stats.celiacCount}</div><div className="text-xs text-muted-foreground">Celiac flares</div></CardContent></Card>
             <Card><CardContent className="p-3"><div className="text-2xl font-bold text-blue-600">{stats.intoleranceCount}</div><div className="text-xs text-muted-foreground">Intolerance</div></CardContent></Card>
-            <Card><CardContent className="p-3"><div className="text-2xl font-bold">{stats.emsCount}</div><div className="text-xs text-muted-foreground">911 / EMS</div></CardContent></Card>
+            <Card><CardContent className="p-3"><div className="text-2xl font-bold">{stats.emsCount}</div><div className="text-xs text-muted-foreground">{emergencyNumber(emergency)} / EMS</div></CardContent></Card>
           </div>
 
           <Card>

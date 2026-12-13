@@ -45,6 +45,10 @@ import {
 } from 'lucide-react'
 import { TapToCall, TapToText } from '@/components/tap-to-reach'
 import { POISON_HELP } from '@/lib/services/crisis-contact'
+import { openExternal } from '@/lib/open-external'
+import { useEmergencyInfo } from '@/lib/emergency/use-emergency-info'
+import { firstCallLine, type HelpLine } from '@/lib/emergency/emergency-info'
+import { EmergencyLocationPicker } from '@/components/emergency/emergency-location'
 import { useToast } from '@/hooks/use-toast'
 import AppCanvas from '@/components/app-canvas'
 import Link from 'next/link'
@@ -167,6 +171,11 @@ export default function CrisisSupport() {
   // 📞 Every emergency button below is a REAL link (tel: / sms:), not a button with a
   // click handler: a screen reader says "link, Call 988…", a long-press offers the number,
   // and the tap still goes to the dialer (desktop also copies the number). (CHA-771)
+  // 🌍 Which numbers: the user's location preset, with their own edits on top (free-forever,
+  // "no more hard-coded 911 / 988"). 🔀 Both kept by the merge, BAce 2026-12-13.
+  const emergency = useEmergencyInfo()
+  const crisisLine = firstCallLine(emergency)
+  const crisisCallLabel = crisisLine?.call ?? emergency.emergencyNumber
 
   return (
     <AppCanvas currentPage="crisis-support">
@@ -179,20 +188,22 @@ export default function CrisisSupport() {
               <div className="space-y-2">
                 <p>🚨 <strong>You are in crisis mode.</strong> Your safety is the priority.</p>
                 <div className="flex flex-wrap gap-2">
-                  <Button asChild
-                    className="bg-destructive hover:bg-destructive/90 text-destructive-foreground"
-                  >
-                    <TapToCall phone="988" who="988 Suicide & Crisis Lifeline">
-                    <Phone className="h-4 w-4 mr-2" />
-                    Call 988 Now
-                    </TapToCall>
-                  </Button>
+                  {crisisLine?.call && (
+                    <Button asChild
+                      className="bg-destructive hover:bg-destructive/90 text-destructive-foreground"
+                    >
+                      <TapToCall phone={crisisLine.call} who={crisisLine.name}>
+                      <Phone className="h-4 w-4 mr-2" />
+                      Call {crisisLine.call} Now
+                      </TapToCall>
+                    </Button>
+                  )}
                   <Button asChild
                     variant="outline"
                     className="border-destructive-foreground text-destructive-foreground bg-transparent hover:bg-destructive-foreground/10"
                   >
-                    <TapToCall phone="911" who="emergency services">
-                    Emergency 911
+                    <TapToCall phone={emergency.emergencyNumber} who="emergency services">
+                    Emergency {emergency.emergencyNumber}
                     </TapToCall>
                   </Button>
                   <Button 
@@ -244,38 +255,68 @@ export default function CrisisSupport() {
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-              <Button asChild
-                className="crisis-emergency-btn crisis-emergency-988 h-auto py-4 flex flex-col items-center gap-1 bg-destructive hover:bg-destructive/90 text-destructive-foreground"
-              >
-                <TapToCall phone="988" who="988 Suicide & Crisis Lifeline">
-                <Phone className="h-6 w-6" />
-                <span className="font-semibold">988 Crisis Line</span>
-                <span className="text-xs opacity-90">Suicide & Crisis</span>
-                </TapToCall>
-              </Button>
+              {/* 🌍 The crisis lines for where the user said they are (preset or their own edits),
+                  each one a real tel:/sms: link (CHA-771). */}
+              {emergency.lines.map((line: HelpLine, i: number) => (
+                <div key={line.id + i} className="flex flex-col gap-2">
+                  {line.call ? (
+                    <Button asChild
+                      className={`crisis-emergency-btn h-auto py-4 flex flex-col items-center gap-1 ${i === 0 ? 'bg-destructive hover:bg-destructive/90 text-destructive-foreground' : ''}`}
+                      variant={i === 0 ? 'default' : 'outline'}
+                    >
+                      <TapToCall phone={line.call} who={line.name}>
+                      <Phone className="h-6 w-6" />
+                      <span className="font-semibold">Call {line.call}</span>
+                      <span className="text-xs opacity-90 whitespace-normal text-center">{line.name}</span>
+                      </TapToCall>
+                    </Button>
+                  ) : line.text ? (
+                    <Button asChild
+                      variant="outline"
+                      className="crisis-emergency-btn h-auto py-4 flex flex-col items-center gap-1"
+                    >
+                      <TapToText number={line.text} keyword={line.textKeyword} who={line.name}>
+                      <MessageSquare className="h-6 w-6" />
+                      <span className="font-semibold">{line.textKeyword ? `Text ${line.textKeyword} to ${line.text}` : `Text ${line.text}`}</span>
+                      <span className="text-xs opacity-90 whitespace-normal text-center">{line.name}</span>
+                      </TapToText>
+                    </Button>
+                  ) : line.website ? (
+                    <Button
+                      onClick={() => openExternal(line.website!)}
+                      variant="outline"
+                      className="crisis-emergency-btn h-auto py-4 flex flex-col items-center gap-1"
+                    >
+                      <Phone className="h-6 w-6" />
+                      <span className="font-semibold whitespace-normal text-center">{line.name}</span>
+                      {line.note && <span className="text-xs opacity-90 whitespace-normal text-center">{line.note}</span>}
+                    </Button>
+                  ) : null}
+                  {/* Lines you can call AND text get a second, smaller text link. */}
+                  {line.call && line.text && (
+                    <Button asChild variant="outline" size="sm">
+                      <TapToText number={line.text} keyword={line.textKeyword} who={line.name}>
+                      <MessageSquare className="h-4 w-4 mr-1" />
+                      {line.textKeyword ? `Text ${line.textKeyword} to ${line.text}` : `Text ${line.text}`}
+                      </TapToText>
+                    </Button>
+                  )}
+                </div>
+              ))}
 
+              {/* 🚨 The emergency number for where they are. Theme danger tokens, not hard-coded colours. */}
               <Button asChild
                 variant="outline"
-                className="crisis-emergency-btn crisis-emergency-text h-auto py-4 flex flex-col items-center gap-1 border-warning text-warning hover:bg-warning hover:text-white"
+                className="crisis-emergency-btn crisis-emergency-911 h-auto py-4 flex flex-col items-center gap-1 border-2 border-destructive text-destructive bg-transparent hover:bg-destructive/10"
               >
-                <TapToText number="741741" keyword="HOME" who="Crisis Text Line">
-                <MessageSquare className="h-6 w-6" />
-                <span className="font-semibold">Text HOME to 741741</span>
-                <span className="text-xs opacity-90">Crisis Text Line</span>
-                </TapToText>
-              </Button>
-
-              <Button asChild
-                variant="outline"
-                className="crisis-emergency-btn crisis-emergency-911 h-auto py-4 flex flex-col items-center gap-1 border-purple-500 text-purple-600 hover:bg-purple-500 hover:text-white"
-              >
-                <TapToCall phone="911" who="emergency services">
+                <TapToCall phone={emergency.emergencyNumber} who="emergency services">
                 <AlertTriangle className="h-6 w-6" />
-                <span className="font-semibold">911 Emergency</span>
+                <span className="font-semibold">{emergency.emergencyNumber} Emergency</span>
                 <span className="text-xs opacity-90">Life-threatening</span>
                 </TapToCall>
               </Button>
 
+              {emergency.regionId === 'us' && (<>
               {/* 🧪 CHA-770: the gentlest door for "I took something." Not a crisis line and
                   not a funnel to admission: you call and ask whether you're okay, and they
                   tell you whether it needs an ER. Number verified at the source; see POISON_HELP. */}
@@ -290,10 +331,17 @@ export default function CrisisSupport() {
                 <span className="text-xs opacity-90 font-mono">{POISON_HELP.display}</span>
                 </TapToCall>
               </Button>
+              </>)}
             </div>
             <p className="text-xs text-muted-foreground mt-3 text-center">
-              Poison Help is free and 24/7 in the US. Outside the US, use your local poison centre or emergency number.
+              {emergency.regionId === 'us'
+                ? 'Poison Help is free and 24/7 in the US. Outside the US, use your local poison centre or emergency number.'
+                : 'For poisoning or overdose, use your local poison centre or emergency number. You can add your poison centre below.'}
             </p>
+            {/* 📍 Where are you? Picks the right numbers; every number is editable. */}
+            <div className="mt-4 border-t border-border pt-4">
+              <EmergencyLocationPicker idPrefix="crisis-page" />
+            </div>
           </CardContent>
         </Card>
 
@@ -349,7 +397,7 @@ export default function CrisisSupport() {
                     <div className="space-y-2">
                       <h3 className="font-semibold">If you're thinking of hurting yourself:</h3>
                       <ul className="space-y-1 text-sm">
-                        <li>• Call 988 or your local crisis line immediately</li>
+                        <li>• Call {crisisLine?.call ?? 'your local crisis line'}{crisisLine?.call ? ' or your local crisis line' : ''} immediately</li>
                         <li>• Remove any means of self-harm from your area</li>
                         <li>• Call someone you trust to be with you</li>
                         <li>• Go to your nearest emergency room</li>
@@ -446,15 +494,15 @@ export default function CrisisSupport() {
                       <CardContent className="p-4">
                         <h3 className="font-medium text-sm">Call for Help</h3>
                         <p className="text-xs text-muted-foreground mt-1">
-                          Reach out to 988, a trusted person, or emergency services
+                          Reach out to {crisisLine?.call ? crisisLine.name : 'a crisis line'}, a trusted person, or emergency services
                         </p>
                         <Button asChild
                           className="mt-2 w-full bg-destructive hover:bg-destructive/90"
                           size="sm"
                         >
-                          <TapToCall phone="988" who="988 Suicide & Crisis Lifeline">
+                          <TapToCall phone={crisisCallLabel} who={crisisLine?.name || 'emergency services'}>
                           <Phone className="h-4 w-4 mr-2" />
-                          Call 988 Now
+                          Call {crisisCallLabel} Now
                           </TapToCall>
                         </Button>
                       </CardContent>

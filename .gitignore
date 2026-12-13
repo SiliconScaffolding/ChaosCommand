@@ -113,8 +113,6 @@ a11y-report.md
 *.jks
 *.mobileprovision
 *.p8
-# (License SIGNING keys live in E:\Ace\chaos-command-licensing\SECRETS.env,
-#  outside this repo entirely. Only the PUBLIC key belongs in license.rs.)
 
 # Local build scratch / packaging output
 .tmp-migtest/

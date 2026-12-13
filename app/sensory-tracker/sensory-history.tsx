@@ -29,6 +29,7 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Edit, Trash2, Calendar, MapPin } from 'lucide-react'
 import { useDailyData, CATEGORIES } from '@/lib/database'
+import { useHistoryRange, HistoryRangePicker, HistoryDayChart, entryDay } from '@/components/history/history-range'
 import { SensoryEntry } from './sensory-types'
 import { ENTRY_TYPES, SENSORY_TOOLS } from './sensory-constants'
 import { format, parseISO } from 'date-fns'
@@ -42,6 +43,7 @@ interface SensoryHistoryProps {
 export function SensoryHistory({ refreshTrigger, onEdit, onDelete }: SensoryHistoryProps) {
   const { getCategoryData, getDateRange, isLoading } = useDailyData()
   const [entries, setEntries] = useState<SensoryEntry[]>([])
+  const range = useHistoryRange('30d')
 
   // Load sensory entries (all time)
   useEffect(() => {
@@ -138,16 +140,29 @@ export function SensoryHistory({ refreshTrigger, onEdit, onDelete }: SensoryHist
     )
   }
 
+  // Everything is loaded once (all time); the date picker narrows it here.
+  const inRangeEntries = entries.filter(e => range.inRange(entryDay(e)))
+
   return (
     <div className="space-y-4">
       <div className="text-center mb-6">
         <h2 className="text-2xl font-bold">Your Sensory Journey</h2>
         <p className="text-muted-foreground">
-          {entries.length} entries documenting your sensory experiences with care
+          {inRangeEntries.length} entries ({range.label}) documenting your sensory experiences with care
         </p>
       </div>
 
-      {entries.map((entry) => {
+      <Card><CardContent className="pt-4"><HistoryRangePicker range={range} idPrefix="sensory" /></CardContent></Card>
+
+      {/* 📈 Per-day chart (Dustin's ask, 2026-12-08) — follows the same dates as the list. */}
+      <HistoryDayChart entries={inRangeEntries} range={range} noun="entries"
+        getValue={(e) => e.overloadLevel} valueLabel="overload level (1–10)" />
+
+      {inRangeEntries.length === 0 && (
+        <p className="text-center text-muted-foreground py-4">No sensory entries in these dates.</p>
+      )}
+
+      {inRangeEntries.map((entry) => {
         const typeInfo = getEntryTypeInfo(entry.entryType)
 
         return (

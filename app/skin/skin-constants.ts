@@ -4,6 +4,7 @@
  */
 
 import { SpreadingPattern } from './skin-types'
+import { emergencyNumber } from '../../lib/emergency/emergency-text'
 
 export const EPISODE_TYPES = [
   { id: 'rash', name: 'Rash', icon: '🩹', description: 'Generic skin rash, redness, or eruption', color: 'bg-destructive/10 text-destructive border-destructive/20' },
@@ -164,7 +165,7 @@ export const SEVERITY_LABELS = [
   { value: 7, label: 'Severe', color: 'text-destructive' },
   { value: 8, label: 'Very Severe', color: 'text-destructive' },
   { value: 9, label: 'Extreme', color: 'text-destructive' },
-  { value: 10, label: 'Crisis (call 911)', color: 'text-destructive' }
+  { value: 10, get label() { return `Crisis (call ${emergencyNumber()})` }, color: 'text-destructive' }
 ]
 
 export const RELATED_TRACKERS = [
@@ -175,7 +176,8 @@ export const RELATED_TRACKERS = [
 ]
 
 // 🚨 Skin red flags
-export const RED_FLAG_911_CRITERIA = [
+// A function (not a constant) so the emergency number is read when shown, not at import.
+export const getRedFlag911Criteria = (): string[] => [
   'Hives PLUS any breathing trouble, throat tightness, or facial/lip/tongue swelling (anaphylaxis)',
   'Rash PLUS fever PLUS mucous-membrane involvement (mouth, eyes, genitals) — SJS / TEN concern',
   'Severe pain out of proportion to what you see, with violaceous (purple/black) skin and rapid spread (necrotizing concern)',
@@ -185,7 +187,7 @@ export const RED_FLAG_911_CRITERIA = [
   'Severe burn covering large area, or any burn with charred / white / leathery appearance',
   'Wound with pus, increasing redness, red streaks, or fever (sepsis concern)',
   'Tick bite with bullseye rash — start antibiotics (Lyme); call doctor today',
-  'Blue or dusky lips, tongue, or face — especially with breathing difficulty, chest pain, or confusion (central cyanosis = dangerously low oxygen), call 911',
+  `Blue or dusky lips, tongue, or face — especially with breathing difficulty, chest pain, or confusion (central cyanosis = dangerously low oxygen), call ${emergencyNumber()}`,
 ]
 
 export const getSeverityLabel = (s: number) => SEVERITY_LABELS.find(x => x.value === s)?.label || 'Unknown'
@@ -218,14 +220,14 @@ export const getRedFlagWarnings = (entry: {
   const airwayInvolvement = entry.throatTightness
   const breathingInvolvement = entry.breathingDifficulty
   if ((skinInvolvement && airwayInvolvement) || (skinInvolvement && breathingInvolvement)) {
-    flags.push('ANAPHYLAXIS pattern (skin + airway/breathing) — use EpiPen if available, call 911 NOW')
+    flags.push(`ANAPHYLAXIS pattern (skin + airway/breathing) — use EpiPen if available, call ${emergencyNumber()} NOW`)
   } else if (entry.swelling && (entry.episodeType === 'hives' || skinInvolvement)) {
-    flags.push('Facial / lip / tongue swelling with skin involvement — anaphylaxis risk, call 911')
+    flags.push(`Facial / lip / tongue swelling with skin involvement — anaphylaxis risk, call ${emergencyNumber()}`)
   }
 
   // SJS/TEN pattern: rash + fever + mucous membrane + recent new med
   if (entry.fevePresent && entry.mucousMembraneInvolvement) {
-    flags.push('Rash + fever + mucous-membrane involvement — Stevens-Johnson Syndrome / TEN concern, call 911')
+    flags.push(`Rash + fever + mucous-membrane involvement — Stevens-Johnson Syndrome / TEN concern, call ${emergencyNumber()}`)
   }
   if (entry.newMedicationRecent && entry.fevePresent && (entry.episodeType === 'rash' || chars.includes('blistered'))) {
     flags.push('Recent new medication + rash + fever — drug reaction concern (SJS/DRESS), seek emergency care')
@@ -233,7 +235,7 @@ export const getRedFlagWarnings = (entry: {
 
   // Necrotizing
   if (chars.includes('necrotic')) {
-    flags.push('Necrotic appearance — call 911 (necrotizing soft tissue infection concern)')
+    flags.push(`Necrotic appearance — call ${emergencyNumber()} (necrotizing soft tissue infection concern)`)
   }
 
   // Rapid spread
@@ -267,9 +269,9 @@ export const getInterimMeasures = (entry: {
   const measures: string[] = []
   // Anaphylaxis-shaped → EpiPen
   if ((entry.hivesPresent || entry.episodeType === 'hives' || entry.swelling) && (entry.throatTightness || entry.breathingDifficulty)) {
-    measures.push('If you have an EpiPen, USE IT NOW (outer thigh, hold 3 seconds). Call 911. Lie flat and elevate legs unless breathing is harder lying down — then sit up.')
+    measures.push(`If you have an EpiPen, USE IT NOW (outer thigh, hold 3 seconds). Call ${emergencyNumber()}. Lie flat and elevate legs unless breathing is harder lying down — then sit up.`)
   } else if (entry.swelling) {
-    measures.push('Take antihistamine (Benadryl 25-50mg adult dose) immediately. Watch for any breathing change. If breathing becomes affected — EpiPen + 911.')
+    measures.push(`Take antihistamine (Benadryl 25-50mg adult dose) immediately. Watch for any breathing change. If breathing becomes affected — EpiPen + ${emergencyNumber()}.`)
   }
   // Hives without airway involvement
   if ((entry.hivesPresent || entry.episodeType === 'hives') && !entry.throatTightness && !entry.breathingDifficulty) {

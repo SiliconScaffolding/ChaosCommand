@@ -238,7 +238,7 @@ export function GeneralENTModal({ isOpen, onClose, onSave, editingEntry }: ENTMo
           </div>
 
           {/* RED FLAGS (always evaluated, shown when triggered) */}
-          {airwayFlag && <RedFlag text={AIRWAY_WARNING} />}
+          {airwayFlag && <RedFlag text={AIRWAY_WARNING()} />}
           {suddenHearingLoss && <RedFlag text={SUDDEN_HEARING_LOSS_WARNING} />}
           {mastoiditisFlag && <RedFlag text={MASTOIDITIS_WARNING} />}
           {nosebleedFlag && <RedFlag text={NOSEBLEED_WARNING} />}

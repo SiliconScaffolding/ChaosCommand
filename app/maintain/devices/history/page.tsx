@@ -17,21 +17,13 @@ import AppCanvas from "@/components/app-canvas"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { ArrowLeft, History as HistoryIcon, AlertTriangle } from "lucide-react"
-import { format, subDays } from "date-fns"
-import { useDailyData, CATEGORIES, formatDateForStorage } from "@/lib/database"
+import { format } from "date-fns"
+import { useDailyData, CATEGORIES } from "@/lib/database"
+import { useHistoryRange, HistoryRangePicker, HistoryDayChart } from "@/components/history/history-range"
 import { DEVICE_LOG_SUBCATEGORY, getDeviceConfig, type DeviceEvent } from "../device-types"
 
 import Link from "next/link";
-
-type Window = "30" | "90" | "365" | "all"
-const WINDOWS: { value: Window; label: string }[] = [
-  { value: "30", label: "Last 30 days" },
-  { value: "90", label: "Last 90 days" },
-  { value: "365", label: "Last year" },
-  { value: "all", label: "All time" },
-]
 
 const ACTION_LABEL: Record<DeviceEvent["action"], string> = {
   started: "Started",
@@ -41,18 +33,16 @@ const ACTION_LABEL: Record<DeviceEvent["action"], string> = {
 
 export default function DeviceHistoryPage() {
   const { getDateRange } = useDailyData()
-  const [window, setWindow] = useState<Window>("90")
+  const range = useHistoryRange("90d")
   const [events, setEvents] = useState<DeviceEvent[]>([])
   const [loading, setLoading] = useState(false)
 
-  useEffect(() => { load() }, [window])
+  useEffect(() => { load() }, [range.start, range.end])
 
   const load = async () => {
     setLoading(true)
     try {
-      const today = formatDateForStorage(new Date())
-      const start = window === "all" ? "2000-01-01" : format(subDays(new Date(), parseInt(window)), "yyyy-MM-dd")
-      const rows = await getDateRange(start, today, CATEGORIES.HEALTH)
+      const rows = await getDateRange(range.start, range.end, CATEGORIES.HEALTH)
       const all: DeviceEvent[] = []
       for (const r of rows as any[]) {
         if (r.subcategory === DEVICE_LOG_SUBCATEGORY && Array.isArray(r.content) && !r.metadata?.deleted_at) {
@@ -100,12 +90,11 @@ export default function DeviceHistoryPage() {
           <p className="text-muted-foreground">Every change, how long it lasted, and what died early</p>
         </header>
 
-        <div className="flex justify-center">
-          <Select value={window} onValueChange={(v) => setWindow(v as Window)}>
-            <SelectTrigger className="w-48"><SelectValue /></SelectTrigger>
-            <SelectContent>{WINDOWS.map(w => <SelectItem key={w.value} value={w.value}>{w.label}</SelectItem>)}</SelectContent>
-          </Select>
-        </div>
+        <Card>
+          <CardContent className="pt-4">
+            <HistoryRangePicker range={range} idPrefix="devices" />
+          </CardContent>
+        </Card>
 
         {loading ? (
           <Card><CardContent className="py-8 text-center text-muted-foreground">Loading…</CardContent></Card>
@@ -113,7 +102,7 @@ export default function DeviceHistoryPage() {
           <Card>
             <CardContent className="py-8 text-center space-y-2 text-muted-foreground">
               <HistoryIcon className="h-8 w-8 mx-auto opacity-50" />
-              <p className="font-medium text-foreground">No device changes logged yet</p>
+              <p className="font-medium text-foreground">{range.preset === "all" ? "No device changes logged yet" : `No device changes in these dates (${range.label})`}</p>
               <p className="text-sm">Start, restart, or stop a timer in <Link href="/maintain/devices" className="underline text-primary">Devices &amp; Timers</Link> and the log builds here.</p>
             </CardContent>
           </Card>
@@ -130,6 +119,11 @@ export default function DeviceHistoryPage() {
                 </CardContent>
               </Card>
             )}
+
+            {/* 📈 Per-day chart (Dustin's ask, 2026-12-08) — follows the same dates as the log. */}
+            <HistoryDayChart entries={events} range={range} noun="changes"
+              getDay={(e) => format(new Date(e.at), "yyyy-MM-dd")}
+              getValue={(e) => e.actualDays} valueLabel="days it lasted" />
 
             {/* Per-device stats */}
             <Card>

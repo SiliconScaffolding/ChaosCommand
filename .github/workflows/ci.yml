@@ -1,9 +1,9 @@
 name: CI
 
 # Runs the framework-free golden suites + typecheck on every push/PR, plus the
-# Rust unit tests for the license + trial logic. This is the "testing" a repo
-# audit looks for — and real regression protection for the safety-critical lab
-# parsing, confabulation guard, entitlement resolver, and license loop.
+# Rust unit tests. This is the "testing" a repo audit looks for — and real
+# regression protection for the safety-critical lab parsing and confabulation
+# guard.
 
 on:
   push:
@@ -30,7 +30,7 @@ jobs:
         run: pnpm test
 
   rust:
-    name: Rust unit tests (license + trial)
+    name: Rust unit tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

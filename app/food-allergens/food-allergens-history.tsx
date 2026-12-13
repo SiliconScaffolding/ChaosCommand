@@ -16,6 +16,9 @@ import { Badge } from '@/components/ui/badge'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Edit, Trash2, AlertTriangle, Plus, Utensils } from 'lucide-react'
 import { format, differenceInDays } from 'date-fns'
+import { useHistoryRange, HistoryRangePicker, HistoryDayChart, entryDay } from '@/components/history/history-range'
+import { localiseEmergencyText } from '@/lib/emergency/emergency-text'
+import { useEmergencyInfo } from '@/lib/emergency/use-emergency-info'
 import { FoodAllergenEntry, FoodReactionEpisodeType } from './food-allergens-types'
 import { EPISODE_TYPES, getEpisodeTypeInfo, getEpisodeTypeColor } from './food-allergens-constants'
 
@@ -26,28 +29,16 @@ interface Props {
   onAddNew: () => void
 }
 
-type TimeWindow = '7' | '30' | '90' | '180' | '365' | 'all'
-const TIME_WINDOWS: { value: TimeWindow; label: string }[] = [
-  { value: '7', label: 'Last 7 days' },
-  { value: '30', label: 'Last 30 days' },
-  { value: '90', label: 'Last 90 days' },
-  { value: '180', label: 'Last 6 months' },
-  { value: '365', label: 'Last year' },
-  { value: 'all', label: 'All time' },
-]
-
 export function FoodAllergensHistory({ entries, onEdit, onDelete, onAddNew }: Props) {
-  const [timeWindow, setTimeWindow] = useState<TimeWindow>('90')
+  // 🆘 saved entries say "Called 911"; show the user's own number instead
+  const emergency = useEmergencyInfo()
+  const range = useHistoryRange('90d')
   const [typeFilter, setTypeFilter] = useState<FoodReactionEpisodeType | 'all'>('all')
   const [allergenFilter, setAllergenFilter] = useState('')
 
   const filtered = useMemo(() => {
     let result = [...entries]
-    if (timeWindow !== 'all') {
-      const days = parseInt(timeWindow)
-      const now = new Date()
-      result = result.filter(e => { try { return differenceInDays(now, new Date(e.date || e.timestamp)) <= days } catch { return false } })
-    }
+    result = result.filter(e => range.inRange(entryDay(e)))
     if (typeFilter !== 'all') result = result.filter(e => e.episodeType === typeFilter)
     if (allergenFilter.trim()) {
       const q = allergenFilter.trim().toLowerCase()
@@ -55,7 +46,7 @@ export function FoodAllergensHistory({ entries, onEdit, onDelete, onAddNew }: Pr
     }
     result.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
     return result
-  }, [entries, timeWindow, typeFilter, allergenFilter])
+  }, [entries, range.start, range.end, typeFilter, allergenFilter])
 
   const stats = useMemo(() => {
     const total = filtered.length
@@ -82,13 +73,7 @@ export function FoodAllergensHistory({ entries, onEdit, onDelete, onAddNew }: Pr
       <Card>
         <CardContent className="pt-4">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <div>
-              <label className="text-xs font-medium text-muted-foreground mb-1 block">Time window</label>
-              <Select value={timeWindow} onValueChange={(v) => setTimeWindow(v as TimeWindow)}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>{TIME_WINDOWS.map(w => <SelectItem key={w.value} value={w.value}>{w.label}</SelectItem>)}</SelectContent>
-              </Select>
-            </div>
+            <HistoryRangePicker range={range} idPrefix="allergen" />
             <div>
               <label className="text-xs font-medium text-muted-foreground mb-1 block">Reaction type</label>
               <Select value={typeFilter} onValueChange={(v) => setTypeFilter(v as any)}>
@@ -120,6 +105,9 @@ export function FoodAllergensHistory({ entries, onEdit, onDelete, onAddNew }: Pr
         <Card><CardContent className="p-3"><div className="text-2xl font-bold">{stats.erCount}</div><div className="text-xs text-muted-foreground">ER visits</div></CardContent></Card>
         <Card><CardContent className="p-3"><div className="text-2xl font-bold text-amber-600">{stats.celiacCount}</div><div className="text-xs text-muted-foreground">Celiac flares</div></CardContent></Card>
       </div>
+
+      {/* 📈 Per-day chart (Dustin's ask, 2026-12-08) — follows the same dates and filters as the list. */}
+      <HistoryDayChart entries={filtered} range={range} noun="reactions" />
 
       <Card>
         <CardHeader><CardTitle>Reaction History</CardTitle></CardHeader>
@@ -167,7 +155,7 @@ export function FoodAllergensHistory({ entries, onEdit, onDelete, onAddNew }: Pr
                       <div className="text-sm mb-1"><span className="font-medium">Recovery:</span> {entry.recoveryTime}</div>
                     )}
                     {entry.treatmentGiven && entry.treatmentGiven.length > 0 && (
-                      <div className="text-sm mb-1"><span className="font-medium">Treatment:</span> {entry.treatmentGiven.join(', ')}</div>
+                      <div className="text-sm mb-1"><span className="font-medium">Treatment:</span> {entry.treatmentGiven.map(t => localiseEmergencyText(t, emergency)).join(', ')}</div>
                     )}
                     {(entry.brainFogAfter || entry.jointPainAfter || entry.fatigueAfter || entry.moodChangesAfter) && (
                       <div className="text-sm mb-1 text-warning">

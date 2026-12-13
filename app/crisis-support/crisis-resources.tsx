@@ -47,6 +47,8 @@ import {
   MessageSquare
 } from 'lucide-react'
 import { CRISIS_RESOURCES } from './crisis-constants'
+import { useEmergencyInfo } from '@/lib/emergency/use-emergency-info'
+import { firstCallLine } from '@/lib/emergency/emergency-info'
 import { CrisisResource } from './crisis-types'
 
 export function CrisisResources() {
@@ -54,6 +56,9 @@ export function CrisisResources() {
   const [filterCategory, setFilterCategory] = useState<string>('all')
   const [filterType, setFilterType] = useState<string>('all')
   const [filterCountry, setFilterCountry] = useState<string>('all')
+  // 🌍 the numbers for where the user said they are (picker on the crisis page)
+  const emergency = useEmergencyInfo()
+  const crisisLine = firstCallLine(emergency)
 
   // Filter resources based on search and filters
   const filteredResources = CRISIS_RESOURCES.filter(resource => {
@@ -84,7 +89,7 @@ export function CrisisResources() {
 
   const getCategoryColor = (category: string) => {
     switch (category) {
-      case 'suicide': return 'bg-red-100 text-red-800'
+      case 'suicide': return 'bg-destructive/15 text-destructive'
       case 'mental-health': return 'bg-blue-100 text-blue-800'
       case 'substance': return 'bg-purple-100 text-purple-800'
       case 'domestic-violence': return 'bg-orange-100 text-orange-800'
@@ -112,45 +117,49 @@ export function CrisisResources() {
             <div className="flex-1">
               <div className="font-bold text-destructive">In Immediate Danger?</div>
               <div className="text-sm text-foreground">
-                Call 911 (US), 999 (UK), 112 (EU), or your local emergency number immediately.
+                Call {emergency.emergencyNumber} ({emergency.regionName}{emergency.emergencyNote ? `; ${emergency.emergencyNote}` : ''}) immediately.
               </div>
             </div>
             <Button asChild
               variant="destructive"
               className="sm:ml-auto w-full sm:w-auto"
             >
-              <TapToCall phone="911" who="emergency services">
+              {/* 🔀 merge (BAce, 2026-12-13): real tap-to-call link (CHA-771) to THIS person's emergency number (free-forever) */}
+              <TapToCall phone={emergency.emergencyNumber} who="emergency services">
               <Phone className="h-4 w-4 mr-2" />
-              Call 911
+              Call {emergency.emergencyNumber}
               </TapToCall>
             </Button>
           </div>
         </CardContent>
       </Card>
 
-      {/* Quick Access - 988 */}
+      {/* Quick Access - the first crisis line for where the user is */}
+      {crisisLine?.call && (
       <Card className="border-info/40 bg-info/10">
         <CardContent className="p-4">
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
             <Heart className="h-6 w-6 text-info shrink-0" />
             <div className="flex-1">
-              <div className="font-bold text-info">988 Suicide & Crisis Lifeline</div>
+              <div className="font-bold text-info">{crisisLine.name}</div>
               <div className="text-sm text-foreground">
-                Free, confidential support 24/7 for people in distress
+                {crisisLine.note ?? 'Free, confidential support for people in distress'}
               </div>
             </div>
             <Button asChild
               variant="default"
-              className="sm:ml-auto w-full sm:w-auto bg-blue-600 hover:bg-blue-700"
+              className="sm:ml-auto w-full sm:w-auto"
             >
-              <TapToCall phone="988" who="988 Suicide & Crisis Lifeline">
+              {/* 🔀 merge: real tap-to-call link (CHA-771) to the crisis line for where this person is (free-forever) */}
+              <TapToCall phone={crisisLine.call!} who={crisisLine.name}>
               <Phone className="h-4 w-4 mr-2" />
-              Call 988
+              Call {crisisLine.call}
               </TapToCall>
             </Button>
           </div>
         </CardContent>
       </Card>
+      )}
 
       {/* Filter Controls */}
       <Card>

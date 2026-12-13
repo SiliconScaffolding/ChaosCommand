@@ -16,6 +16,7 @@
  */
 
 import type { PostpartumSection, LochiaFlow, RecoverySymptom, FeedMethod, FeedSide, DiaperType, FeedingTerm } from './postpartum-types'
+import { emergencyNumber, reachCrisisLine } from '../../lib/emergency/emergency-text'
 
 export const POSTPARTUM_SUBCATEGORY = 'postpartum'
 
@@ -84,13 +85,15 @@ export const SEVERITY_LABELS: { level: number; label: string; color: string }[] 
 ]
 
 // ── RED FLAGS ─────────────────────────────────────────────────────────────────
-export const HEMORRHAGE_WARNING = `These can signal postpartum hemorrhage — soaking a pad an hour or less, passing clots bigger than a golf ball, or a uterus that feels soft/"boggy" rather than firm. Postpartum hemorrhage can come on fast, even weeks after birth, and is an emergency. Call 911 or go to the ER now. (Firmly massaging the top of the uterus can slow bleeding while you get help.)`
+// 🆘 A function, not a constant: the number comes from the user's emergency settings.
+export const HEMORRHAGE_WARNING = () => `These can signal postpartum hemorrhage — soaking a pad an hour or less, passing clots bigger than a golf ball, or a uterus that feels soft/"boggy" rather than firm. Postpartum hemorrhage can come on fast, even weeks after birth, and is an emergency. Call ${emergencyNumber()} or go to the ER now. (Firmly massaging the top of the uterus can slow bleeding while you get help.)`
 
 export const MASTITIS_WARNING = `A red, hot, painful area on the breast/chest along with fever or feeling flu-ish can be mastitis. Keep feeding/pumping from that side and contact your provider today — it often needs antibiotics.`
 
 export const ENDOMETRITIS_WARNING = `Fever with foul-smelling lochia and uterine tenderness can signal a uterine infection (endometritis). Contact your provider today.`
 
-export const PP_MOOD_CRISIS_WARNING = `Intrusive thoughts, or any thoughts of harming yourself or your baby, are a medical emergency — postpartum psychosis and severe PPD are treatable, and reaching out is the strong thing to do. You are not a bad parent for having these thoughts. Please contact a crisis line now (988 in the US) or go to the ER. You deserve help and so does your baby.`
+// 🆘 A function, not a constant: the number comes from the user's emergency settings.
+export const PP_MOOD_CRISIS_WARNING = () => `Intrusive thoughts, or any thoughts of harming yourself or your baby, are a medical emergency — postpartum psychosis and severe PPD are treatable, and reaching out is the strong thing to do. You are not a bad parent for having these thoughts. Please contact a crisis line now (${reachCrisisLine()}) or go to the ER. You deserve help and so does your baby.`
 
 export const PP_MOOD_NOTE = `Persistent low mood, anxiety, or not feeling like yourself for more than ~2 weeks postpartum is common and treatable (PPD/PPA). It's worth telling your provider — this is medical, not a failing.`
 

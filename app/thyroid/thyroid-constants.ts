@@ -11,6 +11,7 @@
  */
 
 import type { ThyroidEpisodeType, HypoSymptom, HyperSymptom } from './thyroid-types'
+import { emergencyNumber, reachCrisisLine } from '../../lib/emergency/emergency-text'
 
 export const THYROID_SUBCATEGORY = 'thyroid'
 
@@ -64,7 +65,8 @@ export const SEVERITY_LABELS: { level: number; label: string; color: string }[] 
   { level: 10, label: 'Crisis', color: 'text-destructive' },
 ]
 
-export const THYROID_STORM_WARNING = `Fever, a racing heart, and agitation or confusion together can signal thyroid storm — a hyperthyroid emergency. This is life-threatening and needs emergency care now. Call 911 or go to the ER.`
+// 🆘 A function, not a constant: the number comes from the user's emergency settings.
+export const THYROID_STORM_WARNING = () => `Fever, a racing heart, and agitation or confusion together can signal thyroid storm — a hyperthyroid emergency. This is life-threatening and needs emergency care now. Call ${emergencyNumber()} or go to the ER.`
 
 export const MYXEDEMA_WARNING = `Extreme cold intolerance with drowsiness or unresponsiveness can signal myxedema crisis — a severe hypothyroid emergency. Seek emergency care now.`
 

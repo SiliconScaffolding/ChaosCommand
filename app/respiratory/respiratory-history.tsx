@@ -15,22 +15,22 @@ import { format } from 'date-fns'
 import { RespiratoryEntry } from './respiratory-types'
 import { getEpisodeTypeInfo, getSeverityLabel, getSeverityColor } from './respiratory-constants'
 import { useDailyData, CATEGORIES } from '@/lib/database'
+import { useHistoryRange, HistoryRangePicker, HistoryDayChart } from '@/components/history/history-range'
 
 interface Props { onEdit: (e: RespiratoryEntry) => void; onDelete: (e: RespiratoryEntry) => void; refreshTrigger: number }
 
 export function RespiratoryHistory({ onEdit, onDelete, refreshTrigger }: Props) {
   const { getDateRange } = useDailyData()
+  const range = useHistoryRange('90d')
   const [historyEntries, setHistoryEntries] = useState<RespiratoryEntry[]>([])
   const [loading, setLoading] = useState(false)
 
-  useEffect(() => { load() }, [refreshTrigger])
+  useEffect(() => { load() }, [range.start, range.end, refreshTrigger])
 
   const load = async () => {
     setLoading(true)
     try {
-      const today = format(new Date(), 'yyyy-MM-dd')
-      const start = format(new Date(Date.now() - 90 * 24 * 60 * 60 * 1000), 'yyyy-MM-dd')
-      const records = await getDateRange(start, today, CATEGORIES.TRACKER)
+      const records = await getDateRange(range.start, range.end, CATEGORIES.TRACKER)
       const recs = records.filter(r => r.subcategory === 'respiratory')
       const all: RespiratoryEntry[] = []
       for (const rec of recs) {
@@ -45,13 +45,17 @@ export function RespiratoryHistory({ onEdit, onDelete, refreshTrigger }: Props) 
     } catch (e) { console.error('History load fail:', e) } finally { setLoading(false) }
   }
 
-  if (loading) return <Card><CardContent className="pt-6 text-center text-muted-foreground">Loading 90-day respiratory history...</CardContent></Card>
+  const picker = <Card><CardContent className="pt-4"><HistoryRangePicker range={range} idPrefix="respiratory" /></CardContent></Card>
+  if (loading) return <div className="space-y-4">{picker}<Card><CardContent className="pt-6 text-center text-muted-foreground">Loading respiratory history...</CardContent></Card></div>
   if (historyEntries.length === 0) return (
-    <Card><CardContent className="pt-6 text-center text-muted-foreground">
-      <Wind className="h-12 w-12 mx-auto mb-3 opacity-30" />
-      <p>No respiratory events in the last 90 days.</p>
-      <p className="text-sm mt-2">Log an event to start building your history.</p>
-    </CardContent></Card>
+    <div className="space-y-4">
+      {picker}
+      <Card><CardContent className="pt-6 text-center text-muted-foreground">
+        <Wind className="h-12 w-12 mx-auto mb-3 opacity-30" />
+        <p>No respiratory events in these dates ({range.label}).</p>
+        <p className="text-sm mt-2">Log an event to start building your history.</p>
+      </CardContent></Card>
+    </div>
   )
 
   const grouped: Record<string, RespiratoryEntry[]> = {}
@@ -59,8 +63,12 @@ export function RespiratoryHistory({ onEdit, onDelete, refreshTrigger }: Props) 
 
   return (
     <div className="space-y-4">
+      {picker}
+      {/* 📈 Per-day chart (Dustin's ask, 2026-12-08) — follows the same dates as the list. */}
+      <HistoryDayChart entries={historyEntries} range={range} noun="events"
+        getValue={(e) => e.severity} valueLabel="severity (1–10)" />
       <Card>
-        <CardHeader><CardTitle className="flex items-center gap-2"><Calendar className="h-5 w-5" /> 90-Day History ({historyEntries.length} events)</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="flex items-center gap-2"><Calendar className="h-5 w-5" /> History: {range.label} ({historyEntries.length} events)</CardTitle></CardHeader>
       </Card>
       {Object.keys(grouped).map(date => (
         <Card key={date}>

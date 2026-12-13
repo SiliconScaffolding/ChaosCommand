@@ -45,6 +45,7 @@ import { CrisisEntry } from './crisis-types'
 import { CRISIS_INTENSITY_LABELS } from './crisis-constants'
 import { useDailyData, CATEGORIES } from '@/lib/database'
 import { format, parseISO } from 'date-fns'
+import { useHistoryRange, HistoryRangePicker, HistoryDayChart, entryDay } from '@/components/history/history-range'
 
 interface CrisisHistoryProps {
   refreshTrigger: number
@@ -59,6 +60,8 @@ export function CrisisHistory({ refreshTrigger, onEdit, onDelete }: CrisisHistor
   const [filterType, setFilterType] = useState<string>('all')
   const [filterIntensity, setFilterIntensity] = useState<string>('all')
   const [isLoading, setIsLoading] = useState(true)
+  // Crisis history always showed everything, so 'All time' stays the default.
+  const range = useHistoryRange('all')
 
   const { getAllCategoryData } = useDailyData()
 
@@ -122,7 +125,7 @@ export function CrisisHistory({ refreshTrigger, onEdit, onDelete }: CrisisHistor
 
   // Filter entries based on search and filters
   useEffect(() => {
-    let filtered = entries
+    let filtered = entries.filter(entry => range.inRange(entryDay(entry)))
 
     // Search filter
     if (searchTerm) {
@@ -155,7 +158,7 @@ export function CrisisHistory({ refreshTrigger, onEdit, onDelete }: CrisisHistor
     }
 
     setFilteredEntries(filtered)
-  }, [entries, searchTerm, filterType, filterIntensity])
+  }, [entries, searchTerm, filterType, filterIntensity, range.start, range.end])
 
   const getIntensityColor = (intensity: number) => {
     if (intensity <= 3) return 'text-green-600'
@@ -195,7 +198,8 @@ export function CrisisHistory({ refreshTrigger, onEdit, onDelete }: CrisisHistor
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <HistoryRangePicker range={range} idPrefix="crisis" />
             <div>
               <label className="text-sm font-medium mb-2 block">Search</label>
               <div className="relative">
@@ -247,6 +251,12 @@ export function CrisisHistory({ refreshTrigger, onEdit, onDelete }: CrisisHistor
           </div>
         </CardContent>
       </Card>
+
+      {/* 📈 Per-day chart (Dustin's ask, 2026-12-08) — follows the same dates and filters as the list. */}
+      {filteredEntries.length > 0 && (
+        <HistoryDayChart entries={filteredEntries} range={range} noun="crisis entries"
+          getValue={(e) => e.intensityLevel} valueLabel="intensity (1–10)" />
+      )}
 
       {/* Crisis Entries */}
       {filteredEntries.length === 0 ? (

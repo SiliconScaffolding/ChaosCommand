@@ -18,6 +18,8 @@ import React, { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { AlertTriangle, ChevronDown, ChevronUp } from 'lucide-react'
 import { getPref, setPref, removePref } from '@/lib/prefs'
+import { useEmergencyInfo } from '@/lib/emergency/use-emergency-info'
+import { localiseEmergencyText, emergencyNumber } from '@/lib/emergency/emergency-text'
 
 interface Props {
   /** Unique key for localStorage ack — e.g., 'seizure-911-acknowledged' */
@@ -33,11 +35,18 @@ interface Props {
 export function EmergencyCriteriaCard({
   storageKey,
   criteria,
-  title = '🚨 Call 911 NOW if any of these:',
-  footerNote = 'This tracker is for documentation, NOT diagnosis. When in doubt, call 911.',
+  title,
+  footerNote,
 }: Props) {
   const [acknowledged, setAcknowledged] = useState(false)
   const [hydrated, setHydrated] = useState(false)
+  // 🌍 Every tracker's red-flag text was written for the US ("call 911"). Swap in the
+  // emergency number for where the user said they are (the picker on the Crisis Support page).
+  const emergency = useEmergencyInfo()
+  const loc = (t: string) => localiseEmergencyText(t, emergency)
+  // Defaults use the user's own emergency number.
+  if (title === undefined) title = `🚨 Call ${emergencyNumber(emergency)} NOW if any of these:`
+  if (footerNote === undefined) footerNote = `This tracker is for documentation, NOT diagnosis. When in doubt, call ${emergencyNumber(emergency)}.`
 
   useEffect(() => {
     try {
@@ -95,17 +104,17 @@ export function EmergencyCriteriaCard({
     <div className="rounded-lg border-2 border-destructive bg-destructive/10 p-4">
       <div className="text-destructive flex items-center gap-2 text-base font-semibold pb-3">
         <AlertTriangle className="h-5 w-5" />
-        {title}
+        {loc(title)}
       </div>
       <div className="text-sm space-y-1 text-foreground">
         {criteria.map((criterion, i) => (
           <div key={i} className="flex items-start gap-2">
             <span className="text-destructive font-bold mt-0.5">•</span>
-            <span>{criterion}</span>
+            <span>{loc(criterion)}</span>
           </div>
         ))}
         {footerNote && (
-          <p className="pt-2 italic font-medium text-muted-foreground">{footerNote}</p>
+          <p className="pt-2 italic font-medium text-muted-foreground">{loc(footerNote)}</p>
         )}
         <div className="pt-3 flex justify-end">
           <Button

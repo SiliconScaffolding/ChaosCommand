@@ -1,7 +1,7 @@
 # 💰 Chaos Command — Pricing & Distribution Strategy
 *Decided 2026-07-11 (Ren + Ace). Supersedes "$25 paid app on the Microsoft Store."*
 
-> ⛔ **SUPERSEDED (noted 2026-10-20): the app is FREE, with no licence key and no unlock.** Ren's call on 2026-07-21 (see `scripts/pack-msix.ps1`: the default build is the free edition, fully unlocked). Both store listings are free (checked live 2026-10-20). The plan below is kept as history; it is not the current model. Current model: README §"What it costs: nothing".
+> ⛔ **SUPERSEDED (noted 2026-10-20): the app is FREE, with no licence key and no unlock.** Ren's call on 2026-07-21 (see `scripts/pack-msix.ps1`: the default build is the free edition, fully unlocked). Both store listings are free (checked live 2026-10-20). The plan below is kept as history; it is not the current model. **The licence, trial and unlock code it describes was deleted from the app on 2026-12-08.** Current model: README §"What it costs: nothing".
 
 ---
 

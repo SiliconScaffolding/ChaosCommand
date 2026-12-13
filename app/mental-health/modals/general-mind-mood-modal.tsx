@@ -19,6 +19,8 @@ import React, { useState, useEffect } from 'react'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
+import { useEmergencyInfo } from '@/lib/emergency/use-emergency-info'
+import { reachCrisisLine } from '@/lib/emergency/emergency-text'
 import { Textarea } from '@/components/ui/textarea'
 import { SeverityInput } from '@/components/ui/severity-input'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -42,6 +44,7 @@ import { KeyboardAvoidingWrapper } from '@/components/ui/keyboard-avoiding-wrapp
 import { EntryDateTimePicker, todayISO, nowTime, dateTimeToISO, isoToDateTime } from '@/components/entry-datetime-picker'
 
 export function GeneralMindMoodModal({ isOpen, onClose, onSave, editingEntry, initialEpisodeType }: MindMoodModalProps) {
+  const emergency = useEmergencyInfo()
   const [entryDate, setEntryDate] = useState(todayISO())
   const [entryTime, setEntryTime] = useState(nowTime())
   const [episodeType, setEpisodeType] = useState<MindMoodEpisodeType>(initialEpisodeType || 'general')
@@ -222,7 +225,7 @@ export function GeneralMindMoodModal({ isOpen, onClose, onSave, editingEntry, in
                   {redFlags.map((flag, i) => <li key={i}>• {flag}</li>)}
                 </ul>
                 <div className="ml-7 pt-2 border-t border-destructive-foreground/30">
-                  <p className="text-sm text-destructive-foreground font-semibold">988 — call or text. 24/7. Free. Confidential.</p>
+                  <p className="text-sm text-destructive-foreground font-semibold">Reach out: {reachCrisisLine(emergency)}. Free. Confidential.</p>
                 </div>
               </div>
             )}

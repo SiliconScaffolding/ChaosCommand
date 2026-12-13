@@ -1,11 +1,9 @@
 # Build + package Chaos Command as an MSIX for the Microsoft Store.
 #
 # Adapted 2026-07-21 from chaos-cleanup\gui\scripts\pack-msix.ps1 (proven
-# 2026-05-26). Ren confirmed Command went up as an MSIX, not an MSI -- and the
-# app corroborates it: StoreContext IAP only works in an MSIX-packaged app.
+# 2026-05-26). Ren confirmed Command went up as an MSIX, not an MSI.
 #
-#   powershell -File scripts\pack-msix.ps1            # FREE edition (default)
-#   powershell -File scripts\pack-msix.ps1 -Store     # store edition, gating ON
+#   powershell -File scripts\pack-msix.ps1
 #
 # Output: msix\dist\ChaosCommand_<ver>_x64.msix
 # Then upload that .msix in Partner Center -> Chaos Command -> Packages.
@@ -29,25 +27,15 @@
 # ASCII-only on purpose: Windows PowerShell 5.1 reads .ps1 as the ANSI codepage
 # unless the file has a BOM. Keep it plain ASCII.
 
-param(
-  # WITHOUT -Store this is the FREE edition: fully unlocked, no trial, no key.
-  # That is Ren's call as of 2026-07-21 -- Command's audience is disabled people
-  # and it should not be sold to them.
-  [switch]$Store
-)
+# One edition only: free, fully open, no trial, no key. That is Ren's call as
+# of 2026-07-21 -- Command's audience is disabled people and it should not be
+# sold to them. (The old -Store switch and the gate it armed were removed
+# 2026-12-08.)
 
 $ErrorActionPreference = "Stop"
 $env:WINAPP_CLI_TELEMETRY_OPTOUT = "1"
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
-
-if ($Store) {
-  $env:NEXT_PUBLIC_STORE_BUILD = 'true'
-  Write-Host "STORE edition: trial + entitlement gating is ON." -ForegroundColor Yellow
-} else {
-  $env:NEXT_PUBLIC_STORE_BUILD = ''
-  Write-Host "FREE edition: fully unlocked, no gating." -ForegroundColor Cyan
-}
 
 $wa  = "$env:LOCALAPPDATA\Microsoft\WindowsApps\winapp.exe"
 $rel = "src-tauri\target\release"

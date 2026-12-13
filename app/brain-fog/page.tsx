@@ -22,7 +22,7 @@
  * "Dreamed by Ren, implemented by Ace, inspired by mitochondria on strike"
  */
 'use client';
-import { useState, useEffect } from "react"
+import { useState, useEffect, useMemo } from "react"
 import { getPref } from "@/lib/prefs"
 import AppCanvas from "@/components/app-canvas"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -40,6 +40,7 @@ import { useDailyData, CATEGORIES } from "@/lib/database"
 import { useGoblinMode } from "@/lib/goblin-mode-context"
 import { useToast } from "@/hooks/use-toast"
 import { format, parseISO } from "date-fns"
+import { useHistoryRange, HistoryRangePicker, HistoryDayChart, entryDay } from "@/components/history/history-range"
 import { celebrate } from '@/lib/particle-physics-engine'
 import { useUser } from '@/lib/contexts/user-context'
 import { isCelebrationEnabled } from '@/lib/celebration-prefs'
@@ -324,6 +325,9 @@ export default function BrainFogTracker() {
 
   // Form state
   const [selectedDate, setSelectedDate] = useState(format(new Date(), 'yyyy-MM-dd'))
+  // 📅 Which dates the History tab shows (Dustin's ask, 2026-12-08). Separate from
+  // selectedDate, which is the day a NEW entry gets saved to (back-filling).
+  const historyRange = useHistoryRange('30d')
   const [time, setTime] = useState(format(new Date(), 'HH:mm'))
   const [symptoms, setSymptoms] = useState<string[]>([])
   const [severity, setSeverity] = useState("")
@@ -335,6 +339,8 @@ export default function BrainFogTracker() {
 
   // UI state
   const [entries, setEntries] = useState<BrainFogEntry[]>([])
+  // History tab only shows the picked dates; `entries` itself stays all-time.
+  const rangedEntries = useMemo(() => entries.filter(e => historyRange.inRange(entryDay(e))), [entries, historyRange.start, historyRange.end]) // eslint-disable-line react-hooks/exhaustive-deps
   const [editingEntry, setEditingEntry] = useState<BrainFogEntry | null>(null)
   const [activeTab, setActiveTab] = useState("entry")
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false)
@@ -652,28 +658,25 @@ export default function BrainFogTracker() {
           <TabsContent value="history" className="space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="text-2xl font-bold">Entry History</h2>
-              <div className="flex items-center gap-2">
-                <Label htmlFor="date-select">Date:</Label>
-                <Input
-                  id="date-select"
-                  type="date"
-                  value={selectedDate}
-                  onChange={(e) => setSelectedDate(e.target.value)}
-                  className="w-40"
-                />
-              </div>
+              <div className="w-56"><HistoryRangePicker range={historyRange} idPrefix="brain-fog" /></div>
             </div>
+
+            {/* 📈 Per-day chart (Dustin's ask, 2026-12-08) — follows the same dates as the list. */}
+            {!isLoading && entries.length > 0 && (
+              <HistoryDayChart entries={rangedEntries} range={historyRange} noun="entries"
+                getValue={(e) => (e.severity !== undefined && e.severity !== "" ? Number(e.severity) : undefined)} valueLabel="brain fog severity (0–10)" />
+            )}
 
             {isLoading ? (
               <div className="text-center py-8">
                 <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
                 <p className="mt-2 text-muted-foreground">Loading entries...</p>
               </div>
-            ) : entries.length === 0 ? (
+            ) : rangedEntries.length === 0 ? (
               <Card>
                 <CardContent className="text-center py-12">
                   <Cloud className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-                  <h3 className="text-lg font-semibold mb-2">No entries for this date</h3>
+                  <h3 className="text-lg font-semibold mb-2">No entries in these dates</h3>
                   <p className="text-muted-foreground mb-4">
                     Start tracking your brain fog symptoms to see your history here.
                   </p>
@@ -685,7 +688,7 @@ export default function BrainFogTracker() {
               </Card>
             ) : (
               <div className="space-y-4">
-                {entries.map((entry) => (
+                {rangedEntries.map((entry) => (
                   <Card key={entry.id}>
                     <CardContent className="pt-6">
                       <div className="flex items-start justify-between mb-4">
@@ -803,7 +806,7 @@ export default function BrainFogTracker() {
                 {editingEntry ? 'Edit Brain Fog Entry' : 'Log Brain Fog Symptoms'}
               </DialogTitle>
               <DialogDescription>
-                Record your cognitive symptoms and brain fog levels for {selectedDate ? format(new Date(selectedDate), 'PPP') : 'Invalid Date'}
+                Record your cognitive symptoms and brain fog levels for {selectedDate ? format(parseISO(selectedDate), 'PPP') : 'Invalid Date'}
               </DialogDescription>
             </DialogHeader>
 
