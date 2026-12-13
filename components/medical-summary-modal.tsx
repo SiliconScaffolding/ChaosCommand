@@ -39,6 +39,7 @@ import {
 } from "lucide-react";
 import { useDailyData, CATEGORIES, SUBCATEGORIES, formatDateForStorage } from "@/lib/database";
 import { latestLiveBySubcategory } from "@/lib/database/dedupe";
+import { painScaleLines, PAIN_SCALE_SUBCATEGORY, PAIN_SCALE_TITLE } from "@/lib/services/pain-scale";
 
 // ── SHAPES ──────────────────────────────────────────────────────────────────
 
@@ -144,6 +145,8 @@ export default function MedicalSummaryModal({
   const [events, setEvents] = useState<SummaryEvent[]>([]);
   const [meds, setMeds] = useState<SummaryMed[]>([]);
   const [family, setFamily] = useState<FamilyHistoryEntry[]>([]);
+  // 📏 "How to read my pain numbers" (Ren, 2026-12-13): the same lines the doctor PDF prints
+  const [painLines, setPainLines] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
 
   // New-family-history row draft
@@ -228,6 +231,10 @@ export default function MedicalSummaryModal({
       }
       fh.sort((a, b) => (a.relation || "").localeCompare(b.relation || ""));
       setFamily(fh);
+
+      // --- 📏 My pain scale (one fixed-date row; empty or tombstoned = no section) ---
+      const painRec = userData.find((r: any) => r.subcategory === PAIN_SCALE_SUBCATEGORY && !r.metadata?.deleted_at);
+      setPainLines(painRec ? painScaleLines(painRec.content) : []);
 
       // --- Current medications (tracker, live + not stopped) ---
       const trackerData = await getAllCategoryData(CATEGORIES.TRACKER);
@@ -400,6 +407,14 @@ export default function MedicalSummaryModal({
 
           {loading && <p className="text-sm text-[var(--text-muted)]">Loading…</p>}
 
+          {/* 📏 MY PAIN SCALE: only when the person filled any of it in (set on About You) */}
+          {painLines.length > 0 && (
+            <div className="rounded-md border p-3 text-sm" data-testid="summary-pain-scale">
+              <p className="font-medium mb-1">{PAIN_SCALE_TITLE}</p>
+              <ul className="space-y-0.5">{painLines.map((l, i) => <li key={i}>{l}</li>)}</ul>
+            </div>
+          )}
+
           {/* DIAGNOSES */}
           <Section icon={<Stethoscope className="h-4 w-4" />} title="Diagnoses & Conditions" count={diagnoses.length}>
             {diagnoses.length === 0 ? (
@@ -551,6 +566,7 @@ export default function MedicalSummaryModal({
           surgeries={surgeries}
           meds={meds}
           family={family}
+          painLines={painLines}
           generatedOn={generatedOn}
         />
       </div>
@@ -619,6 +635,7 @@ function PrintableSummary({
   surgeries,
   meds,
   family,
+  painLines,
   generatedOn,
 }: {
   header: SummaryHeader | null;
@@ -626,6 +643,7 @@ function PrintableSummary({
   surgeries: SummaryEvent[];
   meds: SummaryMed[];
   family: FamilyHistoryEntry[];
+  painLines: string[];
   generatedOn: string;
 }) {
   const li: React.CSSProperties = { fontSize: "12px", lineHeight: 1.5, marginBottom: "2px" };
@@ -651,6 +669,14 @@ function PrintableSummary({
           )}
         </div>
       </div>
+
+      {painLines.length > 0 && (
+        <PrintSection title={PAIN_SCALE_TITLE}>
+          <ul style={{ margin: 0, paddingLeft: "16px" }}>
+            {painLines.map((l, i) => <li key={i} style={li}>{l}</li>)}
+          </ul>
+        </PrintSection>
+      )}
 
       <PrintSection title="Diagnoses & Conditions">
         {diagnoses.length === 0 ? (
