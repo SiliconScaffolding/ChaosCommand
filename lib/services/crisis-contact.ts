@@ -65,3 +65,22 @@ export function parseTextInstruction(text: string | undefined | null): { keyword
   const number = phoneDigits(bare[1])
   return number ? { keyword: '', number } : null
 }
+
+/** 🔊 What a screen reader says for a call link: who it reaches, then the number.
+ *  "Call 988 Suicide & Crisis Lifeline, 988". Without a name: "Call 988".
+ *  A link whose only text is "988" or "Call" doesn't say enough out loud. (CHA-771) */
+export function callLabel(phone: string | undefined | null, who?: string | null): string {
+  const number = String(phone ?? '').trim()
+  const name = String(who ?? '').trim()
+  if (!phoneDigits(number)) return name
+  return name && name !== number ? `Call ${name}, ${number}` : `Call ${number}`
+}
+
+/** 🔊 Same, for a text link: "Text HOME to 741741, Crisis Text Line". */
+export function textLabel(number: string | undefined | null, keyword?: string | null, who?: string | null): string {
+  const n = String(number ?? '').trim()
+  const name = String(who ?? '').trim()
+  if (!phoneDigits(n)) return name
+  const base = keyword ? `Text ${keyword} to ${n}` : `Text ${n}`
+  return name ? `${base}, ${name}` : base
+}

@@ -24,7 +24,7 @@
 "use client"
 
 import React, { useState } from 'react'
-import { openExternal } from '@/lib/open-external'
+import { TapToCall } from '@/components/tap-to-reach'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -302,12 +302,13 @@ export function CopingToolkit() {
               </Button>
               
               {selectedStrategyData.category === 'immediate' && (
-                <Button
-                  onClick={() => openExternal('tel:988')}
+                <Button asChild
                   variant="destructive"
                 >
+                  <TapToCall phone="988" who="988 Suicide & Crisis Lifeline">
                   <Phone className="h-4 w-4 mr-2" />
                   Call 988
+                  </TapToCall>
                 </Button>
               )}
             </div>

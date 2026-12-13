@@ -43,8 +43,8 @@ import {
   Star,
   FlaskConical
 } from 'lucide-react'
-import { useReachOut } from '@/components/tap-to-reach'
-import { telHref, smsHref, POISON_HELP } from '@/lib/services/crisis-contact'
+import { TapToCall, TapToText } from '@/components/tap-to-reach'
+import { POISON_HELP } from '@/lib/services/crisis-contact'
 import { useToast } from '@/hooks/use-toast'
 import AppCanvas from '@/components/app-canvas'
 import Link from 'next/link'
@@ -164,15 +164,9 @@ export default function CrisisSupport() {
     }
   }
 
-  // 📞 Emergency call: dialer on a phone; on a desktop it also copies the number (CHA-771)
-  const reachOut = useReachOut()
-  const handleEmergencyCall = (number: string) => {
-    void reachOut(telHref(number), number, 'call')
-  }
-  // 💬 Crisis Text Line is a TEXT, not a call. This used to open tel:741741, which dials.
-  const handleCrisisText = () => {
-    void reachOut(smsHref('741741', 'HOME'), '741741', 'text', 'HOME')
-  }
+  // 📞 Every emergency button below is a REAL link (tel: / sms:), not a button with a
+  // click handler: a screen reader says "link, Call 988…", a long-press offers the number,
+  // and the tap still goes to the dialer (desktop also copies the number). (CHA-771)
 
   return (
     <AppCanvas currentPage="crisis-support">
@@ -185,19 +179,21 @@ export default function CrisisSupport() {
               <div className="space-y-2">
                 <p>🚨 <strong>You are in crisis mode.</strong> Your safety is the priority.</p>
                 <div className="flex flex-wrap gap-2">
-                  <Button 
-                    onClick={() => handleEmergencyCall('988')}
+                  <Button asChild
                     className="bg-destructive hover:bg-destructive/90 text-destructive-foreground"
                   >
+                    <TapToCall phone="988" who="988 Suicide & Crisis Lifeline">
                     <Phone className="h-4 w-4 mr-2" />
                     Call 988 Now
+                    </TapToCall>
                   </Button>
-                  <Button
-                    onClick={() => handleEmergencyCall('911')}
+                  <Button asChild
                     variant="outline"
                     className="border-destructive-foreground text-destructive-foreground bg-transparent hover:bg-destructive-foreground/10"
                   >
+                    <TapToCall phone="911" who="emergency services">
                     Emergency 911
+                    </TapToCall>
                   </Button>
                   <Button 
                     onClick={() => setCrisisMode(false)}
@@ -248,47 +244,51 @@ export default function CrisisSupport() {
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-              <Button
-                onClick={() => handleEmergencyCall('988')}
+              <Button asChild
                 className="crisis-emergency-btn crisis-emergency-988 h-auto py-4 flex flex-col items-center gap-1 bg-destructive hover:bg-destructive/90 text-destructive-foreground"
               >
+                <TapToCall phone="988" who="988 Suicide & Crisis Lifeline">
                 <Phone className="h-6 w-6" />
                 <span className="font-semibold">988 Crisis Line</span>
                 <span className="text-xs opacity-90">Suicide & Crisis</span>
+                </TapToCall>
               </Button>
 
-              <Button
-                onClick={handleCrisisText}
+              <Button asChild
                 variant="outline"
                 className="crisis-emergency-btn crisis-emergency-text h-auto py-4 flex flex-col items-center gap-1 border-warning text-warning hover:bg-warning hover:text-white"
               >
+                <TapToText number="741741" keyword="HOME" who="Crisis Text Line">
                 <MessageSquare className="h-6 w-6" />
                 <span className="font-semibold">Text HOME to 741741</span>
                 <span className="text-xs opacity-90">Crisis Text Line</span>
+                </TapToText>
               </Button>
 
-              <Button
-                onClick={() => handleEmergencyCall('911')}
+              <Button asChild
                 variant="outline"
                 className="crisis-emergency-btn crisis-emergency-911 h-auto py-4 flex flex-col items-center gap-1 border-purple-500 text-purple-600 hover:bg-purple-500 hover:text-white"
               >
+                <TapToCall phone="911" who="emergency services">
                 <AlertTriangle className="h-6 w-6" />
                 <span className="font-semibold">911 Emergency</span>
                 <span className="text-xs opacity-90">Life-threatening</span>
+                </TapToCall>
               </Button>
 
               {/* 🧪 CHA-770: the gentlest door for "I took something." Not a crisis line and
                   not a funnel to admission: you call and ask whether you're okay, and they
                   tell you whether it needs an ER. Number verified at the source; see POISON_HELP. */}
-              <Button
-                onClick={() => handleEmergencyCall(POISON_HELP.tel)}
+              <Button asChild
                 variant="outline"
                 className="crisis-emergency-btn crisis-emergency-poison h-auto py-4 flex flex-col items-center gap-1 border-success text-success hover:bg-success hover:text-white"
               >
+                <TapToCall phone={POISON_HELP.tel} who="Poison Help">
                 <FlaskConical className="h-6 w-6" />
                 <span className="font-semibold">Poison Help</span>
                 <span className="text-xs opacity-90">Took something? Ask if you're okay.</span>
                 <span className="text-xs opacity-90 font-mono">{POISON_HELP.display}</span>
+                </TapToCall>
               </Button>
             </div>
             <p className="text-xs text-muted-foreground mt-3 text-center">
@@ -448,13 +448,14 @@ export default function CrisisSupport() {
                         <p className="text-xs text-muted-foreground mt-1">
                           Reach out to 988, a trusted person, or emergency services
                         </p>
-                        <Button
-                          onClick={() => handleEmergencyCall('988')}
+                        <Button asChild
                           className="mt-2 w-full bg-destructive hover:bg-destructive/90"
                           size="sm"
                         >
+                          <TapToCall phone="988" who="988 Suicide & Crisis Lifeline">
                           <Phone className="h-4 w-4 mr-2" />
                           Call 988 Now
+                          </TapToCall>
                         </Button>
                       </CardContent>
                     </Card>
