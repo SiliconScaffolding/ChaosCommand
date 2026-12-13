@@ -37,6 +37,7 @@
 import Dexie, { Table } from 'dexie';
 import {
   getNamespaceId,
+  isNamespaceId,
   hasSessionKey,
   encryptValue,
   decryptValue,
@@ -108,6 +109,23 @@ export interface PatternSnapshot {
 // ============================================================================
 
 const DEFAULT_DB_NAME = 'ChaosCommandCenterDB'; // the no-profile / pre-login DB (not encrypted)
+
+/**
+ * 📦 Name of the "parked" database for a profile. Only used by the one-time legacy
+ * migration (migrate-to-encrypted.ts) in the rare case where an old PIN-named
+ * database still holds real data AND the profile's current database also holds
+ * data, so the two can't simply be merged. The old data is moved here (encrypted,
+ * nothing dropped) so the PIN-named database can go away without losing a row.
+ */
+export function parkedLegacyNamespace(namespace: string): string {
+  return `legacy_${namespace}`;
+}
+
+/** The only shapes a profile database name may take: `<hash>` or `legacy_<hash>`. */
+function isAllowedDbNamespace(ns: string): boolean {
+  const bare = ns.startsWith('legacy_') ? ns.slice('legacy_'.length) : ns;
+  return isNamespaceId(bare);
+}
 
 /**
  * Which fields on which tables hold sensitive content that must be encrypted at
@@ -250,6 +268,17 @@ export class ChaosCommandCenterDB extends Dexie {
     // DB name is derived from the HASHED namespace (session-crypto), never the raw
     // PIN. `namespace` is already the SHA-256-based id (see getNamespaceId /
     // namespaceForPin); undefined = the pre-login/default DB.
+    //
+    // 🛑 ENFORCED, not just promised (CHA-838): a comment said "never the raw PIN"
+    // while one caller was quietly passing the raw PIN, which created a database
+    // literally named after it. So the name is now checked here, at the only door.
+    // Anything that isn't one of our hashed ids is refused before a database exists.
+    if (namespace !== undefined && namespace !== '' && !isAllowedDbNamespace(namespace)) {
+      throw new Error(
+        'Refusing to open a profile database: the name given is not a hashed profile id. ' +
+        '(Pass namespaceForPin(pin) or nothing at all. Never the PIN itself.)'
+      );
+    }
     const dbName = namespace ? `ChaosCommand_${namespace}` : DEFAULT_DB_NAME;
     super(dbName);
 
@@ -348,6 +377,16 @@ export async function deleteCurrentProfile(): Promise<string> {
     req.onsuccess = () => resolve();
     req.onerror = () => reject(new Error(`Failed to delete ${dbName}`));
     req.onblocked = () => resolve(); // a lingering handle; the data table is already cleared on close
+  });
+
+  // "Delete my data" has to mean ALL of it: if the legacy migration ever parked old
+  // rows for this profile (see parkedLegacyNamespace), they go too. Deleting a
+  // database that doesn't exist is a harmless no-op.
+  await new Promise<void>((resolve) => {
+    const req = indexedDB.deleteDatabase(`ChaosCommand_${parkedLegacyNamespace(ns)}`);
+    req.onsuccess = () => resolve();
+    req.onerror = () => resolve();
+    req.onblocked = () => resolve();
   });
 
   return dbName;

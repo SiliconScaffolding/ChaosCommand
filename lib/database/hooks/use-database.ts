@@ -54,7 +54,9 @@ export function useDatabase(userPin?: string): UseDatabaseReturn {
     try {
       setIsInitializing(true);
       setError(null);
-      console.log(`🎯 DATABASE: Starting initialization${userPin ? ` for user ${userPin}` : ''}...`);
+      // (No PIN in this log line, ever. It used to print the raw PIN. CHA-838)
+      const forWhom = userPin ? ' for the unlocked profile' : '';
+      console.log(`🎯 DATABASE: Starting initialization${forWhom}...`);
 
       // Only show loading state if it takes longer than 3 seconds
       const loadingTimeout = setTimeout(() => {
@@ -62,7 +64,13 @@ export function useDatabase(userPin?: string): UseDatabaseReturn {
       }, 3000);
 
       // Shorter timeout and simpler initialization
-      const initPromise = initializeDatabase(userPin);
+      // 🛑 No argument, on purpose. `userPin` is the RAW PIN the user typed; passing
+      // it here used to create a second, empty database named `ChaosCommand_<PIN>`
+      // on every login, so the PIN could be read straight off the database list
+      // (CHA-838). With no argument, initializeDatabase opens the profile that is
+      // unlocked right now, by its hashed id. `userPin` is only the "someone just
+      // logged in / out, run again" trigger for the effect below.
+      const initPromise = initializeDatabase();
       const timeoutPromise = new Promise((_, reject) =>
         setTimeout(() => reject(new Error('Database initialization timeout (10s)')), 10000)
       );

@@ -11,13 +11,17 @@
  * doesn't skip it in another, and reset on each fresh Run (see routine-session)
  * so re-running a routine gives a clean checklist. Pin-keyed localStorage.
  *
- * Storage: chaos-routine-skipped-${pin}-${routineId}-${YYYY-MM-DD} -> JSON array.
+ * Storage: chaos-routine-skipped-<hashed profile id>-${routineId}-${YYYY-MM-DD} -> JSON array.
  */
+
+import { profileKeyId } from '../profile-key'
 
 const KEY_PREFIX = 'chaos-routine-skipped-'
 
-function storageKey(pin: string, routineId: string, date: string): string {
-  return `${KEY_PREFIX}${pin}-${routineId}-${date}`
+// 🔑 The key is named with the HASHED profile id, never the PIN (CHA-838). The `pin`
+// argument is kept only as the "is anyone logged in?" gate callers already pass.
+function storageKey(_pin: string, routineId: string, date: string): string {
+  return `${KEY_PREFIX}${profileKeyId()}-${routineId}-${date}`
 }
 
 function read(pin: string, routineId: string, date: string): string[] {

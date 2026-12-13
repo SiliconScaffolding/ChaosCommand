@@ -276,8 +276,8 @@ export default function SettingsPage() {
             onClick={async () => {
               if (await confirmAsync({ title: 'Reset onboarding progress?', description: 'You will be taken back through the setup walkthrough. Your medical data is not affected.', confirmText: 'Reset' })) {
                 localStorage.removeItem('chaos-onboarding-complete')
-                const pin = getNamespaceId()
-                if (pin) localStorage.removeItem(`chaos-onboarding-complete-${pin}`)
+                const profileId = getNamespaceId()
+                if (profileId) localStorage.removeItem(`chaos-onboarding-complete-${profileId}`)
                 router.push('/onboarding')
               }
             }}
@@ -288,8 +288,8 @@ export default function SettingsPage() {
                 e.preventDefault()
                 if (await confirmAsync({ title: 'Reset onboarding progress?', description: 'You will be taken back through the setup walkthrough. Your medical data is not affected.', confirmText: 'Reset' })) {
                   localStorage.removeItem('chaos-onboarding-complete')
-                  const pin = getNamespaceId()
-                  if (pin) localStorage.removeItem(`chaos-onboarding-complete-${pin}`)
+                  const profileId = getNamespaceId()
+                  if (profileId) localStorage.removeItem(`chaos-onboarding-complete-${profileId}`)
                   router.push('/onboarding')
                 }
               }

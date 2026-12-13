@@ -28,6 +28,7 @@
  */
 
 import { getNamespaceId } from './database/session-crypto'
+import { renameProfileKey, LEGACY_PIN_VALUE_KEYS } from './profile-key'
 
 const NS = 'chaos-pref'
 
@@ -41,32 +42,24 @@ function nsKey(pin: string, key: string): string {
 }
 
 /**
- * Dash-namespaced localStorage key families that also embed the raw PIN
- * (`<prefix>-<pin>` or `<prefix>-<pin>-<suffix>`). Kept next to prefs because they
- * share the same "raw PIN in the key name" leak and the same rename migration.
- * If you add a new `something-${pin}` localStorage key, add its prefix here too.
+ * One-time rename of a profile's localStorage keys from the old raw-PIN name to
+ * the hashed name: prefs (`chaos-pref:<pin>:*`) AND every per-profile key family
+ * listed in lib/profile-key.ts (onboarding flags, daily zone, self-care, routines,
+ * celebration settings, hidden custom trackers, survival button). So existing
+ * users keep their state AND the raw PIN stops appearing in any key name.
+ *
+ * Also removes the few old keys whose VALUE was a raw PIN (CHA-838).
+ *
+ * Careful by design: a value is only ever MOVED. If the hashed key already holds
+ * something, that newer value is kept and only the PIN-named duplicate is dropped.
+ * Whole-id anchored (PIN "12" never touches PIN "123"'s keys). Idempotent; safe
+ * to call every login. Called from the login-time migration.
+ *
+ * Returns how many keys were renamed (handy for tests; callers may ignore it).
  */
-const PIN_DASH_PREFIXES = [
-  'chaos-onboarding-complete',
-  'chaos-personalization-prompted',
-  'daily-tasks',
-  'gear-check',
-  'gear-items',
-  'schedule',
-  'selfcare-items',
-  'selfcare-state',
-]
-
-/**
- * One-time rename of a profile's localStorage keys from the old raw-PIN namespace
- * to the hashed namespace — prefs (`chaos-pref:<pin>:*`) AND all the dash-namespaced
- * families above — so switching to hashes doesn't orphan (reset) existing state
- * (theme, onboarding-complete, daily zone, self-care) AND the raw PIN stops
- * appearing in any localStorage key name. Prefix-anchored (no false positives).
- * Idempotent; safe to call every login. Called from the login-time migration.
- */
-export function migrateProfileKeys(rawPin: string, namespace: string): void {
-  if (rawPin === namespace) return
+export function migrateProfileKeys(rawPin: string, namespace: string): number {
+  if (!rawPin || !namespace || rawPin === namespace) return 0
+  let renamed = 0
   try {
     const colonOld = `${NS}:${rawPin}:`
     const colonNew = `${NS}:${namespace}:`
@@ -79,13 +72,8 @@ export function migrateProfileKeys(rawPin: string, namespace: string): void {
         renames.push([k, colonNew + k.slice(colonOld.length)])
         continue
       }
-      for (const p of PIN_DASH_PREFIXES) {
-        const stem = `${p}-${rawPin}`
-        if (k === stem || k.startsWith(`${stem}-`)) {
-          renames.push([k, `${p}-${namespace}` + k.slice(stem.length)])
-          break
-        }
-      }
+      const moved = renameProfileKey(k, rawPin, namespace)
+      if (moved) renames.push([k, moved])
     }
 
     for (const [oldKey, newKey] of renames) {
@@ -93,10 +81,15 @@ export function migrateProfileKeys(rawPin: string, namespace: string): void {
         localStorage.setItem(newKey, localStorage.getItem(oldKey)!)
       }
       localStorage.removeItem(oldKey) // drop the raw-PIN-named key (closes the leak)
+      renamed++
     }
+
+    // Old keys that stored a raw PIN as their value. Nothing reads them now.
+    for (const k of LEGACY_PIN_VALUE_KEYS) localStorage.removeItem(k)
   } catch {
     /* SSR / private mode — no-op */
   }
+  return renamed
 }
 
 /** Read a per-PIN pref. Falls back to legacy global (pre-login), and migrates an
