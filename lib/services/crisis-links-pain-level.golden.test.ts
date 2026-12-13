@@ -79,9 +79,15 @@ check(textLabel('838255', '', 'Veterans Crisis Line') === 'Text 838255, Veterans
   const handDialled = files.filter(f => /openExternal\(\s*[`'"](tel|sms):/.test(src[f]) || /onClick=\{[^}]*(handleEmergencyCall|handleCrisisText|openPhone|openText)/.test(src[f]))
   check(handDialled.length === 0, `no crisis screen dials from a plain button's click handler → ${JSON.stringify(handDialled)}`)
   const page = src['page.tsx'] || ''
-  check((page.match(/<TapToCall\b/g) || []).length >= 6 && /<TapToText\b[^>]*number="741741"[^>]*keyword="HOME"/.test(page),
-    'the Immediate Help buttons (988, 911, Poison Help, Text HOME to 741741) are link components')
-  check(/<TapToCall\b[^>]*phone="988"/.test(src['coping-toolkit.tsx'] || ''), 'the coping toolkit "Call 988" is a link component')
+  // 🔀 2026-12-13 (BAce, store integrate): free-forever-yank-paywall made every number the
+  // person's OWN (location preset + their edits), so the screens no longer contain "988" /
+  // "741741" literally. These checks now hold BOTH rules at once: still real link components
+  // (CHA-771), and never a hard-coded US number (free-forever, Ren 2026-12-08).
+  check((page.match(/<TapToCall\b/g) || []).length >= 6 && /<TapToText\b[^>]*number=\{line\.text\}[^>]*keyword=\{line\.textKeyword\}/.test(page),
+    'the Immediate Help buttons (each crisis line, the emergency number, Poison Help, text lines) are link components')
+  check(/<TapToCall\b[^>]*phone=\{crisisNumber\}/.test(src['coping-toolkit.tsx'] || ''), 'the coping toolkit "Call <your crisis line>" is a link component')
+  const hardCoded = files.filter(f => /<TapTo(Call|Text)\b[^>]*(phone|number)="(911|988|741741)"/.test(src[f]))
+  check(hardCoded.length === 0, `no crisis link hard-codes 911 / 988 / 741741 → ${JSON.stringify(hardCoded)}`)
   const tap = readFileSync(join(process.cwd(), 'components', 'tap-to-reach.tsx'), 'utf8')
   check((tap.match(/aria-label=\{label\}/g) || []).length === 2 && (tap.match(/href=\{href\}/g) || []).length === 2,
     'both link components render a real href and an aria-label')
