@@ -38,7 +38,13 @@ use std::time::Duration;
 use subtle::ConstantTimeEq;
 use tauri::{AppHandle, Emitter};
 
-const DEFAULT_PORT: u16 = 47320;
+// 🚪🔢 Which door number to use, and which ones the computer can take away (CHA-793).
+// Lives in its own file with no Tauri in it, so its tests run in seconds. Declared here, not in
+// lib.rs, because nothing else needs it.
+#[path = "mcp_port.rs"]
+mod mcp_port;
+use mcp_port::DEFAULT_PORT;
+
 const MAX_BODY_BYTES: usize = 1024 * 1024; // 1 MiB is plenty for a JSON-RPC call
 const FRONTEND_TIMEOUT: Duration = Duration::from_secs(20);
 const CONFIG_FILE: &str = "mcp_access.json";
@@ -190,10 +196,7 @@ fn start(state: &Arc<McpState>) -> Result<(), String> {
         std::thread::sleep(Duration::from_millis(100));
         first_try = TcpListener::bind(("127.0.0.1", preferred));
     }
-    let listener = first_try.map_err(|_| format!(
-        "Port {} is being used by something else on this computer. Chaos Command will keep trying it, so your AI's saved address will work again once the port is free.",
-        preferred
-    ))?;
+    let listener = first_try.map_err(|e| mcp_port::busy_message(e.kind(), preferred))?;
     let port = listener.local_addr().map_err(|e| e.to_string())?.port();
     // Non-blocking so the loop can notice `stop` and actually release the port.
     listener.set_nonblocking(true).map_err(|e| e.to_string())?;
@@ -560,6 +563,9 @@ pub struct McpStatus {
     saved_port: u16,
     /// Plain-language reason the door isn't open yet, if there is one.
     port_error: Option<String>,
+    /// Heads-up for a door that works today but sits on a number the computer can hand to
+    /// another program after a restart (CHA-793). None = the number is a stable one.
+    port_warning: Option<String>,
     token: String,
     url: Option<String>,
 }
@@ -573,6 +579,7 @@ fn status_of(state: &Arc<McpState>) -> McpStatus {
         port,
         saved_port: cfg.port,
         port_error: state.port_error.lock().ok().and_then(|e| e.clone()),
+        port_warning: if cfg.enabled { mcp_port::shaky_warning(cfg.port) } else { None },
         token: cfg.token,
         url: port.map(|p| format!("http://127.0.0.1:{}/mcp", p)),
     }
@@ -599,25 +606,38 @@ pub async fn mcp_set_enabled(enabled: bool, state: tauri::State<'_, Arc<McpState
     Ok(status_of(&state))
 }
 
-/// 🚚 The ONLY way the port ever changes: the user asked. Prefers the fixed default, which sits
-/// below the range Windows hands out and reserves on its own; otherwise any free port.
+/// 🚚 The ONLY way the port ever changes: the user asked.
 #[tauri::command]
 pub async fn mcp_move_port(state: tauri::State<'_, Arc<McpState>>) -> Result<McpStatus, String> {
+    move_port(&state)?;
+    Ok(status_of(&state))
+}
+
+/// Walks the short list of stable door numbers (the ones the computer never hands out or reserves
+/// by itself) and takes the first free one. Only when every one of those is taken does it let the
+/// computer choose, and then Settings flags the result as shaky.
+///
+/// (This used to go straight to "any free port" whenever the default was the busy one, which put
+/// the user right back on a number that can vanish at the next restart.)
+fn move_port(state: &Arc<McpState>) -> Result<(), String> {
     let current = state.config.lock().map_err(|e| e.to_string())?.port;
-    let free = |p: u16| TcpListener::bind(("127.0.0.1", p)).and_then(|l| l.local_addr()).map(|a| a.port());
-    let next = match free(DEFAULT_PORT) {
-        Ok(p) if p != current => p,
-        _ => free(0).map_err(|e| format!("Couldn't find a free port: {}", e))?,
+    let is_free = |p: u16| TcpListener::bind(("127.0.0.1", p)).is_ok();
+    let next = match mcp_port::pick_new_port(current, is_free) {
+        Some(p) => p,
+        None => TcpListener::bind(("127.0.0.1", 0))
+            .and_then(|l| l.local_addr())
+            .map(|a| a.port())
+            .map_err(|e| format!("Couldn't find a free port: {}", e))?,
     };
-    stop_listener(&state);
+    stop_listener(state);
     {
         let mut cfg = state.config.lock().map_err(|e| e.to_string())?;
         cfg.port = next;
     }
     state.save()?;
     if let Ok(mut e) = state.port_error.lock() { *e = None; }
-    start_if_enabled(&state)?;
-    Ok(status_of(&state))
+    start_if_enabled(state)?;
+    Ok(())
 }
 
 #[tauri::command]
@@ -769,5 +789,48 @@ mod tests {
         std::thread::sleep(PORT_RETRY_EVERY + Duration::from_secs(1));
         assert!(!st.running.load(Ordering::SeqCst), "off means off, even with the port free");
         assert!(!st.retrying.load(Ordering::SeqCst), "and the retry thread has gone home");
+    }
+
+    /// 🚚 CHA-793, second half: the default port is the busy one, and the user presses the button
+    /// the error message offers. They must land on another STABLE number with the door open there.
+    /// (Before this fix the button went to a random high port: the kind that vanishes at a restart.)
+    #[test]
+    fn moving_off_a_busy_default_lands_on_a_stable_port() {
+        // Make sure the default port is taken: by this test, or by whatever already has it
+        // (a real install on this machine counts, and is left alone).
+        let _blocker = TcpListener::bind(("127.0.0.1", DEFAULT_PORT));
+        let st = fresh_state("moveport");
+        {
+            let mut cfg = st.config.lock().unwrap();
+            cfg.port = DEFAULT_PORT;
+            cfg.enabled = true;
+        }
+        start_if_enabled(&st).unwrap();
+        assert!(!status_of(&st).running, "the default is taken, so the door can't be open yet");
+
+        move_port(&st).unwrap();
+        let status = status_of(&st);
+        assert_ne!(status.saved_port, DEFAULT_PORT, "must leave the busy port");
+        assert!(
+            mcp_port::STABLE_PORTS.contains(&status.saved_port),
+            "moved to {}, which is not one of the stable ports", status.saved_port
+        );
+        assert!(status.running, "and the door is open at the new address");
+        assert_eq!(status.port, Some(status.saved_port));
+        assert!(status.port_error.is_none());
+        assert!(status.port_warning.is_none(), "a stable port has nothing to warn about");
+        // Off first, so the background "keep trying" helper goes home instead of reopening the door.
+        { st.config.lock().unwrap().enabled = false; }
+        stop_listener(&st);
+    }
+
+    /// Off means quiet: no heads-up about a door that isn't in use.
+    #[test]
+    fn no_port_warning_while_switched_off() {
+        let st = fresh_state("warnoff");
+        { st.config.lock().unwrap().port = 60609; }
+        assert!(status_of(&st).port_warning.is_none());
+        { st.config.lock().unwrap().enabled = true; }
+        assert!(status_of(&st).port_warning.is_some());
     }
 }

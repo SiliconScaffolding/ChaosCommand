@@ -28,6 +28,8 @@ interface McpStatus {
   port: number | null
   saved_port: number
   port_error: string | null
+  /** Heads-up: the door works today, but on a port the computer can give away after a restart (CHA-793). */
+  port_warning: string | null
   token: string
   url: string | null
 }
@@ -176,6 +178,13 @@ export function AiAccessModal({ isOpen, onClose }: AiAccessModalProps) {
                   {status.port_error && (
                     <Button size="sm" variant="outline" onClick={movePort}>Move to a new port</Button>
                   )}
+                </div>
+              )}
+              {/* 🚪 Working now, but on a shaky port: say so BEFORE the restart that breaks it. */}
+              {on && status.running && status.port_warning && (
+                <div className="text-sm rounded border border-border p-2 space-y-2">
+                  <p>{status.port_warning}</p>
+                  <Button size="sm" variant="outline" onClick={movePort}>Move to a stable port</Button>
                 </div>
               )}
             </div>
