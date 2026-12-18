@@ -49,6 +49,7 @@ import { format } from 'date-fns'
 import { celebrate } from '@/lib/particle-physics-engine'
 import { useUser } from '@/lib/contexts/user-context'
 import { isCelebrationEnabled } from '@/lib/celebration-prefs'
+import { ratingText } from '@/lib/services/rating'
 
 export default function AnxietyTrackerPage() {
   // 🆘 crisis line + emergency number for where the user is (re-renders if they change it)
@@ -257,7 +258,7 @@ export default function AnxietyTrackerPage() {
                               <div className="flex items-center gap-2 mb-1 flex-wrap">
                                 <span className="text-lg">{info.icon}</span>
                                 <span className="font-semibold">{info.name}</span>
-                                <Badge variant="secondary">Anx {entry.anxietyLevel}/10</Badge>
+                                <Badge variant="secondary">Anx {ratingText(entry.anxietyLevel)}</Badge>
                                 {entry.panicLevel !== undefined && entry.panicLevel > 0 && <Badge variant="destructive">Panic {entry.panicLevel}/10</Badge>}
                                 {entry.suicidalIdeation && <Badge variant="destructive">SI flagged</Badge>}
                                 {entry.crisisContactMade && <Badge variant="outline" className="bg-info/10 text-info border-info/30">Reached out</Badge>}

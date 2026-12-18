@@ -12,6 +12,7 @@ import { format, subDays } from 'date-fns'
 import { useDailyData, CATEGORIES } from '@/lib/database'
 import { SubstanceEntry } from './substance-types'
 import { getSubstanceTypeInfo } from './substance-constants'
+import { readRating } from '@/lib/services/rating'
 
 export function SubstanceAnalytics({ refreshTrigger }: { refreshTrigger: number }) {
   const { getDateRange } = useDailyData()
@@ -64,9 +65,10 @@ export function SubstanceAnalytics({ refreshTrigger }: { refreshTrigger: number 
     // Per-substance avg intensity
     const intensityBySubst: Record<string, number[]> = {}
     for (const e of allEntries) {
-      if (e.effectIntensity !== undefined) {
+      const intensity = readRating(e.effectIntensity) // 🌈 blank/null = not rated, left out
+      if (intensity !== null) {
         if (!intensityBySubst[e.substanceType]) intensityBySubst[e.substanceType] = []
-        intensityBySubst[e.substanceType].push(e.effectIntensity)
+        intensityBySubst[e.substanceType].push(intensity)
       }
     }
     const avgIntensity: Record<string, string> = {}

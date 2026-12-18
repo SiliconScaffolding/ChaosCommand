@@ -51,7 +51,8 @@ import {
   Ear,
   Baby,
   ChevronDown,
-  ChevronRight
+  ChevronRight,
+  FlaskConical
 } from "lucide-react"
 
 import Link from "next/link";
@@ -140,6 +141,15 @@ export default function PhysicalHealthIndex() {
       shortDescription: 'Bristol scale, pain levels, bowel movement patterns',
       helpContent: 'Track digestive health using the Bristol Stool Scale, monitor pain levels, identify food triggers, and track patterns. Includes notes for symptoms and treatments that help.',
       icon: <Utensils className="h-5 w-5" />,
+      edition: 'cares'
+    },
+    {
+      // 🧪 Ren, 2026-12-10: "let's add that as a tracker!" Sits right next to the bathroom tracker.
+      id: 'urine-dipstick',
+      name: 'Urine Dipstick',
+      shortDescription: 'Home test strips: all 10 pads, hydration note, strip photo',
+      helpContent: 'Log home urine test strips (the standard 10-pad kind): leukocytes, nitrite, urobilinogen, protein, pH, blood, specific gravity, ketones, bilirubin and glucose. Tap the color block that matches your bottle’s chart; every pad is optional. Add a hydration note and a photo of the strip. History shows which pads read something other than negative.',
+      icon: <FlaskConical className="h-5 w-5" />,
       edition: 'cares'
     },
     {
@@ -312,7 +322,7 @@ export default function PhysicalHealthIndex() {
     { id: 'head-neuro', label: '🧠 Head & Nervous System', trackerIds: ['head-pain', 'seizure-tracking', 'dysautonomia', 'neuro'] },
     { id: 'ent', label: '👂 Ear, Nose & Throat', trackerIds: ['ent'] },
     { id: 'heart-lungs', label: '❤️ Heart & Lungs', trackerIds: ['cardiac', 'respiratory', 'pulse-oximetry'] },
-    { id: 'gut', label: '🍽️ Gut & Digestive', trackerIds: ['upper-digestive', 'digestive-health'] },
+    { id: 'gut', label: '🍽️ Gut & Digestive', trackerIds: ['upper-digestive', 'digestive-health', 'urine-dipstick'] },
     { id: 'metabolic', label: '⚡ Metabolic & Immune', trackerIds: ['endocrine', 'food-allergens', 'autoimmune'] },
     { id: 'skin', label: '🩹 Skin', trackerIds: ['skin'] },
     { id: 'msk', label: '🦴 Bones, Joints & Muscles', trackerIds: ['joint'] },
@@ -348,6 +358,7 @@ export default function PhysicalHealthIndex() {
     switch (trackerId) {
       case 'upper-digestive': return '/upper-digestive'
       case 'digestive-health': return '/bathroom'
+      case 'urine-dipstick': return '/urine-dipstick'
       case 'reproductive-health': return '/reproductive-health'
       case 'pain-tracking': return '/pain'
       case 'head-pain': return '/head-pain'

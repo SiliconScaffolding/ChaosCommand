@@ -28,6 +28,7 @@ import {
 import type { GUEntry } from './gu-types'
 import { EPISODE_TYPES, GU_SUBCATEGORY, SEVERITY_LABELS } from './gu-constants'
 import { useDailyData, CATEGORIES } from '@/lib/database'
+import { readRating, summarizeRatings, statText, ratedOfText } from '@/lib/services/rating'
 
 interface GUAnalyticsProps {
   refreshTrigger: number
@@ -85,9 +86,10 @@ export function GUAnalytics({ refreshTrigger }: GUAnalyticsProps) {
     // severity is optional (undefined = not reported, 0 = "didn't bother me"),
     // and counting a blank as mild would invent data.
     for (const e of allEntries) {
-      if (e.severity === undefined) continue
-      if (e.severity <= 3) severityBuckets.mild++
-      else if (e.severity <= 6) severityBuckets.moderate++
+      const sev = readRating(e.severity) // 🌈 blank/null = not rated → skipped, never "mild"
+      if (sev === null) continue
+      if (sev <= 3) severityBuckets.mild++
+      else if (sev <= 6) severityBuckets.moderate++
       else severityBuckets.severe++
     }
 
@@ -95,10 +97,10 @@ export function GUAnalytics({ refreshTrigger }: GUAnalyticsProps) {
     // Averaged over REPORTED severities only. Dividing by `total` would treat
     // every unanswered entry as a zero and drag the mean down — the same class
     // of silent under-reporting we spent 2026-08-02 removing.
-    const _sev = allEntries.map(e => e.severity).filter((v): v is number => v !== undefined)
-    const avgSeverity = _sev.length > 0
-      ? Math.round(_sev.reduce((a, b) => a + b, 0) / _sev.length * 10) / 10
-      : 0
+    // 🌈 2026-12-10: `!== undefined` let a stored null through, and null summed as 0.
+    // summarizeRatings skips every blank ("not rated") and counts how many it skipped.
+    const severitySummary = summarizeRatings(allEntries.map(e => e.severity))
+    const avgSeverity = severitySummary.avg
 
     // Bar chart data: episode type distribution
     const typeChartData = EPISODE_TYPES
@@ -115,12 +117,14 @@ export function GUAnalytics({ refreshTrigger }: GUAnalyticsProps) {
     for (const e of allEntries) {
       const d = e.date
       if (!severityByDate[d]) severityByDate[d] = { sum: 0, count: 0 }
-      if (e.severity !== undefined) {
-        severityByDate[d].sum += e.severity
+      const sev = readRating(e.severity)
+      if (sev !== null) {
+        severityByDate[d].sum += sev
         severityByDate[d].count += 1
       }
     }
     const severityLineData = Object.entries(severityByDate)
+      .filter(([, { count }]) => count > 0) // a day with only unrated entries has no average to plot
       .sort(([a], [b]) => a.localeCompare(b))
       .map(([date, { sum, count }]) => ({
         date: format(new Date(date + 'T12:00:00'), 'MMM d'),
@@ -130,7 +134,7 @@ export function GUAnalytics({ refreshTrigger }: GUAnalyticsProps) {
 
     return {
       total, typeCounts, retentionCount, infectionCount, hematuriaCount,
-      flankFeverCount, erCount, severityBuckets, avgSeverity,
+      flankFeverCount, erCount, severityBuckets, avgSeverity, severitySummary,
       typeChartData, severityLineData,
     }
   }, [allEntries])
@@ -187,8 +191,9 @@ export function GUAnalytics({ refreshTrigger }: GUAnalyticsProps) {
         <Card>
           <CardContent className="pt-4 pb-4">
             <div className="text-xs uppercase tracking-wide text-muted-foreground">Avg Severity</div>
-            <div className="text-2xl font-bold">{stats.avgSeverity > 0 ? stats.avgSeverity : '—'}</div>
+            <div className="text-2xl font-bold">{statText(stats.avgSeverity)}</div>
             <div className="text-xs text-muted-foreground">out of 10</div>
+            {stats.severitySummary.unrated > 0 && <div className="text-xs text-muted-foreground">{ratedOfText(stats.severitySummary)}</div>}
           </CardContent>
         </Card>
         <Card>

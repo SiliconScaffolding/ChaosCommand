@@ -34,6 +34,7 @@ export interface VisibilitySection {
 const BODY_TRACKERS: VisibilityTracker[] = [
   { id: 'upper-digestive', name: 'Upper Digestive' },
   { id: 'digestive-health', name: 'Lower Digestive (Bathroom)' },
+  { id: 'urine-dipstick', name: 'Urine Dipstick' },
   { id: 'pain-tracking', name: 'General Pain & Management' },
   { id: 'head-pain', name: 'Head Pain Tracker' },
   { id: 'dysautonomia', name: 'Dysautonomia Tracker' },

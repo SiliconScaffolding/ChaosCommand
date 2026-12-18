@@ -28,6 +28,7 @@ import {
 import type { ThyroidEntry } from './thyroid-types'
 import { EPISODE_TYPES, THYROID_SUBCATEGORY } from './thyroid-constants'
 import { useDailyData, CATEGORIES } from '@/lib/database'
+import { readRating, statText } from '@/lib/services/rating'
 
 interface ThyroidAnalyticsProps {
   refreshTrigger: number
@@ -86,9 +87,11 @@ export function ThyroidAnalytics({ refreshTrigger }: ThyroidAnalyticsProps) {
     // severity is optional (undefined = not reported, 0 = "didn't bother me"),
     // and counting a blank as mild would invent data.
     for (const e of allEntries) {
-      if (e.severity === undefined) continue
-      if (e.severity <= 3) severityBuckets.mild++
-      else if (e.severity <= 6) severityBuckets.moderate++
+      // 🌈 null (an AI back-fill's "not recorded") is blank too, not a mild 0
+      const sev = readRating(e.severity)
+      if (sev === null) continue
+      if (sev <= 3) severityBuckets.mild++
+      else if (sev <= 6) severityBuckets.moderate++
       else severityBuckets.severe++
     }
 
@@ -96,10 +99,10 @@ export function ThyroidAnalytics({ refreshTrigger }: ThyroidAnalyticsProps) {
     // Averaged over REPORTED severities only. Dividing by `total` would treat
     // every unanswered entry as a zero and drag the mean down — the same class
     // of silent under-reporting we spent 2026-08-02 removing.
-    const _sev = allEntries.map(e => e.severity).filter((v): v is number => v !== undefined)
+    const _sev = allEntries.map(e => readRating(e.severity)).filter((v): v is number => v !== null)
     const avgSeverity = _sev.length > 0
       ? Math.round(_sev.reduce((a, b) => a + b, 0) / _sev.length * 10) / 10
-      : 0
+      : null
 
     // Bar chart data: episode type distribution
     const typeChartData = EPISODE_TYPES
@@ -116,8 +119,9 @@ export function ThyroidAnalytics({ refreshTrigger }: ThyroidAnalyticsProps) {
     for (const e of allEntries) {
       const d = e.date
       if (!severityByDate[d]) severityByDate[d] = { sum: 0, count: 0 }
-      if (e.severity !== undefined) {
-        severityByDate[d].sum += e.severity
+      const sev = readRating(e.severity)
+      if (sev !== null) {
+        severityByDate[d].sum += sev
         severityByDate[d].count += 1
       }
     }
@@ -196,7 +200,7 @@ export function ThyroidAnalytics({ refreshTrigger }: ThyroidAnalyticsProps) {
         <Card>
           <CardContent className="pt-4 pb-4">
             <div className="text-xs uppercase tracking-wide text-muted-foreground">Avg Severity</div>
-            <div className="text-2xl font-bold">{stats.avgSeverity > 0 ? stats.avgSeverity : '—'}</div>
+            <div className="text-2xl font-bold">{statText(stats.avgSeverity)}</div>
             <div className="text-xs text-muted-foreground">out of 10</div>
           </CardContent>
         </Card>

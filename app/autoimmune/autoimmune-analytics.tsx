@@ -41,6 +41,7 @@ import { getEpisodeTypeInfo } from './autoimmune-constants'
 import { collectEntries, computeTrackerAnalytics, type TrackerEntry } from '@/lib/tracker-analytics'
 import { analyticsConfigFor } from '@/lib/tracker-analytics-config'
 import { TrackerAnalyticsPanel } from '@/components/analytics/tracker-analytics-panel'
+import { readRating, NOT_RATED } from '@/lib/services/rating'
 
 const CONFIG = analyticsConfigFor('autoimmune')
 
@@ -79,14 +80,15 @@ export function AutoimmuneAnalytics({ refreshTrigger }: { refreshTrigger: number
    * vocabulary. Floor of 2 logs, and it says co-occurrence out loud.
    */
   const correlations = useMemo(() => {
-    const byTrigger = new Map<string, { count: number; sevSum: number; types: Map<string, number> }>()
+    const byTrigger = new Map<string, { count: number; sevSum: number; rated: number; types: Map<string, number> }>()
     for (const e of entries) {
-      const sev = typeof e.severity === 'number' ? e.severity : 0
+      // 🌈 2026-12-10: a blank severity is "not rated". It still counts as a log, but not as a 0.
+      const sev = readRating(e.severity)
       const type = typeof e.episodeType === 'string' ? e.episodeType : ''
       for (const t of (Array.isArray(e.triggers) ? e.triggers : []) as string[]) {
-        const rec = byTrigger.get(t) || { count: 0, sevSum: 0, types: new Map() }
+        const rec = byTrigger.get(t) || { count: 0, sevSum: 0, rated: 0, types: new Map() }
         rec.count += 1
-        rec.sevSum += sev
+        if (sev !== null) { rec.sevSum += sev; rec.rated += 1 }
         if (type) rec.types.set(type, (rec.types.get(type) || 0) + 1)
         byTrigger.set(t, rec)
       }
@@ -96,7 +98,7 @@ export function AutoimmuneAnalytics({ refreshTrigger }: { refreshTrigger: number
       .map(([trigger, v]) => ({
         trigger,
         count: v.count,
-        avgSeverity: Math.round((v.sevSum / v.count) * 10) / 10,
+        avgSeverity: v.rated > 0 ? Math.round((v.sevSum / v.rated) * 10) / 10 : null,
         top: [...v.types.entries()]
           .map(([t, n]) => ({ label: getEpisodeTypeInfo(t).name, pct: Math.round((n / v.count) * 100) }))
           .sort((a, b) => b.pct - a.pct)
@@ -162,7 +164,7 @@ export function AutoimmuneAnalytics({ refreshTrigger }: { refreshTrigger: number
                     <div className="flex items-center justify-between text-sm mb-1">
                       <span className="font-medium">{c.trigger}</span>
                       <span className="text-muted-foreground">
-                        {c.count} logs · avg {c.avgSeverity}/10
+                        {c.count} logs · {c.avgSeverity !== null ? `avg ${c.avgSeverity}/10` : NOT_RATED}
                       </span>
                     </div>
                     {c.top.length > 0 && (

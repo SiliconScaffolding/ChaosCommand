@@ -46,6 +46,7 @@ import { CRISIS_INTENSITY_LABELS } from './crisis-constants'
 import { useDailyData, CATEGORIES } from '@/lib/database'
 import { format, parseISO } from 'date-fns'
 import { useHistoryRange, HistoryRangePicker, HistoryDayChart, entryDay } from '@/components/history/history-range'
+import { readRating, ratingText } from '@/lib/services/rating'
 
 interface CrisisHistoryProps {
   refreshTrigger: number
@@ -300,13 +301,13 @@ export function CrisisHistory({ refreshTrigger, onEdit, onDelete }: CrisisHistor
                       <div className="flex items-center gap-1">
                         <AlertTriangle className={`h-4 w-4 ${getIntensityColor(entry.intensityLevel ?? 0)}`} />
                         <span className={`font-medium ${getIntensityColor(entry.intensityLevel ?? 0)}`}>
-                          {entry.intensityLevel === undefined ? 'Intensity not reported' : `Intensity: ${entry.intensityLevel}/10`}
+                          {readRating(entry.intensityLevel) === null ? 'Intensity not reported' : `Intensity: ${entry.intensityLevel}/10`}
                         </span>
                       </div>
                       <div className="flex items-center gap-1">
                         <Shield className={`h-4 w-4 ${getSafetyColor(entry.currentSafety ?? 0)}`} />
                         <span className={`font-medium ${getSafetyColor(entry.currentSafety ?? 0)}`}>
-                          {entry.currentSafety === undefined ? 'Safety not reported' : `Safety: ${entry.currentSafety}/10`}
+                          {readRating(entry.currentSafety) === null ? 'Safety not reported' : `Safety: ${entry.currentSafety}/10`}
                         </span>
                       </div>
                     </div>
@@ -362,7 +363,7 @@ export function CrisisHistory({ refreshTrigger, onEdit, onDelete }: CrisisHistor
                       ))}
                     </div>
                     <p className="text-xs text-muted-foreground mt-1">
-                      Effectiveness: {entry.copingEffectiveness}/10
+                      Effectiveness: {ratingText(entry.copingEffectiveness)}
                     </p>
                   </div>
                 )}
@@ -420,7 +421,7 @@ export function CrisisHistory({ refreshTrigger, onEdit, onDelete }: CrisisHistor
                 )}
 
                 <div className="text-xs text-muted-foreground pt-2 border-t">
-                  Current mood after crisis: {entry.currentMood}/10
+                  Current mood after crisis: {ratingText(entry.currentMood)}
                 </div>
               </CardContent>
             </Card>

@@ -36,6 +36,12 @@ import { format, subDays, parseISO, eachDayOfInterval } from 'date-fns'
 import { MovementEntry } from './movement-types'
 import { MOVEMENT_TYPES, INTENSITY_LEVELS, BODY_FEELINGS, getMovementType, getIntensityLevel } from './movement-constants'
 import { filterForAnalytics } from '@/lib/utils/analytics-filters'
+import { readRating } from '@/lib/services/rating'
+
+// 🌈 Blank energy before/after = "not rated". The old maths filled blanks with a made-up 5,
+// so an unrated session looked like "no change". A change now needs BOTH numbers.
+const energyChangeOf = (e: { energyBefore?: number; energyAfter?: number }): number | null =>
+  e.energyBefore !== undefined && e.energyAfter !== undefined ? e.energyAfter - e.energyBefore : null
 
 interface AnalyticsProps {
   className?: string
@@ -124,8 +130,8 @@ export function MovementAnalyticsDesktop({ className }: AnalyticsProps) {
         entry && entry.id && entry.date
       ).map(entry => ({
         ...entry,
-        energyBefore: Number(entry.energyBefore) || 5,
-        energyAfter: Number(entry.energyAfter) || 5
+        energyBefore: readRating(entry.energyBefore) ?? undefined,
+        energyAfter: readRating(entry.energyAfter) ?? undefined
       }))
 
       // 🏷️ Filter out NOPE and I KNOW tagged entries from analytics
@@ -144,14 +150,15 @@ export function MovementAnalyticsDesktop({ className }: AnalyticsProps) {
   // Calculate analytics
   const totalSessions = entries.length
 
-  const avgEnergyChange = entries.length > 0
-    ? (entries.reduce((sum, entry) => sum + ((entry.energyAfter || 5) - (entry.energyBefore || 5)), 0) / entries.length).toFixed(1)
-    : '0'
+  const ratedChanges = entries.map(energyChangeOf).filter((c): c is number => c !== null)
+  const avgEnergyChange = ratedChanges.length > 0
+    ? (ratedChanges.reduce((sum, c) => sum + c, 0) / ratedChanges.length).toFixed(1)
+    : '—'
 
-  const positiveEnergySessions = entries.filter(e => (e.energyAfter || 5) > (e.energyBefore || 5)).length
-  const energyBoostRate = entries.length > 0
-    ? ((positiveEnergySessions / entries.length) * 100).toFixed(0)
-    : '0'
+  const positiveEnergySessions = ratedChanges.filter(c => c > 0).length
+  const energyBoostRate = ratedChanges.length > 0
+    ? ((positiveEnergySessions / ratedChanges.length) * 100).toFixed(0)
+    : '—'
 
   // Movement type distribution
   const typeFrequency = entries.reduce((acc, entry) => {
@@ -194,8 +201,11 @@ export function MovementAnalyticsDesktop({ className }: AnalyticsProps) {
     if (!acc[type]) {
       acc[type] = { totalChange: 0, count: 0 }
     }
-    acc[type].totalChange += (entry.energyAfter || 5) - (entry.energyBefore || 5)
-    acc[type].count += 1
+    const change = energyChangeOf(entry)
+    if (change !== null) { // unrated sessions don't count as "no change"
+      acc[type].totalChange += change
+      acc[type].count += 1
+    }
     return acc
   }, {} as Record<string, { totalChange: number, count: number }>)
 
@@ -208,6 +218,7 @@ export function MovementAnalyticsDesktop({ className }: AnalyticsProps) {
         sessions: data.count
       }
     })
+    .filter(d => d.sessions > 0)
     .sort((a, b) => b.avgChange - a.avgChange)
     .slice(0, 8)
 
@@ -228,19 +239,24 @@ export function MovementAnalyticsDesktop({ className }: AnalyticsProps) {
   const dailyMovement = entries.reduce((acc, entry) => {
     const date = entry.date
     if (!acc[date]) {
-      acc[date] = { sessions: 0, totalEnergyChange: 0 }
+      acc[date] = { sessions: 0, totalEnergyChange: 0, ratedSessions: 0 }
     }
     acc[date].sessions += 1
-    acc[date].totalEnergyChange += (entry.energyAfter || 5) - (entry.energyBefore || 5)
+    const change = energyChangeOf(entry)
+    if (change !== null) {
+      acc[date].totalEnergyChange += change
+      acc[date].ratedSessions += 1
+    }
     return acc
-  }, {} as Record<string, { sessions: number, totalEnergyChange: number }>)
+  }, {} as Record<string, { sessions: number, totalEnergyChange: number, ratedSessions: number }>)
 
   const trendData = Object.entries(dailyMovement)
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([date, data]) => ({
       date: format(parseISO(date), 'MMM dd'),
       sessions: data.sessions,
-      avgEnergyChange: data.sessions > 0 ? Number((data.totalEnergyChange / data.sessions).toFixed(1)) : 0
+      // null = no rated session that day → a gap in the line, not a fake 0
+      avgEnergyChange: data.ratedSessions > 0 ? Number((data.totalEnergyChange / data.ratedSessions).toFixed(1)) : null
     }))
 
   // Top movement type
@@ -252,8 +268,8 @@ export function MovementAnalyticsDesktop({ className }: AnalyticsProps) {
     const analyticsData = {
       summary: {
         totalSessions,
-        avgEnergyChange: parseFloat(avgEnergyChange),
-        energyBoostRate: parseFloat(energyBoostRate),
+        avgEnergyChange: ratedChanges.length > 0 ? parseFloat(avgEnergyChange) : null,
+        energyBoostRate: ratedChanges.length > 0 ? parseFloat(energyBoostRate) : null,
         timeRange: parseInt(timeRange),
         dateRange: {
           start: format(subDays(new Date(), parseInt(timeRange) - 1), 'yyyy-MM-dd'),
@@ -368,7 +384,7 @@ export function MovementAnalyticsDesktop({ className }: AnalyticsProps) {
               <TrendingUp className="h-4 w-4 text-muted-foreground" />
               <div className="ml-2">
                 <p className="text-sm font-medium text-muted-foreground">Energy Boost Rate</p>
-                <p className="text-2xl font-bold">{energyBoostRate}%</p>
+                <p className="text-2xl font-bold">{energyBoostRate}{ratedChanges.length > 0 ? '%' : ''}</p>
               </div>
             </div>
           </CardContent>

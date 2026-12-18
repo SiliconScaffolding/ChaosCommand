@@ -207,6 +207,7 @@ const TRACKER_DISPLAY_NAMES: Record<string, string> = {
   'brain-fog': 'Brain Fog',
   'upper-digestive': 'Upper Digestive',
   'bathroom': 'Bathroom',
+  'urine-dipstick': 'Urine Dipstick',
   'anxiety': 'Anxiety',
   'anxiety-tracker': 'Anxiety',
   'mental-health': 'Mind & Mood',

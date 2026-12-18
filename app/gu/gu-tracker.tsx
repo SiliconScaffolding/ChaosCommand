@@ -37,6 +37,7 @@ import { GeneralGUModal } from './modals/general-gu-modal'
 import { useDailyData, CATEGORIES } from '@/lib/database'
 import { getDB } from '@/lib/database/dexie-db'
 import { useUser } from '@/lib/contexts/user-context'
+import { ratingText } from '@/lib/services/rating'
 
 export default function GUTracker() {
   const { saveData, searchByContent } = useDailyData()
@@ -263,7 +264,7 @@ export default function GUTracker() {
                               <span className="text-lg">{info?.icon}</span>
                               <span className="font-semibold">{info?.name ?? entry.episodeType}</span>
                               <Badge variant="outline" className={severityLabel?.color}>
-                                Severity {entry.severity}/10
+                                Severity {ratingText(entry.severity)}
                               </Badge>
                               {entry.retentionSuspected && (
                                 <Badge variant="destructive">⚠ Retention</Badge>

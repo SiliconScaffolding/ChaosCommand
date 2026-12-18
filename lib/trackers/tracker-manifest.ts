@@ -90,6 +90,7 @@ export const TRACKER_MANIFEST: readonly TrackerDef[] = [
     crossLinks: [{ withTracker: 'joint', sharedTypes: ['weakness', 'spasticity-cramping', 'fasciculations'] }] }, // NEW — was orphaned from routines (CHA-314)
   { canonicalId: 'autoimmune', label: 'Autoimmune / Connective Tissue', emoji: '🛡️', route: '/autoimmune', section: 'body', subcategory: 'autoimmune', routineEligible: true, statusSupported: true }, // NEW — CHA-314
   { canonicalId: 'bathroom', label: 'Potty Talk', emoji: '🚽', route: '/bathroom', section: 'body', subcategory: 'bathroom', visibilityId: 'digestive-health', routineEligible: true, statusSupported: true },
+  { canonicalId: 'urine-dipstick', label: 'Urine Dipstick', emoji: '🧪', route: '/urine-dipstick', section: 'body', subcategory: 'urine-dipstick', routineEligible: true, statusSupported: true }, // built 2026-12-10, next to bathroom
   { canonicalId: 'upper-digestive', label: 'Upper Digestive', emoji: '🤢', route: '/upper-digestive', section: 'body', subcategory: 'upper-digestive', routineEligible: true, statusSupported: true },
   { canonicalId: 'skin', label: 'Skin', emoji: '🩹', route: '/skin', section: 'body', subcategory: 'skin', routineEligible: true, statusSupported: true },
   { canonicalId: 'reproductive-health', label: 'Reproductive Health', emoji: '🩸', route: '/reproductive-health', section: 'body', subcategory: 'reproductive-health', routineEligible: true, statusSupported: true },

@@ -36,6 +36,7 @@ import { GeneralThyroidModal } from './modals/general-thyroid-modal'
 import { useDailyData, CATEGORIES } from '@/lib/database'
 import { getDB } from '@/lib/database/dexie-db'
 import { useUser } from '@/lib/contexts/user-context'
+import { readRating, NOT_RATED } from '@/lib/services/rating'
 
 export default function ThyroidTracker() {
   const { saveData, searchByContent } = useDailyData()
@@ -261,9 +262,9 @@ export default function ThyroidTracker() {
                             <div className="flex items-center gap-2 mb-1 flex-wrap">
                               <span className="text-lg">{info?.icon}</span>
                               <span className="font-semibold">{info?.name ?? entry.episodeType}</span>
-                              <Badge variant="outline" className={severityLabel?.color}>
-                                Severity {entry.severity}/10
-                              </Badge>
+                              {readRating(entry.severity) !== null
+                                ? <Badge variant="outline" className={severityLabel?.color}>Severity {readRating(entry.severity)}/10</Badge>
+                                : <Badge variant="outline" className="text-muted-foreground">severity {NOT_RATED}</Badge>}
                               {entry.feverPresent && entry.confusionAgitation && (
                                 <Badge variant="destructive">⚠ Thyroid storm</Badge>
                               )}

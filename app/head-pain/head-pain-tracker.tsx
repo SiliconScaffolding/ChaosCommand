@@ -21,6 +21,7 @@ import { useEmergencyInfo } from '@/lib/emergency/use-emergency-info'
 import React, { useState, useEffect } from 'react'
 import { getPref } from '@/lib/prefs'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
+import { readRating } from '@/lib/services/rating'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Badge } from '@/components/ui/badge'
@@ -269,7 +270,8 @@ export function HeadPainTracker() {
                             <div className="text-xs text-muted-foreground">
                               {entry.timestamp && format(new Date(entry.timestamp), 'h:mm a')}
                               {entry.duration && ` • ${entry.duration}`}
-                              {entry.baselineHeadachePain !== undefined && ` • baseline ${entry.baselineHeadachePain}/10${level !== null ? ` (delta +${level - entry.baselineHeadachePain})` : ''}`}
+                              {/* 🌈 2026-12-10: a stored null baseline is "not recorded" (it used to print "baseline null/10"); delta only when BOTH are rated (level is CHA-772's read-wherever-it-sits) */}
+                              {readRating(entry.baselineHeadachePain) !== null && ` • baseline ${entry.baselineHeadachePain}/10${level !== null ? ` (delta +${level - (entry.baselineHeadachePain as number)})` : ''}`}
                             </div>
                           </div>
                           <div className="flex gap-1">

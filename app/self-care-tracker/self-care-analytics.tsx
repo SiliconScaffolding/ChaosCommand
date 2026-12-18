@@ -34,6 +34,22 @@ import { SelfCareEntry } from './self-care-types'
 import { SELF_CARE_CATEGORIES, SELF_CARE_ACTIVITIES } from './self-care-constants'
 import { useDailyData, CATEGORIES } from '@/lib/database'
 import { filterForAnalytics } from '@/lib/utils/analytics-filters'
+import { readRating } from '@/lib/services/rating'
+
+// 🌈 A blank rating is "not rated". The old maths filled blanks with a made-up 5, which
+// dragged every average toward the middle. Now only RATED entries are averaged, a
+// before/after change needs BOTH numbers, and nothing rated shows "—".
+const avgOf = (xs: (number | null)[]): number | null => {
+  const rated = xs.filter((x): x is number => x !== null)
+  return rated.length ? rated.reduce((a, b) => a + b, 0) / rated.length : null
+}
+const changeOf = (from: unknown, to: unknown): number | null => {
+  const a = readRating(from), b = readRating(to)
+  return a !== null && b !== null ? b - a : null
+}
+const fixed1 = (n: number | null) => (n === null ? '—' : n.toFixed(1))
+const signed1 = (n: number | null, up = '+', down = '') =>
+  n === null ? '—' : `${n >= 0 ? up : down}${Math.abs(n).toFixed(1)}`
 
 interface SelfCareAnalyticsProps {
   refreshTrigger: number
@@ -42,10 +58,10 @@ interface SelfCareAnalyticsProps {
 interface CategoryStats {
   category: string
   count: number
-  avgEffectiveness: number
+  avgEffectiveness: number | null
   totalTime: number
-  avgEnergyChange: number
-  avgStressChange: number
+  avgEnergyChange: number | null
+  avgStressChange: number | null
 }
 
 interface TimePattern {
@@ -124,9 +140,9 @@ export function SelfCareAnalytics({ refreshTrigger }: SelfCareAnalyticsProps) {
   const getCategoryStats = (): CategoryStats[] => {
     const categoryMap = new Map<string, {
       count: number
-      totalEffectiveness: number
-      totalEnergyChange: number
-      totalStressChange: number
+      effectiveness: (number | null)[]
+      energyChanges: (number | null)[]
+      stressChanges: (number | null)[]
       totalTime: number
     }>()
 
@@ -134,16 +150,16 @@ export function SelfCareAnalytics({ refreshTrigger }: SelfCareAnalyticsProps) {
       const category = entry.category || 'unknown'
       const existing = categoryMap.get(category) || {
         count: 0,
-        totalEffectiveness: 0,
-        totalEnergyChange: 0,
-        totalStressChange: 0,
+        effectiveness: [] as (number | null)[],
+        energyChanges: [] as (number | null)[],
+        stressChanges: [] as (number | null)[],
         totalTime: 0
       }
 
       existing.count++
-      existing.totalEffectiveness += (entry.effectiveness || 5)
-      existing.totalEnergyChange += ((entry.energyAfter || 5) - (entry.energyBefore || 5))
-      existing.totalStressChange += ((entry.stressLevelBefore || 5) - (entry.stressLevelAfter || 5)) // Positive = stress decreased
+      existing.effectiveness.push(readRating(entry.effectiveness))
+      existing.energyChanges.push(changeOf(entry.energyBefore, entry.energyAfter))
+      existing.stressChanges.push(changeOf(entry.stressLevelAfter, entry.stressLevelBefore)) // Positive = stress decreased
       // TODO: Parse duration to minutes for totalTime
 
       categoryMap.set(category, existing)
@@ -152,10 +168,10 @@ export function SelfCareAnalytics({ refreshTrigger }: SelfCareAnalyticsProps) {
     return Array.from(categoryMap.entries()).map(([category, stats]) => ({
       category,
       count: stats.count,
-      avgEffectiveness: stats.totalEffectiveness / stats.count,
+      avgEffectiveness: avgOf(stats.effectiveness),
       totalTime: stats.totalTime,
-      avgEnergyChange: stats.totalEnergyChange / stats.count,
-      avgStressChange: stats.totalStressChange / stats.count
+      avgEnergyChange: avgOf(stats.energyChanges),
+      avgStressChange: avgOf(stats.stressChanges)
     })).sort((a, b) => b.count - a.count)
   }
 
@@ -163,7 +179,7 @@ export function SelfCareAnalytics({ refreshTrigger }: SelfCareAnalyticsProps) {
   const getMostEffectiveActivities = (): EffectivenessInsight[] => {
     const activityMap = new Map<string, {
       count: number
-      totalEffectiveness: number
+      effectiveness: (number | null)[]
       category: string
     }>()
 
@@ -172,12 +188,12 @@ export function SelfCareAnalytics({ refreshTrigger }: SelfCareAnalyticsProps) {
       const category = entry.category || 'unknown'
       const existing = activityMap.get(activityKey) || {
         count: 0,
-        totalEffectiveness: 0,
+        effectiveness: [] as (number | null)[],
         category: category
       }
 
       existing.count++
-      existing.totalEffectiveness += (entry.effectiveness || 5)
+      existing.effectiveness.push(readRating(entry.effectiveness))
       existing.category = category
 
       activityMap.set(activityKey, existing)
@@ -187,10 +203,11 @@ export function SelfCareAnalytics({ refreshTrigger }: SelfCareAnalyticsProps) {
       .map(([activity, stats]) => ({
         activity,
         count: stats.count,
-        avgEffectiveness: stats.totalEffectiveness / stats.count,
+        avgEffectiveness: avgOf(stats.effectiveness),
         category: stats.category
       }))
-      .filter(item => item.count >= 2) // Only show activities done at least twice
+      // Only activities done at least twice AND rated at least once ("most effective" needs a rating)
+      .filter((item): item is EffectivenessInsight & { avgEffectiveness: number } => item.count >= 2 && item.avgEffectiveness !== null)
       .sort((a, b) => b.avgEffectiveness - a.avgEffectiveness)
       .slice(0, 5)
   }
@@ -200,9 +217,10 @@ export function SelfCareAnalytics({ refreshTrigger }: SelfCareAnalyticsProps) {
     if (filteredEntries.length === 0) return null
 
     const totalEntries = filteredEntries.length
-    const avgEffectiveness = filteredEntries.reduce((sum, entry) => sum + (entry.effectiveness || 5), 0) / totalEntries
-    const avgEnergyChange = filteredEntries.reduce((sum, entry) => sum + ((entry.energyAfter || 5) - (entry.energyBefore || 5)), 0) / totalEntries
-    const avgStressChange = filteredEntries.reduce((sum, entry) => sum + ((entry.stressLevelBefore || 5) - (entry.stressLevelAfter || 5)), 0) / totalEntries
+    const avgEffectiveness = avgOf(filteredEntries.map(entry => readRating(entry.effectiveness)))
+    const avgEnergyChange = avgOf(filteredEntries.map(entry => changeOf(entry.energyBefore, entry.energyAfter)))
+    const avgStressChange = avgOf(filteredEntries.map(entry => changeOf(entry.stressLevelAfter, entry.stressLevelBefore)))
+    const unratedEffectiveness = filteredEntries.filter(entry => readRating(entry.effectiveness) === null).length
 
     const guiltyCount = filteredEntries.filter(entry => entry.feltGuilty).length
     const interruptedCount = filteredEntries.filter(entry => entry.interrupted).length
@@ -213,6 +231,7 @@ export function SelfCareAnalytics({ refreshTrigger }: SelfCareAnalyticsProps) {
       avgEffectiveness,
       avgEnergyChange,
       avgStressChange,
+      unratedEffectiveness,
       guiltyPercentage: (guiltyCount / totalEntries) * 100,
       interruptedPercentage: (interruptedCount / totalEntries) * 100,
       wouldDoAgainPercentage: (wouldDoAgainCount / totalEntries) * 100
@@ -295,15 +314,18 @@ export function SelfCareAnalytics({ refreshTrigger }: SelfCareAnalyticsProps) {
             <Star className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{overallStats.avgEffectiveness.toFixed(1)}/10</div>
-            <Progress value={overallStats.avgEffectiveness * 10} className="mt-2" />
+            <div className="text-2xl font-bold">{overallStats.avgEffectiveness === null ? '—' : `${overallStats.avgEffectiveness.toFixed(1)}/10`}</div>
+            <Progress value={(overallStats.avgEffectiveness ?? 0) * 10} className="mt-2" />
+            {overallStats.unratedEffectiveness > 0 && (
+              <p className="text-xs text-muted-foreground mt-1">{overallStats.unratedEffectiveness} not rated, left out</p>
+            )}
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Energy Impact</CardTitle>
-            {overallStats.avgEnergyChange >= 0 ? (
+            {(overallStats.avgEnergyChange ?? 0) >= 0 ? (
               <TrendingUp className="h-4 w-4 text-success" />
             ) : (
               <TrendingDown className="h-4 w-4 text-destructive" />
@@ -311,9 +333,9 @@ export function SelfCareAnalytics({ refreshTrigger }: SelfCareAnalyticsProps) {
           </CardHeader>
           <CardContent>
             <div className={`text-2xl font-bold ${
-              overallStats.avgEnergyChange >= 0 ? 'text-success' : 'text-destructive'
+              overallStats.avgEnergyChange === null ? '' : overallStats.avgEnergyChange >= 0 ? 'text-success' : 'text-destructive'
             }`}>
-              {overallStats.avgEnergyChange >= 0 ? '+' : ''}{overallStats.avgEnergyChange.toFixed(1)}
+              {signed1(overallStats.avgEnergyChange)}
             </div>
             <p className="text-xs text-muted-foreground">
               Average energy change
@@ -324,7 +346,7 @@ export function SelfCareAnalytics({ refreshTrigger }: SelfCareAnalyticsProps) {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Stress Relief</CardTitle>
-            {overallStats.avgStressChange >= 0 ? (
+            {(overallStats.avgStressChange ?? 0) >= 0 ? (
               <TrendingDown className="h-4 w-4 text-success" />
             ) : (
               <TrendingUp className="h-4 w-4 text-destructive" />
@@ -332,9 +354,9 @@ export function SelfCareAnalytics({ refreshTrigger }: SelfCareAnalyticsProps) {
           </CardHeader>
           <CardContent>
             <div className={`text-2xl font-bold ${
-              overallStats.avgStressChange >= 0 ? 'text-success' : 'text-destructive'
+              overallStats.avgStressChange === null ? '' : overallStats.avgStressChange >= 0 ? 'text-success' : 'text-destructive'
             }`}>
-              {overallStats.avgStressChange >= 0 ? '-' : '+'}{Math.abs(overallStats.avgStressChange).toFixed(1)}
+              {signed1(overallStats.avgStressChange, '-', '+')}
             </div>
             <p className="text-xs text-muted-foreground">
               Average stress change
@@ -364,13 +386,13 @@ export function SelfCareAnalytics({ refreshTrigger }: SelfCareAnalyticsProps) {
                       <Badge variant="secondary">{stat.count} entries</Badge>
                     </div>
                     <div className="text-sm text-muted-foreground">
-                      {stat.avgEffectiveness.toFixed(1)}/10 effective
+                      {stat.avgEffectiveness === null ? 'not rated' : `${fixed1(stat.avgEffectiveness)}/10 effective`}
                     </div>
                   </div>
                   <Progress value={(stat.count / filteredEntries.length) * 100} className="h-2" />
                   <div className="grid grid-cols-2 gap-4 text-xs text-muted-foreground">
-                    <div>Energy: {stat.avgEnergyChange >= 0 ? '+' : ''}{stat.avgEnergyChange.toFixed(1)}</div>
-                    <div>Stress: {stat.avgStressChange >= 0 ? '-' : '+'}{Math.abs(stat.avgStressChange).toFixed(1)}</div>
+                    <div>Energy: {signed1(stat.avgEnergyChange)}</div>
+                    <div>Stress: {signed1(stat.avgStressChange, '-', '+')}</div>
                   </div>
                 </div>
               )
