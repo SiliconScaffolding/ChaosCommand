@@ -55,6 +55,7 @@ import { celebrate } from '@/lib/particle-physics-engine'
 import { useUser } from '@/lib/contexts/user-context'
 import { isCelebrationEnabled } from '@/lib/celebration-prefs'
 import { confirmAsync } from "@/components/ui/confirm-host"
+import { NightscoutReadingsPanel } from '@/components/nightscout/nightscout-panel'
 
 export default function DiabetesTracker() {
   const router = useRouter()
@@ -336,10 +337,12 @@ export default function DiabetesTracker() {
 
         {/* Tabs */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-3">
+          <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4 h-auto">
             <TabsTrigger value="tracking">Tracking</TabsTrigger>
             <TabsTrigger value="history">History</TabsTrigger>
             <TabsTrigger value="analytics">Analytics</TabsTrigger>
+            {/* 📡 imported CGM readings live on their own tab so ~288/day don't bury hand-logged entries */}
+            <TabsTrigger value="nightscout">📡 Nightscout</TabsTrigger>
           </TabsList>
 
           {/* Tracking Tab */}
@@ -611,6 +614,11 @@ export default function DiabetesTracker() {
           {/* History Tab */}
           <TabsContent value="history" className="space-y-6">
             <DiabetesHistory />
+          </TabsContent>
+
+          {/* 📡 Nightscout Tab: opt-in, read-only CGM import (Settings → Nightscout) */}
+          <TabsContent value="nightscout" className="space-y-6">
+            <NightscoutReadingsPanel />
           </TabsContent>
 
           {/* Analytics Tab */}

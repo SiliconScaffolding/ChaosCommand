@@ -146,6 +146,14 @@ function collectSyncableLocalStorage(pin: string): Record<string, string> {
 export async function exportAllData(pin?: string): Promise<string> {
   try {
     const allData = await db.daily_data.toArray();
+    // 📡🔑 The Nightscout read token never leaves the device in an export or sync payload
+    // (a plain JSON export is readable by anyone holding the file). The switch, site and
+    // units travel; after a restore the person pastes the token again. (2026-12-23)
+    for (const row of allData as any[]) {
+      if (row?.category === 'user' && row?.subcategory === 'nightscout-settings' && row.content && typeof row.content === 'object') {
+        row.content = { ...row.content, token: '' };
+      }
+    }
     const allTags = await db.user_tags.toArray();
     const allImages = await db.image_blobs.toArray();
 

@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "enables the default permissions. NOTE: dialog:allow-confirm is listed explicitly because dialog:default does NOT include it on Tauri 2.11 — the shipped app threw 'Command plugin:dialog|confirm not allowed by ACL' on 2026-08-02, and Tauri routes window.confirm() through that command. WARNING: granting it does NOT repair the guards. Tauri's window.confirm returns a PROMISE, so `if (!confirm(...)) return` tests !Promise === false and the delete proceeds regardless. This permission only makes the dialog appear; the call sites must move to useConfirmDialog. Do not read this line as 'the confirm bug is handled'.",
+  "description": "enables the default permissions. NOTE: dialog:allow-confirm is listed explicitly because dialog:default does NOT include it on Tauri 2.11 — the shipped app threw 'Command plugin:dialog|confirm not allowed by ACL' on 2026-08-02, and Tauri routes window.confirm() through that command. WARNING: granting it does NOT repair the guards. Tauri's window.confirm returns a PROMISE, so `if (!confirm(...)) return` tests !Promise === false and the delete proceeds regardless. This permission only makes the dialog appear; the call sites must move to useConfirmDialog. Do not read this line as 'the confirm bug is handled'. HTTP: the https://*/api/v1/entries* entries are for the opt-in, read-only Nightscout CGM import (2026-12-23): any host, but ONLY the Nightscout entries read path, so the app cannot be pointed at anything else over https.",
   "windows": [
     "main"
   ],
@@ -29,7 +29,9 @@
       "allow": [
         { "url": "http://192.168.*" },
         { "url": "http://10.*" },
-        { "url": "http://172.16.*" }
+        { "url": "http://172.16.*" },
+        { "url": "https://*/api/v1/entries*" },
+        { "url": "https://*:*/api/v1/entries*" }
       ]
     }
   ]

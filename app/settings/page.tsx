@@ -27,7 +27,7 @@ import { getNamespaceId } from "@/lib/database/session-crypto"
 import AppCanvas from "@/components/app-canvas"
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { Settings, Database, Palette, Bell, MessageSquare, Globe, HelpCircle, Tag, RotateCcw, Bot, Printer, Smartphone, Cloud, Lock } from "lucide-react"
+import { Settings, Database, Palette, Bell, MessageSquare, Globe, HelpCircle, Tag, RotateCcw, Bot, Printer, Smartphone, Cloud, Lock, Radio } from "lucide-react"
 import { APP_VERSION } from "@/lib/app-version"
 
 // Modal components (to be created)
@@ -46,6 +46,7 @@ import { PrintExportModal } from "./print-export-modal"
 import { UpdateCheckModal } from "./update-check-modal"
 import { AutoLockModal } from "./auto-lock-modal"
 import { AiAccessModal } from "./ai-access-modal"
+import { NightscoutModal } from "./nightscout-modal"
 import { useIsMobilePlatform } from "@/lib/platform"
 
 import { useRouter } from "next/navigation";
@@ -246,6 +247,31 @@ export default function SettingsPage() {
             </Card>
           )}
 
+          {/* 📡 Nightscout: opt-in, read-only CGM import. Off until turned on;
+              the only network request is when the person presses Import. */}
+          <Card
+            onClick={() => openModal('nightscout')}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault()
+                openModal('nightscout')
+              }
+            }}
+            className="cursor-pointer hover:shadow-lg hover:ring-2 hover:ring-primary transition-all"
+          >
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Radio className="h-5 w-5" />
+                Nightscout (CGM import)
+              </CardTitle>
+              <CardDescription>
+                Optional: copy glucose readings in from your own Nightscout site. Read-only, off until you turn it on.
+              </CardDescription>
+            </CardHeader>
+          </Card>
+
           {/* Updates — opt-in only manifest check. Lives at the top level
               (not buried in Data Management) so the "is there a newer
               version?" question gets equal prominence with Device Sync. */}
@@ -330,6 +356,9 @@ export default function SettingsPage() {
 
         {/* 🔌 AI Access modal (desktop only; the card is hidden on phones) */}
         <AiAccessModal isOpen={activeModal === 'aiaccess'} onClose={closeModal} />
+
+        {/* 📡 Nightscout modal (CGM import settings) */}
+        <NightscoutModal isOpen={activeModal === 'nightscout'} onClose={closeModal} />
 
         <div className="mt-8 text-center space-y-3">
           <Button variant="outline" onClick={() => window.history.back()}>
