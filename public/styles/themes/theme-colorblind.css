@@ -17,10 +17,10 @@ body.theme-colorblind {
   --secondary: 210 16% 93%;
   --secondary-foreground: 210 11% 15%;
   --muted: 210 16% 93%;
-  --muted-foreground: 210 9% 31%;   /* #495057 — 7.8:1 on bg */
+  --muted-foreground: 210 9% 24%;   /* #383d42 — >=9.5:1 on card, >=8.0:1 on muted */
   --accent: 210 14% 89%;
   --accent-foreground: 210 11% 15%;
-  --destructive: 0 65% 48%;
+  --destructive: 0 74% 38%;         /* #a91919 — >=7.4:1 on card, white text 7.4:1 */
   --destructive-foreground: 0 0% 100%;
   /* semantic status tokens (info/success/warning) — see 056 */
   --info: 211 85% 33%;
@@ -41,6 +41,7 @@ body.theme-colorblind {
   --text-main: hsl(var(--foreground));
   --text-muted: hsl(var(--muted-foreground));
   --border-soft: hsl(var(--border));
+  --accent-purple: hsl(var(--primary));
 }
 
 /* ---- FLOURISH / FUNCTIONAL ---- */
@@ -77,7 +78,7 @@ body.theme-colorblind a:hover { text-decoration: none; }
 
 /* Colorblind-safe sidebar buttons — grayscale value ramp + border patterns,
    NO red/green/blue differentiation. */
-body.theme-colorblind .sidebar-btn-1 { background-color: #868e96 !important; color: #fff !important; border-left: 4px solid #495057 !important; }
+body.theme-colorblind .sidebar-btn-1 { background-color: #868e96 !important; color: #000 !important; border-left: 4px solid #495057 !important; }
 body.theme-colorblind .sidebar-btn-2 { background-color: #6c757d !important; color: #fff !important; border-left: 4px solid #495057 !important; }
 body.theme-colorblind .sidebar-btn-3 { background-color: #5a6268 !important; color: #fff !important; border-left: 4px solid #343a40 !important; }
 body.theme-colorblind .sidebar-btn-4 { background-color: #495057 !important; color: #fff !important; border-left: 5px solid #343a40 !important; }

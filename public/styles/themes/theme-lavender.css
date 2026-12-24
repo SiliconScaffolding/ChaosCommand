@@ -21,7 +21,7 @@ body.theme-lavender {
   --muted-foreground: 269 47% 43%;  /* #6b3aa0 — 6.7:1 on cream */
   --accent: 269 100% 92%;
   --accent-foreground: 264 67% 35%;
-  --destructive: 344 74% 42%;
+  --destructive: 344 78% 36%;       /* deep berry-crimson — >=6.6:1 on cream card, white text 7.6:1 */
   --destructive-foreground: 0 0% 100%;
   /* semantic status tokens (info/success/warning) — see 056 */
   --info: 211 85% 33%;
@@ -42,7 +42,12 @@ body.theme-lavender {
   --text-main: hsl(var(--foreground));
   --text-muted: hsl(var(--muted-foreground));
   --border-soft: hsl(var(--border));
+  --accent-purple: #5b21b6;
 }
+
+/* Primary-colored text (headings/links) uses deep violet on cream cards;
+   .bg-primary keeps its gentle lavender fill with dark plum foreground. */
+body.theme-lavender .text-primary { color: #5b21b6; }
 
 /* ---- FLOURISH ---- */
 body.theme-lavender {

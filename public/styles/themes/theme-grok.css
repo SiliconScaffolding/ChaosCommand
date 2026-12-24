@@ -44,8 +44,8 @@ body.theme-grok {
   --muted-foreground: 210 10% 69%;  /* #A8B0B8 steel — 6.85:1 on card, 8.07:1 on bg */
   --accent: 173 100% 45%;           /* #00E6CC tide — hover surface */
   --accent-foreground: 256 25% 12%; /* midnight on tide = 11.13:1 */
-  --destructive: 0 72% 51%;
-  --destructive-foreground: 0 0% 100%;
+  --destructive: 0 90% 68%;         /* bright forge-red — >=5.0:1 on dark card, dark text 6.2:1 */
+  --destructive-foreground: 0 0% 8%;
   /* semantic status tokens (info/success/warning) — see 056 */
   --info: 205 90% 70%;
   --info-foreground: 0 0% 100%;
@@ -70,6 +70,8 @@ body.theme-grok {
 /* ============================================================ */
 /* 2. FLOURISH — crayons that never touch a contrast pair       */
 /* ============================================================ */
+
+body.theme-grok .text-primary { color: #ff7a33; }
 
 /* Animated midnight-shore background */
 body.theme-grok {

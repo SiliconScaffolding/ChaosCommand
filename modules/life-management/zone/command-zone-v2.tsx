@@ -600,7 +600,7 @@ export default function CommandZone() {
         </Card>
         <Card className="bg-gradient-to-r from-[var(--grounding-bg)] to-[var(--surface-1)]">
           <CardContent className="p-4 text-center">
-            <div className="text-2xl font-bold text-accent">{completedGear}/{gearCheck.length}</div>
+            <div className="text-2xl font-bold text-foreground">{completedGear}/{gearCheck.length}</div>
             <div className="text-sm text-muted-foreground">Gear Ready</div>
           </CardContent>
         </Card>
@@ -664,7 +664,7 @@ export default function CommandZone() {
                   shadingClass = 'bg-[var(--surface-1)]'
                   extraClass = 'ring-2 ring-accent'
                 } else if (isPast) {
-                  extraClass = 'opacity-50'
+                  extraClass = 'opacity-75'
                 }
               } else if (shadingMode === 'zebra') {
                 shadingClass = idx % 2 === 0 ? 'bg-[var(--surface-2)]' : ''

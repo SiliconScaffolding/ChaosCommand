@@ -55,6 +55,7 @@ body.theme-accessibility {
   --text-main: hsl(var(--foreground));
   --text-muted: hsl(var(--muted-foreground));
   --border-soft: hsl(var(--border));
+  --accent-purple: hsl(var(--primary));
   font-size: 18px;
   line-height: 1.6;
 }
@@ -86,6 +87,7 @@ body.theme-accessibility {
 }
 
 /* No motion in this mode (also covers users who picked it for vestibular reasons). */
+body.theme-accessibility .opacity-50 { opacity: 0.8 !important; }
 body.theme-accessibility *,
 body.theme-accessibility *::before,
 body.theme-accessibility *::after {

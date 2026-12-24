@@ -20,8 +20,8 @@ body.theme-caelan {
   --muted-foreground: 221 33% 85%;  /* #cdd5e6 — 11.6:1 on bg */
   --accent: 48 89% 50%;             /* #f1c40f gold */
   --accent-foreground: 240 28% 14%;
-  --destructive: 348 65% 48%;
-  --destructive-foreground: 0 0% 100%;
+  --destructive: 350 92% 70%;       /* coral-rose — >=5.7:1 on dark card, dark text 6.7:1 */
+  --destructive-foreground: 0 0% 8%;
   /* semantic status tokens (info/success/warning) — see 056 */
   --info: 205 90% 70%;
   --info-foreground: 0 0% 100%;

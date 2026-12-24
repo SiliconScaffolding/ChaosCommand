@@ -1411,13 +1411,13 @@ body.theme-caelan .theme-button:active::after {
 
 /* === LAVENDER GARDEN THEME BUTTONS === */
 .sidebar-btn-1 { background-color: #A2F6DB !important; color: #2d3748 !important; } /* Mint */
-.sidebar-btn-2 { background-color: #F68D8D !important; color: #ffffff !important; } /* Coral */
+.sidebar-btn-2 { background-color: #F68D8D !important; color: #1a1a1a !important; } /* Coral */
 .sidebar-btn-3 { background-color: #F8B4B4 !important; color: #2d3748 !important; } /* Light Pink */
 .sidebar-btn-4 { background-color: #ABD8D4 !important; color: #2d3748 !important; } /* Sage */
 .sidebar-btn-5 { background-color: #7B2CBF !important; color: #ffffff !important; } /* Deep Purple */
 .sidebar-btn-6 { background-color: #9D4EDD !important; color: #ffffff !important; } /* Medium Purple */
-.sidebar-btn-guide { background-color: #56A3A6 !important; color: #ffffff !important; } /* Teal Guide */
-.sidebar-btn-custom { background-color: #FF6B35 !important; color: #ffffff !important; } /* Orange Custom */
+.sidebar-btn-guide { background-color: #56A3A6 !important; color: #111111 !important; } /* Teal Guide */
+.sidebar-btn-custom { background-color: #FF6B35 !important; color: #111111 !important; } /* Orange Custom */
 
 /* === 🤎 TAUPE (TIDT) BUTTONS — warm neutrals, NOT the default corals (056) === */
 body.theme-taupe .sidebar-btn-1 { background-color: #d6c7a8 !important; color: #3a3226 !important; } /* Light Tan */
@@ -1426,28 +1426,28 @@ body.theme-taupe .sidebar-btn-3 { background-color: #a8b59a !important; color: #
 body.theme-taupe .sidebar-btn-4 { background-color: #cbb08c !important; color: #3a3226 !important; } /* Wheat */
 body.theme-taupe .sidebar-btn-5 { background-color: #9c5a47 !important; color: #ffffff !important; } /* Muted Brick (logout) */
 body.theme-taupe .sidebar-btn-6 { background-color: #7d6a52 !important; color: #ffffff !important; } /* Warm Brown */
-body.theme-taupe .sidebar-btn-guide { background-color: #6f8a82 !important; color: #ffffff !important; } /* Muted Teal Guide */
-body.theme-taupe .sidebar-btn-custom { background-color: #b07d3f !important; color: #ffffff !important; } /* Ochre Custom */
+body.theme-taupe .sidebar-btn-guide { background-color: #6f8a82 !important; color: #111111 !important; } /* Muted Teal Guide */
+body.theme-taupe .sidebar-btn-custom { background-color: #b07d3f !important; color: #111111 !important; } /* Ochre Custom */
 
 /* === 🏀 BASKETBALL COURT BUTTONS === */
-body.theme-chaos .sidebar-btn-1 { background-color: #ff8c00 !important; color: #ffffff !important; } /* Basketball Orange */
+body.theme-chaos .sidebar-btn-1 { background-color: #ff8c00 !important; color: #1a1a1a !important; } /* Basketball Orange */
 body.theme-chaos .sidebar-btn-2 { background-color: #1a1a1a !important; color: #ff8c00 !important; } /* Court Black */
-body.theme-chaos .sidebar-btn-3 { background-color: #ff6b35 !important; color: #ffffff !important; } /* Bright Orange */
+body.theme-chaos .sidebar-btn-3 { background-color: #ff6b35 !important; color: #1a1a1a !important; } /* Bright Orange */
 body.theme-chaos .sidebar-btn-4 { background-color: #8b4513 !important; color: #ffffff !important; } /* Wood Brown */
-body.theme-chaos .sidebar-btn-5 { background-color: #e55100 !important; color: #ffffff !important; } /* Dark Orange */
+body.theme-chaos .sidebar-btn-5 { background-color: #e55100 !important; color: #111111 !important; } /* Dark Orange */
 body.theme-chaos .sidebar-btn-6 { background-color: #f4e4bc !important; color: #1a1a1a !important; } /* Hardwood */
-body.theme-chaos .sidebar-btn-guide { background-color: #d2691e !important; color: #ffffff !important; } /* Basketball Leather */
-body.theme-chaos .sidebar-btn-custom { background-color: #ff4500 !important; color: #ffffff !important; } /* Orange Red Custom */
+body.theme-chaos .sidebar-btn-guide { background-color: #d2691e !important; color: #111111 !important; } /* Basketball Leather */
+body.theme-chaos .sidebar-btn-custom { background-color: #ff4500 !important; color: #111111 !important; } /* Orange Red Custom */
 
 /* === LIGHT THEME BUTTONS === */
 body.theme-light .sidebar-btn-1 { background-color: #007acc !important; color: #ffffff !important; } /* Blue */
-body.theme-light .sidebar-btn-2 { background-color: #28a745 !important; color: #ffffff !important; } /* Green */
+body.theme-light .sidebar-btn-2 { background-color: #28a745 !important; color: #111111 !important; } /* Green */
 body.theme-light .sidebar-btn-3 { background-color: #6f42c1 !important; color: #ffffff !important; } /* Purple */
-body.theme-light .sidebar-btn-4 { background-color: #fd7e14 !important; color: #ffffff !important; } /* Orange */
+body.theme-light .sidebar-btn-4 { background-color: #fd7e14 !important; color: #111111 !important; } /* Orange */
 body.theme-light .sidebar-btn-5 { background-color: #dc3545 !important; color: #ffffff !important; } /* Red */
-body.theme-light .sidebar-btn-6 { background-color: #20c997 !important; color: #ffffff !important; } /* Teal */
-body.theme-light .sidebar-btn-guide { background-color: #17a2b8 !important; color: #ffffff !important; } /* Info Blue Guide */
-body.theme-light .sidebar-btn-guide { background-color: #56A3A6 !important; color: #ffffff !important; } /* Teal Guide */
+body.theme-light .sidebar-btn-6 { background-color: #20c997 !important; color: #111111 !important; } /* Teal */
+body.theme-light .sidebar-btn-guide { background-color: #56A3A6 !important; color: #111111 !important; } /* Teal Guide */
+body.theme-light .sidebar-btn-custom { background-color: #FF6B35 !important; color: #111111 !important; } /* Orange Custom */
 
 /* === GLITTER THEME BUTTONS - KESHY'S SPARKLE GRADIENTS === */
 body.theme-glitter .sidebar-btn-1 {
@@ -1510,16 +1510,16 @@ body.theme-glitter .sidebar-btn-custom {
 body.theme-lavender .sidebar-btn-custom { background-color: #9D4EDD !important; color: #ffffff !important; } /* Lavender Purple Custom */
 body.theme-calm .sidebar-btn-custom { background-color: #ffd60a !important; color: #1f2a44 !important; } /* Calm Yellow Custom */
 /* colorblind .sidebar-btn-custom omitted — defined colorblind-safe (grayscale + dashed border) in theme-colorblind.css */
-body.theme-accessibility .sidebar-btn-custom { background-color: #28a745 !important; color: #ffffff !important; } /* Accessibility Green Custom */
+body.theme-accessibility .sidebar-btn-custom { background-color: #28a745 !important; color: #000000 !important; } /* Accessibility Green Custom */
 body.theme-ace .sidebar-btn-custom { background-color: #00ffff !important; color: #1a0a2e !important; } /* Ace Cyan Custom */
-body.theme-caelan .sidebar-btn-1 { background-color: #e94560 !important; color: #ffffff !important; } /* Dawn Pink */
+body.theme-caelan .sidebar-btn-1 { background-color: #e94560 !important; color: #111111 !important; } /* Dawn Pink */
 body.theme-caelan .sidebar-btn-2 { background-color: #f39c12 !important; color: #1a1a2e !important; } /* Sunrise Orange */
 body.theme-caelan .sidebar-btn-3 { background-color: #0f3460 !important; color: #f1c40f !important; } /* Deep Blue + Gold */
 body.theme-caelan .sidebar-btn-4 { background-color: #f1c40f !important; color: #1a1a2e !important; } /* Golden */
-body.theme-caelan .sidebar-btn-5 { background-color: #e94560 !important; color: #ffffff !important; } /* Pink (solid) — was navy bg + pink text = invisible logout, see 056 */
+body.theme-caelan .sidebar-btn-5 { background-color: #e94560 !important; color: #111111 !important; } /* Pink (solid) — was navy bg + pink text = invisible logout, see 056 */
 body.theme-caelan .sidebar-btn-6 { background-color: #c0392b !important; color: #ffffff !important; } /* Deep Red */
-body.theme-caelan .sidebar-btn-guide { background-color: #d35400 !important; color: #ffffff !important; } /* Warm Orange */
-body.theme-caelan .sidebar-btn-custom { background-color: #ff6b6b !important; color: #ffffff !important; } /* Caelan Coral Custom */
+body.theme-caelan .sidebar-btn-guide { background-color: #d35400 !important; color: #000000 !important; } /* Warm Orange */
+body.theme-caelan .sidebar-btn-custom { background-color: #ff6b6b !important; color: #111111 !important; } /* Caelan Coral Custom */
 
 /* Lumen: Prism Observatory sidebar (his colors; dark ink on light glass, starlight on dark, all 7:1 or better) */
 body.theme-lumen .sidebar-btn-1 { background-color: #4CC9F0 !important; color: #08111F !important; } /* prism cyan */
@@ -1634,12 +1634,12 @@ body.theme-ace .sidebar-btn-guide {
 
 /* === 💚💗 PINK GOES GOOD WITH GREEN BUTTONS — Glinda & Elphaba (056) === */
 body.theme-wicked .sidebar-btn-1 { background-color: #ff4fa3 !important; color: #1d0c24 !important; } /* Glinda Pink */
-body.theme-wicked .sidebar-btn-2 { background-color: #1d9d6e !important; color: #ffffff !important; } /* Emerald */
-body.theme-wicked .sidebar-btn-3 { background-color: #b15fd6 !important; color: #ffffff !important; } /* Orchid */
+body.theme-wicked .sidebar-btn-2 { background-color: #1d9d6e !important; color: #08231a !important; } /* Emerald */
+body.theme-wicked .sidebar-btn-3 { background-color: #b15fd6 !important; color: #110616 !important; } /* Orchid */
 body.theme-wicked .sidebar-btn-4 { background-color: #2fc587 !important; color: #08231a !important; } /* Emerald (de-neoned from acid lime) */
 body.theme-wicked .sidebar-btn-5 { background-color: #a21caf !important; color: #ffffff !important; } /* Deep Magenta (logout) */
 body.theme-wicked .sidebar-btn-6 { background-color: #0f766e !important; color: #ffffff !important; } /* Teal */
-body.theme-wicked .sidebar-btn-guide { background-color: #ec4899 !important; color: #ffffff !important; } /* Rose Guide */
+body.theme-wicked .sidebar-btn-guide { background-color: #ec4899 !important; color: #110616 !important; } /* Rose Guide */
 body.theme-wicked .sidebar-btn-custom { background-color: #9333ea !important; color: #ffffff !important; } /* Violet Custom */
 
 /* === PRIMARY-SURFACE TEXT — token foreground on LINK/BADGE primary surfaces (056) ===

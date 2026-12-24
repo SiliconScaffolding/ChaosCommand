@@ -24,7 +24,7 @@ body.theme-chaos {
   --muted-foreground: 28 72% 24%;   /* #69400f dark wood brown — AA on tan */
   --accent: 24 95% 48%;             /* #ee5e06 deep orange accent */
   --accent-foreground: 0 0% 100%;   /* white on deep orange */
-  --destructive: 0 74% 42%;         /* #ba1c1c — white text passes */
+  --destructive: 0 76% 36%;         /* #a21616 — >=6.8:1 on card, white text 7.9:1 */
   --destructive-foreground: 0 0% 100%;
   /* semantic status tokens (info/success/warning) — see 056 */
   --info: 211 85% 33%;
@@ -47,6 +47,7 @@ body.theme-chaos {
   --text-main: hsl(var(--foreground));
   --text-muted: hsl(var(--muted-foreground));
   --border-soft: hsl(var(--border));
+  --accent-purple: #7c3200;
 }
 
 /* ---- FLOURISH ---- */
@@ -91,7 +92,8 @@ body.theme-chaos h2,
 body.theme-chaos h3,
 body.theme-chaos h4,
 body.theme-chaos h5,
-body.theme-chaos h6 { color: #ff8c00 !important; text-shadow: 0 0 8px rgba(255, 140, 0, 0.3); font-weight: bold !important; }
+body.theme-chaos h6 { color: #7c3200 !important; text-shadow: 0 0 8px rgba(255, 140, 0, 0.25); font-weight: bold !important; }
+body.theme-chaos .text-primary { color: #7c3200; }
 
 /* Cards — court panel with orange edge + swish easter egg */
 body.theme-chaos .card,
@@ -147,8 +149,8 @@ body.theme-chaos input:focus,
 body.theme-chaos textarea:focus,
 body.theme-chaos select:focus { box-shadow: 0 0 15px rgba(255, 140, 0, 0.4); }
 
-body.theme-chaos a { color: #ff8c00 !important; font-weight: bold; }
-body.theme-chaos a:hover { color: #ff6b35 !important; text-shadow: 0 0 8px rgba(255, 140, 0, 0.6); }
+body.theme-chaos a:not([class*="sidebar-btn-"]):not(.bg-primary) { color: #7c3200 !important; font-weight: bold; }
+body.theme-chaos a:not([class*="sidebar-btn-"]):not(.bg-primary):hover { color: #5c2400 !important; text-shadow: 0 0 8px rgba(255, 140, 0, 0.4); }
 
 body.theme-chaos ::-webkit-scrollbar { width: 12px; }
 body.theme-chaos ::-webkit-scrollbar-track { background: rgba(26, 26, 26, 0.5); }
