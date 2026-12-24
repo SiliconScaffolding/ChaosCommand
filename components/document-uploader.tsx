@@ -1459,6 +1459,7 @@ Or just paste your whole Google Keep note - we'll figure it out!`}
                       </Badge>
                     )}
                     <Button
+                      aria-label={`Remove ${file.file.name}`}
                       variant="ghost"
                       size="sm"
                       onClick={() => removeFile(file.id)}
@@ -1578,6 +1579,7 @@ Or just paste your whole Google Keep note - we'll figure it out!`}
                 {allParsedLabs.length > 0 && ` · ${allParsedLabs.length} lab${allParsedLabs.length === 1 ? '' : 's'}`}
               </span>
               <Button
+                aria-label="Close review"
                 variant="ghost"
                 onClick={() => setShowPreview(false)}
                 className="text-[var(--text-muted)]"
@@ -1838,6 +1840,7 @@ Or just paste your whole Google Keep note - we'll figure it out!`}
                       variant="ghost"
                       size="sm"
                       className={`${editingEventId === event.id ? 'text-green-600 hover:text-green-700' : 'text-primary hover:opacity-80'}`}
+                      aria-label={editingEventId === event.id ? `Done editing ${event.title}` : `Edit ${event.title}`}
                       onClick={() => toggleEditMode(event.id)}
                     >
                       {editingEventId === event.id ? (
@@ -1847,6 +1850,7 @@ Or just paste your whole Google Keep note - we'll figure it out!`}
                       )}
                     </Button>
                     <Button
+                      aria-label={`Leave out ${event.title}`}
                       variant="ghost"
                       size="sm"
                       className="text-[var(--text-muted)] hover:text-destructive"

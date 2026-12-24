@@ -285,6 +285,7 @@ export default function DailyPrompts() {
               {currentPrompt.icon} {currentPrompt.category}
             </Badge>
             <Button
+              aria-label="Dismiss today's prompt"
               variant="ghost"
               size="sm"
               onClick={handleDismiss}

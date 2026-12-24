@@ -114,6 +114,7 @@ export function TagInput({
           />
           {inputValue && (
             <Button
+              aria-label="Add tag"
               type="button"
               size="sm"
               onClick={() => addTag(inputValue)}

@@ -509,6 +509,7 @@ export default function DemographicsPage() {
                   )}
                 </div>
                 <Button
+                  aria-label={`Remove ${contact.name || `contact ${index + 1}`}`}
                   onClick={() => removeEmergencyContact(contact.id)}
                   size="sm"
                   variant="ghost"
@@ -616,7 +617,7 @@ export default function DemographicsPage() {
                       className="h-7 text-sm w-40"
                     />
                   </div>
-                  <Button variant="ghost" size="sm" className="h-7 w-7 p-0 text-red-500 hover:text-red-700"
+                  <Button aria-label={`Remove ${plan.label || 'medical'} plan`} variant="ghost" size="sm" className="h-7 w-7 p-0 text-red-500 hover:text-red-700"
                     onClick={() => removeMedicalPlan(plan.id)}>
                     <Trash2 className="h-3.5 w-3.5" />
                   </Button>
@@ -640,7 +641,7 @@ export default function DemographicsPage() {
                         placeholder="(800) 555-1234"
                       />
                       {plan.phone && (
-                        <Button size="sm" variant="outline"
+                        <Button aria-label={`Call ${plan.label || 'medical'} plan`} size="sm" variant="outline"
                           onClick={() => openExternal(`tel:${plan.phone}`)}>
                           <Phone className="h-4 w-4" />
                         </Button>
@@ -694,6 +695,7 @@ export default function DemographicsPage() {
                   />
                   {formData.insuranceInfo?.dental?.phone && (
                     <Button
+                      aria-label="Call dental plan"
                       size="sm"
                       variant="outline"
                       onClick={() => openExternal(`tel:${formData.insuranceInfo?.dental?.phone}`)}
@@ -752,6 +754,7 @@ export default function DemographicsPage() {
                   />
                   {formData.insuranceInfo?.vision?.phone && (
                     <Button
+                      aria-label="Call vision plan"
                       size="sm"
                       variant="outline"
                       onClick={() => openExternal(`tel:${formData.insuranceInfo?.vision?.phone}`)}

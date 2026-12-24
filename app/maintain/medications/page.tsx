@@ -250,7 +250,7 @@ export default function MaintainMedicationsPage() {
         onClick={() => toggleTaken(dose.key)}
       >
         <CardContent className="py-3 flex items-center gap-3">
-          <Checkbox checked={taken} onCheckedChange={() => toggleTaken(dose.key)} onClick={(e) => e.stopPropagation()} />
+          <Checkbox aria-label={[name, med.dose, dose.time].filter(Boolean).join(', ')} checked={taken} onCheckedChange={() => toggleTaken(dose.key)} onClick={(e) => e.stopPropagation()} />
           <div className="flex-1 min-w-0">
             <div className={`font-medium ${taken ? 'line-through text-muted-foreground' : ''}`}>
               {name}
@@ -298,11 +298,12 @@ export default function MaintainMedicationsPage() {
 
         {/* Date selector */}
         <div className="flex items-center justify-center gap-3">
-          <Button variant="outline" size="sm" onClick={() => setSelectedDate(d => addDays(d, -1))}>
+          <Button aria-label="Previous day" variant="outline" size="sm" onClick={() => setSelectedDate(d => addDays(d, -1))}>
             <ArrowLeft className="h-4 w-4" />
           </Button>
           <span className="text-sm font-medium min-w-[8rem] text-center">{prettyDate(selectedDate, today)}</span>
           <Button
+            aria-label="Next day"
             variant="outline"
             size="sm"
             disabled={selectedDate >= today}

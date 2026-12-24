@@ -296,6 +296,7 @@ function TestPinManagerComponent({ onClose }: TestPinManagerProps) {
                       Switch to PIN
                     </Button>
                     <Button
+                      aria-label="Delete this test PIN"
                       size="sm"
                       variant="outline"
                       onClick={() => handleDeleteTestPin(pin)}

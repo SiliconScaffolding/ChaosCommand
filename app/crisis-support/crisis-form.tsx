@@ -282,6 +282,7 @@ export function CrisisForm({ initialData, onSave, onCancel }: CrisisFormProps) {
                 }}
               />
               <Button
+                aria-label="Add warning sign"
                 type="button"
                 variant="outline"
                 size="sm"
@@ -360,6 +361,7 @@ export function CrisisForm({ initialData, onSave, onCancel }: CrisisFormProps) {
                 }}
               />
               <Button
+                aria-label="Add support contact"
                 type="button"
                 variant="outline"
                 size="sm"
@@ -412,6 +414,7 @@ export function CrisisForm({ initialData, onSave, onCancel }: CrisisFormProps) {
                 }}
               />
               <Button
+                aria-label="Add coping strategy"
                 type="button"
                 variant="outline"
                 size="sm"
@@ -494,6 +497,7 @@ export function CrisisForm({ initialData, onSave, onCancel }: CrisisFormProps) {
                 }}
               />
               <Button
+                aria-label="Add physical symptom"
                 type="button"
                 variant="outline"
                 size="sm"
@@ -534,6 +538,7 @@ export function CrisisForm({ initialData, onSave, onCancel }: CrisisFormProps) {
                 }}
               />
               <Button
+                aria-label="Add medication"
                 type="button"
                 variant="outline"
                 size="sm"
@@ -585,6 +590,7 @@ export function CrisisForm({ initialData, onSave, onCancel }: CrisisFormProps) {
                 }}
               />
               <Button
+                aria-label="Add tag"
                 type="button"
                 variant="outline"
                 size="sm"

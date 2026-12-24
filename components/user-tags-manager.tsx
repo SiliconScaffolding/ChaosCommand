@@ -25,6 +25,7 @@
 
 import { useState, useEffect } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { ToggleChip } from '@/components/ui/pressable'
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
@@ -327,9 +328,9 @@ export function UserTagsManagerOLD({ className }: UserTagsManagerProps) {
                 </p>
                 <div className="flex flex-wrap gap-2">
                   {CATEGORY_OPTIONS.map((category) => (
-                    <Badge
+                    <ToggleChip
                       key={category.value}
-                      variant={newTagCategories.includes(category.value) ? "default" : "outline"}
+                      pressed={newTagCategories.includes(category.value)}
                       className="cursor-pointer"
                       onClick={() => {
                         if (newTagCategories.includes(category.value)) {
@@ -340,7 +341,7 @@ export function UserTagsManagerOLD({ className }: UserTagsManagerProps) {
                       }}
                     >
                       {category.label}
-                    </Badge>
+                    </ToggleChip>
                   ))}
                 </div>
               </div>
@@ -387,9 +388,9 @@ export function UserTagsManagerOLD({ className }: UserTagsManagerProps) {
                       />
                       <div className="flex gap-2 flex-wrap">
                         {CATEGORY_OPTIONS.map((category) => (
-                          <Badge
+                          <ToggleChip
                             key={category.value}
-                            variant={editingTag?.category_restrictions?.includes(category.value) ? "default" : "outline"}
+                            pressed={!!editingTag?.category_restrictions?.includes(category.value)}
                             className="cursor-pointer text-xs"
                             onClick={() => {
                               if (!editingTag) return
@@ -408,7 +409,7 @@ export function UserTagsManagerOLD({ className }: UserTagsManagerProps) {
                             }}
                           >
                             {category.label}
-                          </Badge>
+                          </ToggleChip>
                         ))}
                       </div>
                     </div>
@@ -444,6 +445,7 @@ export function UserTagsManagerOLD({ className }: UserTagsManagerProps) {
                   {editingTag?.id === tag.id ? (
                     <>
                       <Button
+                        aria-label="Save tag"
                         size="sm"
                         variant="outline"
                         onClick={() => editingTag && updateTag(editingTag)}
@@ -451,6 +453,7 @@ export function UserTagsManagerOLD({ className }: UserTagsManagerProps) {
                         <Save className="h-4 w-4" />
                       </Button>
                       <Button
+                        aria-label="Cancel tag edit"
                         size="sm"
                         variant="outline"
                         onClick={() => setEditingTag(null)}
@@ -469,6 +472,7 @@ export function UserTagsManagerOLD({ className }: UserTagsManagerProps) {
                         {tag.is_hidden ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                       </Button>
                       <Button
+                        aria-label={`Edit tag ${tag.tag_name}`}
                         size="sm"
                         variant="ghost"
                         onClick={() => setEditingTag(tag)}
@@ -476,6 +480,7 @@ export function UserTagsManagerOLD({ className }: UserTagsManagerProps) {
                         <Edit2 className="h-4 w-4" />
                       </Button>
                       <Button
+                        aria-label={`Delete tag ${tag.tag_name}`}
                         size="sm"
                         variant="ghost"
                         onClick={() => deleteTag(tag.id!, tag.tag_name)}

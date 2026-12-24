@@ -25,6 +25,7 @@
 
 import React, { useState, useEffect } from 'react'
 import { Button } from '@/components/ui/button'
+import { RemoveChip } from '@/components/ui/pressable'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -572,9 +573,9 @@ export function SensoryForm({ initialData, onSave, onCancel }: SensoryFormProps)
           {tags.length > 0 && (
             <div className="flex flex-wrap gap-2 mt-2">
               {tags.map((tag) => (
-                <Badge key={tag} variant="secondary" className="cursor-pointer" onClick={() => removeTag(tag)}>
+                <RemoveChip name={tag} key={tag} variant="secondary" className="cursor-pointer" onClick={() => removeTag(tag)}>
                   {tag} ×
-                </Badge>
+                </RemoveChip>
               ))}
             </div>
           )}

@@ -351,6 +351,7 @@ export function SafetyPlanManager({ refreshTrigger }: SafetyPlanManagerProps) {
                   }}
                 />
                 <Button
+                  aria-label="Add warning sign"
                   type="button"
                   variant="outline"
                   size="sm"
@@ -412,6 +413,7 @@ export function SafetyPlanManager({ refreshTrigger }: SafetyPlanManagerProps) {
                   }}
                 />
                 <Button
+                  aria-label="Add coping strategy"
                   type="button"
                   variant="outline"
                   size="sm"
@@ -490,7 +492,7 @@ export function SafetyPlanManager({ refreshTrigger }: SafetyPlanManagerProps) {
                   value={newCrisisContact.notes}
                   onChange={(e) => setNewCrisisContact({...newCrisisContact, notes: e.target.value})}
                 />
-                <Button size="sm" onClick={addCrisisContact}>
+                <Button aria-label="Add crisis contact" size="sm" onClick={addCrisisContact}>
                   <Plus className="h-4 w-4" />
                 </Button>
               </div>
@@ -540,6 +542,7 @@ export function SafetyPlanManager({ refreshTrigger }: SafetyPlanManagerProps) {
                 </div>
                 {isEditing && (
                   <Button
+                    aria-label={`Remove ${contact.name}`}
                     variant="ghost"
                     size="sm"
                     onClick={() => {
@@ -601,7 +604,7 @@ export function SafetyPlanManager({ refreshTrigger }: SafetyPlanManagerProps) {
                   value={newEmergencyContact.notes}
                   onChange={(e) => setNewEmergencyContact({...newEmergencyContact, notes: e.target.value})}
                 />
-                <Button size="sm" onClick={addEmergencyContact}>
+                <Button aria-label="Add emergency contact" size="sm" onClick={addEmergencyContact}>
                   <Plus className="h-4 w-4" />
                 </Button>
               </div>
@@ -651,6 +654,7 @@ export function SafetyPlanManager({ refreshTrigger }: SafetyPlanManagerProps) {
                 </div>
                 {isEditing && (
                   <Button
+                    aria-label={`Remove ${contact.name}`}
                     variant="ghost"
                     size="sm"
                     onClick={() => {
@@ -696,6 +700,7 @@ export function SafetyPlanManager({ refreshTrigger }: SafetyPlanManagerProps) {
                   }}
                 />
                 <Button
+                  aria-label="Add reason to live"
                   type="button"
                   variant="outline"
                   size="sm"
@@ -722,6 +727,7 @@ export function SafetyPlanManager({ refreshTrigger }: SafetyPlanManagerProps) {
                 </div>
                 {isEditing && (
                   <Button
+                    aria-label={`Remove reason: ${reason}`}
                     variant="ghost"
                     size="sm"
                     onClick={() => removeFromArray(reason, safetyPlan.reasonsToLive, (arr) => 
@@ -763,6 +769,7 @@ export function SafetyPlanManager({ refreshTrigger }: SafetyPlanManagerProps) {
                   }}
                 />
                 <Button
+                  aria-label="Add safe space"
                   type="button"
                   variant="outline"
                   size="sm"

@@ -359,6 +359,7 @@ export default function ReproductiveHealthTracker() {
         <CardHeader className="text-center p-3 sm:p-6">
           <div className="relative flex items-center justify-center">
             <Button
+              aria-label="Previous day"
               variant="ghost"
               size="sm"
               onClick={() => navigateDate('prev')}
@@ -384,6 +385,7 @@ export default function ReproductiveHealthTracker() {
             </div>
 
             <Button
+              aria-label="Next day"
               variant="ghost"
               size="sm"
               onClick={() => navigateDate('next')}

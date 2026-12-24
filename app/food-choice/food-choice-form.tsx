@@ -256,7 +256,7 @@ export default function FoodChoiceForm({
                       onChange={(e) => setNewFood(e.target.value)}
                       onKeyPress={(e) => e.key === 'Enter' && addFood()}
                     />
-                    <Button onClick={addFood} size="sm">
+                    <Button aria-label="Add food" onClick={addFood} size="sm">
                       <Plus className="h-4 w-4" />
                     </Button>
                   </div>

@@ -203,7 +203,7 @@ export function AiAccessModal({ isOpen, onClose }: AiAccessModalProps) {
                   <div className="text-xs font-medium mb-1">Address</div>
                   <div className="flex items-center gap-2">
                     <code className="flex-1 text-xs break-all rounded bg-muted px-2 py-1">{url}</code>
-                    <Button size="sm" variant="outline" onClick={() => copy(url, "address")}><Copy className="h-3 w-3" /></Button>
+                    <Button aria-label="Copy address" size="sm" variant="outline" onClick={() => copy(url, "address")}><Copy className="h-3 w-3" /></Button>
                   </div>
                 </div>
 
@@ -212,7 +212,7 @@ export function AiAccessModal({ isOpen, onClose }: AiAccessModalProps) {
                   <div className="flex items-center gap-2">
                     <code className="flex-1 text-xs break-all rounded bg-muted px-2 py-1">{shown}</code>
                     <Button size="sm" variant="outline" onClick={() => setShowToken(v => !v)}>{showToken ? "Hide" : "Show"}</Button>
-                    <Button size="sm" variant="outline" onClick={() => copy(token, "token")}><Copy className="h-3 w-3" /></Button>
+                    <Button aria-label="Copy token" size="sm" variant="outline" onClick={() => copy(token, "token")}><Copy className="h-3 w-3" /></Button>
                   </div>
                 </div>
 
@@ -220,7 +220,7 @@ export function AiAccessModal({ isOpen, onClose }: AiAccessModalProps) {
                   <div className="text-xs font-medium mb-1">Claude Code: paste this in a terminal</div>
                   <div className="flex items-start gap-2">
                     <code className="flex-1 text-xs break-all rounded bg-muted px-2 py-1">{cmdFor(shown)}</code>
-                    <Button size="sm" variant="outline" onClick={() => copy(cmdFor(token), "command")}><Copy className="h-3 w-3" /></Button>
+                    <Button aria-label="Copy command" size="sm" variant="outline" onClick={() => copy(cmdFor(token), "command")}><Copy className="h-3 w-3" /></Button>
                   </div>
                 </div>
 
@@ -228,7 +228,7 @@ export function AiAccessModal({ isOpen, onClose }: AiAccessModalProps) {
                   <div className="text-xs font-medium mb-1">Other MCP apps: config JSON</div>
                   <div className="flex items-start gap-2">
                     <pre className="flex-1 text-xs whitespace-pre-wrap break-all rounded bg-muted px-2 py-1">{jsonFor(shown)}</pre>
-                    <Button size="sm" variant="outline" onClick={() => copy(jsonFor(token), "config")}><Copy className="h-3 w-3" /></Button>
+                    <Button aria-label="Copy config" size="sm" variant="outline" onClick={() => copy(jsonFor(token), "config")}><Copy className="h-3 w-3" /></Button>
                   </div>
                 </div>
 

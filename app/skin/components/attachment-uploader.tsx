@@ -82,7 +82,7 @@ export function AttachmentUploader({ value, onChange, label = 'Attachments (Opti
                   <div className="px-2 py-1 text-xs"><div className="truncate">{p.filename}</div><div className="text-muted-foreground">{(p.size / 1024).toFixed(0)} KB</div></div>
                 </a>
               )}
-              <Button type="button" variant="destructive" size="icon" className="absolute top-1 right-1 h-6 w-6" onClick={(e) => { e.preventDefault(); handleRemove(p.blobKey) }}>
+              <Button aria-label={`Remove ${p.filename}`} type="button" variant="destructive" size="icon" className="absolute top-1 right-1 h-6 w-6" onClick={(e) => { e.preventDefault(); handleRemove(p.blobKey) }}>
                 <X className="h-3 w-3" />
               </Button>
             </div>

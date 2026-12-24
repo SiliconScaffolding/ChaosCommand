@@ -105,6 +105,7 @@ export function MobileCalendar({ selected, onSelect, className, modifiers = {} }
       {/* Header */}
       <div className="flex justify-center items-center mb-4">
         <Button
+          aria-label="Previous month"
           variant="outline"
           size="sm"
           onClick={goToPreviousMonth}
@@ -120,6 +121,7 @@ export function MobileCalendar({ selected, onSelect, className, modifiers = {} }
         </div>
         
         <Button
+          aria-label="Next month"
           variant="outline"
           size="sm"
           onClick={goToNextMonth}

@@ -202,6 +202,7 @@ export function EcgStripUploader({
               )}
 
               <Button
+                aria-label={`Remove ${p.filename}`}
                 type="button"
                 variant="destructive"
                 size="icon"

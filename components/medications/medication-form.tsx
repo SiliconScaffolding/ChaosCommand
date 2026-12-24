@@ -986,6 +986,7 @@ export function MedicationForm({
                       <Badge key={index} variant="secondary" className="flex items-center gap-1">
                         {tag}
                         <Button
+                          aria-label={`Remove tag ${tag}`}
                           type="button"
                           variant="ghost"
                           size="sm"

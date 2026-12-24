@@ -137,6 +137,7 @@ export default function TextParserComponent({
             </Label>
             {inputText && (
               <Button
+                aria-label="Clear pasted text"
                 variant="ghost"
                 size="sm"
                 onClick={handleClear}

@@ -210,7 +210,7 @@ export function AllergenForm({
               placeholder="Add custom symptom..."
               onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addCustomSymptom())}
             />
-            <Button type="button" onClick={addCustomSymptom} size="sm">
+            <Button aria-label="Add symptom" type="button" onClick={addCustomSymptom} size="sm">
               <Plus className="h-4 w-4" />
             </Button>
           </div>
@@ -223,6 +223,7 @@ export function AllergenForm({
                   <Badge key={symptom} variant="secondary" className="text-xs">
                     {symptom}
                     <button
+                      aria-label={`Remove ${symptom}`}
                       type="button"
                       onClick={() => toggleSymptom(symptom)}
                       className="ml-1 hover:text-destructive"
@@ -277,7 +278,7 @@ export function AllergenForm({
                 placeholder="Add foods that may cross-react..."
                 onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addCrossReactivity())}
               />
-              <Button type="button" onClick={addCrossReactivity} size="sm">
+              <Button aria-label="Add food" type="button" onClick={addCrossReactivity} size="sm">
                 <Plus className="h-4 w-4" />
               </Button>
             </div>
@@ -288,6 +289,7 @@ export function AllergenForm({
                   <Badge key={item} variant="outline" className="text-xs">
                     {item}
                     <button
+                      aria-label={`Remove ${item}`}
                       type="button"
                       onClick={() => removeCrossReactivity(item)}
                       className="ml-1 hover:text-destructive"

@@ -236,6 +236,7 @@ export default function UnifiedJournal() {
       <div className="flex items-center justify-center">
         <div className="flex items-center gap-4">
           <Button
+            aria-label="Previous day"
             variant="outline"
             size="sm"
             onClick={goToPreviousDay}
@@ -253,6 +254,7 @@ export default function UnifiedJournal() {
           </Button>
           
           <Button
+            aria-label="Next day"
             variant="outline"
             size="sm"
             onClick={goToNextDay}

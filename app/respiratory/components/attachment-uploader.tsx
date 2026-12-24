@@ -141,7 +141,7 @@ export function AttachmentUploader({
                   </div>
                 </a>
               )}
-              <Button type="button" variant="destructive" size="icon" className="absolute top-1 right-1 h-6 w-6" onClick={(e) => { e.preventDefault(); handleRemove(p.blobKey) }}>
+              <Button aria-label={`Remove ${p.filename}`} type="button" variant="destructive" size="icon" className="absolute top-1 right-1 h-6 w-6" onClick={(e) => { e.preventDefault(); handleRemove(p.blobKey) }}>
                 <X className="h-3 w-3" />
               </Button>
             </div>

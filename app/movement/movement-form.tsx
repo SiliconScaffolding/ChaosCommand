@@ -328,7 +328,7 @@ export function MovementForm({
               placeholder="Add a tag..."
               onKeyPress={(e) => e.key === 'Enter' && addTag()}
             />
-            <Button onClick={addTag} variant="outline">
+            <Button aria-label="Add tag" onClick={addTag} variant="outline">
               <Plus className="h-4 w-4" />
             </Button>
           </div>
@@ -338,6 +338,8 @@ export function MovementForm({
                 <Badge key={tag} variant="secondary" className="gap-1">
                   {tag}
                   <button
+                    type="button"
+                    aria-label={`Remove tag ${tag}`}
                     onClick={() => removeTag(tag)}
                     className="ml-1 hover:text-destructive"
                   >

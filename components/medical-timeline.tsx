@@ -228,6 +228,7 @@ export default function MedicalTimeline({ events, onEditEvent, onViewProvider }:
                               <div className="flex items-center gap-1">
                                 {onEditEvent && (
                                   <Button
+                                    aria-label={`Edit ${event.title}`}
                                     variant="ghost"
                                     size="sm"
                                     onClick={() => onEditEvent(event)}

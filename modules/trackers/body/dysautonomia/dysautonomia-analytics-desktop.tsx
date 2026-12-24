@@ -254,7 +254,7 @@ export function DysautonomiaAnalyticsDesktop({ entries }: DysautonomiaAnalyticsP
           <CardTitle className="flex items-center gap-2">
             <Activity className="h-5 w-5" />
             Episode Overview
-            <Button onClick={fetchAnalytics} variant="ghost" size="sm" className="ml-auto">
+            <Button aria-label="Refresh overview" onClick={fetchAnalytics} variant="ghost" size="sm" className="ml-auto">
               <RefreshCw className="h-4 w-4" />
             </Button>
           </CardTitle>

@@ -9,6 +9,7 @@
 
 import { useState, useEffect, useMemo } from "react"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { PressChip, ToggleChip } from '@/components/ui/pressable'
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -642,7 +643,7 @@ export function PrintExportModal({ isOpen, onClose }: PrintExportModalProps) {
                     {savedProviders.length > 0 && (
                       <div className="flex flex-wrap gap-1 mt-2">
                         {savedProviders.slice(0, 6).map((p: any, i: number) => (
-                          <Badge
+                          <PressChip
                             key={i}
                             variant="outline"
                             className="cursor-pointer hover:bg-primary/10"
@@ -658,7 +659,7 @@ export function PrintExportModal({ isOpen, onClose }: PrintExportModalProps) {
                             }}
                           >
                             {p.name || p.providerName}
-                          </Badge>
+                          </PressChip>
                         ))}
                       </div>
                     )}
@@ -767,7 +768,8 @@ export function PrintExportModal({ isOpen, onClose }: PrintExportModalProps) {
                   </p>
                   <div className="flex flex-wrap gap-1.5">
                     {availableTags.map(tag => (
-                      <Badge
+                      <ToggleChip
+                        pressed={excludedTags.includes(tag)}
                         key={tag}
                         variant={excludedTags.includes(tag) ? 'destructive' : 'outline'}
                         className="cursor-pointer text-xs"
@@ -775,7 +777,7 @@ export function PrintExportModal({ isOpen, onClose }: PrintExportModalProps) {
                       >
                         {excludedTags.includes(tag) && <X className="h-3 w-3 mr-1" />}
                         {tag}
-                      </Badge>
+                      </ToggleChip>
                     ))}
                   </div>
                 </div>

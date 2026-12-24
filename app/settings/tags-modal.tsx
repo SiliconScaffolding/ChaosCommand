@@ -299,6 +299,7 @@ export function TagsModal({ isOpen, onClose }: TagsModalProps) {
                       {tag.name}
                     </Badge>
                     <Button
+                      aria-label={`Remove tag ${tag.name}`}
                       onClick={() => removeTag(tag.id)}
                       variant="ghost"
                       size="sm"

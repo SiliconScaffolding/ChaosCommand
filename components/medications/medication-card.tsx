@@ -196,6 +196,7 @@ export function MedicationCard({
           
           <div className="flex items-center gap-1 ml-4">
             <Button
+              aria-label={`Edit ${medication.brandName || medication.genericName}`}
               variant="ghost"
               size="sm"
               onClick={() => onEdit(medication)}
@@ -205,6 +206,7 @@ export function MedicationCard({
               <Edit2 className="h-4 w-4" />
             </Button>
             <Button
+              aria-label={`Delete ${medication.brandName || medication.genericName}`}
               variant="ghost"
               size="sm"
               onClick={() => onDelete(medication.id)}

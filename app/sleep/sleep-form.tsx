@@ -583,6 +583,8 @@ export function SleepForm({
                   <Badge key={tag} variant="secondary" className="flex items-center gap-1">
                     {tag}
                     <button
+                      type="button"
+                      aria-label={`Remove tag ${tag}`}
                       onClick={() => removeTag(tag)}
                       className="ml-1 text-xs hover:text-destructive"
                     >

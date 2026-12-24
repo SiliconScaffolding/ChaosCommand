@@ -341,6 +341,7 @@ export function HopeReminders() {
                   </div>
                 </div>
                 <Button
+                  aria-label={`Delete hope reminder: ${reminder.content.slice(0, 60)}`}
                   variant="ghost"
                   size="sm"
                   onClick={() => deleteHopeReminder(reminder.id)}

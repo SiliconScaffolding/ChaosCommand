@@ -223,6 +223,7 @@ export default function AppSidebar() {
             <div className="flex justify-between items-center mb-3">
               <span className="text-sm font-bold">🌪️ Menu</span>
               <button
+                aria-label="Close menu"
                 onClick={() => setShowSidebar(false)}
                 className="p-1 rounded hover:bg-accent transition-colors"
                 title="Close menu"
