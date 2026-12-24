@@ -251,6 +251,17 @@ export default function HelpPage() {
               </div>
 
               <div className="rounded-md border border-border bg-muted/30 p-3 space-y-1">
+                <h2 className="font-semibold">Seizure Rescue Medicine Tracking</h2>
+                <p className="text-muted-foreground">
+                  Inside the{' '}
+                  <Link href="/seizure" className="underline font-medium">
+                    Seizure tracker
+                  </Link>
+                  , the <strong>Rescue medicine</strong> section sits right in the open on every event form so you can log what you took (such as Ativan, Klonopin, Valtoco/Diastat, Nayzilam, or another rescue med), how many minutes in you took it, how long it took to work, and whether it helped — and those details carry straight into your history, charts, and doctor printouts.
+                </p>
+              </div>
+
+              <div className="rounded-md border border-border bg-muted/30 p-3 space-y-1">
                 <h2 className="font-semibold">The Forge (Custom Trackers)</h2>
                 <p className="text-muted-foreground">
                   Need to track something unique to your condition, therapy, or daily routine? Open{' '}
