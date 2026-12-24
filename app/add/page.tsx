@@ -161,8 +161,11 @@ export default function AddToTimelinePage() {
         updatedAt: now,
       }
       const subcategory = `${SUBCATEGORIES.MEDICAL_EVENTS}-${id}`
+      const storageDate = /^\d{4}-\d{2}-\d{2}$/.test(eventForm.date)
+        ? eventForm.date
+        : formatDateForStorage(new Date(`${eventForm.date}T12:00:00`))
       await saveData(
-        formatDateForStorage(new Date(eventForm.date)),
+        storageDate,
         CATEGORIES.USER,
         subcategory,
         JSON.stringify(newEvent)

@@ -58,6 +58,7 @@ interface SummaryMed {
   id: string;
   name: string;
   dose?: string;
+  schedule?: string;
   conditionTreating?: string;
   prescribingDoctor?: string;
 }
@@ -250,10 +251,18 @@ export default function MedicalSummaryModal({
           // "Current" = not stopped and not explicitly deactivated.
           if (m.dateStopped) continue;
           if (m.active === false) continue;
+          const reminderTimes = Array.isArray(m.reminderTimes)
+            ? m.reminderTimes.filter((t: unknown) => typeof t === "string" && t.trim())
+            : [];
+          const scheduleParts = [
+            m.frequency || "",
+            reminderTimes.length > 0 ? reminderTimes.join(", ") : (m.time || ""),
+          ].filter(Boolean);
           currentMeds.push({
             id: m.id,
             name: m.brandName || m.genericName || "Medication",
             dose: m.dose || undefined,
+            schedule: scheduleParts.length > 0 ? scheduleParts.join(" · ") : undefined,
             conditionTreating: m.conditionTreating || undefined,
             prescribingDoctor: m.prescribingDoctor || undefined,
           });
@@ -465,6 +474,7 @@ export default function MedicalSummaryModal({
                   <li key={m.id} className="text-sm">
                     <span className="font-medium">{m.name}</span>
                     {m.dose && <span> — {m.dose}</span>}
+                    {m.schedule && <span className="text-[var(--text-muted)]"> ({m.schedule})</span>}
                     {m.conditionTreating && (
                       <span className="text-[var(--text-muted)]"> · for {m.conditionTreating}</span>
                     )}
@@ -726,6 +736,7 @@ function PrintableSummary({
               <li key={m.id} style={li}>
                 {m.name}
                 {m.dose && ` — ${m.dose}`}
+                {m.schedule && <span style={{ color: "#333" }}> ({m.schedule})</span>}
                 {m.conditionTreating && <span style={{ color: "#444" }}> · for {m.conditionTreating}</span>}
               </li>
             ))}

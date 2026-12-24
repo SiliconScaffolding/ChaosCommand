@@ -45,7 +45,7 @@ export default function ForgePage() {
               <ul className="list-disc pl-5 space-y-1">
                 <li>
                   Open Forge on your tablet or desktop — your custom trackers
-                  will sync over once sync is wired up
+                  sync over via Settings → Sync
                 </li>
                 <li>
                   Use any of the existing trackers normally —{" "}

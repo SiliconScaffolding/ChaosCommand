@@ -313,8 +313,12 @@ export default function TimelinePage() {
       // Use compound subcategory with event ID for unique storage
       const subcategory = `${SUBCATEGORIES.MEDICAL_EVENTS}-${newEvent.id}`;
 
+      const storageDate = /^\d{4}-\d{2}-\d{2}$/.test(newEvent.date)
+        ? newEvent.date
+        : formatDateForStorage(new Date(`${newEvent.date}T12:00:00`));
+
       console.log('🏥 SAVING TO DATABASE:', {
-        date: formatDateForStorage(new Date(newEvent.date)),
+        date: storageDate,
         category: CATEGORIES.USER,
         subcategory: subcategory,
         event: newEvent
@@ -322,11 +326,21 @@ export default function TimelinePage() {
 
       // 🏖️ VACATION MODE: Save to Dexie (hybrid system commented out)
       await saveData(
-        formatDateForStorage(new Date(newEvent.date)),
+        storageDate,
         CATEGORIES.USER,
         subcategory,
         JSON.stringify(newEvent)
       );
+
+      // If editing moved the event to a different calendar date, remove the old date row so it doesn't duplicate.
+      if (editingEvent && editingEvent.date && editingEvent.date !== storageDate) {
+        const oldStorageDate = /^\d{4}-\d{2}-\d{2}$/.test(editingEvent.date)
+          ? editingEvent.date
+          : formatDateForStorage(new Date(`${editingEvent.date}T12:00:00`));
+        if (oldStorageDate !== storageDate) {
+          try { await deleteData(oldStorageDate, CATEGORIES.USER, subcategory); } catch { /* non-fatal */ }
+        }
+      }
 
       console.log('✅ DEXIE DATABASE SAVE SUCCESSFUL!');
 

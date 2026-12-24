@@ -160,6 +160,56 @@ export default function PatternsPage() {
         if (!trackerData[base]) trackerData[base] = []
         trackerData[base].push(r)
       }
+
+      // 🔨 Also pull Forge custom trackers (saved under body / mind / custom)
+      // so user-built symptom trackers participate in Patterns too.
+      try {
+        const customDefRows = await getDateRange(startDate, endDate, 'user')
+        const defRow = customDefRows
+          .filter((r: any) => r.subcategory === 'custom-trackers' && r.content?.trackers)
+          .sort((a: any, b: any) => String(b.date).localeCompare(String(a.date)))[0]
+        const fieldKindsByTracker = new Map<string, { severityIds: string[]; scaleIds: string[] }>()
+        if (defRow?.content?.trackers && Array.isArray(defRow.content.trackers)) {
+          for (const t of defRow.content.trackers) {
+            if (!t?.id || !Array.isArray(t.fields)) continue
+            fieldKindsByTracker.set(t.id, {
+              severityIds: t.fields.filter((f: any) => f.type === 'severity').map((f: any) => f.id),
+              scaleIds: t.fields.filter((f: any) => f.type === 'scale').map((f: any) => f.id),
+            })
+          }
+        }
+        const forgeBuckets = await Promise.all([
+          getDateRange(startDate, endDate, 'body'),
+          getDateRange(startDate, endDate, 'mind'),
+          getDateRange(startDate, endDate, 'custom'),
+        ])
+        for (const r of forgeBuckets.flat()) {
+          if (!r?.subcategory?.startsWith('custom-') || !r.content?.values) continue
+          const trackerId = r.content.trackerId || r.subcategory.replace(/^custom-/, '')
+          const kinds = fieldKindsByTracker.get(trackerId)
+          const values = r.content.values as Record<string, any>
+          const pickNums = (ids: string[]) =>
+            ids
+              .map(id => values[id])
+              .filter(v => v !== '' && v !== null && v !== undefined && typeof v !== 'boolean')
+              .map(v => Number(v))
+              .filter(v => Number.isFinite(v))
+          const sevNums = kinds ? pickNums(kinds.severityIds) : []
+          const ratingNums = sevNums.length > 0 ? sevNums : (kinds ? pickNums(kinds.scaleIds) : [])
+          const headline = ratingNums.length > 0
+            ? ratingNums.reduce((a, b) => a + b, 0) / ratingNums.length
+            : undefined
+          const key = `forge:${r.content.trackerName || trackerId}`
+          if (!trackerData[key]) trackerData[key] = []
+          trackerData[key].push(
+            headline !== undefined
+              ? { ...r, content: { ...r.content, severity: headline } }
+              : r
+          )
+        }
+      } catch (forgeErr) {
+        console.warn('[patterns] Forge custom tracker load skipped:', forgeErr)
+      }
       // Loud on purpose. The bug this replaces was invisible for months
       // precisely because nothing ever said what it had thrown away.
       console.log(

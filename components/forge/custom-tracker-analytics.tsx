@@ -107,6 +107,7 @@ function CustomTrackerAnalyticsInner({ tracker, entries }: CustomTrackerAnalytic
           case 'percentage':
           case 'duration': {
             const numericData = fieldData
+              .filter(val => val !== '' && val !== null && val !== undefined && typeof val !== 'boolean')
               .map(val => Number(val))
               .filter(val => Number.isFinite(val));
             if (numericData.length) {
@@ -182,8 +183,13 @@ function CustomTrackerAnalyticsInner({ tracker, entries }: CustomTrackerAnalytic
     
     const recentAvg = recent.reduce((a, b) => a + b, 0) / recent.length;
     const olderAvg = older.reduce((a, b) => a + b, 0) / older.length;
-    
-    const change = ((recentAvg - olderAvg) / olderAvg) * 100;
+
+    if (olderAvg === 0) {
+      if (recentAvg > 0) return 'increasing';
+      if (recentAvg < 0) return 'decreasing';
+      return 'stable';
+    }
+    const change = ((recentAvg - olderAvg) / Math.abs(olderAvg)) * 100;
     
     if (change > 10) return 'increasing';
     if (change < -10) return 'decreasing';
@@ -264,7 +270,9 @@ function CustomTrackerAnalyticsInner({ tracker, entries }: CustomTrackerAnalytic
     .map((e: any) => {
       const row: any = { date: typeof e.date === 'string' ? e.date.slice(5) : e.date }; // MM-DD
       for (const f of numericFields) {
-        const v = Number(e[f.id]);
+        const raw = e[f.id];
+        if (raw === '' || raw === null || raw === undefined || typeof raw === 'boolean') continue;
+        const v = Number(raw);
         if (Number.isFinite(v)) row[f.id] = v;
       }
       return row;
