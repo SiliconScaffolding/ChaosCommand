@@ -10,7 +10,7 @@ import {
   isDisabilityRow, isEmploymentRow, isMissedWorkRow, isMultiRescue, isSyncope, meanOrNull, medScheduleParts, movementEnergy, sensorFacts,
   neededEmergencyCare, usedEpinephrine, withoutTags,
 } from './report-facts'
-import { dosesByName } from '../medications/adherence'
+import { dosesByName, summarizeAdherence } from '../medications/adherence'
 
 let failed = 0
 function check(name: string, got: unknown, want: unknown) {
@@ -81,9 +81,14 @@ check('"Low" is kept as Low, never called a 40', [day.saidLow, day.saidHigh, day
 check('no sensor, no section', [sensorFacts([]), sensorFacts([{ date: '2026-12-01', content: { sources: {} } }])], [null, null])
 
 console.log('\n💊 one line per medicine')
-const med = (id: string, name: string, takenDays: number, expectedDays: number) => ({ id, name, takenDays, expectedDays, missedDates: [], rate: 0 })
+const med = (id: string, name: string, takenDays: number, expectedDays: number) => ({ id, name, takenDays, expectedDays, missedDates: [], skips: [], rate: 0 })
 check('morning, evening and re-added are one medicine', dosesByName([med('a@8', 'Examplol (8:00 AM)', 27, 30), med('a@8pm', 'Examplol (8:00 PM)', 28, 30), med('b', 'examplol', 1, 1), med('c', 'Otheril', 5, 6)]),
-  [{ name: 'Examplol', taken: 56, expected: 61 }, { name: 'Otheril', taken: 5, expected: 6 }])
+  [{ name: 'Examplol', taken: 56, expected: 61, skipped: '' }, { name: 'Otheril', taken: 5, expected: 6, skipped: '' }])
+const days = summarizeAdherence([
+  { date: '2026-12-01', expected: [{ id: 'a', name: 'Examplol' }], taken: {}, skipped: { a: { at: '', reason: 'Pharmacy was out' } } },
+  { date: '2026-12-02', expected: [{ id: 'a', name: 'Examplol' }], taken: { a: '' } }, { date: '2026-12-03', expected: [{ id: 'a', name: 'Examplol' }], taken: {} },
+])
+check('skipped with a reason is an answer; an untouched day is not', [days.loggedDays, dosesByName(days.perMed)[0].skipped], [2, '1 (Pharmacy was out 1)'])
 
 console.log('\n💼 💊 finding the records')
 check('missed work, one row each', [isMissedWorkRow('missed-work-missed-1-a'), isEmploymentRow('employment-history-emp-1'), isDisabilityRow('disability-application-app-1')], [true, true, true])

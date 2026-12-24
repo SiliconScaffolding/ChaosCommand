@@ -1214,7 +1214,7 @@ export function generateMedicalReport(data: ReportData): Blob {
     if (s.loggedDays) {
       w.sectionHeader('Medication Checklist')
       w.body(`The daily checklist was used on ${plural(s.loggedDays, 'day')}. A dose that wasn't ticked may still have been taken; days with nothing ticked are left out.`)
-      w.table(['Medication', 'Doses ticked as taken'], dosesByName(s.perMed).map(m => [m.name, `${m.taken} of ${m.expected}`]), [300, 120])
+      w.table(['Medication', 'Doses ticked as taken', 'Skipped, and why'], dosesByName(s.perMed).map(m => [m.name, `${m.taken} of ${m.expected}`, m.skipped]), [170, 120, 220])
     }
   }
 
