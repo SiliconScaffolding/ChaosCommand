@@ -46,6 +46,13 @@ console.log('\n📞 crisis links + 🌈 pain level golden suite (CHA-771, CHA-77
   }
 }
 
+// ── The 988 button can always be READ: its ink outranks every theme's link color (12/24, 1.15:1 in one theme) ──
+{
+  const css = readFileSync('styles/chaos-themes.css', 'utf8')
+  check(/:not\(#x\) a\.bg-destructive \{ color: hsl\(var\(--destructive-foreground\)\) !important; \}/.test(css), 'the red crisis button keeps its own ink in every theme')
+  check(/:not\(#x\)[^\n]*a\.crisis-emergency-btn[^\n]*color: hsl\(var\(--foreground\)\) !important/.test(css), 'so do the other crisis buttons')
+}
+
 // ── CHA-771: every built-in resource number is tappable, and says who it calls ─────
 {
   const withPhone = CRISIS_RESOURCES.filter(r => r.phone)

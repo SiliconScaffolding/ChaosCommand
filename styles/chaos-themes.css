@@ -83,11 +83,11 @@ html body button[aria-pressed="true"]:not([data-look="own"]) {
 }
 
 /* 🔅 These were at 0.6, which faded EVERY outlined button in the app, in every theme, and took their small
-   words under the readable line (2026-12-24). The ring above is what says "this one's selected"; 0.85 keeps
-   a hint of quiet and stays readable. A button you truly can't press still looks like it. */
+   words under the readable line (2026-12-24). The ring above is what says "this one's selected"; 0.85 still
+   failed in eight themes when every page was scanned, so it's 0.96: the hint of quiet that everyone can read. A button you truly can't press still looks like it. */
 html body button.border-input,
 html body button.border {
-  opacity: 0.85 !important;
+  opacity: 0.96 !important;
 }
 html body button.border-input:disabled,
 html body button.border:disabled {
@@ -1242,11 +1242,11 @@ body.theme-deep-current::before {
 
 /* === THEME-SPECIFIC MUTED TEXT OVERRIDES === */
 body.theme-light .text-muted-foreground {
-  color: #666666 !important;
+  color: hsl(var(--muted-foreground)) !important; /* the theme's own quiet ink, so there's one place to change it */
 }
 
 body.theme-colorblind .text-muted-foreground {
-  color: #5c636a !important; /* was #cccccc = 1.6:1 invisible on the near-white colorblind bg; #5c636a ≈ 6:1 PASS */
+  color: hsl(var(--muted-foreground)) !important; /* the theme's own quiet ink */
 }
 
 body.theme-glitter .text-muted-foreground {
@@ -1270,11 +1270,11 @@ body.theme-ace .text-muted-foreground {
 
 /* === THEME-SPECIFIC MUTED TEXT OVERRIDES === */
 body.theme-light .text-muted-foreground {
-  color: #666666 !important;
+  color: hsl(var(--muted-foreground)) !important; /* the theme's own quiet ink, so there's one place to change it */
 }
 
 body.theme-colorblind .text-muted-foreground {
-  color: #5c636a !important; /* was #cccccc = 1.6:1 invisible on the near-white colorblind bg; #5c636a ≈ 6:1 PASS */
+  color: hsl(var(--muted-foreground)) !important; /* the theme's own quiet ink */
 }
 
 body.theme-glitter .text-muted-foreground {
@@ -3502,24 +3502,26 @@ body.theme-accessibility .border-rose-300 {
    Several themes paint every link in their link color. The "Call 988" button IS a link (so phones
    dial it and screen readers say "link"), which put teal words on its red in Grok's theme: 3:1,
    on the one button that has to be readable by somebody having the worst night of their life.
-   Found while painting Lumen's room. Each theme already owns a readable ink for each of these. */
-body[class*="theme-"] a.bg-destructive { color: hsl(var(--destructive-foreground)) !important; }
-body[class*="theme-"] a.bg-primary { color: hsl(var(--primary-foreground)) !important; }
-body[class*="theme-"] a.bg-destructive:hover { color: hsl(var(--destructive-foreground)) !important; }
-body[class*="theme-"] a.bg-primary:hover { color: hsl(var(--primary-foreground)) !important; }
+   Found while painting Lumen's room. Each theme already owns a readable ink for each of these.
+   The :not(#x) makes these rules outrank every theme's own link color, however it's written. On 12/24 a repaint
+   of Basketball Court's links turned the 988 button brown on red, 1.15:1: nobody could have read it. */
+body[class*="theme-"]:not(#x) a.bg-destructive { color: hsl(var(--destructive-foreground)) !important; }
+body[class*="theme-"]:not(#x) a.bg-primary { color: hsl(var(--primary-foreground)) !important; }
+body[class*="theme-"]:not(#x) a.bg-destructive:hover { color: hsl(var(--destructive-foreground)) !important; }
+body[class*="theme-"]:not(#x) a.bg-primary:hover { color: hsl(var(--primary-foreground)) !important; }
 /* …and so do the words INSIDE the button: some themes color every span, and the small line was faded too. */
-body[class*="theme-"] a.bg-destructive * { color: inherit !important; opacity: 1 !important; }
-body[class*="theme-"] a.bg-primary * { color: inherit !important; }
+body[class*="theme-"]:not(#x) a.bg-destructive * { color: inherit !important; opacity: 1 !important; }
+body[class*="theme-"]:not(#x) a.bg-primary * { color: inherit !important; }
 
 /* 💬 The other crisis buttons (text a line, 911, Poison Help) get the same promise: ink you can read on that
    theme, never the link color. Basketball Court had them orange on cream, 1.9:1. The two high-contrast themes
    already do their own thing here, and pass. */
-body[class*="theme-"]:not(.theme-accessibility):not(.theme-colorblind) a.inline-flex[href^="sms:"]:not(.bg-destructive):not(.bg-primary) { color: hsl(var(--foreground)) !important; }
-body[class*="theme-"]:not(.theme-accessibility):not(.theme-colorblind) a.crisis-emergency-btn:not(.bg-destructive):not(.bg-primary):not(.crisis-emergency-poison:hover) { color: hsl(var(--foreground)) !important; }
-body[class*="theme-"]:not(.theme-accessibility):not(.theme-colorblind) a.inline-flex[href^="sms:"] *, body[class*="theme-"]:not(.theme-accessibility):not(.theme-colorblind) a.crisis-emergency-btn * { color: inherit !important; opacity: 1 !important; }
+body[class*="theme-"]:not(#x):not(.theme-accessibility):not(.theme-colorblind) a.inline-flex[href^="sms:"]:not(.bg-destructive):not(.bg-primary) { color: hsl(var(--foreground)) !important; }
+body[class*="theme-"]:not(#x):not(.theme-accessibility):not(.theme-colorblind) a.crisis-emergency-btn:not(.bg-destructive):not(.bg-primary):not(.crisis-emergency-poison:hover) { color: hsl(var(--foreground)) !important; }
+body[class*="theme-"]:not(#x):not(.theme-accessibility):not(.theme-colorblind) a.inline-flex[href^="sms:"] *, body[class*="theme-"]:not(#x):not(.theme-accessibility):not(.theme-colorblind) a.crisis-emergency-btn * { color: inherit !important; opacity: 1 !important; }
 /* 911 still reads as red and Poison Help as green: the border and the picture carry the color, the words carry the words. */
-body[class*="theme-"]:not(.theme-accessibility):not(.theme-colorblind) a.crisis-emergency-911 > svg { color: hsl(var(--destructive)) !important; }
-body[class*="theme-"]:not(.theme-accessibility):not(.theme-colorblind) a.crisis-emergency-poison:not(:hover) > svg { color: hsl(var(--success)) !important; }
+body[class*="theme-"]:not(#x):not(.theme-accessibility):not(.theme-colorblind) a.crisis-emergency-911 > svg { color: hsl(var(--destructive)) !important; }
+body[class*="theme-"]:not(#x):not(.theme-accessibility):not(.theme-colorblind) a.crisis-emergency-poison:not(:hover) > svg { color: hsl(var(--success)) !important; }
 
 /* 🌞 The toned-down table above is for DARK rooms, but two light ones are on its list: Calm (the default!)
    and the high-contrast theme. So every green "done" and red "missed" was a pale pastel on a white page.

@@ -294,7 +294,7 @@ export function MedicationTracker() {
       })()}
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium">Total Medications</CardTitle>
@@ -306,18 +306,7 @@ export function MedicationTracker() {
             </p>
           </CardContent>
         </Card>
-        
-        <Card className="opacity-50">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium">Reminders</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">v2.0</div>
-            <p className="text-xs text-muted-foreground">
-              coming soon
-            </p>
-          </CardContent>
-        </Card>
+
         
         <Card>
           <CardHeader className="pb-2">
