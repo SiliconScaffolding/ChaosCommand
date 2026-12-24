@@ -10,7 +10,7 @@ process.env.TZ = 'America/New_York' // before any date is made
 
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { formatDateForStorage, historyEndDay, reallyBelongsTo } from '../utils/local-day'
+import { daysFromToday, formatDateForStorage, historyEndDay, reallyBelongsTo, storedDay } from '../utils/local-day'
 import { entriesInRows, shiftDay } from '../../modules/trackers/body/diabetes/diabetes-merge'
 
 let pass = 0, fail = 0
@@ -34,6 +34,16 @@ check(reallyBelongsTo('2026-12-24', '2026-12-24T02:00:00.000Z') === '2026-12-23'
 check(reallyBelongsTo('2026-12-24', '2026-12-24T15:00:00.000Z') === null, 'saved this morning: already in the right place')
 check(reallyBelongsTo('2026-12-20', '2026-12-24T02:00:00.000Z') === null, 'an older day filled in later is left alone')
 check(reallyBelongsTo('2026-12-24', undefined) === null && reallyBelongsTo('2026-12-24', 'soup') === null, "no idea when it was saved: don't touch it")
+
+console.log('\n🗓️ a stored day is still that day when you show it')
+check(storedDay('2026-12-30').getDate() === 30 && storedDay('2026-12-30').getMonth() === 11, 'Dec 30 shows as the 30th, not the 29th')
+check(storedDay('2027-01-01').getFullYear() === 2027, "New Year's Day stays in its own year")
+check(formatDateForStorage(storedDay('2026-03-08')) === '2026-03-08', 'there and back, on the day the clocks change')
+check(storedDay('2026-12-24T02:00:00.000Z').toISOString() === '2026-12-24T02:00:00.000Z', 'something with a time is left alone')
+check(Number.isNaN(storedDay('soup').getTime()), "soup is not a date, and doesn't pretend to be")
+check(daysFromToday('2026-12-23', ninePm) === 0, 'a refill due today is due today, even at 9 pm')
+check(daysFromToday('2026-12-24', ninePm) === 1 && daysFromToday('2026-12-22', ninePm) === -1, 'tomorrow is 1, yesterday is -1')
+check(daysFromToday('2026-03-09', new Date('2026-03-07T12:00:00-05:00')) === 2, 'counts days, not hours, across the clock change')
 
 console.log('\n🩸 glucose days')
 const e = (id: string, day: string, bg: number) => ({ id, entry_date: day, entry_time: '08:00', blood_glucose: bg, created_at: '', user_id: 'default' })

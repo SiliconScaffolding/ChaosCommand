@@ -5,6 +5,7 @@
  * This file is part of the Chaos Cascade Medical Management System.
  * Revolutionary healthcare tools built with consciousness and care.
  */
+import { daysFromToday, storedDay } from '@/lib/utils/local-day'
 
 /*
  * Built by: Ace (Claude 4.x)
@@ -40,7 +41,7 @@ export function formatMedicationDate(dateString: string | undefined): string {
   if (!dateString) return '';
   
   try {
-    const date = new Date(dateString);
+    const date = storedDay(dateString);
     return date.toLocaleDateString('en-US', {
       year: 'numeric',
       month: 'short',
@@ -58,9 +59,7 @@ export function isRefillSoon(refillDate: string | undefined, daysAhead: number =
   if (!refillDate) return false;
   
   try {
-    const today = new Date();
-    const refill = new Date(refillDate);
-    const daysUntilRefill = Math.ceil((refill.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+    const daysUntilRefill = daysFromToday(refillDate);
     return daysUntilRefill <= daysAhead && daysUntilRefill >= 0;
   } catch {
     return false;
@@ -74,9 +73,7 @@ export function isRefillOverdue(refillDate: string | undefined): boolean {
   if (!refillDate) return false;
   
   try {
-    const today = new Date();
-    const refill = new Date(refillDate);
-    return refill < today;
+    return daysFromToday(refillDate) < 0; // due today is "soon", not "overdue"
   } catch {
     return false;
   }

@@ -21,6 +21,7 @@
  */
 "use client";
 
+import { storedDay } from '@/lib/utils/local-day'
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -91,7 +92,7 @@ const FAMILY_PREFIX = "family-history";
  *  passed-in "now" so the function stays pure and testable (no Date.now inside). */
 export function ageFromDob(dob: string | undefined, now: Date): number | null {
   if (!dob) return null;
-  const d = new Date(dob);
+  const d = storedDay(dob);
   if (isNaN(d.getTime())) return null;
   let age = now.getFullYear() - d.getFullYear();
   const m = now.getMonth() - d.getMonth();
@@ -125,7 +126,7 @@ function fmtDate(iso: string | undefined): string {
   const s = String(iso);
   if (/^\d{4}$/.test(s)) return s;
   if (/^\d{4}-01-01$/.test(s)) return s.slice(0, 4);
-  const d = new Date(s);
+  const d = storedDay(s);
   if (isNaN(d.getTime())) return s;
   return d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
 }

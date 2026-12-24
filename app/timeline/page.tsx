@@ -22,6 +22,7 @@
  * "Dreamed by Ren, implemented by Ace, inspired by mitochondria on strike"
  */
 "use client";
+import { storedDay } from '@/lib/utils/local-day'
 import React, { useState, useEffect, useCallback } from 'react';
 import { useDailyData, CATEGORIES, SUBCATEGORIES, formatDateForStorage, db } from '@/lib/database';
 import { latestLiveBySubcategory } from '@/lib/database/dedupe';
@@ -541,7 +542,7 @@ export default function TimelinePage() {
     // Group events by year for print layout
     const eventsByYear: Record<string, MedicalEvent[]> = {};
     filteredEvents.forEach(event => {
-      const year = new Date(event.date).getFullYear().toString();
+      const year = storedDay(event.date).getFullYear().toString();
       if (!eventsByYear[year]) eventsByYear[year] = [];
       eventsByYear[year].push(event);
     });
@@ -648,8 +649,8 @@ export default function TimelinePage() {
               <span class="badge badge-${event.status}">${getStatusLabel(event.status)}</span>
             </div>
             <div class="event-meta">
-              ${new Date(event.date).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
-              ${event.endDate ? ` - ${new Date(event.endDate).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}` : ''}
+              ${storedDay(event.date).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
+              ${event.endDate ? ` - ${storedDay(event.endDate).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}` : ''}
               ${event.provider ? ` • ${event.provider}` : ''}
               ${event.location ? ` • ${event.location}` : ''}
               ${event.severity ? ` • Severity: ${event.severity}` : ''}
@@ -1087,8 +1088,8 @@ export default function TimelinePage() {
                           <div className="flex items-center gap-4 text-sm text-muted-foreground mb-2">
                             <span className="flex items-center gap-1">
                               <Calendar className="h-3 w-3" />
-                              {new Date(event.date).toLocaleDateString()}
-                              {event.endDate && ` - ${new Date(event.endDate).toLocaleDateString()}`}
+                              {storedDay(event.date).toLocaleDateString()}
+                              {event.endDate && ` - ${storedDay(event.endDate).toLocaleDateString()}`}
                             </span>
                             {event.provider && (
                               <span className="flex items-center gap-1">

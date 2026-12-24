@@ -23,6 +23,7 @@
  */
 "use client"
 
+import { storedDay } from '@/lib/utils/local-day'
 import React, { useState, useEffect, useCallback } from 'react'
 import { getPref } from '@/lib/prefs'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -601,7 +602,7 @@ export default function ReproductiveHealthTracker() {
             entries={entries}
             onDelete={handleDelete}
             onEdit={(entry) => {
-              setCurrentDate(new Date(entry.date))
+              setCurrentDate(storedDay(entry.date)) // was the day BEFORE: editing a cycle entry opened yesterday's page
               // No need to change activeTab since we're now using proper tabs
             }}
           />

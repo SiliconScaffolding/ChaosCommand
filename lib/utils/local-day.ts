@@ -24,6 +24,25 @@ export function formatDateForStorage(date: Date): string {
 }
 
 /**
+ * 🗓️ Turn a stored day back into a Date without losing a day.
+ *
+ * new Date("2026-12-30") means midnight in LONDON, which in New York is still the evening
+ * of the 29th. So refills, timeline events, birthdays and the doctor handout all showed one
+ * day early, anywhere west of London. Noon where the person is can't slip either way.
+ * Anything that already carries a time is left alone.
+ */
+export function storedDay(day: string): Date {
+  return new Date(/^\d{4}-\d{2}-\d{2}$/.test(day) ? `${day}T12:00:00` : day)
+}
+
+/** Whole calendar days from today: 0 = today, 1 = tomorrow, -1 = yesterday, NaN = not a date. */
+export function daysFromToday(day: string, now: Date = new Date()): number {
+  const d = storedDay(day)
+  const a = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())
+  return Math.round((a - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 86_400_000)
+}
+
+/**
  * 🛟 Where a history that "ends today" really stops looking.
  *
  * Entries saved in the evening by older versions are still filed under tomorrow.

@@ -23,6 +23,7 @@
  */
 "use client"
 
+import { storedDay } from '@/lib/utils/local-day'
 import React, { useMemo } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -72,7 +73,7 @@ export default function MedicalTimeline({ events, onEditEvent, onViewProvider }:
     const groups: { [key: string]: { [key: string]: MedicalEvent[] } } = {};
     
     events.forEach(event => {
-      const date = new Date(event.date);
+      const date = storedDay(event.date);
       const year = date.getFullYear().toString();
       const month = date.toLocaleDateString('en-US', { month: 'long' });
       
@@ -254,11 +255,11 @@ export default function MedicalTimeline({ events, onEditEvent, onViewProvider }:
                             <div className="flex items-center gap-4 text-sm text-muted-foreground mb-2">
                               <span className="flex items-center gap-1">
                                 <Calendar className="h-3 w-3" />
-                                {new Date(event.date).toLocaleDateString()}
+                                {storedDay(event.date).toLocaleDateString()}
                                 {event.endDate && (
                                   <>
                                     <ArrowRight className="h-3 w-3 mx-1" />
-                                    {new Date(event.endDate).toLocaleDateString()}
+                                    {storedDay(event.endDate).toLocaleDateString()}
                                   </>
                                 )}
                               </span>

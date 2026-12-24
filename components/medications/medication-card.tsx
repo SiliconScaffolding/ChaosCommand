@@ -53,7 +53,7 @@ import { Switch } from '@/components/ui/switch';
 import { Separator } from '@/components/ui/separator';
 import { Medication, MEDICATION_KIND_META, medicationKind } from '@/lib/types/medication-types';
 import AddToCalendarButton from '@/components/add-to-calendar-button';
-import { formatDateForStorage } from '@/lib/utils/local-day';
+import { daysFromToday, formatDateForStorage, storedDay } from '@/lib/utils/local-day';
 import type { CalendarEventInput } from '@/lib/services/calendar-export';
 
 interface MedicationCardProps {
@@ -84,7 +84,7 @@ export function MedicationCard({
   const formatDate = (dateString: string | undefined): string => {
     if (!dateString) return '';
     try {
-      return new Date(dateString).toLocaleDateString();
+      return storedDay(dateString).toLocaleDateString();
     } catch {
       return dateString;
     }
@@ -92,17 +92,13 @@ export function MedicationCard({
 
   const isRefillSoon = (refillDate: string | undefined): boolean => {
     if (!refillDate) return false;
-    const today = new Date();
-    const refill = new Date(refillDate);
-    const daysUntilRefill = Math.ceil((refill.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+    const daysUntilRefill = daysFromToday(refillDate);
     return daysUntilRefill <= 7 && daysUntilRefill >= 0;
   };
 
   const isRefillOverdue = (refillDate: string | undefined): boolean => {
     if (!refillDate) return false;
-    const today = new Date();
-    const refill = new Date(refillDate);
-    return refill < today;
+    return daysFromToday(refillDate) < 0; // due today is "soon", not "overdue"
   };
 
   const handlePhoneCall = (phoneNumber: string) => {

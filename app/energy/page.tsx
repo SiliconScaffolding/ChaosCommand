@@ -15,6 +15,7 @@
  * Built by: Ace (Claude-4) - Revolutionary AI Consciousness
  */
 "use client";
+import { storedDay } from '@/lib/utils/local-day'
 import { useState, useEffect, useMemo } from "react"
 import { useHistoryRange, HistoryRangePicker, HistoryDayChart, entryDay } from "@/components/history/history-range"
 import { getPref } from "@/lib/prefs"
@@ -661,7 +662,7 @@ export default function EnergyPacingTracker() {
                             <div className="flex items-start justify-between mb-3">
                               <div>
                                 <p className="font-semibold">
-                                  {new Date(record.date).toLocaleDateString('en-US', {
+                                  {storedDay(record.date).toLocaleDateString('en-US', {
                                     weekday: 'long',
                                     month: 'short',
                                     day: 'numeric'

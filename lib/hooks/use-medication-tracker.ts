@@ -28,6 +28,7 @@
  * Handles all CRUD operations and search functionality.
  */
 
+import { storedDay } from '@/lib/utils/local-day'
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { v4 as uuidv4 } from 'uuid';
 import { useDailyData, formatDateForStorage } from '@/lib/database';
@@ -587,7 +588,7 @@ export function useMedicationTracker(): UseMedicationTrackerReturn {
       
       filtered = filtered.filter(med => {
         if (!med.refillDate) return false;
-        const refillDate = new Date(med.refillDate);
+        const refillDate = storedDay(med.refillDate);
         return refillDate <= cutoffDate;
       });
     }
@@ -609,7 +610,7 @@ export function useMedicationTracker(): UseMedicationTrackerReturn {
     
     return medications.filter(med => {
       if (!med.refillDate) return false;
-      const refillDate = new Date(med.refillDate);
+      const refillDate = storedDay(med.refillDate);
       return refillDate <= cutoffDate;
     });
   }, [medications]);
