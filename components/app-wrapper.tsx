@@ -9,6 +9,8 @@
 
 import { useRef, useState, useEffect } from 'react'
 import { getPref } from '@/lib/prefs'
+import { START_PAGE_KEY, resolveStartPage } from '@/lib/start-page'
+import { isDemoPin } from '@/lib/database/demo-profile'
 import { getNamespaceId } from '@/lib/database/session-crypto'
 import { profileKeyId } from '@/lib/profile-key'
 import { useDatabase } from '@/lib/database/hooks/use-database'
@@ -131,7 +133,11 @@ function AppContent({ children }: AppWrapperProps) {
   const { userPin, isLoggedIn, login } = useUser()
   const { isInitialized, isLoading, error } = useDatabase(userPin || undefined)
   const pathname = usePathname()
+  const router = useRouter()
   const [isNewUser, setIsNewUser] = useState<boolean | null>(null)
+  // 🏠 Did we already send this sign-in to its "Open to…" page? Once per sign-in, so
+  // pressing Home later really goes Home instead of bouncing you back out.
+  const startPageHandled = useRef(false)
   const [checkingNewUser, setCheckingNewUser] = useState(false)
   const [showPersonalize, setShowPersonalize] = useState(false)
   const { toast } = useToast()
@@ -335,6 +341,20 @@ function AppContent({ children }: AppWrapperProps) {
     }
     checkDb()
   }, [isLoggedIn, userPin, isInitialized])
+
+  // 🏠 "Open to…" (Ren, 2026-12-24): after sign-in, if this PIN picked a start page in
+  // Customize and we landed on Home, go there instead. Only once per sign-in, only from
+  // exactly "/", only after setup is finished, and never for the demo PIN (the demo
+  // always opens on Command Zone, like a freshly downloaded app would).
+  useEffect(() => {
+    if (!isLoggedIn) { startPageHandled.current = false; return }
+    if (!userPin || !isInitialized || isNewUser !== false || showPersonalize) return
+    if (startPageHandled.current) return
+    startPageHandled.current = true
+    if (pathname !== '/' || isDemoPin(userPin)) return
+    const target = resolveStartPage(getPref(START_PAGE_KEY))
+    if (target) router.replace(target)
+  }, [isLoggedIn, userPin, isInitialized, isNewUser, showPersonalize, pathname, router])
 
   // Show PIN login if not logged in
   if (!isLoggedIn) {

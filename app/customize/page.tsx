@@ -14,13 +14,14 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Collapsible, CollapsibleTrigger, CollapsibleContent } from "@/components/ui/collapsible"
 import { CardTitleButton } from '@/components/ui/pressable'
 import { Button } from "@/components/ui/button"
-import { Settings2, Palette, Eye, PartyPopper, ChevronDown, UserRound, PanelLeft } from "lucide-react"
+import { Settings2, Palette, Eye, PartyPopper, ChevronDown, UserRound, PanelLeft, House } from "lucide-react"
 import VisualSettingsPanel from "@/components/customize/visual-settings-panel"
 import PersonalizationPanel from "@/components/customize/personalization-panel"
 import SidebarDeclutterPanel from "@/components/customize/sidebar-declutter-panel"
 import VisibleTrackersPanel from "@/components/customize/visible-trackers-panel"
 import CelebrateTrackersPanel from "@/components/customize/celebrate-trackers-panel"
 import HiddenCustomTrackersPanel from "@/components/hidden-custom-trackers-panel"
+import StartPagePanel from "@/components/customize/start-page-panel"
 
 import Link from "next/link";
 
@@ -164,6 +165,31 @@ export default function CustomizePage() {
             <CollapsibleContent>
               <CardContent>
                 <SidebarDeclutterPanel />
+              </CardContent>
+            </CollapsibleContent>
+          </Card>
+        </Collapsible>
+
+        <Collapsible defaultOpen={false}>
+          <Card>
+              <CardHeader className="relative cursor-pointer select-none hover:bg-muted/30 transition-colors [&:has([data-state=open])_.chev]:rotate-180">
+                <CardTitle className="flex items-center justify-between gap-2">
+                  <span className="flex items-center gap-2">
+                    <House className="h-5 w-5" />
+                    <CollapsibleTrigger asChild>
+                      <CardTitleButton>Open To…</CardTitleButton>
+                    </CollapsibleTrigger>
+                  </span>
+                  <ChevronDown className="chev h-5 w-5 shrink-0 transition-transform" />
+                </CardTitle>
+                <CardDescription>
+                  Pick the page you land on when you sign in: Routines, your favorite
+                  tracker, anything. Home is the default.
+                </CardDescription>
+              </CardHeader>
+            <CollapsibleContent>
+              <CardContent>
+                <StartPagePanel />
               </CardContent>
             </CollapsibleContent>
           </Card>
