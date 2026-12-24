@@ -26,6 +26,7 @@
 import React, { useState, useEffect } from 'react'
 import { getPref } from '@/lib/prefs'
 import { Button } from '@/components/ui/button'
+import { CardTitleButton } from '@/components/ui/pressable'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Plus, Heart, ArrowLeft, BarChart3, History } from 'lucide-react'
@@ -187,14 +188,15 @@ export default function SelfCareTracker() {
                   {SELF_CARE_CATEGORIES.map((category) => (
                     <Card 
                       key={category.value}
-                      className="border-2 hover:border-primary/50 transition-colors cursor-pointer group"
-                      onClick={() => handleCategorySelect(category.value)}
+                      className="relative border-2 hover:border-primary/50 transition-colors cursor-pointer group"
                     >
                       <CardHeader className="text-center pb-4">
                         <div className="mx-auto mb-2 text-4xl group-hover:scale-110 transition-transform">
                           {category.emoji}
                         </div>
-                        <CardTitle className="text-lg">{category.label}</CardTitle>
+                        <CardTitle className="text-lg">
+                          <CardTitleButton onClick={() => handleCategorySelect(category.value)}>{category.label}</CardTitleButton>
+                        </CardTitle>
                         <p className="text-sm text-muted-foreground">
                           {category.description}
                         </p>

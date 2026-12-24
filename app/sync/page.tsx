@@ -18,6 +18,7 @@ import { useState, useEffect, useRef, useCallback } from 'react'
 import { invoke } from '@tauri-apps/api/core'
 import { QRCodeSVG } from 'qrcode.react'
 import { Button } from '@/components/ui/button'
+import { CardTitleButton } from '@/components/ui/pressable'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
@@ -397,6 +398,7 @@ export default function SyncPage() {
                       <span className="ml-1.5 hidden sm:inline">Sync now</span>
                     </Button>
                     <Button
+                      aria-label={`Rename ${peer.peer_name}`}
                       size="sm"
                       variant="ghost"
                       onClick={() => handleRename(peer)}
@@ -405,6 +407,7 @@ export default function SyncPage() {
                       <Pencil className="h-3.5 w-3.5" />
                     </Button>
                     <Button
+                      aria-label={`Unpair ${peer.peer_name}`}
                       size="sm"
                       variant="ghost"
                       onClick={() => handleRemove(peer)}
@@ -432,12 +435,11 @@ export default function SyncPage() {
             {pairMode === 'idle' && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <Card
-                  className="cursor-pointer transition-all hover:shadow-lg hover:border-purple-300"
-                  onClick={startHostingPair}
+                  className="relative cursor-pointer transition-all hover:shadow-lg hover:border-purple-300"
                 >
                   <CardHeader className="text-center">
                     <QrCode className="h-10 w-10 mx-auto text-purple-600" />
-                    <CardTitle className="text-base">Show QR Code</CardTitle>
+                    <CardTitle className="text-base"><CardTitleButton onClick={startHostingPair}>Show QR Code</CardTitleButton></CardTitle>
                     <CardDescription>
                       This device displays a QR. Scan it from the other.
                     </CardDescription>
@@ -447,12 +449,11 @@ export default function SyncPage() {
                   </CardContent>
                 </Card>
                 <Card
-                  className="cursor-pointer transition-all hover:shadow-lg hover:border-purple-300"
-                  onClick={startScanningPair}
+                  className="relative cursor-pointer transition-all hover:shadow-lg hover:border-purple-300"
                 >
                   <CardHeader className="text-center">
                     <ScanLine className="h-10 w-10 mx-auto text-purple-600" />
-                    <CardTitle className="text-base">Scan QR Code</CardTitle>
+                    <CardTitle className="text-base"><CardTitleButton onClick={startScanningPair}>Scan QR Code</CardTitleButton></CardTitle>
                     <CardDescription>
                       This device scans a QR from the other.
                     </CardDescription>

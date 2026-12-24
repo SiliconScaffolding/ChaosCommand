@@ -27,6 +27,7 @@ import { useRouter } from "next/navigation"
 import { getPref, setPref } from "@/lib/prefs"
 import AppCanvas from "@/components/app-canvas"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { CardTitleLink } from '@/components/ui/pressable'
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
@@ -416,26 +417,23 @@ export default function PhysicalHealthIndex() {
                     {groupTrackers.map((tracker) => (
                       <Card
                         key={tracker.id}
-                        className="cursor-pointer hover:shadow-md transition-shadow"
+                        className="relative cursor-pointer hover:shadow-md transition-shadow"
                       >
-                        <CardHeader
-                          className="pb-3 cursor-pointer"
-                          onClick={() => {
-                            const href = getTrackerHref(tracker.id)
-                            if (href) router.push(href)
-                          }}
-                        >
+                        <CardHeader className="pb-3 cursor-pointer">
                           <div className="flex items-center justify-between">
                             <div className="flex items-center gap-3">
                               <div className="text-primary">{tracker.icon}</div>
-                              <CardTitle className="text-base leading-tight">{tracker.name}</CardTitle>
+                              <CardTitle className="text-base leading-tight">
+                                <CardTitleLink href={getTrackerHref(tracker.id)}>{tracker.name}</CardTitleLink>
+                              </CardTitle>
                             </div>
                             <Dialog>
                               <DialogTrigger asChild>
                                 <Button
+                                  aria-label={`About ${tracker.name}`}
                                   variant="ghost"
                                   size="sm"
-                                  className="h-6 w-6 p-0 hover:bg-muted"
+                                  className="relative z-10 h-6 w-6 p-0 hover:bg-muted"
                                   onClick={(e) => e.stopPropagation()}
                                 >
                                   <HelpCircle className="h-4 w-4" />

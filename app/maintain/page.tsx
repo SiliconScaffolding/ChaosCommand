@@ -96,7 +96,7 @@ export default function MaintainPage() {
                   <CardDescription>{section.description}</CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <Button variant="default" className="w-full" disabled={!available}>
+                  <Button variant="default" className="w-full" disabled={!available} aria-label={available ? `Open ${section.name}` : `${section.name}, coming soon`}>
                     {available ? <>Open <ArrowRight className="ml-2 h-4 w-4" /></> : "Coming soon"}
                   </Button>
                 </CardContent>

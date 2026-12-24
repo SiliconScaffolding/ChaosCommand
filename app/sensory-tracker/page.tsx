@@ -26,6 +26,7 @@
 import React, { useState, useEffect } from 'react'
 import { getPref } from '@/lib/prefs'
 import { Button } from '@/components/ui/button'
+import { CardTitleButton } from '@/components/ui/pressable'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Plus, Waves, ArrowLeft, BarChart3, History } from 'lucide-react'
@@ -167,11 +168,10 @@ export default function SensoryTracker() {
             {!isFormOpen ? (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-3xl mx-auto">
                 {/* Sensory Overload */}
-                <Card className="border-2 border-red-200 hover:border-red-300 transition-colors cursor-pointer group"
-                      onClick={() => setIsFormOpen(true)}>
+                <Card className="relative border-2 border-red-200 hover:border-red-300 transition-colors cursor-pointer group">
                   <CardHeader className="text-center pb-4">
                     <div className="mx-auto mb-2 text-5xl group-hover:scale-110 transition-transform">🌪️</div>
-                    <CardTitle className="text-lg">Sensory Overload</CardTitle>
+                    <CardTitle className="text-lg"><CardTitleButton onClick={() => setIsFormOpen(true)}>Sensory Overload</CardTitleButton></CardTitle>
                     <p className="text-sm text-muted-foreground">
                       Track overwhelming sensory experiences, triggers, and recovery
                     </p>
@@ -179,11 +179,10 @@ export default function SensoryTracker() {
                 </Card>
 
                 {/* Sensory Toolkit */}
-                <Card className="border-2 border-purple-200 hover:border-purple-300 transition-colors cursor-pointer group"
-                      onClick={() => setIsFormOpen(true)}>
+                <Card className="relative border-2 border-purple-200 hover:border-purple-300 transition-colors cursor-pointer group">
                   <CardHeader className="text-center pb-4">
                     <div className="mx-auto mb-2 text-5xl group-hover:scale-110 transition-transform">🧰</div>
-                    <CardTitle className="text-lg">Sensory Toolkit</CardTitle>
+                    <CardTitle className="text-lg"><CardTitleButton onClick={() => setIsFormOpen(true)}>Sensory Toolkit</CardTitleButton></CardTitle>
                     <p className="text-sm text-muted-foreground">
                       Document your tools, preferences & safe spaces
                     </p>

@@ -182,7 +182,7 @@ export default function ChoicePage() {
                   <CardDescription>{area.description}</CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <Button variant="default" className="w-full">
+                  <Button variant="default" className="w-full" aria-label={`Open ${area.title}`}>
                     Open <ArrowRight className="ml-2 h-4 w-4" />
                   </Button>
                 </CardContent>

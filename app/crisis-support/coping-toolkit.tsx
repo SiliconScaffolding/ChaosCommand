@@ -26,6 +26,7 @@
 import React, { useState } from 'react'
 import { TapToCall } from '@/components/tap-to-reach'
 import { Button } from '@/components/ui/button'
+import { CardTitleButton } from '@/components/ui/pressable'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -124,15 +125,16 @@ export function CopingToolkit() {
               return (
                 <Card 
                   key={strategy.id}
-                  className={`cursor-pointer transition-all hover:shadow-md ${
+                  className={`relative cursor-pointer transition-all hover:shadow-md ${
                     isCompleted ? 'bg-success/10 border-success/40' : 'hover:border-destructive/40'
                   }`}
-                  onClick={() => setSelectedStrategy(strategy.id)}
                 >
                   <CardContent className="p-4">
                     <div className="flex items-start justify-between">
                       <div className="flex-1">
-                        <h3 className="font-medium text-sm">{strategy.name}</h3>
+                        <h3 className="font-medium text-sm">
+                          <CardTitleButton onClick={() => setSelectedStrategy(strategy.id)}>{strategy.name}</CardTitleButton>
+                        </h3>
                         <p className="text-xs text-muted-foreground mt-1">
                           {strategy.description}
                         </p>
@@ -144,13 +146,14 @@ export function CopingToolkit() {
                         </div>
                       </div>
                       <Button
+                        aria-label={`Used it: ${strategy.name}`} aria-pressed={isCompleted} data-look="own"
                         variant="ghost"
                         size="sm"
                         onClick={(e) => {
                           e.stopPropagation()
                           handleStrategyComplete(strategy.id)
                         }}
-                        className={isCompleted ? 'text-success' : 'text-muted-foreground'}
+                        className={`relative z-10 ${isCompleted ? 'text-success' : 'text-muted-foreground'}`}
                       >
                         <CheckCircle className="h-4 w-4" />
                       </Button>
@@ -201,15 +204,16 @@ export function CopingToolkit() {
                       return (
                         <Card 
                           key={strategy.id}
-                          className={`cursor-pointer transition-all hover:shadow-md ${
+                          className={`relative cursor-pointer transition-all hover:shadow-md ${
                             isCompleted ? 'bg-success/10 border-success/40' : 'hover:border-primary/50'
                           }`}
-                          onClick={() => setSelectedStrategy(strategy.id)}
                         >
                           <CardContent className="p-4">
                             <div className="flex items-start justify-between">
                               <div className="flex-1">
-                                <h3 className="font-medium text-sm">{strategy.name}</h3>
+                                <h3 className="font-medium text-sm">
+                          <CardTitleButton onClick={() => setSelectedStrategy(strategy.id)}>{strategy.name}</CardTitleButton>
+                        </h3>
                                 <p className="text-xs text-muted-foreground mt-1">
                                   {strategy.description}
                                 </p>
@@ -224,13 +228,14 @@ export function CopingToolkit() {
                                 </div>
                               </div>
                               <Button
+                                aria-label={`Used it: ${strategy.name}`} aria-pressed={isCompleted} data-look="own"
                                 variant="ghost"
                                 size="sm"
                                 onClick={(e) => {
                                   e.stopPropagation()
                                   handleStrategyComplete(strategy.id)
                                 }}
-                                className={isCompleted ? 'text-success' : 'text-muted-foreground'}
+                                className={`relative z-10 ${isCompleted ? 'text-success' : 'text-muted-foreground'}`}
                               >
                                 <CheckCircle className="h-4 w-4" />
                               </Button>
@@ -262,6 +267,7 @@ export function CopingToolkit() {
               </div>
               <Button
                 variant="ghost"
+                aria-label="Close strategy"
                 onClick={() => setSelectedStrategy(null)}
               >
                 ×

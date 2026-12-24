@@ -25,6 +25,7 @@
 
 import { useState, useEffect } from 'react'
 import { Progress } from '@/components/ui/progress'
+import { CardTitleButton } from '@/components/ui/pressable'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -100,11 +101,10 @@ export function StartupWizard({ onComplete }: StartupWizardProps) {
           <CardContent className="space-y-6">
             <div className="grid md:grid-cols-2 gap-4">
               {/* AI Enabled Option */}
-              <Card className="cursor-pointer hover:bg-accent/10 transition-colors border-border hover:border-primary"
-                    onClick={() => handleAIChoice(true)}>
+              <Card className="relative cursor-pointer hover:bg-accent/10 transition-colors border-border hover:border-primary">
                 <CardHeader className="text-center">
                   <Brain className="w-12 h-12 mx-auto text-primary mb-2" />
-                  <CardTitle className="text-xl text-foreground">Smart Assistant</CardTitle>
+                  <CardTitle className="text-xl text-foreground"><CardTitleButton onClick={() => handleAIChoice(true)}>Smart Assistant</CardTitleButton></CardTitle>
                   <Badge variant="secondary" className="bg-primary/20 text-primary">
                     Recommended for Desktop
                   </Badge>
@@ -124,11 +124,10 @@ export function StartupWizard({ onComplete }: StartupWizardProps) {
               </Card>
 
               {/* Manual Option */}
-              <Card className="cursor-pointer hover:bg-accent/10 transition-colors border-border hover:border-accent"
-                    onClick={() => handleAIChoice(false)}>
+              <Card className="relative cursor-pointer hover:bg-accent/10 transition-colors border-border hover:border-accent">
                 <CardHeader className="text-center">
                   <Settings className="w-12 h-12 mx-auto text-accent mb-2" />
-                  <CardTitle className="text-xl text-foreground">Manual Control</CardTitle>
+                  <CardTitle className="text-xl text-foreground"><CardTitleButton onClick={() => handleAIChoice(false)}>Manual Control</CardTitleButton></CardTitle>
                   <Badge variant="secondary" className="bg-accent/20 text-accent">
                     Perfect for Older Hardware
                   </Badge>

@@ -25,6 +25,7 @@
 import { useState, useEffect } from "react"
 import AppCanvas from "@/components/app-canvas"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { CardTitleLink } from '@/components/ui/pressable'
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Switch } from "@/components/ui/switch"
@@ -163,15 +164,6 @@ export default function MentalHealthIndex() {
   // Filter trackers based on hidden preferences
   const trackers = allTrackers.filter(tracker => !hiddenTrackers.includes(tracker.id))
 
-  const handleTrackerClick = (trackerId: string) => {
-    const tracker = allTrackers.find(t => t.id === trackerId)
-    if (tracker?.status === 'available' && tracker.href) {
-      router.push(tracker.href)
-    } else {
-      console.log(`Tracker ${trackerId} not yet available`)
-    }
-  }
-
   return (
     <AppCanvas currentPage="mental-health">
       <div className="max-w-6xl mx-auto">
@@ -189,25 +181,27 @@ export default function MentalHealthIndex() {
           {trackers.map((tracker) => (
             <Card
               key={tracker.id}
-              className="cursor-pointer hover:shadow-md transition-shadow"
+              className="relative cursor-pointer hover:shadow-md transition-shadow"
             >
-              <CardHeader
-                className="pb-3 cursor-pointer"
-                onClick={() => handleTrackerClick(tracker.id)}
-              >
+              <CardHeader className="pb-3 cursor-pointer">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <div className="text-primary">
                       {tracker.icon}
                     </div>
-                    <CardTitle className="text-base leading-tight">{tracker.name}</CardTitle>
+                    <CardTitle className="text-base leading-tight">
+                      {tracker.status === 'available' && tracker.href
+                        ? <CardTitleLink href={tracker.href}>{tracker.name}</CardTitleLink>
+                        : tracker.name}
+                    </CardTitle>
                   </div>
                   <Dialog>
                     <DialogTrigger asChild>
                       <Button
+                        aria-label={`About ${tracker.name}`}
                         variant="ghost"
                         size="sm"
-                        className="h-6 w-6 p-0 hover:bg-muted"
+                        className="relative z-10 h-6 w-6 p-0 hover:bg-muted"
                         onClick={(e) => e.stopPropagation()}
                       >
                         <HelpCircle className="h-4 w-4" />

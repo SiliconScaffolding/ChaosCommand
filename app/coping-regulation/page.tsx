@@ -26,6 +26,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react'
 import { getPref } from '@/lib/prefs'
 import AppCanvas from '@/components/app-canvas'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Pressable } from '@/components/ui/pressable'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Progress } from '@/components/ui/progress'
@@ -626,6 +627,7 @@ export default function CopingRegulationPage() {
                     </Button>
 
                     <Button
+                      aria-label="Timer settings" aria-expanded={showSettings}
                       onClick={() => setShowSettings(!showSettings)}
                       variant="outline"
                       size="lg"
@@ -707,9 +709,11 @@ export default function CopingRegulationPage() {
                         const isCurrentStep = index === step
 
                         return (
-                          <div
+                          <Pressable
                             key={index}
-                            onClick={() => !isBoxBreathing && goToStep(index)}
+                            // Box breathing moves on by itself, so its steps are just a list.
+                            {...(isBoxBreathing ? { role: undefined, tabIndex: undefined } : { onClick: () => goToStep(index) })}
+                            aria-current={isCurrentStep ? 'step' : undefined}
                             className={`p-3 rounded-lg border transition-all cursor-pointer ${
                               isCurrentStep
                                 ? 'bg-primary/20 border-primary scale-[1.02]'
@@ -733,7 +737,7 @@ export default function CopingRegulationPage() {
                                 </div>
                               )}
                             </div>
-                          </div>
+                          </Pressable>
                         )
                       })}
                     </div>
@@ -857,7 +861,7 @@ export default function CopingRegulationPage() {
                   )}
                 </CardHeader>
                 <CardContent>
-                  <Button variant="default" className="w-full">
+                  <Button variant="default" className="w-full" aria-label={`Start Session: ${technique.name}`}>
                     <Play className="h-4 w-4 mr-2" />
                     Start Session
                   </Button>
@@ -895,7 +899,7 @@ export default function CopingRegulationPage() {
             <CardHeader>
               <div className="flex items-center justify-between">
                 <CardTitle>Add Your Custom Coping Technique</CardTitle>
-                <Button variant="ghost" size="sm" onClick={() => setShowAddCustom(false)}>
+                <Button aria-label="Close" variant="ghost" size="sm" onClick={() => setShowAddCustom(false)}>
                   <X className="h-4 w-4" />
                 </Button>
               </div>
@@ -930,6 +934,7 @@ export default function CopingRegulationPage() {
                     />
                     {newTechnique.steps.length > 1 && (
                       <Button
+                        aria-label={`Remove step ${index + 1}`}
                         variant="outline"
                         size="sm"
                         onClick={() => removeStep(index)}

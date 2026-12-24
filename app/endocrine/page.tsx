@@ -13,6 +13,7 @@
 "use client";
 import AppCanvas from "@/components/app-canvas"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { CardTitleLink } from '@/components/ui/pressable'
 import { Button } from "@/components/ui/button"
 import { ArrowLeft, Droplets, Activity, Flame } from "lucide-react"
 
@@ -64,13 +65,12 @@ export default function EndocrinePage() {
           {ENDOCRINE_MODULES.map((m) => (
             <Card
               key={m.id}
-              className="cursor-pointer hover:bg-accent/50 transition-colors"
-              onClick={() => { router.push(m.href) }}
+              className="relative cursor-pointer hover:bg-accent/50 transition-colors"
             >
               <CardHeader className="pb-2">
                 <CardTitle className="flex items-center gap-2 text-base">
                   {m.icon}
-                  {m.name}
+                  <CardTitleLink href={m.href}>{m.name}</CardTitleLink>
                 </CardTitle>
               </CardHeader>
               <CardContent>
