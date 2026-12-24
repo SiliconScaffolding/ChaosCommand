@@ -52,6 +52,8 @@
  * Adding a pack: 11 entries, index 0..10, 0 is always good news.
  */
 
+import { formatDateForStorage } from './utils/local-day'
+
 export interface SeverityVoice {
   /** Internal name. Not shown to anyone. */
   id: string
@@ -212,7 +214,7 @@ function hash(s: string): number {
  * @param date ISO date. Defaults to today; pass one to keep a render stable.
  */
 export function voiceFor(slot: string, date?: string): SeverityVoice {
-  const day = date ?? new Date().toISOString().slice(0, 10)
+  const day = date ?? formatDateForStorage(new Date())
   return SEVERITY_VOICES[hash(`${day}|${slot}`) % SEVERITY_VOICES.length]
 }
 

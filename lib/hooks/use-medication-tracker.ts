@@ -505,7 +505,7 @@ export function useMedicationTracker(): UseMedicationTrackerReturn {
       // Update medication with new dates
       const updatedMedication = {
         lastMedsAcquired: new Date().toISOString(),
-        refillDate: newRefillDate.toISOString().split('T')[0],
+        refillDate: formatDateForStorage(newRefillDate),
       };
 
       await updateMedication(id, updatedMedication);

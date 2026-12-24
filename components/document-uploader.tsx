@@ -420,7 +420,7 @@ export default function DocumentUploader({ onEventsExtracted, onLabsExtracted, m
         setLabFileDates(prev =>
           prev[uploadedFile.file.name]
             ? prev
-            : { ...prev, [uploadedFile.file.name]: parsedFileDate || new Date().toISOString().split('T')[0] }
+            : { ...prev, [uploadedFile.file.name]: parsedFileDate || formatDateForStorage(new Date()) }
         );
       }
 
@@ -556,7 +556,7 @@ export default function DocumentUploader({ onEventsExtracted, onLabsExtracted, m
       if (mode === 'lab' && onLabsExtracted && mappedLabs.length > 0) {
         onLabsExtracted({
           filename: file.name,
-          date: mostCommonCollectionDate(mappedLabs) || new Date().toISOString().split('T')[0],
+          date: mostCommonCollectionDate(mappedLabs) || formatDateForStorage(new Date()),
           results: mappedLabs,
         });
         console.log(`🧪 ${mappedLabs.length} lab results auto-saved (lab mode)`);
@@ -686,7 +686,7 @@ export default function DocumentUploader({ onEventsExtracted, onLabsExtracted, m
         }
         for (const [filename, results] of byFile.entries()) {
           if (results.length === 0) continue;
-          const fileDate = labFileDates[filename] || new Date().toISOString().split('T')[0];
+          const fileDate = labFileDates[filename] || formatDateForStorage(new Date());
           onLabsExtracted({ filename, date: fileDate, results });
           console.log(`🧪 ${results.length} approved lab results saved from ${filename} (date=${fileDate})`);
 
@@ -753,7 +753,7 @@ export default function DocumentUploader({ onEventsExtracted, onLabsExtracted, m
   // real save and runs either directly (all clear) or from "Save anyway".
   const handleConfirmEvents = async () => {
     try {
-      const today = new Date().toISOString().split('T')[0];
+      const today = formatDateForStorage(new Date());
       const includedLabs = allParsedLabs.filter(l => l._included);
 
       // 1) Duplicate results — fingerprint incoming labs (test|value|unit|date)
@@ -914,7 +914,7 @@ export default function DocumentUploader({ onEventsExtracted, onLabsExtracted, m
       }
 
       // Try to extract a date
-      let eventDate = new Date().toISOString().split('T')[0]; // Default to today
+      let eventDate = formatDateForStorage(new Date()); // Default to today
       let dateFound = false;
       for (const pattern of datePatterns) {
         const match = chunk.match(pattern);
@@ -922,7 +922,8 @@ export default function DocumentUploader({ onEventsExtracted, onLabsExtracted, m
           try {
             const parsed = new Date(match[1]);
             if (!isNaN(parsed.getTime())) {
-              eventDate = parsed.toISOString().split('T')[0];
+              // "2024-01-15" is already a plain day; the other styles are read as local time.
+              eventDate = /^\d{4}-\d{2}-\d{2}$/.test(match[1]) ? match[1] : formatDateForStorage(parsed);
               dateFound = true;
               break;
             }
@@ -1015,7 +1016,7 @@ export default function DocumentUploader({ onEventsExtracted, onLabsExtracted, m
         }));
         onLabsExtracted({
           filename: 'Pasted Notes',
-          date: new Date().toISOString().split('T')[0],
+          date: formatDateForStorage(new Date()),
           results: mapped,
         });
       }
@@ -1064,7 +1065,7 @@ export default function DocumentUploader({ onEventsExtracted, onLabsExtracted, m
             id: `paste-${Date.now()}`,
             type: 'diagnosis',
             title: 'Imported from notes',
-            date: new Date().toISOString().split('T')[0],
+            date: formatDateForStorage(new Date()),
             description: pastedText,
             status: 'active',
             tags: ['pasted', 'needs-review'],

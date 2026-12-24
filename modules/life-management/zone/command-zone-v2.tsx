@@ -37,7 +37,7 @@ import { Plus, Package, Clock, Sparkles, ChevronRight, ChevronDown, Backpack, He
 import SurvivalButton from '@/components/survival-button'
 import DailyPrompts from '@/components/daily-prompts'
 import { useDailyData } from '@/lib/database/hooks/use-daily-data'
-import { CATEGORIES } from '@/lib/database/dexie-db'
+import { CATEGORIES, formatDateForStorage } from '@/lib/database/dexie-db'
 import confetti from 'canvas-confetti'
 
 import { useRouter } from "next/navigation";
@@ -393,7 +393,7 @@ export default function CommandZone() {
     items.forEach(i => { stateMap[i.id] = i.checked })
     localStorage.setItem(`selfcare-state-${profileId}-${today}`, JSON.stringify(stateMap))
     // Also save to Dexie for pattern engine / history
-    const dateKey = new Date().toISOString().split('T')[0]
+    const dateKey = formatDateForStorage(new Date())
     saveDailyData(dateKey, CATEGORIES.TRACKER, 'self-care', {
       items: items.map(i => ({ id: i.id, label: i.label, checked: i.checked })),
       completedCount: items.filter(i => i.checked).length,

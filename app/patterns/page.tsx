@@ -30,7 +30,7 @@ import { useDailyData } from '@/lib/database'
 import { analyzeAllPatterns, PatternInsight } from '@/lib/pattern-engine'
 import { baseTrackerName } from '@/lib/symptom-labels'
 import { analyzeV2Patterns } from '@/lib/pattern-engine-v2'
-import { db, PatternSnapshot } from '@/lib/database/dexie-db'
+import { db, formatDateForStorage, PatternSnapshot } from '@/lib/database/dexie-db'
 
 import Link from "next/link";
 
@@ -136,7 +136,7 @@ export default function PatternsPage() {
         description: "Finding the methods to the madness...",
       })
 
-      const endDate = new Date().toISOString().split('T')[0]
+      const endDate = formatDateForStorage(new Date())
       const startDate = '2000-01-01'  // All time
 
       // Fetch ALL tracker data in one query, then split by subcategory

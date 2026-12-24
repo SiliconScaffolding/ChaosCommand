@@ -20,6 +20,7 @@
 import { extractLabResultsGeometry } from './lab-geometry';
 import { checkLabValueSanity } from './lab-sanity-check';
 import type { PdfToken } from './text-extractor';
+import { formatDateForStorage } from '../utils/local-day';
 
 /** Tag every result with sanity-check metadata. Called on the final result
  *  list from any extractor (geometry, text-fallback, etc.) so the UI gets
@@ -851,7 +852,7 @@ export function labResultsToEvents(labs: LabResult[], docDate?: string | null): 
       id: `nlp-lab-${Date.now()}-${i}`,
       type: 'lab',
       title,
-      date: docDate || new Date().toISOString().split('T')[0],
+      date: docDate || formatDateForStorage(new Date()),
       end_date: null,
       provider: null,
       location: null,

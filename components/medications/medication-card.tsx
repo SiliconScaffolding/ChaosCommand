@@ -53,6 +53,7 @@ import { Switch } from '@/components/ui/switch';
 import { Separator } from '@/components/ui/separator';
 import { Medication, MEDICATION_KIND_META, medicationKind } from '@/lib/types/medication-types';
 import AddToCalendarButton from '@/components/add-to-calendar-button';
+import { formatDateForStorage } from '@/lib/utils/local-day';
 import type { CalendarEventInput } from '@/lib/services/calendar-export';
 
 interface MedicationCardProps {
@@ -462,7 +463,7 @@ export function MedicationCard({
                         // Calculate next refill date (30 days from now)
                         const nextRefillDate = new Date();
                         nextRefillDate.setDate(nextRefillDate.getDate() + 30);
-                        const newRefillDate = nextRefillDate.toISOString().split('T')[0];
+                        const newRefillDate = formatDateForStorage(nextRefillDate);
                         onResetRefillTimer(medication.id, newRefillDate);
                       }}
                       className="text-xs"

@@ -95,7 +95,7 @@ export default function EnergyPacingTracker() {
   const labels = goblinMode ? GOBLIN_MODE_LABELS : PROFESSIONAL_LABELS
 
   const [error, setError] = useState<string | null>(null)
-  const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0])
+  const [selectedDate, setSelectedDate] = useState(formatDateForStorage(new Date()))
   const [refreshTrigger, setRefreshTrigger] = useState(0)
 
   // Today's record
@@ -396,7 +396,7 @@ export default function EnergyPacingTracker() {
                 onChange={(e) => setSelectedDate(e.target.value)}
                 className="max-w-xs"
               />
-              {selectedDate === new Date().toISOString().split('T')[0] && (
+              {selectedDate === formatDateForStorage(new Date()) && (
                 <Badge variant="outline" className="bg-success/10">Today</Badge>
               )}
             </div>

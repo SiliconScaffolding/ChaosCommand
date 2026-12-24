@@ -22,6 +22,7 @@ import { analyticsConfigFor } from '@/lib/tracker-analytics-config'
 import { isNumericFieldType, severityMaxFor, summarizeSeverity } from '@/lib/services/forge-field-types'
 import { painScaleLines, PAIN_SCALE_TITLE, type PainScale } from '@/lib/services/pain-scale'
 import { unpackTrackerEntries } from '@/lib/services/tracker-entries'
+import { formatDateForStorage } from '@/lib/utils/local-day'
 // Seizure episode-type canon (single source of truth) so the report collapses
 // the slug ("focal-aware") and the legacy human label ("Focal Aware (Simple
 // Partial)") into ONE row instead of fragmenting — a case mergeVariants can't
@@ -1173,7 +1174,7 @@ export function generateMedicalReport(data: ReportData): Blob {
     w.sectionHeader('Appointment Attendance')
     const reviews = appointments.filter((a: any) => a._kind === 'review')
     const plans = appointments.filter((a: any) => a._kind === 'plan')
-    const todayStr = new Date().toISOString().slice(0, 10)
+    const todayStr = formatDateForStorage(new Date())
     const pastPlans = plans.filter((p: any) => (p.appointmentDate || '') <= todayStr)
     const upcoming = plans.filter((p: any) => (p.appointmentDate || '') > todayStr)
     // The engagement claim is EARNED, not boilerplate. It used to print

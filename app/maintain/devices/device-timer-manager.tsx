@@ -408,7 +408,7 @@ export function DeviceTimerManager({ timers, onTimersChange, currentUserId }: De
     setTimerName(timer.name)
 
     const insertedDate = new Date(timer.inserted_at)
-    setTimerInsertedDate(insertedDate.toISOString().split('T')[0])
+    setTimerInsertedDate(formatDateForStorage(insertedDate) /* same day the time below is on */)
     setTimerInsertedTime(insertedDate.toTimeString().slice(0, 5))
 
     const expiresDate = new Date(timer.expires_at)

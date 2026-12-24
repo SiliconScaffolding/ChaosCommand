@@ -44,6 +44,7 @@ import {
   Plus
 } from 'lucide-react'
 import { CrisisEntry } from './crisis-types'
+import { formatDateForStorage } from '@/lib/utils/local-day'
 
 interface CrisisFormProps {
   initialData?: CrisisEntry | null
@@ -102,7 +103,7 @@ export function CrisisForm({ initialData, onSave, onCancel }: CrisisFormProps) {
     } else {
       // Set defaults for new entry
       const now = new Date()
-      setDate(now.toISOString().split('T')[0])
+      setDate(formatDateForStorage(now))
       setTime(now.toTimeString().slice(0, 5))
     }
   }, [initialData])

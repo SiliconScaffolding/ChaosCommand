@@ -47,6 +47,7 @@ import {
   ResponsiveContainer, Label,
 } from 'recharts'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { historyEndDay } from '@/lib/utils/local-day'
 import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 
@@ -141,7 +142,8 @@ export function useHistoryRange(initial: RangePreset = '30d'): HistoryRange {
   }, [])
 
   const inRange = useCallback(
-    (day: string | undefined) => !!day && day >= start && day <= end,
+    // historyEndDay: keeps evening entries that older versions filed under tomorrow.
+    (day: string | undefined) => !!day && day >= start && day <= historyEndDay(start, end),
     [start, end]
   )
 
@@ -253,7 +255,8 @@ export function HistoryDayChart<T>({
     let start = range.start
     // "All time" would otherwise draw 26 years of empty bars — start at the first entry.
     if (start === ALL_TIME_START) start = days.length ? days.reduce((a, b) => (a < b ? a : b)) : range.end
-    const end = range.end
+    // Usually the range's last day; one more if an old evening entry is filed under tomorrow.
+    const end = days.reduce((a, b) => (b > a ? b : a), range.end)
     const span = Math.max(0, differenceInCalendarDays(toDate(end), toDate(start))) + 1
     // One bar per day reads well up to about three months; beyond that the bars
     // get too thin to see or tap, so group by week, and past two years by month.

@@ -38,6 +38,7 @@ import {
   getCurrentTimestamp,
   generateDataKey
 } from '../dexie-db';
+import { historyEndDay } from '../../utils/local-day';
 
 // Web "try me" demo: visitor writes are no-ops so nothing they type persists.
 // The demo seed loads via demo-profile (direct db.bulkAdd), which bypasses this
@@ -368,7 +369,10 @@ export function useDailyData(): UseDailyDataReturn {
       // CURSOR whose .value the middleware can't decrypt (async crypto vs sync cursor
       // getter), so it reads ciphertext and every tracker's history rendered BLANK.
       // Read via the decrypting index-range query, then filter category in JS.
-      const rows = await db.daily_data.where('date').between(startDate, endDate, true, true).toArray();
+      // 🛟 A range ending today looks one day further, for evening entries that older
+      // versions filed under tomorrow. See historyEndDay.
+      const lastDay = historyEndDay(startDate, endDate);
+      const rows = await db.daily_data.where('date').between(startDate, lastDay, true, true).toArray();
       return category ? rows.filter(record => record.category === category) : rows;
     } catch (err) {
       const errorMsg = err instanceof Error ? err.message : 'Failed to get date range';

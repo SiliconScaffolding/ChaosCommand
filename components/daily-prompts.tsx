@@ -30,7 +30,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { Badge } from '@/components/ui/badge'
 import { Heart, Sparkles, X, Edit3, Save, RotateCcw, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, History } from 'lucide-react'
 import { useDailyData } from '@/lib/database/hooks/use-daily-data'
-import { CATEGORIES, SUBCATEGORIES } from '@/lib/database/dexie-db'
+import { CATEGORIES, SUBCATEGORIES, formatDateForStorage } from '@/lib/database/dexie-db'
 
 interface DailyPrompt {
   id: string
@@ -137,7 +137,7 @@ export default function DailyPrompts() {
         setCurrentPrompt(todaysPrompt)
 
         // Load saved data from Dexie
-        const dateKey = today.toISOString().split('T')[0]
+        const dateKey = formatDateForStorage(today)
         const savedData = await getSpecificData(dateKey, CATEGORIES.JOURNAL, SUBCATEGORIES.DAILY_PROMPTS)
 
         if (savedData?.content) {
@@ -163,7 +163,7 @@ export default function DailyPrompts() {
     if (!currentPrompt) return
 
     try {
-      const today = new Date().toISOString().split('T')[0]
+      const today = formatDateForStorage(new Date())
       const promptData: DailyPromptData = {
         promptId: currentPrompt.id,
         response,
@@ -183,7 +183,7 @@ export default function DailyPrompts() {
     if (!currentPrompt) return
 
     try {
-      const today = new Date().toISOString().split('T')[0]
+      const today = formatDateForStorage(new Date())
       const promptData: DailyPromptData = {
         promptId: currentPrompt.id,
         response: savedResponse,
@@ -201,7 +201,7 @@ export default function DailyPrompts() {
     if (!currentPrompt) return
 
     try {
-      const today = new Date().toISOString().split('T')[0]
+      const today = formatDateForStorage(new Date())
       const promptData: DailyPromptData = {
         promptId: currentPrompt.id,
         response: savedResponse,
@@ -217,8 +217,8 @@ export default function DailyPrompts() {
 
   const loadHistory = async () => {
     try {
-      const endDate = new Date().toISOString().split('T')[0]
-      const startDate = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]
+      const endDate = formatDateForStorage(new Date())
+      const startDate = formatDateForStorage(new Date(Date.now() - 90 * 24 * 60 * 60 * 1000))
       // getDateRange's third arg filters by CATEGORY, not subcategory. Saves
       // happen with category=JOURNAL, subcategory=DAILY_PROMPTS, so we have
       // to pull the category slice and filter subcategory client-side.
@@ -236,7 +236,7 @@ export default function DailyPrompts() {
         .sort((a: HistoryEntry, b: HistoryEntry) => b.date.localeCompare(a.date))
 
       // Exclude today's in-progress entry from "Past" reflections.
-      const today = new Date().toISOString().split('T')[0]
+      const today = formatDateForStorage(new Date())
       const pastOnly = entries.filter(e => e.date !== today)
       setHistory(pastOnly)
       setHistoryIndex(0) // Always start on the most recent when the panel reopens

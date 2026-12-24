@@ -50,7 +50,7 @@ import {
   X
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { useDailyData, CATEGORIES } from '@/lib/database';
+import { useDailyData, CATEGORIES, formatDateForStorage } from '@/lib/database';
 import FieldSelector from './field-selector';
 import { type ForgeFieldType, SEVERITY_MAX_CHOICES, severityMaxFor } from '@/lib/services/forge-field-types';
 import TrackerPreview from './tracker-preview';
@@ -214,7 +214,7 @@ export default function TrackerBuilder({ editId }: { editId?: string }) {
       };
 
       // 🔥 LOAD EXISTING TRACKERS AND ADD TO ARRAY
-      const today = new Date().toISOString().split('T')[0];
+      const today = formatDateForStorage(new Date());
 
       // Tracker DEFINITIONS aren't date-stamped data; they're user-level
       // config. Search across ALL dates so we don't miss records keyed
@@ -247,8 +247,12 @@ export default function TrackerBuilder({ editId }: { editId?: string }) {
       }
 
       // Save array of trackers instead of single tracker
+      // 🛟 The newest-dated list is the one every screen reads. An older version may have
+      // filed it under tomorrow (evening, UTC). Saving under today would then put this
+      // tracker in a list nobody looks at, so keep to the newer date when there is one.
+      const saveDate = existingRecord && existingRecord.date > today ? existingRecord.date : today;
       await saveData(
-        today,
+        saveDate,
         'user',
         'custom-trackers',
         { trackers: allTrackers },

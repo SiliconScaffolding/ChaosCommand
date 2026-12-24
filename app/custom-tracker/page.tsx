@@ -17,7 +17,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Badge } from '@/components/ui/badge'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ArrowLeft, Save, CheckCircle, History, BarChart3, Pencil, Trash2 } from 'lucide-react'
-import { useDailyData } from '@/lib/database'
+import { useDailyData, formatDateForStorage } from '@/lib/database'
 import { useToast } from '@/hooks/use-toast'
 import type { TrackerField, CustomTracker } from '@/components/forge/tracker-builder'
 import CustomTrackerAnalytics from '@/components/forge/custom-tracker-analytics'
@@ -77,7 +77,7 @@ export default function CustomTrackerPage() {
       // helper so we find the record regardless of which date its
       // compound-key bucket landed in. If multiple exist, take the most
       // recent (last-write-wins per the storage timestamp).
-      const today = new Date().toISOString().split('T')[0]
+      const today = formatDateForStorage(new Date())
       const allRecords = await getAllCategoryData('user')
       const customRecords = (allRecords || []).filter(
         (r: any) => r.subcategory === 'custom-trackers'
@@ -111,7 +111,7 @@ export default function CustomTrackerPage() {
     if (!tracker || !trackerId) return
     setHistoryLoading(true)
     try {
-      const today = new Date().toISOString().split('T')[0]
+      const today = formatDateForStorage(new Date())
       const allRecords = await getDateRange('2000-01-01', today, tracker.category || 'custom')
       const filtered = allRecords
         .filter(r => r.subcategory?.startsWith(`custom-${trackerId}`))
@@ -127,7 +127,7 @@ export default function CustomTrackerPage() {
   const handleSave = async () => {
     if (!tracker) return
     try {
-      const date = editingDate || new Date().toISOString().split('T')[0]
+      const date = editingDate || formatDateForStorage(new Date())
       await saveData(
         date,
         tracker.category || 'custom',
