@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { getNamespaceId } from '@/lib/database/session-crypto'
 import { getPref, setPref } from '@/lib/prefs'
 import { Button } from '@/components/ui/button'
@@ -27,6 +27,7 @@ import { getAutoUpdatePref, setAutoUpdatePref } from '@/lib/auto-update-check'
 import { getAutoSyncPref, setAutoSyncPref } from '@/lib/auto-sync'
 import { ensureNotificationPermission } from '@/lib/services/notification-service'
 import { VISIBILITY_SECTIONS } from '@/lib/visibility-sections'
+import { focusHeading } from '@/lib/utils/focus-home'
 import PersonalizationPanel from '@/components/customize/personalization-panel'
 import { UserRound } from 'lucide-react'
 
@@ -45,6 +46,7 @@ const THEMES = [
   { id: 'theme-wicked', name: 'Pink & Green', emoji: '💚', description: 'Glinda-pink meets Elphaba-green' },
   { id: 'theme-light', name: 'Light Mode', emoji: '☀️', description: 'Clean and bright' },
   { id: 'theme-colorblind', name: 'High Contrast', emoji: '👁️', description: 'Accessibility focused' },
+  { id: 'theme-accessibility', name: 'Follow System', emoji: '♿', description: 'Respects your OS accessibility settings' },
   { id: 'theme-taupe', name: 'Tone It Down Taupe', emoji: '🟫', description: 'No motion, no sparkle — a calm beige room' },
 ]
 
@@ -700,6 +702,12 @@ const VIS_ID: Record<string, string> = {
 export default function OnboardingPage() {
   const router = useRouter()
   const [currentStep, setCurrentStep] = useState(0) // 0 = theme, 1 = intro, 2-N+1 = categories, last = results
+  // 🔊 Each step lands on its own heading, so you hear that the page changed and what to.
+  const firstStep = useRef(true)
+  useEffect(() => {
+    if (firstStep.current) { firstStep.current = false; return }
+    focusHeading()
+  }, [currentStep])
   const [selectedTheme, setSelectedTheme] = useState(getPref('chaos-theme') || 'theme-calm')
   const [bounceIntensity, setBounceIntensity] = useState(parseInt(getPref('chaos-bounce-intensity') || '10'))
   const [confettiLevel, setConfettiLevel] = useState<'none' | 'low' | 'medium' | 'high'>(
@@ -839,6 +847,7 @@ export default function OnboardingPage() {
                 <Button
                   key={theme.id}
                   variant={selectedTheme === theme.id ? 'default' : 'outline'}
+                  aria-pressed={selectedTheme === theme.id}
                   className="h-auto py-3 flex flex-col items-start text-left"
                   onClick={() => {
                     setSelectedTheme(theme.id)
@@ -861,6 +870,7 @@ export default function OnboardingPage() {
                   </span>
                 </div>
                 <Slider
+                  aria-label="Screen Motion, percent"
                   value={[bounceIntensity]}
                   onValueChange={([v]) => {
                     setBounceIntensity(v)
@@ -890,6 +900,7 @@ export default function OnboardingPage() {
                     <Button
                       key={opt.value}
                       variant={confettiLevel === opt.value ? 'default' : 'outline'}
+                      aria-pressed={confettiLevel === opt.value}
                       size="sm"
                       className="h-auto py-1.5 flex flex-col text-xs"
                       onClick={() => {
@@ -1175,7 +1186,7 @@ export default function OnboardingPage() {
           {/* Category Header */}
           <div className="space-y-2">
             <h2 className="text-2xl font-bold flex items-center gap-3">
-              <span className="text-3xl">{category.icon}</span>
+              <span aria-hidden className="text-3xl">{category.icon}</span>
               {category.title}
             </h2>
             <p className="text-muted-foreground">{category.description}</p>
