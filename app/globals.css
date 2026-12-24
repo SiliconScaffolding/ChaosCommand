@@ -259,3 +259,12 @@ html body:not(#x):not(#y) :is([role="dialog"], [role="alertdialog"]):hover {
 html body:not(#x):not(#y) :is([role="dialog"], [role="alertdialog"]) :is([class*="card"], button, a, input, select, textarea, .btn):is(:hover, :focus, :active) {
   transform: none !important;
 }
+/* the same for the pop-ups we built by hand, and nothing inside any window drifts or bobs by itself */
+html body:not(#x):not(#y) .fixed.inset-0 [class*="card"],
+html body:not(#x):not(#y) .fixed.inset-0 [class*="card"]:hover {
+  transform: none !important;
+  animation: none !important;
+}
+html body:not(#x):not(#y) :is([role="dialog"], [role="alertdialog"]) [class*="card"] {
+  animation: none !important;
+}
