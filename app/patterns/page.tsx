@@ -104,7 +104,7 @@ export default function PatternsPage() {
   useEffect(() => {
     const hydrate = async () => {
       try {
-        const all = await db.pattern_snapshots.orderBy('run_at').reverse().limit(20).toArray()
+        const all = (await db.pattern_snapshots.orderBy('run_at').toArray()).reverse().slice(0, 20) // newest-first in JS: a reversed query can't decrypt
         setSnapshots(all)
         const latest = all[0]
         if (latest) {
@@ -244,7 +244,7 @@ export default function PatternsPage() {
           is_auto: false,
         })
         // Refresh snapshot list
-        const all = await db.pattern_snapshots.orderBy('run_at').reverse().limit(20).toArray()
+        const all = (await db.pattern_snapshots.orderBy('run_at').toArray()).reverse().slice(0, 20) // newest-first in JS: a reversed query can't decrypt
         setSnapshots(all)
       } catch (e) {
         console.error('Failed to persist snapshot:', e)

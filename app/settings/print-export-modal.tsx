@@ -457,7 +457,7 @@ export function PrintExportModal({ isOpen, onClose }: PrintExportModalProps) {
       let patternSnapshot: { runAt: string; v1?: any; v2?: any } | undefined
       if (includePatterns) {
         try {
-          const snap = await db.pattern_snapshots.orderBy('run_at').reverse().first()
+          const snap = (await db.pattern_snapshots.orderBy('run_at').toArray()).pop() // newest. (A reversed query can't decrypt.)
           if (snap?.snapshot_json) {
             const parsed = JSON.parse(snap.snapshot_json)
             if (parsed?.v1 || parsed?.v2) {

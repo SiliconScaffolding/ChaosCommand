@@ -27,6 +27,8 @@
 import { getDB, initializeDatabase } from './dexie-db'
 import { deriveSession } from './session-crypto'
 import demoFixture from './demo-fixture.json'
+import { demoEndingToday, demoIsOld } from './demo-dates'
+import { formatDateForStorage } from '../utils/local-day'
 
 /**
  * The demo dataset is a SANITIZED export of real data (CHA-224) — shipped as a fixture so it
@@ -35,22 +37,8 @@ import demoFixture from './demo-fixture.json'
  * dates so the demo always ends at the viewer's "today," however long after build they open it.
  */
 function fixtureRecords(): any[] {
-  const recs: any[] = ((demoFixture as any).daily_data || [])
-  const dates = recs.map(r => r.date).filter(Boolean).sort()
-  if (!dates.length) return recs
-  const toDay = (s: string) => Math.floor(new Date(s + 'T12:00:00').getTime() / 86400000)
-  const delta = Math.floor(Date.now() / 86400000) - toDay(dates[dates.length - 1])
-  const ISO = /^\d{4}-\d{2}-\d{2}/
-  const shift = (v: any): any => {
-    if (typeof v === 'string' && ISO.test(v)) {
-      const d = new Date(v)
-      if (!isNaN(d.getTime())) { d.setDate(d.getDate() + delta); return v.length === 10 ? d.toISOString().slice(0, 10) : d.toISOString() }
-    }
-    if (Array.isArray(v)) return v.map(shift)
-    if (v && typeof v === 'object') { const o: any = {}; for (const k in v) o[k] = shift(v[k]); return o }
-    return v
-  }
-  return recs.map(r => ({ date: r.date ? shift(r.date) : r.date, category: r.category, subcategory: r.subcategory, content: shift(r.content), metadata: r.metadata || {} }))
+  return demoEndingToday((demoFixture as any).daily_data || [])
+    .map(r => ({ date: r.date, category: r.category, subcategory: r.subcategory, content: r.content, metadata: r.metadata || {} }))
 }
 
 /**
@@ -87,6 +75,8 @@ async function openDemoDb() {
  * This is why someone who poked 1111 in an old build still gets the clean current demo.
  */
 const DEMO_FIXTURE_VERSION_KEY = 'chaos-demo-fixture-version'
+/** The day the sample was last laid down, so a visit on another day slides it up to today again. */
+const DEMO_LAID_DOWN_KEY = 'chaos-demo-laid-down-on'
 const FIXTURE_BUILT_AT: string = (demoFixture as any).built_at || 'unknown'
 
 /**
@@ -95,7 +85,7 @@ const FIXTURE_BUILT_AT: string = (demoFixture as any).built_at || 'unknown'
  *
  *   'empty'      — nothing there; safe to seed the demo.
  *   'current'    — our demo, current fixture build; use as-is.
- *   'ours-stale' — our demo from an OLDER fixture (stamp present but mismatched); safe to refresh
+ *   'ours-stale' — our demo from an OLDER fixture, or laid down on an earlier day; safe to refresh
  *                  (this is the self-heal path for the old crashy demo data).
  *   'foreign'    — data with NO stamp at all. We did NOT seed this. It could be a real person who
  *                  used 1111 as their actual PIN back when it was selectable (≤0.5.3). NEVER wipe
@@ -104,6 +94,13 @@ const FIXTURE_BUILT_AT: string = (demoFixture as any).built_at || 'unknown'
  * The stamp is the discriminator: only our own seeding writes DEMO_FIXTURE_VERSION_KEY, so unstamped
  * data is by definition not ours.
  */
+function stampDemo(): void {
+  try {
+    localStorage.setItem(DEMO_FIXTURE_VERSION_KEY, FIXTURE_BUILT_AT)
+    localStorage.setItem(DEMO_LAID_DOWN_KEY, formatDateForStorage(new Date()))
+  } catch { /* SSR */ }
+}
+
 export type DemoPinState = 'empty' | 'current' | 'ours-stale' | 'foreign'
 
 export async function inspectDemoPin(): Promise<DemoPinState> {
@@ -112,7 +109,11 @@ export async function inspectDemoPin(): Promise<DemoPinState> {
   if (existing === 0) return 'empty'
   let storedVersion: string | null = null
   try { storedVersion = localStorage.getItem(DEMO_FIXTURE_VERSION_KEY) } catch { /* SSR */ }
-  if (storedVersion === FIXTURE_BUILT_AT) return 'current'
+  if (storedVersion === FIXTURE_BUILT_AT) {
+    let laidDownOn: string | null = null
+    try { laidDownOn = localStorage.getItem(DEMO_LAID_DOWN_KEY) } catch { /* SSR */ }
+    return demoIsOld(laidDownOn) ? 'ours-stale' : 'current'   // still ours, only its dates have drifted
+  }
   if (storedVersion) return 'ours-stale'   // we seeded it in a prior version → safe to refresh
   return 'foreign'                          // unstamped → unknown origin → ASK, never wipe
 }
@@ -136,7 +137,7 @@ export async function ensureDemoSeeded(): Promise<number> {
   if (state === 'ours-stale') await db.daily_data.clear()
   const records = fixtureRecords()
   await db.daily_data.bulkAdd(records as any)
-  try { localStorage.setItem(DEMO_FIXTURE_VERSION_KEY, FIXTURE_BUILT_AT) } catch { /* SSR */ }
+  stampDemo()
   return records.length
 }
 
@@ -184,7 +185,7 @@ export async function migrateDemoToNewPin(newPin: string): Promise<number> {
   const demoDb = getDB()
   await demoDb.daily_data.clear()
   await demoDb.daily_data.bulkAdd(fixtureRecords() as any)
-  try { localStorage.setItem(DEMO_FIXTURE_VERSION_KEY, FIXTURE_BUILT_AT) } catch { /* SSR */ }
+  stampDemo()
 
   // 5) Land the in-memory session on the new PIN. The caller calls login(np) right
   //    after, which re-derives the session; nothing about the PIN is persisted.
@@ -202,6 +203,6 @@ export async function resetDemo(): Promise<number> {
   await db.daily_data.clear()
   const records = fixtureRecords()
   await db.daily_data.bulkAdd(records as any)
-  try { localStorage.setItem(DEMO_FIXTURE_VERSION_KEY, FIXTURE_BUILT_AT) } catch { /* SSR */ }
+  stampDemo()
   return records.length
 }

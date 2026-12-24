@@ -447,11 +447,10 @@ export function DeviceTimerManager({ timers, onTimersChange, currentUserId }: De
       const timerToDelete = timers.find(t => t.id === id)
       if (!timerToDelete) return
 
-      const allTimerRecords = await db.daily_data
-        .where('category')
-        .equals(CATEGORIES.HEALTH)
-        .and((record: any) => record.subcategory === DEVICE_TIMER_SUBCATEGORY)
-        .toArray()
+      // 🔐 Read first, filter after. Filtering inside the query reads through a cursor, which can't decrypt,
+      // so Stop used to find nothing and quietly leave the timer there.
+      const allTimerRecords = (await db.daily_data.where('category').equals(CATEGORIES.HEALTH).toArray())
+        .filter((record: any) => record.subcategory === DEVICE_TIMER_SUBCATEGORY)
 
       for (const record of allTimerRecords) {
         if (record.content && Array.isArray(record.content)) {

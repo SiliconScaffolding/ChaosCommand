@@ -28,11 +28,10 @@ export default function MaintainDevicesPage() {
 
   const loadTimers = async () => {
     try {
-      const records = await db.daily_data
-        .where("category")
-        .equals(CATEGORIES.HEALTH)
-        .and((record: any) => record.subcategory === DEVICE_TIMER_SUBCATEGORY)
-        .toArray()
+      // 🔐 Read first, filter after. Filtering inside the query reads through a cursor, which can't decrypt,
+      // so every timer came back as scrambled text and showed up as "Custom Device, started Invalid Date".
+      const records = (await db.daily_data.where("category").equals(CATEGORIES.HEALTH).toArray())
+        .filter((record: any) => record.subcategory === DEVICE_TIMER_SUBCATEGORY && !record.metadata?.deleted_at)
       let all: DeviceTimer[] = []
       records.forEach((record: any) => {
         if (record.content) {

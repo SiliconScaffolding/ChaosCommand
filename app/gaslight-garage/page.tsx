@@ -262,14 +262,13 @@ export default function GaslightGaragePage() {
         .equals([entry.date, CATEGORIES.USER, `gaslight-garage-${entry.id}`])
         .delete()
       if (perEntryDeleted === 0) {
-        await db.daily_data
-          .where('[date+category+subcategory]')
-          .equals([entry.date, CATEGORIES.USER, 'gaslight-garage'])
+        // 🔐 read first, filter after (a filter inside the query can't decrypt)
+        const old = (await db.daily_data.where('[date+category+subcategory]')
+          .equals([entry.date, CATEGORIES.USER, 'gaslight-garage']).toArray())
           .filter((r: any) => {
-            const content = typeof r.content === 'string' ? JSON.parse(r.content) : r.content
-            return content.id === entry.id
+            try { return (typeof r.content === 'string' ? JSON.parse(r.content) : r.content)?.id === entry.id } catch { return false }
           })
-          .delete()
+        await db.daily_data.bulkDelete(old.map(r => r.id!))
       }
 
       await loadEntries()
