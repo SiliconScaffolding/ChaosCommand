@@ -14,7 +14,7 @@
 import React, { useEffect, useMemo, useState } from "react"
 import Link from "next/link"
 import AppCanvas from "@/components/app-canvas"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
@@ -36,35 +36,32 @@ import {
   ZYGOSITY_OPTIONS,
   PARENT_ORIGIN_OPTIONS,
   CLASSIFICATION_OPTIONS,
-  VERIFICATION_OPTIONS,
+  CLASSIFIED_BY_OPTIONS,
+  EVIDENCE_OPTIONS,
   INHERITANCE_OPTIONS,
   RELATIONSHIP_OPTIONS,
   COMMON_PATHWAYS,
   normalizeGeneSymbol,
   labelFor,
   validateVariantDraft,
+  formatEvidenceSummary,
   isClassificationStale,
   type GeneticVariantEntry,
   type VariantScope,
   type VariantZygosity,
   type ParentOfOrigin,
   type VariantClassification,
-  type VerificationStatus,
+  type ClassificationSource,
+  type EvidenceType,
   type InheritanceMode,
   type FamilyRelationship,
   type FamilyTestingStatus,
 } from "@/lib/genetics/variant-types"
 
-function classificationTone(cls: VariantClassification): string {
+function classificationTone(cls: VariantClassification | undefined): string {
   if (cls === "pathogenic" || cls === "likely-pathogenic") return "bg-destructive/15 text-destructive border-destructive/30"
   if (cls === "vus" || cls === "risk-factor") return "bg-warning/15 text-warning border-warning/30"
   if (cls === "benign" || cls === "likely-benign") return "bg-success/15 text-success border-success/30"
-  return "bg-muted text-muted-foreground border-border"
-}
-
-function verificationTone(ver: VerificationStatus): string {
-  if (ver === "possible-artifact" || ver === "possibly-mosaic") return "bg-warning/15 text-warning border-warning/30"
-  if (ver === "germline-confirmed" || ver === "igv-confirmed") return "bg-primary/15 text-primary border-primary/30"
   return "bg-muted text-muted-foreground border-border"
 }
 
@@ -84,14 +81,17 @@ export default function GeneticsPage() {
   const [scope, setScope] = useState<VariantScope>("self")
   const [gene, setGene] = useState("")
   const [variantText, setVariantText] = useState("")
-  const [zygosity, setZygosity] = useState<VariantZygosity>("heterozygous")
+  const [zygosity, setZygosity] = useState<VariantZygosity>("unknown")
   const [vafPct, setVafPct] = useState("")
   const [parentOfOrigin, setParentOfOrigin] = useState<ParentOfOrigin>("unknown")
-  const [classification, setClassification] = useState<VariantClassification>("vus")
+  const [classification, setClassification] = useState<VariantClassification>("unclassified")
+  const [classifiedBy, setClassifiedBy] = useState<ClassificationSource>("unknown")
   const [classificationDate, setClassificationDate] = useState("")
-  const [labOrTest, setLabOrTest] = useState("")
-  const [verificationStatus, setVerificationStatus] = useState<VerificationStatus>("unknown")
-  const [verificationNotes, setVerificationNotes] = useState("")
+  const [sourceOrPlatform, setSourceOrPlatform] = useState("")
+  const [evidenceTypes, setEvidenceTypes] = useState<EvidenceType[]>([])
+  const [wgsRuns, setWgsRuns] = useState("")
+  const [wgsDepth, setWgsDepth] = useState("")
+  const [evidenceNotes, setEvidenceNotes] = useState("")
   const [inheritanceMode, setInheritanceMode] = useState<InheritanceMode>("unknown")
   const [pathways, setPathways] = useState<string[]>([])
   const [associatedSymptoms, setAssociatedSymptoms] = useState<string[]>([])
@@ -140,14 +140,17 @@ export default function GeneticsPage() {
     setScope(targetScope)
     setGene("")
     setVariantText("")
-    setZygosity("heterozygous")
+    setZygosity("unknown")
     setVafPct("")
     setParentOfOrigin("unknown")
-    setClassification("vus")
+    setClassification("unclassified")
+    setClassifiedBy("unknown")
     setClassificationDate("")
-    setLabOrTest("")
-    setVerificationStatus("unknown")
-    setVerificationNotes("")
+    setSourceOrPlatform("")
+    setEvidenceTypes([])
+    setWgsRuns("")
+    setWgsDepth("")
+    setEvidenceNotes("")
     setInheritanceMode("unknown")
     setPathways([])
     setAssociatedSymptoms([])
@@ -164,15 +167,18 @@ export default function GeneticsPage() {
     setEditing(entry)
     setScope(entry.scope)
     setGene(entry.gene)
-    setVariantText(entry.variantText)
-    setZygosity(entry.zygosity)
+    setVariantText(entry.variantText ?? "")
+    setZygosity(entry.zygosity ?? "unknown")
     setVafPct(entry.vafOrHeteroplasmyPct !== undefined ? String(entry.vafOrHeteroplasmyPct) : "")
     setParentOfOrigin(entry.parentOfOrigin ?? "unknown")
-    setClassification(entry.classification)
+    setClassification(entry.classification ?? "unclassified")
+    setClassifiedBy(entry.classifiedBy ?? "unknown")
     setClassificationDate(entry.classificationDate ?? "")
-    setLabOrTest(entry.labOrTest ?? "")
-    setVerificationStatus(entry.verificationStatus)
-    setVerificationNotes(entry.verificationNotes ?? "")
+    setSourceOrPlatform(entry.sourceOrPlatform ?? "")
+    setEvidenceTypes(entry.evidenceTypes ?? [])
+    setWgsRuns(entry.wgsRuns !== undefined ? String(entry.wgsRuns) : "")
+    setWgsDepth(entry.wgsDepth ?? "")
+    setEvidenceNotes(entry.evidenceNotes ?? "")
     setInheritanceMode(entry.inheritanceMode ?? "unknown")
     setPathways(entry.pathways ?? [])
     setAssociatedSymptoms(entry.associatedSymptoms ?? [])
@@ -185,24 +191,32 @@ export default function GeneticsPage() {
     setModalOpen(true)
   }
 
+  const toggleEvidence = (ev: EvidenceType) => {
+    setEvidenceTypes(prev => (prev.includes(ev) ? prev.filter(x => x !== ev) : [...prev, ev]))
+  }
+
   const togglePathway = (p: string) => {
     setPathways(prev => (prev.includes(p) ? prev.filter(x => x !== p) : [...prev, p]))
   }
 
   const handleSave = async () => {
     const parsedVaf = vafPct.trim() === "" ? undefined : Number(vafPct)
+    const parsedRuns = wgsRuns.trim() === "" ? undefined : Number(wgsRuns)
     const draft: Partial<GeneticVariantEntry> = {
       scope,
       gene: normalizeGeneSymbol(gene),
-      variantText: variantText.trim(),
-      zygosity,
+      variantText: variantText.trim() || undefined,
+      zygosity: zygosity !== "unknown" ? zygosity : undefined,
       vafOrHeteroplasmyPct: parsedVaf,
       parentOfOrigin: parentOfOrigin !== "unknown" ? parentOfOrigin : undefined,
-      classification,
+      classification: classification !== "unclassified" ? classification : undefined,
+      classifiedBy: classifiedBy !== "unknown" ? classifiedBy : undefined,
       classificationDate: classificationDate.trim() || undefined,
-      labOrTest: labOrTest.trim() || undefined,
-      verificationStatus,
-      verificationNotes: verificationNotes.trim() || undefined,
+      sourceOrPlatform: sourceOrPlatform.trim() || undefined,
+      evidenceTypes: evidenceTypes.length > 0 ? evidenceTypes : undefined,
+      wgsRuns: evidenceTypes.includes("wgs") ? parsedRuns : undefined,
+      wgsDepth: evidenceTypes.includes("wgs") && wgsDepth.trim() ? wgsDepth.trim() : undefined,
+      evidenceNotes: evidenceNotes.trim() || undefined,
       inheritanceMode: inheritanceMode !== "unknown" ? inheritanceMode : undefined,
       pathways: pathways.length > 0 ? pathways : undefined,
       associatedSymptoms: associatedSymptoms.length > 0 ? associatedSymptoms : undefined,
@@ -246,7 +260,7 @@ export default function GeneticsPage() {
       await loadAll()
       toast({
         title: editing ? "Variant updated" : "Variant saved",
-        description: `${fullEntry.gene} ${fullEntry.variantText} saved locally.`,
+        description: `${fullEntry.gene}${fullEntry.variantText ? ` ${fullEntry.variantText}` : ""} saved locally.`,
       })
     } catch (err) {
       console.error("Failed to save genetic variant:", err)
@@ -273,7 +287,10 @@ export default function GeneticsPage() {
         })
       }
       await loadAll()
-      toast({ title: "Variant removed", description: `${entry.gene} removed from ${entry.scope === "self" ? "My Known Variants" : "Family Known Variants"}.` })
+      toast({
+        title: "Variant removed",
+        description: `${entry.gene} removed from ${entry.scope === "self" ? "My Known Variants" : "Family Known Variants"}.`,
+      })
     } catch (err) {
       console.error("Failed to delete variant:", err)
       toast({ title: "Delete error", description: "Could not remove variant.", variant: "destructive" })
@@ -285,8 +302,8 @@ export default function GeneticsPage() {
     if (!q) return list
     return list.filter(v =>
       v.gene.toLowerCase().includes(q) ||
-      v.variantText.toLowerCase().includes(q) ||
-      (v.labOrTest && v.labOrTest.toLowerCase().includes(q)) ||
+      (v.variantText && v.variantText.toLowerCase().includes(q)) ||
+      (v.sourceOrPlatform && v.sourceOrPlatform.toLowerCase().includes(q)) ||
       (v.pathways || []).some(p => p.toLowerCase().includes(q)) ||
       (v.associatedSymptoms || []).some(s => s.toLowerCase().includes(q)) ||
       (v.notes && v.notes.toLowerCase().includes(q))
@@ -297,11 +314,16 @@ export default function GeneticsPage() {
   const filteredFamily = useMemo(() => filterList(familyVariants), [familyVariants, searchQuery])
 
   const renderVariantCard = (v: GeneticVariantEntry) => {
-    const clsInfo = CLASSIFICATION_OPTIONS.find(c => c.value === v.classification)
-    const verInfo = VERIFICATION_OPTIONS.find(x => x.value === v.verificationStatus)
-    const inhInfo = INHERITANCE_OPTIONS.find(x => x.value === v.inheritanceMode)
+    const clsInfo = v.classification ? CLASSIFICATION_OPTIONS.find(c => c.value === v.classification) : undefined
+    const byInfo = v.classifiedBy && v.classifiedBy !== "unknown"
+      ? CLASSIFIED_BY_OPTIONS.find(c => c.value === v.classifiedBy)
+      : undefined
+    const inhInfo = v.inheritanceMode && v.inheritanceMode !== "unknown"
+      ? INHERITANCE_OPTIONS.find(x => x.value === v.inheritanceMode)
+      : undefined
+    const evidenceLine = formatEvidenceSummary(v)
     const staleVus = isClassificationStale(v.classification, v.classificationDate)
-    const entryLabel = `${v.gene} ${v.variantText}`
+    const entryLabel = v.variantText ? `${v.gene} ${v.variantText}` : v.gene
 
     return (
       <Card key={v.id} className="border-border">
@@ -310,9 +332,11 @@ export default function GeneticsPage() {
             <div className="space-y-1 min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-base font-bold font-mono tracking-tight">{v.gene}</span>
-                <code className="text-xs px-1.5 py-0.5 rounded bg-muted text-foreground break-all">
-                  {v.variantText}
-                </code>
+                {v.variantText && (
+                  <code className="text-xs px-1.5 py-0.5 rounded bg-muted text-foreground break-all">
+                    {v.variantText}
+                  </code>
+                )}
                 {v.scope === "family" && v.relationship && (
                   <Badge variant="secondary">
                     {labelFor(RELATIONSHIP_OPTIONS, v.relationship)}
@@ -321,26 +345,26 @@ export default function GeneticsPage() {
                 )}
               </div>
               <div className="flex items-center gap-1.5 flex-wrap">
-                <Badge variant="outline" className={classificationTone(v.classification)}>
-                  {clsInfo?.short ?? v.classification}
-                  {v.classificationDate ? ` · ${v.classificationDate}` : ""}
-                </Badge>
-                <Badge variant="outline">
-                  {labelFor(ZYGOSITY_OPTIONS, v.zygosity)}
-                </Badge>
+                {clsInfo && v.classification !== "unclassified" && (
+                  <Badge variant="outline" className={classificationTone(v.classification)}>
+                    {clsInfo.short}
+                    {byInfo?.short ? ` · ${byInfo.short}` : ""}
+                    {v.classificationDate ? ` · ${v.classificationDate}` : ""}
+                  </Badge>
+                )}
+                {v.zygosity && v.zygosity !== "unknown" && (
+                  <Badge variant="outline">
+                    {labelFor(ZYGOSITY_OPTIONS, v.zygosity)}
+                  </Badge>
+                )}
                 {v.vafOrHeteroplasmyPct !== undefined && (
                   <Badge variant="outline">{v.vafOrHeteroplasmyPct}% VAF/heteroplasmy</Badge>
                 )}
-                {inhInfo && v.inheritanceMode && v.inheritanceMode !== "unknown" && (
+                {inhInfo && (
                   <Badge variant="outline">{inhInfo.short}</Badge>
                 )}
-                {verInfo && v.verificationStatus !== "unknown" && (
-                  <Badge variant="outline" className={verificationTone(v.verificationStatus)}>
-                    {verInfo.short}
-                  </Badge>
-                )}
                 {v.scope === "family" && v.familyTested && v.familyTested !== "unknown" && (
-                  <Badge variant="outline">{v.familyTested === "tested" ? "Lab tested" : "Inferred"}</Badge>
+                  <Badge variant="outline">{v.familyTested === "tested" ? "Sequenced / tested" : "Inferred"}</Badge>
                 )}
                 {v.scope === "family" && v.familySharesSymptoms && (
                   <Badge variant="outline">Shares related symptoms</Badge>
@@ -357,11 +381,17 @@ export default function GeneticsPage() {
             </div>
           </div>
 
+          {evidenceLine && (
+            <p className="text-xs text-foreground/90 bg-muted/40 border border-border rounded px-2.5 py-1.5">
+              <strong>How we know:</strong> {evidenceLine}
+            </p>
+          )}
+
           {staleVus && (
             <div className="flex items-center gap-1.5 text-xs text-warning bg-warning/10 border border-warning/30 rounded px-2.5 py-1.5">
               <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>
-                Classified {v.classificationDate} (over 2 years ago) — worth checking with your lab or ClinVar for reclassification.
+                Classified {v.classificationDate} (over 2 years ago) — worth checking ClinVar or updated literature for reclassification.
               </span>
             </div>
           )}
@@ -370,8 +400,8 @@ export default function GeneticsPage() {
             {v.parentOfOrigin && v.parentOfOrigin !== "unknown" && (
               <div><strong>Origin:</strong> {labelFor(PARENT_ORIGIN_OPTIONS, v.parentOfOrigin)}</div>
             )}
-            {v.labOrTest && <div><strong>Lab / Test:</strong> {v.labOrTest}</div>}
-            {v.verificationNotes && <div><strong>Verification notes:</strong> {v.verificationNotes}</div>}
+            {v.sourceOrPlatform && <div><strong>Where it came from:</strong> {v.sourceOrPlatform}</div>}
+            {v.evidenceNotes && <div><strong>Evidence notes:</strong> {v.evidenceNotes}</div>}
             {v.notes && <div className="text-foreground/90 pt-0.5">{v.notes}</div>}
           </div>
 
@@ -399,7 +429,7 @@ export default function GeneticsPage() {
             <h1 className="text-2xl font-bold text-foreground">Known Genetic Variants</h1>
           </div>
           <p className="text-muted-foreground">
-            Keep your own findings and family findings in separate drawers — exact lab notation, copy count, classification date, and verification status.
+            Your own findings and family findings in separate drawers — whole genomes, clinical panels, read checks, and family segregation all recorded honestly.
           </p>
         </header>
 
@@ -426,7 +456,7 @@ export default function GeneticsPage() {
               id="variants-search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Filter by gene, variant, pathway, symptom, or lab..."
+              placeholder="Filter by gene, variant, pathway, symptom, or source..."
             />
           </div>
           <Button onClick={() => openNew(activeTab)}>
@@ -458,7 +488,7 @@ export default function GeneticsPage() {
                     {myVariants.length === 0 ? "No personal variants logged yet" : "No matching personal variants"}
                   </p>
                   <p className="text-sm">
-                    Record the gene, exact change as written on your lab report, copy count, classification date, and verification status.
+                    Only the gene name is required. Add whatever else you know — whole genome runs, IGV checks, copy count, classification, or family segregation.
                   </p>
                 </CardContent>
               </Card>
@@ -507,7 +537,7 @@ export default function GeneticsPage() {
               {editing ? "Edit" : "Add"} {scope === "self" ? "My Known Variant" : "Family Known Variant"}
             </DialogTitle>
             <DialogDescription>
-              Copy the variant verbatim from the lab report. Leave blank anything not stated on the report.
+              Only the gene symbol is required. Fill in whatever you know and leave the rest blank.
             </DialogDescription>
           </DialogHeader>
 
@@ -545,7 +575,7 @@ export default function GeneticsPage() {
                   <Select value={familyTested} onValueChange={(v) => setFamilyTested(v as FamilyTestingStatus)}>
                     <SelectTrigger id="var-fam-tested"><SelectValue /></SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="tested">Lab tested</SelectItem>
+                      <SelectItem value="tested">Sequenced / tested</SelectItem>
                       <SelectItem value="inferred">Inferred from family testing</SelectItem>
                       <SelectItem value="unknown">Unknown</SelectItem>
                     </SelectContent>
@@ -571,16 +601,80 @@ export default function GeneticsPage() {
                   id="var-gene"
                   value={gene}
                   onChange={(e) => setGene(e.target.value)}
-                  placeholder="e.g. HBB, CFTR, LDLR"
+                  placeholder="e.g. CFTR, HBB, LDLR"
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="var-text">Change (exact lab notation) *</Label>
+                <Label htmlFor="var-text">Change / variant (optional)</Label>
                 <Input
                   id="var-text"
                   value={variantText}
                   onChange={(e) => setVariantText(e.target.value)}
                   placeholder="e.g. c.1234G>A (p.Arg412Gln)"
+                />
+              </div>
+            </div>
+
+            {/* How do we know? — multi-select, unranked */}
+            <div className="space-y-2 rounded-md border border-border bg-muted/20 p-3">
+              <Label className="text-sm font-medium">How do we know? (tick all that apply)</Label>
+              <div className="space-y-2">
+                {EVIDENCE_OPTIONS.map(opt => {
+                  const checked = evidenceTypes.includes(opt.value)
+                  return (
+                    <div key={opt.value} className="space-y-1">
+                      <div className="flex items-start gap-2">
+                        <Checkbox
+                          id={`ev-${opt.value}`}
+                          checked={checked}
+                          onCheckedChange={() => toggleEvidence(opt.value)}
+                          className="mt-0.5"
+                        />
+                        <div>
+                          <Label htmlFor={`ev-${opt.value}`} className="cursor-pointer font-normal text-sm">
+                            {opt.label}
+                          </Label>
+                          {opt.hint && (
+                            <p className="text-xs text-muted-foreground">{opt.hint}</p>
+                          )}
+                        </div>
+                      </div>
+                      {opt.value === "wgs" && checked && (
+                        <div className="grid grid-cols-2 gap-2 pl-6 pt-1">
+                          <div className="space-y-1">
+                            <Label htmlFor="var-wgs-runs" className="text-xs">How many independent runs?</Label>
+                            <Input
+                              id="var-wgs-runs"
+                              type="number"
+                              min="1"
+                              max="99"
+                              value={wgsRuns}
+                              onChange={(e) => setWgsRuns(e.target.value)}
+                              placeholder="e.g. 5"
+                            />
+                          </div>
+                          <div className="space-y-1">
+                            <Label htmlFor="var-wgs-depth" className="text-xs">Depth</Label>
+                            <Input
+                              id="var-wgs-depth"
+                              value={wgsDepth}
+                              onChange={(e) => setWgsDepth(e.target.value)}
+                              placeholder="e.g. 30x"
+                            />
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )
+                })}
+              </div>
+              <div className="pt-1 space-y-1">
+                <Label htmlFor="var-ev-notes" className="text-xs">Evidence notes (optional)</Label>
+                <Input
+                  id="var-ev-notes"
+                  value={evidenceNotes}
+                  onChange={(e) => setEvidenceNotes(e.target.value)}
+                  placeholder="e.g. 25% VAF in blood, 10% in saliva; confirmed in IGV"
                 />
               </div>
             </div>
@@ -612,7 +706,7 @@ export default function GeneticsPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <Label htmlFor="var-classification">Lab classification</Label>
+                <Label htmlFor="var-classification">Classification (optional)</Label>
                 <Select value={classification} onValueChange={(v) => setClassification(v as VariantClassification)}>
                   <SelectTrigger id="var-classification"><SelectValue /></SelectTrigger>
                   <SelectContent>
@@ -623,6 +717,20 @@ export default function GeneticsPage() {
                 </Select>
               </div>
               <div className="space-y-1.5">
+                <Label htmlFor="var-classified-by">Whose call is it?</Label>
+                <Select value={classifiedBy} onValueChange={(v) => setClassifiedBy(v as ClassificationSource)}>
+                  <SelectTrigger id="var-classified-by"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {CLASSIFIED_BY_OPTIONS.map(c => (
+                      <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-1.5">
                 <Label htmlFor="var-class-date">Date classified (optional)</Label>
                 <Input
                   id="var-class-date"
@@ -630,20 +738,6 @@ export default function GeneticsPage() {
                   value={classificationDate}
                   onChange={(e) => setClassificationDate(e.target.value)}
                 />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="space-y-1.5">
-                <Label htmlFor="var-verification">Verification / confidence</Label>
-                <Select value={verificationStatus} onValueChange={(v) => setVerificationStatus(v as VerificationStatus)}>
-                  <SelectTrigger id="var-verification"><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    {VERIFICATION_OPTIONS.map(x => (
-                      <SelectItem key={x.value} value={x.value}>{x.label}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="var-inheritance">Inheritance mode</Label>
@@ -673,24 +767,14 @@ export default function GeneticsPage() {
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="var-lab">Lab / test name (optional)</Label>
+                <Label htmlFor="var-source">Where it came from (optional)</Label>
                 <Input
-                  id="var-lab"
-                  value={labOrTest}
-                  onChange={(e) => setLabOrTest(e.target.value)}
-                  placeholder="e.g. Clinical WGS, GeneDx panel"
+                  id="var-source"
+                  value={sourceOrPlatform}
+                  onChange={(e) => setSourceOrPlatform(e.target.value)}
+                  placeholder="e.g. 30x WGS, clinical panel, VCF"
                 />
               </div>
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="var-ver-notes">Verification notes (optional)</Label>
-              <Input
-                id="var-ver-notes"
-                value={verificationNotes}
-                onChange={(e) => setVerificationNotes(e.target.value)}
-                placeholder="e.g. confirmed in IGV, or blood vs saliva VAF difference"
-              />
             </div>
 
             <div className="space-y-1.5">
@@ -731,7 +815,7 @@ export default function GeneticsPage() {
                 rows={3}
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                placeholder="Clinician notes, re-analysis date, literature links..."
+                placeholder="Notes, re-analysis date, literature links..."
               />
             </div>
 

@@ -8,9 +8,12 @@
  * Design rules:
  *   • Two completely separate drawers: `genetic-variants` (self) vs `family-genetic-variants` (family).
  *   • Family entries record a relationship (never requiring a real name).
+ *   • Only the gene symbol is required; every other detail is optional.
  *   • Copies/zygosity + parent of origin matter as much as the gene name; NEVER uses "just a carrier".
- *   • Stores verbatim lab notation, classification + classification date (for reclassification tracking),
- *     inheritance mode, and verification/confidence status (germline, IGV, possibly mosaic, artifact).
+ *   • "How do we know?" is a multi-select list of unranked evidence types (WGS with run count + depth,
+ *     exome, clinical lab, SNP chip, IGV read review, multi-sample, family segregation, mosaic/artifact).
+ *     No score, no "unverified" stamp — stated back in plain English.
+ *   • "Whose call is it?" treats a clinical lab, ClinVar, a doctor, and your own reading as equal citizens.
  *   • Strictly on-device; OFF printouts by default (GINA does not cover US life/disability/LTC insurance).
  */
 
@@ -43,13 +46,24 @@ export type VariantClassification =
   | 'risk-factor'
   | 'unclassified'
 
-export type VerificationStatus =
-  | 'germline-confirmed'
-  | 'igv-confirmed'
-  | 'possibly-mosaic'
-  | 'possible-artifact'
-  | 'unverified-array'
+export type ClassificationSource =
+  | 'clinical-lab'
+  | 'clinvar'
+  | 'clinician'
+  | 'self-review'
+  | 'multiple'
   | 'unknown'
+
+export type EvidenceType =
+  | 'wgs'
+  | 'exome'
+  | 'clinical-lab'
+  | 'snp-chip'
+  | 'igv-reads'
+  | 'multi-sample'
+  | 'family-segregation'
+  | 'possible-mosaic'
+  | 'possible-artifact'
 
 export type InheritanceMode =
   | 'autosomal-dominant'
@@ -77,18 +91,26 @@ export interface GeneticVariantEntry {
   id: string
   scope: VariantScope
   gene: string
-  /** Exact change as written on the lab report (c., p., rsID, or genomic coordinate). */
-  variantText: string
-  zygosity: VariantZygosity
+  /** Optional exact change as written on the report or VCF (c., p., rsID, or genomic coordinate). */
+  variantText?: string
+  zygosity?: VariantZygosity
   /** Optional heteroplasmy or VAF percentage (0–100), useful for mitochondrial or mosaic findings. */
   vafOrHeteroplasmyPct?: number
   parentOfOrigin?: ParentOfOrigin
-  classification: VariantClassification
-  /** YYYY-MM-DD date when the lab assigned this classification (classifications change over time). */
+  classification?: VariantClassification
+  /** Whose call is it? Lab, ClinVar, doctor, my own reading, or multiple. */
+  classifiedBy?: ClassificationSource
+  /** YYYY-MM-DD date when this classification was made (classifications change over time). */
   classificationDate?: string
-  labOrTest?: string
-  verificationStatus: VerificationStatus
-  verificationNotes?: string
+  /** Optional: where it came from (sequencing service, lab, panel, or personal pipeline). */
+  sourceOrPlatform?: string
+  /** Multi-select unranked evidence types ("How do we know?"). */
+  evidenceTypes?: EvidenceType[]
+  /** Optional count of independent whole-genome runs (e.g. 5). */
+  wgsRuns?: number
+  /** Optional sequencing depth (e.g. "30x"). */
+  wgsDepth?: string
+  evidenceNotes?: string
   inheritanceMode?: InheritanceMode
   pathways?: string[]
   associatedSymptoms?: string[]
@@ -104,16 +126,16 @@ export interface GeneticVariantEntry {
 }
 
 export const ZYGOSITY_OPTIONS: readonly { value: VariantZygosity; label: string }[] = [
+  { value: 'unknown', label: 'Unknown / not stated' },
   { value: 'heterozygous', label: 'Heterozygous (1 copy)' },
   { value: 'homozygous', label: 'Homozygous (2 copies)' },
   { value: 'hemizygous', label: 'Hemizygous (1 copy, X/Y)' },
   { value: 'compound-heterozygous', label: 'Compound heterozygous (2 different copies)' },
   { value: 'mitochondrial', label: 'Mitochondrial / heteroplasmic' },
-  { value: 'unknown', label: 'Unknown' },
 ]
 
 export const PARENT_ORIGIN_OPTIONS: readonly { value: ParentOfOrigin; label: string }[] = [
-  { value: 'unknown', label: 'Unknown / not tested' },
+  { value: 'unknown', label: 'Unknown / not checked' },
   { value: 'maternal', label: 'Maternal (from mother)' },
   { value: 'paternal', label: 'Paternal (from father)' },
   { value: 'both', label: 'Both parents' },
@@ -121,22 +143,38 @@ export const PARENT_ORIGIN_OPTIONS: readonly { value: ParentOfOrigin; label: str
 ]
 
 export const CLASSIFICATION_OPTIONS: readonly { value: VariantClassification; label: string; short: string }[] = [
+  { value: 'unclassified', label: 'Not classified / not listed', short: 'Unclassified' },
   { value: 'pathogenic', label: 'Pathogenic (P)', short: 'Pathogenic' },
   { value: 'likely-pathogenic', label: 'Likely Pathogenic (LP)', short: 'Likely Pathogenic' },
   { value: 'vus', label: 'Variant of Uncertain Significance (VUS)', short: 'VUS' },
   { value: 'risk-factor', label: 'Risk Factor / Modifier', short: 'Risk Factor' },
   { value: 'likely-benign', label: 'Likely Benign (LB)', short: 'Likely Benign' },
   { value: 'benign', label: 'Benign (B)', short: 'Benign' },
-  { value: 'unclassified', label: 'Unclassified / Not listed', short: 'Unclassified' },
 ]
 
-export const VERIFICATION_OPTIONS: readonly { value: VerificationStatus; label: string; short: string }[] = [
-  { value: 'germline-confirmed', label: 'Germline confirmed (clinical lab / repeated runs)', short: 'Germline confirmed' },
-  { value: 'igv-confirmed', label: 'Confirmed on read review (IGV / orthogonal check)', short: 'IGV confirmed' },
-  { value: 'possibly-mosaic', label: 'Possibly mosaic (check VAF / tissue differences)', short: 'Possibly mosaic' },
-  { value: 'possible-artifact', label: 'Possible annotation or alignment artifact', short: 'Possible artifact' },
-  { value: 'unverified-array', label: 'Unverified / consumer array (needs clinical confirmation)', short: 'Unverified array' },
-  { value: 'unknown', label: 'Unknown / not checked', short: 'Unknown' },
+export const CLASSIFIED_BY_OPTIONS: readonly { value: ClassificationSource; label: string; short: string }[] = [
+  { value: 'unknown', label: 'Not specified', short: '' },
+  { value: 'self-review', label: 'My own reading (Franklin, IGV, literature, etc.)', short: 'my own reading' },
+  { value: 'clinvar', label: 'ClinVar', short: 'ClinVar' },
+  { value: 'clinician', label: 'Doctor / geneticist', short: 'clinician' },
+  { value: 'clinical-lab', label: 'Clinical lab report', short: 'clinical lab' },
+  { value: 'multiple', label: 'Multiple sources (e.g. lab + my own review)', short: 'multiple sources' },
+]
+
+export const EVIDENCE_OPTIONS: readonly { value: EvidenceType; label: string; hint?: string }[] = [
+  { value: 'wgs', label: 'Whole genome sequencing (WGS)' },
+  { value: 'exome', label: 'Whole exome sequencing (WES)' },
+  { value: 'clinical-lab', label: 'Clinical lab / panel' },
+  {
+    value: 'snp-chip',
+    label: '23andMe / Ancestry-type SNP chip',
+    hint: 'Chips can misread rare variants.',
+  },
+  { value: 'igv-reads', label: 'Looked at the raw reads in IGV' },
+  { value: 'multi-sample', label: 'Seen in more than one kind of sample (e.g. blood + saliva)' },
+  { value: 'family-segregation', label: 'Seen in relatives who have it / not in relatives who do not' },
+  { value: 'possible-mosaic', label: 'Possibly mosaic (VAF or tissue differences)' },
+  { value: 'possible-artifact', label: 'Possible annotation or alignment artifact' },
 ]
 
 export const INHERITANCE_OPTIONS: readonly { value: InheritanceMode; label: string; short: string }[] = [
@@ -190,16 +228,23 @@ const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/
 export function validateVariantDraft(draft: Partial<GeneticVariantEntry>): string[] {
   const errors: string[] = []
   if (!draft.gene || !normalizeGeneSymbol(draft.gene)) {
-    errors.push('Gene symbol is required (for example, HBB or CFTR).')
-  }
-  if (!draft.variantText || !draft.variantText.trim()) {
-    errors.push('Variant / change text is required (copy it verbatim from the lab report).')
+    errors.push('Gene symbol is required (for example, CFTR or HBB).')
   }
   if (draft.scope === 'family' && !draft.relationship) {
     errors.push('Select a biological relationship for a family variant.')
   }
   if (draft.classificationDate && !ISO_DATE_RE.test(draft.classificationDate)) {
     errors.push('Classification date must be YYYY-MM-DD.')
+  }
+  if (draft.wgsRuns !== undefined) {
+    if (
+      typeof draft.wgsRuns !== 'number' ||
+      !Number.isInteger(draft.wgsRuns) ||
+      draft.wgsRuns < 1 ||
+      draft.wgsRuns > 99
+    ) {
+      errors.push('Whole-genome run count must be a whole number between 1 and 99.')
+    }
   }
   if (draft.vafOrHeteroplasmyPct !== undefined) {
     if (
@@ -215,11 +260,41 @@ export function validateVariantDraft(draft: Partial<GeneticVariantEntry>): strin
 }
 
 /**
+ * Plain-English summary of how a variant is known — no numeric score,
+ * no "unverified" stamp, none of the sources ranked over another.
+ * Example: "5 whole genomes at 30x, looked at reads in IGV, passed down in the family"
+ */
+export function formatEvidenceSummary(v: Pick<GeneticVariantEntry, 'evidenceTypes' | 'wgsRuns' | 'wgsDepth'>): string {
+  const types = v.evidenceTypes ?? []
+  if (types.length === 0) return ''
+  const phrases: string[] = []
+
+  if (types.includes('wgs')) {
+    const runs = v.wgsRuns && v.wgsRuns >= 1 ? v.wgsRuns : undefined
+    const depth = v.wgsDepth?.trim()
+    let wgsPhrase = runs ? `${runs} whole ${runs === 1 ? 'genome' : 'genomes'}` : 'whole genome'
+    if (depth) wgsPhrase += ` at ${depth}`
+    phrases.push(wgsPhrase)
+  }
+  if (types.includes('exome')) phrases.push('whole exome')
+  if (types.includes('clinical-lab')) phrases.push('clinical lab')
+  if (types.includes('snp-chip')) phrases.push('SNP chip (chips can misread rare variants)')
+  if (types.includes('igv-reads')) phrases.push('looked at reads in IGV')
+  if (types.includes('multi-sample')) phrases.push('seen in multiple sample types')
+  if (types.includes('family-segregation')) phrases.push('passed down in the family')
+  if (types.includes('possible-mosaic')) phrases.push('possibly mosaic')
+  if (types.includes('possible-artifact')) phrases.push('possible annotation or alignment artifact')
+
+  if (phrases.length === 0) return ''
+  return phrases[0].charAt(0).toUpperCase() + phrases[0].slice(1) + (phrases.length > 1 ? `, ${phrases.slice(1).join(', ')}` : '')
+}
+
+/**
  * Flag older VUS or unclassified results (default >2 years old) as worth
- * checking with the lab for reclassification.
+ * checking for reclassification.
  */
 export function isClassificationStale(
-  classification: VariantClassification,
+  classification: VariantClassification | undefined,
   classificationDate?: string,
   referenceDateIso?: string,
   yearsThreshold = 2,
@@ -235,19 +310,25 @@ export function isClassificationStale(
   return diffDays >= yearsThreshold * 365
 }
 
-/** Concise one-line clinical summary (never uses the phrase "just a carrier"). */
+/** Concise one-line clinical summary (never uses "just a carrier" or "unverified"). */
 export function formatVariantSummary(v: GeneticVariantEntry): string {
-  const parts: string[] = [`${v.gene} ${v.variantText}`]
-  parts.push(labelFor(ZYGOSITY_OPTIONS, v.zygosity))
+  const parts: string[] = [v.variantText ? `${v.gene} ${v.variantText}` : v.gene]
+  if (v.zygosity && v.zygosity !== 'unknown') {
+    parts.push(labelFor(ZYGOSITY_OPTIONS, v.zygosity))
+  }
   if (v.vafOrHeteroplasmyPct !== undefined) {
     parts.push(`${v.vafOrHeteroplasmyPct}% VAF/heteroplasmy`)
   }
-  const cls = CLASSIFICATION_OPTIONS.find(o => o.value === v.classification)?.short ?? v.classification
-  parts.push(v.classificationDate ? `${cls} (${v.classificationDate})` : cls)
-  if (v.verificationStatus && v.verificationStatus !== 'unknown') {
-    const ver = VERIFICATION_OPTIONS.find(o => o.value === v.verificationStatus)?.short
-    if (ver) parts.push(ver)
+  if (v.classification && v.classification !== 'unclassified') {
+    const cls = CLASSIFICATION_OPTIONS.find(o => o.value === v.classification)?.short ?? v.classification
+    const by = v.classifiedBy && v.classifiedBy !== 'unknown'
+      ? CLASSIFIED_BY_OPTIONS.find(o => o.value === v.classifiedBy)?.short
+      : ''
+    const detail = [by, v.classificationDate].filter(Boolean).join(', ')
+    parts.push(detail ? `${cls} (${detail})` : cls)
   }
+  const ev = formatEvidenceSummary(v)
+  if (ev) parts.push(ev)
   if (v.scope === 'family' && v.relationship) {
     parts.push(`Relative: ${labelFor(RELATIONSHIP_OPTIONS, v.relationship)}`)
   }

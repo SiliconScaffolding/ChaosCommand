@@ -122,8 +122,8 @@ export const TRACKERS: TrackerConfig[] = [
   {
     id: 'genetics',
     name: 'Known Genetic Variants',
-    shortDescription: 'Your known variants & family variants in separate drawers — exact lab notation, copies, and dates',
-    helpContent: 'Keep your own genetic findings and family findings in two completely separate drawers. Stores gene, verbatim lab notation, copy count (zygosity), parent of origin, lab classification + date, inheritance mode, and verification confidence (germline, IGV, mosaic, artifact). Strictly on-device and OFF doctor/attorney printouts by default.',
+    shortDescription: 'Your known variants & family variants in separate drawers — WGS, panels, IGV checks, and dates',
+    helpContent: 'Keep your own genetic findings and family findings in two completely separate drawers. Records gene, optional variant notation, copy count (zygosity), parent of origin, unranked evidence types (whole genomes with run count and depth, exomes, clinical labs, SNP chips, IGV read checks, multi-sample, family segregation), and classification with whose call it is and when. Strictly on-device and OFF doctor/attorney printouts by default.',
     icon: <Dna className="h-5 w-5" />,
     status: 'available',
     href: '/genetics',
