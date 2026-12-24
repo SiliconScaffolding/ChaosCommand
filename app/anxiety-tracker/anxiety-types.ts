@@ -49,7 +49,7 @@ export interface AnxietyEntry {
   /** THREE STATES since 2026-08-02 (components/ui/severity-input.tsx):
    *    undefined -> not reported   0 -> answered: absent   1-10 -> this much */
   anxietyLevel?: number // 1-10 scale
-  panicLevel?: number // 1-10 scale (0 = no panic, 10 = full meltdown)
+  panicLevel?: number // 1-10 scale (0 = no panic, 10 = the worst panic I've had; a meltdown is a different thing)
   anxietyType: string // generalized, social, panic attack, meltdown, etc.
 
   // 🚨 988 / CRISIS MARKERS

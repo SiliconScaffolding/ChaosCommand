@@ -36,6 +36,8 @@ export interface DiabetesEntry {
   insulin_type?: string
   insulin_amount?: number
   carbs?: number
+  /** these carbs were to bring a low back up, not food */
+  treated_low?: boolean
   cgm_timer?: number
   pump_timer?: number
   glp1_timer?: number

@@ -171,7 +171,7 @@ export function DiabetesHistory({}: DiabetesHistoryProps) {
                         {entry.carbs && (
                           <div className="flex items-center gap-2">
                             <Apple className="h-4 w-4 text-green-500" />
-                            <span className="text-sm">{entry.carbs}g carbs</span>
+                            <span className="text-sm">{entry.carbs}g carbs{entry.treated_low ? ' (treated a low)' : ''}</span>
                           </div>
                         )}
                         {entry.ketones && (

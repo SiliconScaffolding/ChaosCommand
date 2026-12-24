@@ -12,7 +12,7 @@ import { format } from 'date-fns'
 import { useDailyData, CATEGORIES } from '@/lib/database'
 import { useHistoryRange, HistoryRangePicker, HistoryDayChart } from '@/components/history/history-range'
 import { useToast } from '@/hooks/use-toast'
-import type { VitalsEntry } from './vitals-tracker'
+import { positionText, type VitalsEntry } from './vitals-tracker'
 
 interface VitalsHistoryProps {
   refreshTrigger: number
@@ -27,6 +27,7 @@ function summarize(e: VitalsEntry): string {
   if (e.temperature != null) parts.push(`${e.temperature}°${e.tempUnit ?? 'F'}`)
   if (e.respRate != null) parts.push(`RR ${e.respRate}`)
   if (e.weight != null) parts.push(`${e.weight} ${e.weightUnit ?? 'lb'}`)
+  if (positionText(e)) parts.push(positionText(e))
   return parts.join(' · ')
 }
 

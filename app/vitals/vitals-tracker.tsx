@@ -37,8 +37,19 @@ export interface VitalsEntry {
   respRate?: number
   weight?: number
   weightUnit?: 'lb' | 'kg'
+  /** how the person was when it was taken, and for how many minutes. A standing number means little without them. */
+  position?: VitalsPosition
+  minutesInPosition?: number
   notes?: string
 }
+
+export type VitalsPosition = 'lying' | 'sitting' | 'standing'
+export const VITALS_POSITIONS: { value: VitalsPosition; label: string }[] = [
+  { value: 'lying', label: 'Lying down' }, { value: 'sitting', label: 'Sitting' }, { value: 'standing', label: 'Standing' },
+]
+/** "standing 10 min", or "" when nobody said. */
+export const positionText = (e: Pick<VitalsEntry, 'position' | 'minutesInPosition'>): string =>
+  !e.position ? '' : `${e.position === 'lying' ? 'lying down' : e.position}${e.minutesInPosition !== undefined ? ` ${e.minutesInPosition} min` : ''}`
 
 /** Empty string / NaN → undefined, so we only store fields actually measured. */
 function num(v: string): number | undefined {
@@ -49,7 +60,7 @@ function num(v: string): number | undefined {
 
 const blankForm = {
   systolic: '', diastolic: '', heartRate: '', spo2: '',
-  temperature: '', respRate: '', weight: '', notes: '',
+  temperature: '', respRate: '', weight: '', position: '', minutesInPosition: '', notes: '',
 }
 
 export default function VitalsTracker() {
@@ -98,6 +109,8 @@ export default function VitalsTracker() {
       respRate: num(form.respRate),
       weight: num(form.weight),
       weightUnit,
+      position: (form.position || undefined) as VitalsPosition | undefined,
+      minutesInPosition: form.position ? num(form.minutesInPosition) : undefined,
       notes: form.notes.trim() || undefined,
     }
     // require at least one measurement
@@ -131,6 +144,7 @@ export default function VitalsTracker() {
     if (e.temperature != null) parts.push(`${e.temperature}°${e.tempUnit ?? 'F'}`)
     if (e.respRate != null) parts.push(`RR ${e.respRate}`)
     if (e.weight != null) parts.push(`${e.weight} ${e.weightUnit ?? 'lb'}`)
+    if (positionText(e)) parts.push(positionText(e))
     return parts.join(' · ')
   }
 
@@ -206,6 +220,24 @@ export default function VitalsTracker() {
               </div>
             </div>
           </div>
+          <fieldset className="space-y-2">
+            <legend className="text-sm font-medium">How were you? <span className="text-muted-foreground font-normal">(optional)</span></legend>
+            <div className="flex flex-wrap items-end gap-2">
+              {VITALS_POSITIONS.map(p => (
+                <Button
+                  key={p.value} type="button" size="sm"
+                  variant={form.position === p.value ? 'default' : 'outline'} aria-pressed={form.position === p.value}
+                  onClick={() => setForm(f => ({ ...f, position: f.position === p.value ? '' : p.value }))}
+                >{p.label}</Button>
+              ))}
+              {form.position && (
+                <div className="space-y-1">
+                  <Label htmlFor="vitals-minutes" className="text-xs">For how many minutes?</Label>
+                  <Input id="vitals-minutes" inputMode="numeric" className="w-28" value={form.minutesInPosition} onChange={update('minutesInPosition')} />
+                </div>
+              )}
+            </div>
+          </fieldset>
           <div className="space-y-1">
             <Label htmlFor="vitals-tracker-notes" className="text-xs">Notes <span className="text-muted-foreground">(optional)</span></Label>
             <Input id="vitals-tracker-notes" placeholder="e.g. seated, after walking, post-meds…" value={form.notes} onChange={update('notes')} />

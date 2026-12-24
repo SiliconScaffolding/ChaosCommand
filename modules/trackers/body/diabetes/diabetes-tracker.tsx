@@ -58,6 +58,7 @@ import { celebrate } from '@/lib/particle-physics-engine'
 import { useUser } from '@/lib/contexts/user-context'
 import { isCelebrationEnabled } from '@/lib/celebration-prefs'
 import { confirmAsync } from "@/components/ui/confirm-host"
+import { Checkbox } from "@/components/ui/checkbox"
 
 export default function DiabetesTracker() {
   const router = useRouter()
@@ -74,6 +75,7 @@ export default function DiabetesTracker() {
   const [formInsulinType, setFormInsulinType] = useState('')
   const [formInsulinAmount, setFormInsulinAmount] = useState('')
   const [formCarbs, setFormCarbs] = useState('')
+  const [formTreatedLow, setFormTreatedLow] = useState(false)
   const [formMood, setFormMood] = useState('')
   const [formNotes, setFormNotes] = useState('')
   const [formTags, setFormTags] = useState<string[]>([])
@@ -133,6 +135,7 @@ export default function DiabetesTracker() {
     setFormInsulinType('')
     setFormInsulinAmount('')
     setFormCarbs('')
+    setFormTreatedLow(false)
     setFormMood('')
     setFormNotes('')
     setFormTags([])
@@ -151,6 +154,7 @@ export default function DiabetesTracker() {
       insulin_type: formInsulinType || undefined,
       insulin_amount: formInsulinAmount ? parseFloat(formInsulinAmount) : undefined,
       carbs: formCarbs ? parseFloat(formCarbs) : undefined,
+      treated_low: formTreatedLow || undefined,
       mood: formMood || undefined,
       notes: formNotes || undefined,
       tags: formTags,
@@ -212,6 +216,7 @@ export default function DiabetesTracker() {
     setFormInsulinType(entry.insulin_type || '')
     setFormInsulinAmount(entry.insulin_amount?.toString() || '')
     setFormCarbs(entry.carbs?.toString() || '')
+    setFormTreatedLow(entry.treated_low === true)
     setFormMood(entry.mood || '')
     setFormNotes(entry.notes || '')
     setFormTags(entry.tags || [])
@@ -367,6 +372,11 @@ export default function DiabetesTracker() {
                         value={formCarbs}
                         onChange={(e) => setFormCarbs(e.target.value)}
                       />
+                      {/* juice for a 52 is medicine, not a snack */}
+                      <div className="flex items-center gap-2 mt-2">
+                        <Checkbox id="treatedLow" checked={formTreatedLow} onCheckedChange={(v) => setFormTreatedLow(!!v)} />
+                        <Label htmlFor="treatedLow" className="font-normal">This was to treat a low</Label>
+                      </div>
                     </div>
 
                     {/* Mood */}
@@ -493,7 +503,7 @@ export default function DiabetesTracker() {
                             {entry.carbs && (
                               <div className="flex items-center gap-1">
                                 <Apple className="h-4 w-4 text-green-500" />
-                                <span className="text-sm font-medium">{entry.carbs}g</span>
+                                <span className="text-sm font-medium">{entry.carbs}g{entry.treated_low ? ' for a low' : ''}</span>
                               </div>
                             )}
                           </div>

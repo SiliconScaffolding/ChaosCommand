@@ -151,7 +151,9 @@ function collectSyncableLocalStorage(profileId: string): Record<string, string> 
 
 export async function exportAllData(_pin?: string): Promise<string> {
   try {
-    const allData = await db.daily_data.toArray();
+    // 🔐 The Nightscout token row stays on this device: a plain export can be read by anyone holding the
+    // file, and leaving the whole row out means a restore can't blank a token that's already there.
+    const allData = (await db.daily_data.toArray()).filter(r => r.subcategory !== 'nightscout-settings');
     const allTags = await db.user_tags.toArray();
     const allImages = await db.image_blobs.toArray();
 

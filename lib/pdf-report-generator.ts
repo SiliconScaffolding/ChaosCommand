@@ -25,7 +25,7 @@ import { unpackTrackerEntries } from '@/lib/services/tracker-entries'
 // 🔎 one place that knows every spot a person can write down the same fact
 import {
   describeFields, EXTRA_SECTIONS, glucoseFacts, hasBloodInUrine, isAnaphylaxis, isCaudaEquinaPattern, isMultiRescue,
-  isSyncope, meanOrNull, medScheduleParts, sensorFacts, movementEnergy, neededEmergencyCare, usedEpinephrine,
+  energyAfterMovement, isSyncope, meanOrNull, medScheduleParts, sensorFacts, movementEnergy, neededEmergencyCare, usedEpinephrine,
 } from '@/lib/services/report-facts'
 import {
   CLASSIFICATION_OPTIONS, CLASSIFIED_BY_OPTIONS, formatEvidenceSummary, INHERITANCE_OPTIONS, labelFor, ZYGOSITY_OPTIONS,
@@ -33,6 +33,7 @@ import {
 } from '@/lib/genetics/variant-types'
 import { parseAdherence, summarizeAdherence, type AdherenceRecord } from '@/lib/medications/adherence'
 import { formatDateForStorage } from '@/lib/utils/local-day'
+import { labRows, type LabInput } from '@/lib/services/lab-table'
 // Seizure episode-type canon (single source of truth) so the report collapses
 // the slug ("focal-aware") and the legacy human label ("Focal Aware (Simple
 // Partial)") into ONE row instead of fragmenting — a case mergeVariants can't
@@ -347,6 +348,8 @@ interface ReportData {
   /** 🧬 The person's OWN known variants, only when they switched it on for this report. Never family. */
   geneticVariants?: GeneticVariantEntry[]
   labResults?: any[]
+  /** Every single result on file, dated, for the "every result" table and its earlier draws. */
+  labHistory?: LabInput[]
   journalEntries?: any[]
   timelineEvents?: any[]
   includePatterns?: boolean
@@ -1729,6 +1732,7 @@ export function generateMedicalReport(data: ReportData): Blob {
     }
     const rows = vitalsReadings.slice(-30).map((e: any) => [
       when(e),
+      e.position ? `${e.position === 'lying' ? 'lying down' : e.position}${e.minutesInPosition != null ? ` ${e.minutesInPosition} min` : ''}` : '—',
       (e.systolic != null || e.diastolic != null) ? `${e.systolic ?? '?'}/${e.diastolic ?? '?'}` : '—',
       e.heartRate != null ? String(e.heartRate) : '—',
       e.spo2 != null ? `${e.spo2}%` : '—',
@@ -1736,7 +1740,7 @@ export function generateMedicalReport(data: ReportData): Blob {
       e.respRate != null ? String(e.respRate) : '—',
       e.weight != null ? `${e.weight}${e.weightUnit || 'lb'}` : '—',
     ])
-    w.table(['Date/Time', 'BP', 'HR', 'SpO2', 'Temp', 'RR', 'Weight'], rows, [140, 65, 45, 50, 58, 42, 60])
+    w.table(['Date/Time', 'Position', 'BP', 'HR', 'SpO2', 'Temp', 'RR', 'Weight'], rows, [115, 75, 60, 40, 45, 55, 35, 55])
     if (vitalsReadings.length > 30) w.note(`Showing most recent 30 of ${vitalsReadings.length} readings.`)
   }
 
@@ -2307,8 +2311,14 @@ export function generateMedicalReport(data: ReportData): Blob {
         ;(e.bodyFeel || []).forEach((b: string) => { feel[b] = (feel[b] || 0) + 1 })
       }
       const en = movementEnergy(mv)
-      w.body(`${plural(mv.length, 'movement session')}.${en.rated ? ` Energy was rated on ${en.rated}: mean ${en.before!.toFixed(1)}/10 before, ${en.after!.toFixed(1)}/10 right after, and lower afterward on ${en.dropped}${en.dropped ? ' — exertion-intolerance signal relevant to functional capacity' : ''}.` : ''}`)
-      if (en.untouched) w.note(`${plural(en.untouched, 'session')} left at the form's starting value (5 and 5) ${en.untouched === 1 ? 'is' : 'are'} not counted as rated. Energy right after activity does not capture a crash that arrives a day or more later.`)
+      w.body(`${plural(mv.length, 'movement session')}.${en.rated ? ` Energy was rated on ${en.rated}: mean ${en.before!.toFixed(1)}/10 before, ${en.after!.toFixed(1)}/10 right after.` : ''}`)
+      // the crash comes a day or two later, so that's where the printout looks
+      const mornings = gatherEntries(s => s === 'energy').map(d => ({ date: String(d.date || d._date || ''), spoons: Number(d.morningSpoons) || 0 }))
+      const later = energyAfterMovement(mv.map(e => String(e.date || e._date || '')), mornings)
+      if (later.movement.days >= 3) {
+        w.body(`Energy in the two days after activity: started lower following ${later.movement.lower} of ${plural(later.movement.days, 'day')} with movement${later.rest.days ? `, and ${later.rest.lower} of ${plural(later.rest.days, 'day')} without` : ''}. A delayed drop is the pattern to look for in post-exertional crashes.`)
+      }
+      if (en.untouched) w.note(`${plural(en.untouched, 'session')} left at the form's starting value (5 and 5) ${en.untouched === 1 ? 'is' : 'are'} not counted as rated.`)
       if (Object.keys(types).length) w.body(`Activity types: ${tn(types).replace(/_/g, ' ')}`)
       if (Object.keys(feel).length) w.body(`Body response: ${tn(feel)}`)
     }
@@ -2434,6 +2444,7 @@ export function generateMedicalReport(data: ReportData): Blob {
         w.subSection('Insulin logged')
         w.table(['Type', 'Doses', 'Total units'], g.insulin.map(i => [i.type.replace(/[-_]/g, ' '), String(i.doses), String(Math.round(i.units * 100) / 100)]), [220, 80, 90])
       }
+      if (g.lowTreatments) w.body(`Treated a low ${plural(g.lowTreatments, 'time')}${g.lowTreatmentCarbs ? ` with ${Math.round(g.lowTreatmentCarbs)} g of carbohydrate in total` : ''}.`)
       if (g.carbEntries) w.body(`Carbohydrates logged ${plural(g.carbEntries, 'time')}: ${Math.round(g.carbTotal)} g in total.`)
       if (g.ketones.length) w.body(`Ketones: ${g.ketones.slice(-8).map(k => `${k.value} on ${k.date}`).join('; ')}.`)
     }
@@ -2772,6 +2783,29 @@ export function generateMedicalReport(data: ReportData): Blob {
         }
       }
     }
+  }
+
+  // === 🧪 EVERY RESULT, flagged or not (why: lib/services/lab-table.ts) ===
+  const everyLab = labRows(data.labHistory || [], dateRange.start, dateRange.end)
+  if (everyLab.length) {
+    w.sectionHeader('All Lab Results, Newest First')
+    w.note('Includes results inside the reference range. Position in range and earlier draws are shown because a value can move steadily, or sit at the edge, without being flagged. Related tests are listed together.')
+    let group = ''
+    const flush = (rows: typeof everyLab) => w.table(['Test', 'Result', 'Range', 'Where it sits', 'Earlier draws'], rows.map(r => [
+      r.name, `${formatLabValue(r.result)} (${r.date})${r.result.flag ? ` [${r.result.flag}]` : ''}`,
+      normalizeUnits(r.result.reference_text || ([r.result.reference_low, r.result.reference_high].every(v => v != null) ? `${r.result.reference_low} to ${r.result.reference_high}` : '')),
+      r.where, r.earlier,
+    ]), [115, 100, 80, 87, 150])
+    let bucket: typeof everyLab = []
+    for (const r of everyLab) {
+      if (r.group !== group) {
+        if (bucket.length) flush(bucket)
+        bucket = []; group = r.group
+        w.subSection(group)
+      }
+      bucket.push(r)
+    }
+    if (bucket.length) flush(bucket)
   }
 
   // === MEDICAL TIMELINE ===

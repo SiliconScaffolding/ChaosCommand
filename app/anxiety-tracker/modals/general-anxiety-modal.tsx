@@ -356,7 +356,7 @@ export function GeneralAnxietyModal({ isOpen, onClose, onSave, editingEntry, ini
                   title="Panic"
                   voiceSlot="anxiety-tracker:panicLevel"
                 />
-                  <p className="text-xs text-muted-foreground mt-1">0 = no panic, 10 = full meltdown</p>
+                  <p className="text-xs text-muted-foreground mt-1">0 = no panic, 10 = the worst panic I&apos;ve had</p>
                 </div>
                 <div>
                   <SeverityInput

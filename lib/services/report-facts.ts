@@ -14,8 +14,10 @@
  *   1. If they said it anywhere, it counts.
  *   2. If they didn't answer, that is silence. It is never a zero.
  *
- * PURE: no imports, so the golden suite compiles it as-is.
+ * PURE: its one import is the pure date helper, so the golden suite compiles it as-is.
  */
+
+import { formatDateForStorage, storedDay } from '../utils/local-day'
 
 const list = (v: unknown): string[] =>
   Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : typeof v === 'string' && v ? [v] : []
@@ -92,6 +94,30 @@ export function movementEnergy(entries: any[]): { rated: number; dropped: number
   return { rated: before.length, dropped, before: meanOrNull(before), after: meanOrNull(after), untouched }
 }
 
+/**
+ * 😮‍💨 The crash comes a day or two LATER (Ren, 2026-12-24), so look there. For every day with a
+ * morning energy number, did either of the next two mornings start lower? Counted separately for
+ * days with movement and days without, because energy goes up and down anyway, and only the
+ * difference between the two means something.
+ */
+export function energyAfterMovement(movementDays: string[], mornings: { date: string; spoons: number }[]) {
+  const moved = new Set(movementDays), byDay = new Map(mornings.filter(m => m.date && m.spoons > 0).map(m => [m.date, m.spoons]))
+  const after = (day: string, by: number): number | undefined => {
+    const d = storedDay(day)
+    d.setDate(d.getDate() + by)
+    return byDay.get(formatDateForStorage(d))
+  }
+  const out = { movement: { days: 0, lower: 0 }, rest: { days: 0, lower: 0 } }
+  for (const [day, spoons] of byDay) {
+    const next = [after(day, 1), after(day, 2)].filter((v): v is number => v !== undefined)
+    if (!next.length) continue
+    const side = moved.has(day) ? out.movement : out.rest
+    side.days++
+    if (Math.min(...next) < spoons) side.lower++
+  }
+  return out
+}
+
 // ─── 💊 When a medicine is taken ────────────────────────────────────────────
 /** The real dose times, plus the optional note. (The report used to print only the note.) */
 export const medScheduleParts = (m: any): { times: string[]; note: string } => ({
@@ -119,6 +145,9 @@ export interface GlucoseFacts {
   lows: { date: string; time: string; value: number }[]
   carbEntries: number
   carbTotal: number
+  /** Carbs taken to bring a low back up, kept apart from food. */
+  lowTreatments: number
+  lowTreatmentCarbs: number
   insulin: { type: string; doses: number; units: number }[]
   ketones: { date: string; value: number }[]
   days: number
@@ -130,7 +159,7 @@ export function glucoseFacts(entries: any[]): GlucoseFacts {
   const ketones: GlucoseFacts['ketones'] = []
   const insulin = new Map<string, { type: string; doses: number; units: number }>()
   const days = new Set<string>()
-  let carbEntries = 0, carbTotal = 0
+  let carbEntries = 0, carbTotal = 0, lowTreatments = 0, lowTreatmentCarbs = 0
   for (const e of entries) {
     if (!e) continue
     const date = String(e.entry_date || e._date || e.date || '')
@@ -144,7 +173,8 @@ export function glucoseFacts(entries: any[]): GlucoseFacts {
     const k = num(e.ketones)
     if (k !== null) ketones.push({ date, value: k })
     const c = num(e.carbs)
-    if (c !== null && c > 0) { carbEntries++; carbTotal += c }
+    if (e.treated_low === true) { lowTreatments++; lowTreatmentCarbs += c ?? 0 }
+    else if (c !== null && c > 0) { carbEntries++; carbTotal += c }
     const units = num(e.insulin_amount)
     if (units !== null && units > 0) {
       const type = String(e.insulin_type || 'type not recorded')
@@ -164,7 +194,7 @@ export function glucoseFacts(entries: any[]): GlucoseFacts {
     above180: values.filter(v => v > 180).length,
     above250: values.filter(v => v > 250).length,
     lows,
-    carbEntries, carbTotal,
+    carbEntries, carbTotal, lowTreatments, lowTreatmentCarbs,
     insulin: [...insulin.values()].sort((a, b) => b.units - a.units),
     ketones,
     days: days.size,

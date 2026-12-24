@@ -6,7 +6,7 @@
  * 🔒 Every entry here is made up.
  */
 import {
-  describeFields, EXTRA_SECTIONS, glucoseFacts, hasBloodInUrine, headPainRescueMeds, isAnaphylaxis, isCaudaEquinaPattern,
+  describeFields, energyAfterMovement, EXTRA_SECTIONS, glucoseFacts, hasBloodInUrine, headPainRescueMeds, isAnaphylaxis, isCaudaEquinaPattern,
   isDisabilityRow, isEmploymentRow, isMissedWorkRow, isMultiRescue, isSyncope, meanOrNull, medScheduleParts, movementEnergy, sensorFacts,
   neededEmergencyCare, usedEpinephrine, withoutTags,
 } from './report-facts'
@@ -46,6 +46,15 @@ check('untouched 5 and 5 is not an answer', movementEnergy([{ energyBefore: 5, e
 check('a real drop shows', movementEnergy([{ energyBefore: 6, energyAfter: 2 }, { energyBefore: 5, energyAfter: 5 }, {}]), { rated: 1, dropped: 1, before: 6, after: 2, untouched: 1 })
 check('unticked boxes print nothing', describeFields([{ erVisit: false }, {}], [{ field: 'erVisit', label: 'ER', kind: 'yes' }]), [])
 check('a 0 pain that nobody chose is left out', describeFields([{ pain: 0, flow: 'none', bbt: 97.6, date: '2026-12-01' }], EXTRA_SECTIONS.find(s => s.key === 'reproductive-health')!.fields), ['Basal body temperature: 97.6 on 2026-12-01'])
+
+console.log('\n😮‍💨 the crash comes later')
+const am = (day: number, spoons: number) => ({ date: `2026-12-0${day}`, spoons })
+check('two days after counts, and quiet days are the comparison', energyAfterMovement(['2026-12-01'], [am(1, 8), am(2, 8), am(3, 2), am(7, 5), am(8, 6)]), { movement: { days: 1, lower: 1 }, rest: { days: 2, lower: 1 } })
+check('no energy logged afterward is not "fine"', energyAfterMovement(['2026-12-01'], [am(1, 8)]), { movement: { days: 0, lower: 0 }, rest: { days: 0, lower: 0 } })
+
+console.log('\n🧃 juice for a low is not a snack')
+const juice = glucoseFacts([{ blood_glucose: 52, carbs: 15, treated_low: true }, { carbs: 40 }, { treated_low: true }])
+check('kept apart', [juice.carbEntries, juice.carbTotal, juice.lowTreatments, juice.lowTreatmentCarbs], [1, 40, 2, 15])
 
 console.log('\n🩸 glucose')
 const g = glucoseFacts([

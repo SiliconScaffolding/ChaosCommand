@@ -23,7 +23,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
-import { getPref, setPref, removePref } from '@/lib/prefs'
+import { forgetNightscoutSettings, loadNightscoutSettings, saveNightscoutSettings } from '@/lib/glucose/nightscout-settings'
 import { storedDay } from '@/lib/utils/local-day'
 import { isNativeApp } from '@/lib/pwa-mode'
 import { parseGlucoseFile } from '@/lib/glucose/parsers'
@@ -31,11 +31,6 @@ import { summarize, type ImportSummary } from '@/lib/glucose/merge'
 import { fetchNightscout, type Fetcher } from '@/lib/glucose/nightscout'
 import { saveSensorReadings } from '@/lib/glucose/store'
 import type { ParseOutcome, ParseResult } from '@/lib/glucose/types'
-
-// Per-profile, this-device-only settings (localStorage via lib/prefs; never synced or exported).
-const PREF_ON = 'glucose.nightscout.enabled'
-const PREF_SITE = 'glucose.nightscout.site'
-const PREF_TOKEN = 'glucose.nightscout.token'
 
 const fmtDay = (d: string) => storedDay(d).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
 const plural = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString()} ${n === 1 ? one : many}`
@@ -73,9 +68,7 @@ export function GlucoseImportCard() {
   const [days, setDays] = useState('7')
 
   useEffect(() => {
-    setNsOn(getPref(PREF_ON) === 'true')
-    setSite(getPref(PREF_SITE) ?? '')
-    setToken(getPref(PREF_TOKEN) ?? '')
+    loadNightscoutSettings().then(s => { setNsOn(s.on); setSite(s.site); setToken(s.token) })
   }, [])
 
   function show(outcome: ParseOutcome) {
@@ -106,7 +99,7 @@ export function GlucoseImportCard() {
     setBusy(true); setError(''); setPending(null); setStatus('Asking your Nightscout site…')
     try {
       const outcome = await fetchNightscout(site, token, Number(days), nightscoutFetcher)
-      if (outcome.ok) { setPref(PREF_SITE, site.trim()); setPref(PREF_TOKEN, token.trim()) }
+      if (outcome.ok) await saveNightscoutSettings({ on: true, site: site.trim(), token: token.trim() })
       show(outcome)
     } finally {
       setBusy(false)
@@ -134,14 +127,15 @@ export function GlucoseImportCard() {
     setStatus('Not imported. Nothing was saved.')
   }
 
-  function toggleNs(on: boolean) {
+  async function toggleNs(on: boolean) {
     setNsOn(on)
-    setPref(PREF_ON, on ? 'true' : 'false')
+    const saved = await loadNightscoutSettings()
+    await saveNightscoutSettings({ ...saved, on })
   }
 
-  function forgetNs() {
-    removePref(PREF_SITE); removePref(PREF_TOKEN)
-    setSite(''); setToken('')
+  async function forgetNs() {
+    await forgetNightscoutSettings()
+    setNsOn(false); setSite(''); setToken('')
     setStatus('Your Nightscout address and token were removed from this device.')
   }
 

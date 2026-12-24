@@ -522,6 +522,13 @@ export function PrintExportModal({ isOpen, onClose }: PrintExportModalProps) {
             .flatMap((r: any) => unpackTrackerEntries(r.content))
             .filter((v: any) => v.scope !== 'family')
           : [],
+        // every lab on file, so a slide that started before these dates still shows its earlier draws
+        labHistory: includeLabs
+          ? (allUserDataFull || [])
+            .filter((r: any) => notDeleted(r) && r.subcategory?.startsWith('lab-results'))
+            .flatMap((r: any) => unpackTrackerEntries(r.content).flatMap((c: any) =>
+              (Array.isArray(c.results) ? c.results : []).map((x: any) => ({ ...x, date: x.date || c.date || r.date }))))
+          : [],
         labResults: labRecords.map(r => ({
           date: r.date,
           content: typeof r.content === 'string' ? JSON.parse(r.content) : r.content,
