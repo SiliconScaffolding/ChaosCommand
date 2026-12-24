@@ -15,6 +15,7 @@
  * "Dreamed by Ren, implemented by Ace, inspired by mitochondria on strike"
  */
 
+import { tookRescue } from '@/app/seizure/seizure-rescue'
 import { DailyDataRecord } from './database/dexie-db'
 import { PatternInsight, TrackerData } from './pattern-engine'
 import { differenceInDays, parseISO } from 'date-fns'
@@ -54,7 +55,7 @@ export function extractSeizureSignals(records: DailyDataRecord[]): SeizureSignal
         isStatusEpilepticus: !!e.statusEpilepticus,
         isAutonomic: e.episodeType === 'autonomic',
         hadAura: !!e.auraPresent,
-        rescueMedUsed: !!e.rescueMedicationUsed,
+        rescueMedUsed: tookRescue(e),
         emergencyServicesCalled: !!e.emergencyServicesCalled,
         multipleConsecutive: !!e.multipleConsecutive,
         durationMinutes: typeof e.durationMinutes === 'number' ? e.durationMinutes : undefined,

@@ -30,6 +30,7 @@ import { EmergencyCriteriaCard } from '@/components/emergency-criteria-card'
 
 // Local imports
 import { SeizureEntry, SeizureEpisodeType } from './seizure-types'
+import { rescueSummary, tookRescue } from './seizure-rescue'
 import {
   EPISODE_TYPES,
   RELATED_TRACKERS,
@@ -308,8 +309,8 @@ export function SeizureTracker() {
                               {entry.statusEpilepticus && (
                                 <Badge variant="destructive">Status Epilepticus</Badge>
                               )}
-                              {entry.rescueMedicationUsed && (
-                                <Badge variant="outline" className="bg-warning/10 text-warning border-warning/30">Rescue med</Badge>
+                              {tookRescue(entry) && (
+                                <Badge variant="outline" className="bg-warning/10 text-warning border-warning/30" title={rescueSummary(entry)}>💊 {rescueSummary(entry)}</Badge>
                               )}
                               {entry.injuriesOccurred && (
                                 <Badge variant="destructive">

@@ -22,6 +22,7 @@ import { Badge } from '@/components/ui/badge'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { differenceInDays, format } from 'date-fns'
 import { SeizureEntry } from './seizure-types'
+import { rescueStats, tookRescue } from './seizure-rescue'
 import { EPISODE_TYPES, getEpisodeTypeInfo, getEpisodeTypeColor } from './seizure-constants'
 
 import {
@@ -93,7 +94,8 @@ export function SeizureAnalytics({ entries }: Props) {
   const stats = useMemo(() => {
     const total = filtered.length
     const statusEpiCount = filtered.filter(e => e.statusEpilepticus).length
-    const rescueMedCount = filtered.filter(e => e.rescueMedicationUsed).length
+    const rescueMedCount = filtered.filter(tookRescue).length
+    const rescue = rescueStats(filtered)
     const emsCount = filtered.filter(e => e.emergencyServicesCalled).length
     const injuryCount = filtered.filter(e => e.injuriesOccurred).length
     const erCount = filtered.filter(e => e.injuryRequiredER).length
@@ -199,7 +201,7 @@ export function SeizureAnalytics({ entries }: Props) {
     })
 
     return {
-      total, statusEpiCount, rescueMedCount, emsCount, injuryCount, erCount,
+      total, statusEpiCount, rescueMedCount, rescue, emsCount, injuryCount, erCount,
       auraCount, tongueBittenCount, incontinenceCount, medicationMissedCount,
       typeCount, topSymptoms, topPostictal, topAura, topTriggers,
       hourBins, peakHour, avgSleep, dehydrationPct, illnessPct, flashingPct, missedMedPct,
@@ -249,6 +251,20 @@ export function SeizureAnalytics({ entries }: Props) {
             <Card><CardContent className="p-3"><div className="text-2xl font-bold">{stats.erCount}</div><div className="text-xs text-muted-foreground">ER required</div></CardContent></Card>
             <Card><CardContent className="p-3"><div className="text-2xl font-bold">{stats.auraCount}</div><div className="text-xs text-muted-foreground">With aura</div></CardContent></Card>
           </div>
+
+          {/* 💊 The rescue picture. "Helped" only counts the times somebody answered. */}
+          {stats.rescue.count > 0 && (
+            <Card>
+              <CardHeader><CardTitle className="text-base">💊 Rescue medicine</CardTitle></CardHeader>
+              <CardContent className="space-y-1 text-sm">
+                <p>Used in {stats.rescue.count} of {stats.total} {stats.total === 1 ? 'episode' : 'episodes'}.</p>
+                {stats.rescue.answered > 0 && <p>Helped {stats.rescue.helped} of the {stats.rescue.answered} {stats.rescue.answered === 1 ? 'time' : 'times'} you said.</p>}
+                {stats.rescue.typicalMinutesIn !== null && <p>Usually taken about {stats.rescue.typicalMinutesIn} min in.</p>}
+                {stats.rescue.typicalMinutesToEffect !== null && <p>Usually takes about {stats.rescue.typicalMinutesToEffect} min to work.</p>}
+                {stats.rescue.byMed.length > 0 && <p className="text-muted-foreground">{stats.rescue.byMed.map(([m, n]) => `${m} (${n}×)`).join(', ')}</p>}
+              </CardContent>
+            </Card>
+          )}
 
           {/* Direction — the question a rate alone cannot answer */}
           <Card>

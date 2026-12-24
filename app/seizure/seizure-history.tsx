@@ -24,6 +24,7 @@ import { Edit, Trash2, AlertTriangle, Shield, Plus } from 'lucide-react'
 import { format, differenceInDays, parseISO } from 'date-fns'
 import { useHistoryRange, HistoryRangePicker, HistoryDayChart, entryDay } from '@/components/history/history-range'
 import { SeizureEntry, SeizureEpisodeType } from './seizure-types'
+import { rescueSummary, tookRescue } from './seizure-rescue'
 import { EPISODE_TYPES, getEpisodeTypeInfo, getEpisodeTypeColor, getSeverityLevel } from './seizure-constants'
 
 interface SeizureHistoryProps {
@@ -54,7 +55,7 @@ export function SeizureHistory({ entries, onEdit, onDelete, onAddNew }: SeizureH
   const stats = useMemo(() => {
     const total = filtered.length
     const statusEpisCount = filtered.filter(e => e.statusEpilepticus).length
-    const rescueMedCount = filtered.filter(e => e.rescueMedicationUsed).length
+    const rescueMedCount = filtered.filter(tookRescue).length
     const injuryCount = filtered.filter(e => e.injuriesOccurred).length
     const erVisits = filtered.filter(e => e.injuryRequiredER || e.emergencyServicesCalled).length
     const injuryRate = total > 0 ? Math.round((injuryCount / total) * 100) : 0
@@ -164,7 +165,7 @@ export function SeizureHistory({ entries, onEdit, onDelete, onAddNew }: SeizureH
                         )}
                         <Badge variant="outline">{getSeverityLevel(entry)}</Badge>
                         {entry.statusEpilepticus && <Badge variant="destructive">Status epi.</Badge>}
-                        {entry.rescueMedicationUsed && (
+                        {tookRescue(entry) && (
                           <Badge variant="outline" className="bg-warning/10 text-warning border-warning/30">Rescue med</Badge>
                         )}
                         {entry.injuriesOccurred && (
@@ -219,10 +220,10 @@ export function SeizureHistory({ entries, onEdit, onDelete, onAddNew }: SeizureH
                     {entry.recoveryTime && (
                       <div className="text-sm mb-1"><span className="font-medium">Recovery:</span> {entry.recoveryTime}</div>
                     )}
-                    {entry.rescueMedicationUsed && (
+                    {tookRescue(entry) && (
                       <div className="text-sm mb-1 text-warning">
                         <span className="font-medium">Rescue med:</span>{' '}
-                        {entry.rescueMedicationDetails || 'used'}
+                        {rescueSummary(entry)}
                       </div>
                     )}
                     {entry.medicationMissed && (

@@ -28,6 +28,7 @@ import { formatDateForStorage } from '@/lib/utils/local-day'
 // Partial)") into ONE row instead of fragmenting — a case mergeVariants can't
 // catch because they're different WORDS, not just different casing.
 import { EPISODE_TYPES, LEGACY_TYPE_MAP } from '@/app/seizure/seizure-constants'
+import { rescueStats, rescueSummary, tookRescue } from '@/app/seizure/seizure-rescue'
 
 /**
  * Repair unit strings that were split by OCR / PDF text-extraction whitespace
@@ -1413,6 +1414,8 @@ export function generateMedicalReport(data: ReportData): Blob {
     const types: Record<string, number> = {}
     const triggers: Record<string, number> = {}
     const symptoms: Record<string, number> = {}
+    const rescues: { date: string; e: any }[] = []
+    const missed: string[] = []
     for (const r of seizureEntries) {
       const entries = Array.isArray(r.content?.entries) ? r.content.entries : [r.content]
       for (const e of entries) {
@@ -1421,7 +1424,8 @@ export function generateMedicalReport(data: ReportData): Blob {
         if (e.statusEpilepticus) statusEpi++
         if (e.episodeType === 'autonomic') autonomic++
         if (e.auraPresent) withAura++
-        if (e.rescueMedicationUsed) rescueUsed++
+        if (tookRescue(e)) { rescueUsed++; rescues.push({ date: String(e.date || r.date || ''), e }) }
+        if (e.medicationMissed || (e.triggers || []).includes('Missed Medication')) missed.push(`${e.date || r.date || ''}${e.missedMedicationDetails ? `: ${e.missedMedicationDetails}` : ''}`)
         if (e.emergencyServicesCalled) ems++
         if (e.injuriesOccurred) injuries++
         const t = e.episodeType || e.seizureType
@@ -1433,6 +1437,21 @@ export function generateMedicalReport(data: ReportData): Blob {
     w.body(`${plural(total, 'seizure event')} recorded. Aura present in ${withAura} (${total ? Math.round(withAura/total*100) : 0}%). Rescue med used: ${rescueUsed}×. EMS: ${ems}×. Injuries: ${injuries}×.`)
     if (statusEpi > 0) w.finding(`Status epilepticus events: ${statusEpi} — neurological emergency, neurology follow-up indicated.`)
     if (autonomic >= 3) w.finding(`Autonomic seizure pattern: ${autonomic} events — often misdiagnosed as POTS/MCAS/panic; consider EEG with autonomic monitoring.`)
+    // 💊 what a neurologist asks next: what was taken, how far in, and did it work (CHA-602)
+    if (rescues.length) {
+      const rs = rescueStats(rescues.map(x => x.e))
+      const facts = [
+        rs.answered ? `helped ${rs.helped} of the ${rs.answered} times a response was recorded` : '',
+        rs.typicalMinutesIn !== null ? `typically taken ${rs.typicalMinutesIn} min after onset` : '',
+        rs.typicalMinutesToEffect !== null ? `typically ${rs.typicalMinutesToEffect} min to effect` : '',
+      ].filter(Boolean)
+      w.subSection('Rescue medication')
+      if (facts.length) w.body(`Rescue medication ${facts.join('; ')}.`)
+      const recent = [...rescues].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 12)
+      w.table(['Date', 'What was taken, and what happened'], recent.map(x => [x.date, rescueSummary(x.e)]), [80, 380])
+      if (rescues.length > recent.length) w.body(`Most recent ${recent.length} of ${rescues.length} shown.`)
+    }
+    if (missed.length) w.body(`Missed or late seizure medication reported before ${plural(missed.length, 'event')}: ${missed.slice(-6).join('; ')}.`)
     const typeRows = mergeVariants(types).map(([t, c]) => [String(t), String(c)])
     if (typeRows.length) {
       w.subSection('Episode type distribution')

@@ -33,6 +33,7 @@ import { getPref } from '@/lib/prefs'
 import { isDemoSandbox } from '@/lib/pwa-mode'
 import { format, parseISO, isValid } from 'date-fns'
 import { checkEntryShape } from '@/lib/services/mcp-entry-shape'
+import { checkAgainstGuide, GUIDES } from '@/lib/services/mcp-field-guide'
 import { applyEntryEdit, NOT_EDITABLE_SUBCATEGORIES } from '@/lib/services/mcp-entry-edit'
 
 export interface McpRequest {
@@ -75,7 +76,7 @@ const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
  * AI add. Each one here is a real page that reads `content.entries`. Add a tracker only
  * when its page exists.
  */
-export const ENTRY_LIST_TRACKERS_WITHOUT_DATA_YET = ['urine-dipstick'] as const
+export const ENTRY_LIST_TRACKERS_WITHOUT_DATA_YET = ['urine-dipstick', 'seizure'] as const
 const MAX_RECORDS = 400
 
 function isTombstoned(row: any): boolean {
@@ -155,8 +156,9 @@ export async function answerMcpRequest(
       const trackers = [...groups.values()].sort((a, b) => b.last_date.localeCompare(a.last_date))
       return {
         tracker_count: trackers.length,
-        note: 'chaos_add_entry works on trackers where keeps_entry_list is true.',
+        note: 'chaos_add_entry works on trackers where keeps_entry_list is true. field_guides says which fields those trackers understand, including ones no older entry has yet.',
         trackers,
+        field_guides: GUIDES,
       }
     }
 
@@ -217,10 +219,10 @@ export async function answerMcpRequest(
         // 📐 CHA-772: "copy the shape" used to be a request in prose. Episodes added without
         // a level showed up as "🌈 /10". Now a number field the app always fills in must be
         // a number, or an explicit null ("not recorded"); otherwise nothing is saved.
-        const shapeProblems = checkEntryShape(
-          entry as Record<string, any>,
-          sameTracker.flatMap(r => entriesOf(r.content) || []),
-        )
+        const shapeProblems = [
+          ...checkEntryShape(entry as Record<string, any>, sameTracker.flatMap(r => entriesOf(r.content) || [])),
+          ...(category === 'tracker' ? checkAgainstGuide(subcategory, entry as Record<string, any>) : []),
+        ]
         if (shapeProblems.length > 0) {
           throw new Error(`Nothing was added to "${subcategory}". ${shapeProblems.join(' ')}`)
         }
@@ -307,6 +309,9 @@ export async function answerMcpRequest(
         if (!live || list === null) {
           throw new Error(`"${subcategory}" has no entries list on ${date}, so there is nothing to edit. Read the day with chaos_read_entries to find the entry and its date.`)
         }
+
+        const guideProblems = changes && typeof changes === 'object' ? checkAgainstGuide(subcategory, changes) : []
+        if (guideProblems.length > 0) throw new Error(`Nothing was changed. ${guideProblems.join(' ')}`)
 
         const now = getCurrentTimestamp()
         // Throws a plain-English reason (wrong id, protected field, guessed number…), nothing saved.

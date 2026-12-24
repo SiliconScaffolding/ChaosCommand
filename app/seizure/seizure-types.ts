@@ -19,6 +19,8 @@
  * v2 architecture — multi-modal episode classification with status epilepticus red flags.
  */
 
+import type { RescueResponse } from './seizure-rescue'
+
 export type SeizureEpisodeType =
   | 'focal-aware'
   | 'focal-impaired'
@@ -64,9 +66,15 @@ export interface SeizureEntry {
   multipleConsecutive?: boolean  // multiple seizures without recovery between
   consecutiveCount?: number
   noRecoveryBetween?: boolean    // didn't regain awareness between events
-  rescueMedicationUsed?: boolean
-  rescueMedicationDetails?: string
   emergencyServicesCalled?: boolean
+
+  // 💊 RESCUE MEDICINE (its own section, not an emergency: CHA-602, see seizure-rescue.ts)
+  rescueMedicationUsed?: boolean
+  rescueMedications?: string[]          // which one(s): RESCUE_MEDS, or typed in
+  rescueMinutesIn?: number              // minutes after it started
+  rescueResponse?: RescueResponse       // did it help?
+  rescueMinutesToEffect?: number        // minutes until it worked
+  rescueMedicationDetails?: string      // dose, how, anything else
 
   // AWARENESS
   consciousness?: ConsciousnessLevel

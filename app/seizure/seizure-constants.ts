@@ -231,8 +231,10 @@ export const POST_SEIZURE_SYMPTOMS = [
 ]
 
 // === TRIGGERS ===
+// 'Missed Medication' has its own ⚠️ line in the form (it asks which one), and still lands in this list when saved.
+// 'Screens or Things Moving' is not 'Flashing Lights': motion and flicker send a doctor down different roads.
 export const COMMON_TRIGGERS = [
-  'Stress', 'Sleep Deprivation', 'Missed Medication', 'Flashing Lights', 'Alcohol',
+  'Stress', 'Sleep Deprivation', 'Flashing Lights', 'Screens or Things Moving', 'Alcohol',
   'Illness/Fever', 'Hormonal Changes', 'Dehydration', 'Low Blood Sugar', 'Caffeine',
   'Loud Noises', 'Strong Smells', 'Heat/Overheating', 'Physical Exhaustion',
   'Emotional Upset', 'Recent Med Change'

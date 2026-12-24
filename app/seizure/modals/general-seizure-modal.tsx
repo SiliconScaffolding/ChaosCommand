@@ -44,6 +44,9 @@ import {
   getInterimMeasures,
   isLongDuration,
 } from '../seizure-constants'
+import { RESCUE_MEDS, RESCUE_RESPONSES, beforeFieldsFromTriggers, tookRescue, triggersFromEntry, type RescueResponse } from '../seizure-rescue'
+
+const MISSED = 'Missed Medication'
 import { TagInput } from '@/components/tag-input'
 import { KeyboardAvoidingWrapper } from '@/components/ui/keyboard-avoiding-wrapper'
 import { EcgStripUploader } from '@/app/cardiac/components/ecg-strip-uploader'
@@ -72,6 +75,11 @@ export function GeneralSeizureModal({ isOpen, onClose, onSave, editingEntry, ini
   const [noRecoveryBetween, setNoRecoveryBetween] = useState(false)
   const [rescueMedicationUsed, setRescueMedicationUsed] = useState(false)
   const [rescueMedicationDetails, setRescueMedicationDetails] = useState('')
+  const [rescueMedications, setRescueMedications] = useState<string[]>([])
+  const [otherRescue, setOtherRescue] = useState('')
+  const [rescueMinutesIn, setRescueMinutesIn] = useState('')
+  const [rescueResponse, setRescueResponse] = useState<RescueResponse | ''>('')
+  const [rescueMinutesToEffect, setRescueMinutesToEffect] = useState('')
   const [emergencyServicesCalled, setEmergencyServicesCalled] = useState(false)
 
   // Awareness
@@ -101,12 +109,9 @@ export function GeneralSeizureModal({ isOpen, onClose, onSave, editingEntry, ini
 
   // Triggers / context
   const [triggers, setTriggers] = useState<string[]>([])
-  const [medicationMissed, setMedicationMissed] = useState(false)
+  const [otherTrigger, setOtherTrigger] = useState('')
   const [missedMedicationDetails, setMissedMedicationDetails] = useState('')
   const [hoursOfSleep, setHoursOfSleep] = useState('')
-  const [possibleDehydration, setPossibleDehydration] = useState(false)
-  const [recentIllness, setRecentIllness] = useState(false)
-  const [flashingLights, setFlashingLights] = useState(false)
 
   // Severity
   const [severity, setSeverity] = useState<number | undefined>(undefined)
@@ -126,7 +131,6 @@ export function GeneralSeizureModal({ isOpen, onClose, onSave, editingEntry, ini
     postictal: false,
     safety: false,
     triggers: false,
-    context: false,
     severity: false,
     attachments: false,
     notes: false,
@@ -146,7 +150,12 @@ export function GeneralSeizureModal({ isOpen, onClose, onSave, editingEntry, ini
       setMultipleConsecutive(editingEntry.multipleConsecutive || false)
       setConsecutiveCount(editingEntry.consecutiveCount?.toString() || '')
       setNoRecoveryBetween(editingEntry.noRecoveryBetween || false)
-      setRescueMedicationUsed(editingEntry.rescueMedicationUsed || false)
+      setRescueMedicationUsed(tookRescue(editingEntry))
+      setRescueMedications(editingEntry.rescueMedications || [])
+      setOtherRescue('')
+      setRescueMinutesIn(editingEntry.rescueMinutesIn?.toString() || '')
+      setRescueResponse(editingEntry.rescueResponse || '')
+      setRescueMinutesToEffect(editingEntry.rescueMinutesToEffect?.toString() || '')
       setRescueMedicationDetails(editingEntry.rescueMedicationDetails || '')
       setEmergencyServicesCalled(editingEntry.emergencyServicesCalled || false)
       setConsciousness(editingEntry.consciousness || 'unknown')
@@ -164,13 +173,10 @@ export function GeneralSeizureModal({ isOpen, onClose, onSave, editingEntry, ini
       setInjuryRequiredER(editingEntry.injuryRequiredER || false)
       setTongueBitten(editingEntry.tongueBitten || false)
       setIncontinence(editingEntry.incontinence || false)
-      setTriggers(editingEntry.triggers || [])
-      setMedicationMissed(editingEntry.medicationMissed || false)
+      setTriggers(triggersFromEntry(editingEntry))
+      setOtherTrigger('')
       setMissedMedicationDetails(editingEntry.missedMedicationDetails || '')
       setHoursOfSleep(editingEntry.hoursOfSleepLastNight?.toString() || '')
-      setPossibleDehydration(editingEntry.possibleDehydration || false)
-      setRecentIllness(editingEntry.recentIllness || false)
-      setFlashingLights(editingEntry.flashingLights || false)
       setSeverity(editingEntry.symptomSeverity ?? undefined)
       setAttachmentImages(editingEntry.attachmentImages || [])
       setNotes(editingEntry.notes || '')
@@ -191,6 +197,11 @@ export function GeneralSeizureModal({ isOpen, onClose, onSave, editingEntry, ini
     setConsecutiveCount('')
     setNoRecoveryBetween(false)
     setRescueMedicationUsed(false)
+    setRescueMedications([])
+    setOtherRescue('')
+    setRescueMinutesIn('')
+    setRescueResponse('')
+    setRescueMinutesToEffect('')
     setRescueMedicationDetails('')
     setEmergencyServicesCalled(false)
     setConsciousness('unknown')
@@ -209,12 +220,9 @@ export function GeneralSeizureModal({ isOpen, onClose, onSave, editingEntry, ini
     setTongueBitten(false)
     setIncontinence(false)
     setTriggers([])
-    setMedicationMissed(false)
+    setOtherTrigger('')
     setMissedMedicationDetails('')
     setHoursOfSleep('')
-    setPossibleDehydration(false)
-    setRecentIllness(false)
-    setFlashingLights(false)
     setSeverity(undefined)
     setAttachmentImages([])
     setNotes('')
@@ -234,7 +242,11 @@ export function GeneralSeizureModal({ isOpen, onClose, onSave, editingEntry, ini
 
   const symptomsForType = getSymptomsForEpisodeType(episodeType)
 
+  // blank = not recorded; 0 is a real answer ("right away")
+  const minutes = (v: string) => { const n = parseFloat(v); return Number.isFinite(n) && n >= 0 ? n : undefined }
+
   const handleSave = () => {
+    const allRescue = [...new Set([...rescueMedications, otherRescue.trim()].filter(Boolean))]
     const entryData: Omit<SeizureEntry, 'id'> = {
       date: entryDate,
       timestamp: dateTimeToISO(entryDate, entryTime),
@@ -246,7 +258,13 @@ export function GeneralSeizureModal({ isOpen, onClose, onSave, editingEntry, ini
       consecutiveCount: consecutiveCount ? parseInt(consecutiveCount) : undefined,
       noRecoveryBetween: noRecoveryBetween || undefined,
       rescueMedicationUsed: rescueMedicationUsed || undefined,
-      rescueMedicationDetails: rescueMedicationDetails.trim() || undefined,
+      ...(rescueMedicationUsed ? {
+        rescueMedications: allRescue.length > 0 ? allRescue : undefined,
+        rescueMinutesIn: minutes(rescueMinutesIn),
+        rescueResponse: rescueResponse || undefined,
+        rescueMinutesToEffect: minutes(rescueMinutesToEffect),
+        rescueMedicationDetails: rescueMedicationDetails.trim() || undefined,
+      } : {}),
       emergencyServicesCalled: emergencyServicesCalled || undefined,
       consciousness: consciousness !== 'unknown' ? consciousness : undefined,
       auraPresent: auraPresent || undefined,
@@ -263,13 +281,9 @@ export function GeneralSeizureModal({ isOpen, onClose, onSave, editingEntry, ini
       injuryRequiredER: injuryRequiredER || undefined,
       tongueBitten: tongueBitten || undefined,
       incontinence: incontinence || undefined,
-      triggers: triggers.length > 0 ? triggers : undefined,
-      medicationMissed: medicationMissed || undefined,
-      missedMedicationDetails: missedMedicationDetails.trim() || undefined,
+      ...beforeFieldsFromTriggers([...triggers, otherTrigger]),
+      missedMedicationDetails: (triggers.includes(MISSED) && missedMedicationDetails.trim()) || undefined,
       hoursOfSleepLastNight: hoursOfSleep ? parseFloat(hoursOfSleep) : undefined,
-      possibleDehydration: possibleDehydration || undefined,
-      recentIllness: recentIllness || undefined,
-      flashingLights: flashingLights || undefined,
       symptomSeverity: severity,
       attachmentImages: attachmentImages.length > 0 ? attachmentImages : undefined,
       notes: notes.trim() || undefined,
@@ -423,6 +437,58 @@ export function GeneralSeizureModal({ isOpen, onClose, onSave, editingEntry, ini
               </CollapsibleContent>
             </Collapsible>
 
+            {/* 💊 Rescue medicine: out in the open, because taking one is not an emergency (CHA-602) */}
+            <div className="rounded-md border p-3 space-y-3" role="group" aria-labelledby="rescue-heading">
+              <h3 id="rescue-heading" className="text-sm font-medium">💊 Rescue medicine</h3>
+              <div className="flex items-start space-x-2">
+                <Checkbox id="rescue-med" checked={rescueMedicationUsed} onCheckedChange={(v) => setRescueMedicationUsed(!!v)} />
+                <Label htmlFor="rescue-med" className="text-sm leading-tight">I took something to stop it or ease it</Label>
+              </div>
+              {rescueMedicationUsed && (
+                <div className="space-y-3">
+                  <div role="group" aria-labelledby="rescue-which">
+                    <p id="rescue-which" className="text-sm font-medium mb-2">Which one?</p>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      {[...RESCUE_MEDS, ...rescueMedications.filter(m => !(RESCUE_MEDS as readonly string[]).includes(m))].map(m => (
+                        <div key={m} className="flex items-center space-x-2">
+                          <Checkbox id={`rescue-${m}`} checked={rescueMedications.includes(m)} onCheckedChange={() => toggleArr(rescueMedications, setRescueMedications)(m)} />
+                          <Label htmlFor={`rescue-${m}`} className="text-sm">{m}</Label>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="mt-2">
+                      <Label htmlFor="rescue-other">Something else</Label>
+                      <Input id="rescue-other" placeholder="Type its name" value={otherRescue} onChange={(e) => setOtherRescue(e.target.value)} />
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <Label htmlFor="rescue-minutes-in">How many minutes in did you take it?</Label>
+                      <Input id="rescue-minutes-in" type="number" inputMode="decimal" min="0" step="1" placeholder="e.g., 7" value={rescueMinutesIn} onChange={(e) => setRescueMinutesIn(e.target.value)} />
+                    </div>
+                    <div>
+                      <Label htmlFor="rescue-minutes-to-effect">How many minutes until it worked?</Label>
+                      <Input id="rescue-minutes-to-effect" type="number" inputMode="decimal" min="0" step="1" placeholder="e.g., 18" value={rescueMinutesToEffect} onChange={(e) => setRescueMinutesToEffect(e.target.value)} />
+                    </div>
+                  </div>
+                  <div>
+                    <Label htmlFor="rescue-response">Did it help?</Label>
+                    <Select value={rescueResponse} onValueChange={(v) => setRescueResponse(v as RescueResponse)}>
+                      <SelectTrigger id="rescue-response"><SelectValue placeholder="Not answered" /></SelectTrigger>
+                      <SelectContent>
+                        {RESCUE_RESPONSES.map(r => <SelectItem key={r.value} value={r.value}>{r.label}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <Label htmlFor="rescue-details">Dose, and anything else worth remembering</Label>
+                    <Input id="rescue-details" placeholder="e.g., 0.5 mg under the tongue" value={rescueMedicationDetails} onChange={(e) => setRescueMedicationDetails(e.target.value)} />
+                  </div>
+                  <p className="text-xs text-muted-foreground">Leave blank whatever you don&apos;t remember. Blank means &quot;not recorded,&quot; never zero.</p>
+                </div>
+              )}
+            </div>
+
             {/* Status epilepticus / emergency markers */}
             <Collapsible open={openSections.statusFlags} onOpenChange={() => toggleSection('statusFlags')}>
               <CollapsibleTrigger asChild>
@@ -456,20 +522,6 @@ export function GeneralSeizureModal({ isOpen, onClose, onSave, editingEntry, ini
                       <Checkbox id="no-recovery" checked={noRecoveryBetween} onCheckedChange={(v) => setNoRecoveryBetween(!!v)} />
                       <Label htmlFor="no-recovery" className="text-sm leading-tight">Did NOT regain awareness between them (also status epilepticus)</Label>
                     </div>
-                  </div>
-                )}
-                <div className="flex items-start space-x-2">
-                  <Checkbox id="rescue-med" checked={rescueMedicationUsed} onCheckedChange={(v) => setRescueMedicationUsed(!!v)} />
-                  <Label htmlFor="rescue-med" className="text-sm leading-tight">Rescue medication used (Diastat, Valtoco, Nayzilam, etc.)</Label>
-                </div>
-                {rescueMedicationUsed && (
-                  <div className="ml-6">
-                    <Label htmlFor="general-seizure-modal-which-med-dose-when">Which med, dose, when?</Label>
-                    <Input id="general-seizure-modal-which-med-dose-when"
-                      placeholder="e.g., Nayzilam 5mg intranasal at 14:32"
-                      value={rescueMedicationDetails}
-                      onChange={(e) => setRescueMedicationDetails(e.target.value)}
-                    />
                   </div>
                 )}
                 <div className="flex items-start space-x-2">
@@ -641,30 +693,22 @@ export function GeneralSeizureModal({ isOpen, onClose, onSave, editingEntry, ini
               </CollapsibleContent>
             </Collapsible>
 
-            {/* Triggers */}
+            {/* 🕰️ One place for what came before. "Triggers" and "Pre-event context" used to ask the same things twice. */}
             <Collapsible open={openSections.triggers} onOpenChange={() => toggleSection('triggers')}>
               <CollapsibleTrigger asChild>
                 <Button variant="outline" className="w-full justify-between h-auto py-3">
-                  <span className="font-medium">Triggers (Optional)</span>
+                  <span className="font-medium">Before the episode: triggers, sleep, missed doses</span>
                   {openSections.triggers ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
                 </Button>
               </CollapsibleTrigger>
               <CollapsibleContent className="pt-3 space-y-3">
-                <div className="grid grid-cols-2 gap-2 max-h-40 overflow-y-auto">
-                  {COMMON_TRIGGERS.map(t => (
-                    <div key={t} className="flex items-center space-x-2">
-                      <Checkbox id={`trig-${t}`} checked={triggers.includes(t)} onCheckedChange={() => toggleArr(triggers, setTriggers)(t)} />
-                      <Label htmlFor={`trig-${t}`} className="text-sm">{t}</Label>
-                    </div>
-                  ))}
-                </div>
                 <div className="flex items-center space-x-2">
-                  <Checkbox id="missed-med" checked={medicationMissed} onCheckedChange={(v) => setMedicationMissed(!!v)} />
-                  <Label htmlFor="missed-med" className="text-sm">⚠️ Missed an AED dose recently</Label>
+                  <Checkbox id="missed-med" checked={triggers.includes(MISSED)} onCheckedChange={() => toggleArr(triggers, setTriggers)(MISSED)} />
+                  <Label htmlFor="missed-med" className="text-sm">⚠️ Missed or late with a seizure medicine</Label>
                 </div>
-                {medicationMissed && (
+                {triggers.includes(MISSED) && (
                   <div className="ml-6">
-                    <Label htmlFor="general-seizure-modal-which-med-when-missed">Which med / when missed?</Label>
+                    <Label htmlFor="general-seizure-modal-which-med-when-missed">Which one, and how late?</Label>
                     <Input id="general-seizure-modal-which-med-when-missed"
                       placeholder="e.g., Keppra evening dose, ~6 hours late"
                       value={missedMedicationDetails}
@@ -672,20 +716,8 @@ export function GeneralSeizureModal({ isOpen, onClose, onSave, editingEntry, ini
                     />
                   </div>
                 )}
-              </CollapsibleContent>
-            </Collapsible>
-
-            {/* Pre-event context */}
-            <Collapsible open={openSections.context} onOpenChange={() => toggleSection('context')}>
-              <CollapsibleTrigger asChild>
-                <Button variant="outline" className="w-full justify-between h-auto py-3">
-                  <span className="font-medium">Pre-event context (Optional)</span>
-                  {openSections.context ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
-                </Button>
-              </CollapsibleTrigger>
-              <CollapsibleContent className="pt-3 space-y-3">
                 <div>
-                  <Label htmlFor="general-seizure-modal-hours-of-sleep-last-night">Hours of sleep last night</Label>
+                  <Label htmlFor="general-seizure-modal-hours-of-sleep-last-night">Hours of sleep the night before</Label>
                   <Input id="general-seizure-modal-hours-of-sleep-last-night"
                     type="number"
                     min="0"
@@ -696,17 +728,17 @@ export function GeneralSeizureModal({ isOpen, onClose, onSave, editingEntry, ini
                     onChange={(e) => setHoursOfSleep(e.target.value)}
                   />
                 </div>
-                <div className="flex items-center space-x-2">
-                  <Checkbox id="dehydration" checked={possibleDehydration} onCheckedChange={(v) => setPossibleDehydration(!!v)} />
-                  <Label htmlFor="dehydration" className="text-sm">Possibly dehydrated</Label>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {[...COMMON_TRIGGERS, ...triggers.filter(t => t !== MISSED && !COMMON_TRIGGERS.includes(t))].map(t => (
+                    <div key={t} className="flex items-center space-x-2">
+                      <Checkbox id={`trig-${t}`} checked={triggers.includes(t)} onCheckedChange={() => toggleArr(triggers, setTriggers)(t)} />
+                      <Label htmlFor={`trig-${t}`} className="text-sm">{t}</Label>
+                    </div>
+                  ))}
                 </div>
-                <div className="flex items-center space-x-2">
-                  <Checkbox id="illness" checked={recentIllness} onCheckedChange={(v) => setRecentIllness(!!v)} />
-                  <Label htmlFor="illness" className="text-sm">Recent illness / fever</Label>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <Checkbox id="lights" checked={flashingLights} onCheckedChange={(v) => setFlashingLights(!!v)} />
-                  <Label htmlFor="lights" className="text-sm">Exposed to flashing lights / patterns</Label>
+                <div>
+                  <Label htmlFor="trigger-other">Something else</Label>
+                  <Input id="trigger-other" placeholder="Type it, so you never have to pick the closest wrong one" value={otherTrigger} onChange={(e) => setOtherTrigger(e.target.value)} />
                 </div>
               </CollapsibleContent>
             </Collapsible>

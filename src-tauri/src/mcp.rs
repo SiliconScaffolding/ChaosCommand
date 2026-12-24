@@ -491,7 +491,7 @@ fn tool_definitions() -> Value {
         },
         {
             "name": "chaos_list_trackers",
-            "description": "Every tracker the user has data in: category, subcategory, how many days have records, and the first and last date.",
+            "description": "Every tracker the user has data in: category, subcategory, how many days have records, and the first and last date. Also returns field_guides: for some trackers, every field they understand and what may go in it. Read the guide before adding to one of those.",
             "inputSchema": {"type": "object", "properties": {}, "additionalProperties": false}
         },
         {
@@ -511,7 +511,7 @@ fn tool_definitions() -> Value {
         },
         {
             "name": "chaos_add_entry",
-            "description": "Add ONE entry to a tracker's list for a day. Read a recent day of that tracker first and mirror an existing entry's fields. Number fields the app always fills in (e.g. painIntensity) must be sent as numbers, or as null if the user didn't give one; never guess a number. An entry missing one is refused, with a message naming it. The app gives it an id, timestamps it, marks it as added by an AI, and shows the user a notice.",
+            "description": "Add ONE entry to a tracker's list for a day. Read a recent day of that tracker first and mirror an existing entry's fields, and check field_guides in chaos_list_trackers for fields no older entry has yet. Only record what the user told you; leave the rest out. Number fields the app always fills in (e.g. painIntensity) must be sent as numbers, or as null if the user didn't give one; never guess a number. An entry missing one is refused, with a message naming it. The app gives it an id, timestamps it, marks it as added by an AI, and shows the user a notice.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
