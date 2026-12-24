@@ -55,6 +55,12 @@ const buttonVariants = cva(
   }
 )
 
+/* 📏 On a computer screen `sm:min-h-0` above quietly beat every size below, so any button without its own
+   padding (all the "sm" and "lg" ones) was squashed to the height of its words: a 20px "Log New Adrenal
+   Event". Give them their real height back, unless the button asked for a height of its own (2026-12-24). */
+const FULL_HEIGHT = { default: 'sm:min-h-10', sm: 'sm:min-h-9', lg: 'sm:min-h-11', icon: 'sm:min-h-10' } as const
+const OWN_HEIGHT = /(^|\s)(\w+:)?(min-|max-)?h-/
+
 export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement>,
     VariantProps<typeof buttonVariants> {
@@ -66,7 +72,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     const Comp = asChild ? Slot : "button"
     return (
       <Comp
-        className={cn(buttonVariants({ variant, size, className }))}
+        className={cn(buttonVariants({ variant, size }), className?.match(OWN_HEIGHT) ? '' : FULL_HEIGHT[size ?? 'default'], className)}
         ref={ref}
         {...props}
       />

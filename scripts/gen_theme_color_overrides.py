@@ -13,8 +13,10 @@ Appended to styles/chaos-themes.css inside a marked region. Regenerate; don't
 hand-edit.
 """
 
+# ⚠️ theme-calm and theme-accessibility are LIGHT rooms on a dark list. The end of chaos-themes.css gives
+# them deep colors back; take them off here and the box backgrounds change too, so look before you do.
 DARK_THEMES = ['theme-ace', 'theme-caelan', 'theme-calm', 'theme-cyberpunk',
-               'theme-deep-current', 'theme-grok', 'theme-wicked', 'theme-accessibility']
+               'theme-deep-current', 'theme-grok', 'theme-lumen', 'theme-wicked', 'theme-accessibility']
 
 FAMILIES = ['red','orange','amber','yellow','lime','green','emerald','teal','cyan',
             'sky','blue','indigo','violet','purple','fuchsia','pink','rose']
@@ -77,15 +79,20 @@ path = 'styles/chaos-themes.css'
 with open(path, encoding='utf-8') as f:
     css = f.read()
 
+END = "/* END TONED-DOWN (the generator only rewrites what's above this line) */"
+tail = ''
 # strip any prior generated region (either old banner text)
 for marker in ('TONED-DOWN HARDCODED-COLOR OVERRIDES FOR DARK THEMES',
                'COMPREHENSIVE HARDCODED-COLOR NEUTRALIZATION FOR DARK THEMES'):
     i = css.find(marker)
     if i != -1:
         start = css.rfind('/* ===', 0, i)
+        # keep everything after our own region: hand-written rules live down there (2026-12-24)
+        end = css.find(END, i)
+        tail = css[end + len(END):] if end != -1 else ''
         css = css[:start].rstrip() + '\n'
 
 with open(path, 'w', encoding='utf-8') as f:
-    f.write(css.rstrip() + '\n' + block + '\n')
+    f.write(css.rstrip() + '\n' + block + '\n' + END + tail)
 
 print(f'Wrote toned-down overrides: {len(DARK_THEMES)} themes x {len(FAMILIES)} families.')

@@ -265,14 +265,14 @@ export default function AddToTimelinePage() {
           <TabsList className="grid grid-cols-2 w-full h-12 bg-[var(--bg-card)] border border-[var(--border-soft)]">
             <TabsTrigger
               value="event"
-              className="text-base data-[state=active]:bg-primary data-[state=active]:text-[var(--text-main)]"
+              className="text-base data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
             >
               <Stethoscope className="h-4 w-4 mr-2" />
               Event
             </TabsTrigger>
             <TabsTrigger
               value="lab"
-              className="text-base data-[state=active]:bg-primary data-[state=active]:text-[var(--text-main)]"
+              className="text-base data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
             >
               <FlaskConical className="h-4 w-4 mr-2" />
               Lab Result

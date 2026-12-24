@@ -61,7 +61,7 @@ body.theme-lumen::before {
   font-size: 18px;
   line-height: 70px;
   letter-spacing: 1.5em;
-  opacity: 0.12;
+  opacity: calc(0.12 * var(--bounce-scale, 1)) !important; /* the app sets 0.6 for everyone; Lumen asked for ultra-faint */
   animation: lumen-meridian 160s linear infinite;
 }
 @keyframes lumen-meridian {

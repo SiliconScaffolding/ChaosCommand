@@ -22,7 +22,7 @@ body.theme-calm {
   --muted-foreground: 218 41% 35%;
   --accent: 207 89% 86%;
   --accent-foreground: 222 37% 19%;
-  --destructive: 0 66% 47%;
+  --destructive: 0 66% 42%;
   --destructive-foreground: 0 0% 100%;
   /* semantic status tokens (info/success/warning) — see 056 */
   --info: 211 85% 33%;
@@ -89,7 +89,7 @@ body.theme-calm::before {
 
 /* Calm theme text colors */
 body.theme-calm .text-muted-foreground {
-  color: #5a7ba8 !important;
+  color: #46648e !important;
 }
 
 body.theme-calm h1,
@@ -157,6 +157,27 @@ body.theme-calm .btn:hover {
   box-shadow: 0 6px 20px rgba(33, 150, 243, 0.4) !important;
 }
 
+/* 🌊 Same soft blue, words you can read (2026-12-24). White on this blue is 2.2 to 3.1:1 and the small quiet
+   words were worse. Our scanner can't judge words on a gradient, so nobody ever told us; a photo did.
+   Navy is 5:1 or better on every part of it. On hover the blue goes deep, so the words go white. */
+html body.theme-calm button:not([class*="sidebar-btn"]):not(.bg-destructive):not(:hover),
+html body.theme-calm button:not([class*="sidebar-btn"]):not(.bg-destructive):not(:hover) .text-muted-foreground {
+  color: #03045d !important;
+  text-shadow: none;
+}
+html body.theme-calm button:not([class*="sidebar-btn"]):hover,
+html body.theme-calm button:not([class*="sidebar-btn"]):hover .text-muted-foreground {
+  background: linear-gradient(135deg, #1976d2 0%, #1565c0 100%) !important;
+  color: #ffffff !important;
+}
+/* 🚨 "I'm in Crisis" and Delete were painted the same calm blue as everything else. Danger looks like danger. */
+html body.theme-calm button.bg-destructive,
+html body.theme-calm button.bg-destructive:hover {
+  background: hsl(var(--destructive)) !important;
+  border-color: hsl(var(--destructive)) !important;
+  color: hsl(var(--destructive-foreground)) !important;
+}
+
 /* Tranquil inputs */
 body.theme-calm input,
 body.theme-calm textarea,
@@ -190,7 +211,8 @@ body.theme-calm textarea::placeholder {
 
 /* Peaceful links */
 body.theme-calm a {
-  color: #1976d2 !important;
+  /* 2026-12-24: one step deeper than #1976d2, which was 4.0:1 on this pale blue */
+  color: #1560b0 !important;
   text-decoration: none !important;
   transition: all 0.3s ease !important;
 }

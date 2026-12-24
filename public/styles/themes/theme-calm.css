@@ -21,7 +21,7 @@ body.theme-calm {
   --muted-foreground: 218 41% 35%;  /* #355080 — 7:1 on bg */
   --accent: 207 89% 86%;
   --accent-foreground: 222 37% 19%;
-  --destructive: 0 66% 47%;
+  --destructive: 0 66% 42%;
   --destructive-foreground: 0 0% 100%;
   /* semantic status tokens (info/success/warning) — see 056 */
   --info: 211 85% 33%;
