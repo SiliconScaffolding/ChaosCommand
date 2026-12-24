@@ -168,7 +168,7 @@ export const EVIDENCE_OPTIONS: readonly { value: EvidenceType; label: string; hi
   {
     value: 'snp-chip',
     label: '23andMe / Ancestry-type SNP chip',
-    hint: 'Chips can misread rare variants.',
+    hint: 'Chips are often wrong about rare variants. Worth checking another way before you worry.',
   },
   { value: 'igv-reads', label: 'Looked at the raw reads in IGV' },
   { value: 'multi-sample', label: 'Seen in more than one kind of sample (e.g. blood + saliva)' },
@@ -278,7 +278,7 @@ export function formatEvidenceSummary(v: Pick<GeneticVariantEntry, 'evidenceType
   }
   if (types.includes('exome')) phrases.push('whole exome')
   if (types.includes('clinical-lab')) phrases.push('clinical lab')
-  if (types.includes('snp-chip')) phrases.push('SNP chip (chips can misread rare variants)')
+  if (types.includes('snp-chip')) phrases.push('SNP chip (chips are often wrong about rare variants — worth checking another way before you worry)')
   if (types.includes('igv-reads')) phrases.push('looked at reads in IGV')
   if (types.includes('multi-sample')) phrases.push('seen in multiple sample types')
   if (types.includes('family-segregation')) phrases.push('passed down in the family')

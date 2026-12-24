@@ -64,7 +64,7 @@ const wgsEv = formatEvidenceSummary({
 })
 assert('formats 5 whole genomes at 30x + IGV + family segregation', wgsEv === '5 whole genomes at 30x, looked at reads in IGV, passed down in the family')
 const chipEv = formatEvidenceSummary({ evidenceTypes: ['snp-chip'] })
-assert('SNP chip notes chips can misread rare variants without "unverified"', chipEv.includes('chips can misread rare variants') && !chipEv.toLowerCase().includes('unverified'))
+assert('SNP chip notes chips are often wrong about rare variants without "unverified"', chipEv.includes('chips are often wrong about rare variants') && !chipEv.toLowerCase().includes('unverified'))
 assert('empty evidence returns empty string', formatEvidenceSummary({ evidenceTypes: [] }) === '')
 
 // 5. Stale VUS reclassification check
