@@ -55,17 +55,51 @@ import { impactDisplay } from './weather-constants'
 import { WeatherHistory, AllergenHistory } from './weather-history'
 import { WeatherAnalyticsDesktop } from './weather-analytics-desktop'
 import { WeatherForm } from './weather-form'
+import { WeatherAutoFillCard } from './weather-autofill-card'
 import { AllergenForm } from './allergen-form'
 import { getSeverityColor } from './weather-constants'
 import { celebrate } from '@/lib/particle-physics-engine'
 import { useUser } from '@/lib/contexts/user-context'
 import { isCelebrationEnabled } from '@/lib/celebration-prefs'
+import { MCP_DATA_CHANGED_EVENT } from '@/lib/mcp-bridge'
+import {
+  formatWeatherSummary,
+  suggestWeatherTypes,
+  type WeatherSnapshot,
+  type TemperatureUnit,
+} from '@/lib/weather/open-meteo'
+
+/** Read weather/allergen entries from either the standard `{ entries: [...] }` shape
+ *  (used by MCP and new saves) or legacy bare-array / JSON-string / single-object saves. */
+function extractTrackerEntries<T>(content: any): T[] {
+  if (!content) return []
+  let raw = content
+  if (typeof raw === 'string') {
+    try { raw = JSON.parse(raw) } catch { return [] }
+  }
+  if (raw && typeof raw === 'object' && !Array.isArray(raw) && raw.entries !== undefined) {
+    raw = raw.entries
+    if (typeof raw === 'string') {
+      try { raw = JSON.parse(raw) } catch { return [] }
+    }
+  }
+  if (Array.isArray(raw)) return raw.filter(Boolean)
+  if (raw && typeof raw === 'object') return [raw]
+  return []
+}
 
 export default function WeatherEnvironmentTracker({ selectedDate = new Date() }: WeatherEnvironmentTrackerProps) {
   // State management
   const [currentDate, setCurrentDate] = useState<Date>(selectedDate)
   const [activeTab, setActiveTab] = useState("weather")
   const [isAddWeatherDialogOpen, setIsAddWeatherDialogOpen] = useState(false)
+  const [prefillWeatherData, setPrefillWeatherData] = useState<{
+    weatherTypes: WeatherType[]
+    impact?: number | WeatherData['impact']
+    description: string
+    tags: string[]
+    metrics?: WeatherSnapshot
+  } | null>(null)
   const [isEditWeatherDialogOpen, setIsEditWeatherDialogOpen] = useState(false)
   const [editingWeatherEntry, setEditingWeatherEntry] = useState<WeatherData | null>(null)
   const [isAddAllergenDialogOpen, setIsAddAllergenDialogOpen] = useState(false)
@@ -80,9 +114,17 @@ export default function WeatherEnvironmentTracker({ selectedDate = new Date() }:
 
   const formattedDate = formatDateForStorage(currentDate)
 
-  // Load today's entries
+  // Load today's entries (and reload when an AI writes via MCP)
   useEffect(() => {
     loadTodayEntries()
+  }, [currentDate, isLoading])
+
+  useEffect(() => {
+    const onMcpChange = () => {
+      loadTodayEntries()
+    }
+    window.addEventListener(MCP_DATA_CHANGED_EVENT, onMcpChange)
+    return () => window.removeEventListener(MCP_DATA_CHANGED_EVENT, onMcpChange)
   }, [currentDate, isLoading])
 
   // Load all weather entries for analytics (multi-day)
@@ -98,18 +140,7 @@ export default function WeatherEnvironmentTracker({ selectedDate = new Date() }:
       try {
         const data = await getSpecificData(dateStr, CATEGORIES.TRACKER, 'weather')
         if (data?.content) {
-          let entries = data.content
-          if (typeof entries === 'string') {
-            try {
-              entries = JSON.parse(entries)
-            } catch (e) {
-              entries = []
-            }
-          }
-          if (!Array.isArray(entries)) {
-            entries = [entries]
-          }
-          allEntries.push(...entries)
+          allEntries.push(...extractTrackerEntries<WeatherData>(data.content))
         }
       } catch (error) {
         console.error(`Error loading weather for ${dateStr}:`, error)
@@ -159,33 +190,9 @@ export default function WeatherEnvironmentTracker({ selectedDate = new Date() }:
     try {
       // Load weather entries
       const weatherData = await getSpecificData(formattedDate, CATEGORIES.TRACKER, 'weather')
-      console.log('📅 Loading today\'s weather data for', formattedDate, ':', weatherData) // DEBUG
       if (weatherData?.content) {
-        console.log('📅 Raw content type:', typeof weatherData.content)
-
-        // ✅ JSON PARSING: Handle string, array, and object formats
-        let entries = weatherData.content
-
-        // If it's a string, parse it
-        if (typeof entries === 'string') {
-          console.log('🔧 Parsing string data for today...')
-          try {
-            entries = JSON.parse(entries)
-          } catch (e) {
-            console.error('❌ Failed to parse today\'s JSON string:', e)
-            entries = []
-          }
-        }
-
-        // Ensure it's an array
-        if (!Array.isArray(entries)) {
-          entries = [entries]
-        }
-
-        console.log('📅 Today\'s final parsed entries:', entries) // DEBUG
-        setWeatherEntries(entries)
+        setWeatherEntries(extractTrackerEntries<WeatherData>(weatherData.content))
       } else {
-        console.log('📅 No weather data found for today') // DEBUG
         setWeatherEntries([])
       }
 
@@ -228,48 +235,43 @@ export default function WeatherEnvironmentTracker({ selectedDate = new Date() }:
   }
 
   // Weather form handlers
+  const handleUseAutoFillSnapshot = (snapshot: WeatherSnapshot, unit: TemperatureUnit) => {
+    const suggested = suggestWeatherTypes(snapshot) as WeatherType[]
+    setPrefillWeatherData({
+      weatherTypes: suggested, // may be empty: we don't invent a sky nobody reported
+      impact: undefined,
+      description: formatWeatherSummary(snapshot, unit),
+      tags: ['auto-filled'],
+      metrics: snapshot,
+    })
+    setIsAddWeatherDialogOpen(true)
+  }
+
   const handleAddWeatherEntry = async (data: {
     weatherTypes: WeatherType[]
     impact?: number
     description: string
     tags: string[]
+    metrics?: WeatherSnapshot
   }) => {
     try {
+      const nowIso = new Date().toISOString()
       const weatherData: WeatherData = {
+        id: `weather-${Date.now()}`,
         weatherTypes: data.weatherTypes,
         impact: data.impact,
         description: data.description,
         tags: data.tags,
-        timestamp: new Date().toISOString()
+        metrics: data.metrics,
+        timestamp: nowIso,
       }
 
-      console.log('💾 Saving weather data:', weatherData) // DEBUG
-
-      // Get existing entries and add new one
       const existingData = await getSpecificData(formattedDate, CATEGORIES.TRACKER, 'weather')
-      console.log('💾 Existing data:', existingData) // DEBUG
-      let existingEntries = existingData?.content || []
-
-      // Parse if string
-      if (typeof existingEntries === 'string') {
-        console.log('🔧 Parsing existing entries string...')
-        try {
-          existingEntries = JSON.parse(existingEntries)
-        } catch (e) {
-          console.error('❌ Failed to parse existing entries for add:', e)
-          existingEntries = []
-        }
-      }
-
-      // Ensure array
-      if (!Array.isArray(existingEntries)) {
-        existingEntries = [existingEntries]
-      }
-
+      const existingEntries = extractTrackerEntries<WeatherData>(existingData?.content)
       const updatedEntries = [...existingEntries, weatherData]
-      console.log('💾 Updated entries to save:', updatedEntries) // DEBUG
 
-      await saveData(formattedDate, CATEGORIES.TRACKER, 'weather', updatedEntries, data.tags)
+      await saveData(formattedDate, CATEGORIES.TRACKER, 'weather', { entries: updatedEntries }, data.tags)
+      setPrefillWeatherData(null)
 
       const confettiLevel = getPref('chaos-confetti-level') || 'medium'
       if (confettiLevel !== 'none' && isCelebrationEnabled('weather-environment', userPin ?? '')) {
@@ -298,6 +300,7 @@ export default function WeatherEnvironmentTracker({ selectedDate = new Date() }:
     impact?: number
     description: string
     tags: string[]
+    metrics?: WeatherSnapshot
   }) => {
     if (!editingWeatherEntry) return
 
@@ -307,34 +310,22 @@ export default function WeatherEnvironmentTracker({ selectedDate = new Date() }:
         weatherTypes: data.weatherTypes,
         impact: data.impact,
         description: data.description,
-        tags: data.tags
+        tags: data.tags,
+        metrics: data.metrics,
       }
 
-      // Update the specific entry in the array
       const existingData = await getSpecificData(formattedDate, CATEGORIES.TRACKER, 'weather')
-      let existingEntries = existingData?.content || []
+      const existingEntries = extractTrackerEntries<WeatherData>(existingData?.content)
 
-      // Parse if string
-      if (typeof existingEntries === 'string') {
-        try {
-          existingEntries = JSON.parse(existingEntries)
-        } catch (e) {
-          console.error('❌ Failed to parse existing entries for edit:', e)
-          existingEntries = []
-        }
-      }
-
-      // Ensure array
-      if (!Array.isArray(existingEntries)) {
-        existingEntries = [existingEntries]
-      }
-
-      const entryIndex = existingEntries.findIndex((entry: WeatherData) => entry.timestamp === editingWeatherEntry.timestamp)
+      const entryIndex = existingEntries.findIndex((entry: WeatherData) =>
+        (editingWeatherEntry.id && entry.id === editingWeatherEntry.id) ||
+        entry.timestamp === editingWeatherEntry.timestamp
+      )
       if (entryIndex >= 0) {
         existingEntries[entryIndex] = updatedWeatherData
       }
 
-      await saveData(formattedDate, CATEGORIES.TRACKER, 'weather', existingEntries, data.tags)
+      await saveData(formattedDate, CATEGORIES.TRACKER, 'weather', { entries: existingEntries }, data.tags)
 
       toast({
         title: "🌤️ Weather entry updated!",
@@ -356,26 +347,12 @@ export default function WeatherEnvironmentTracker({ selectedDate = new Date() }:
   const handleDeleteWeatherEntry = async (entry: WeatherData) => {
     try {
       const existingData = await getSpecificData(formattedDate, CATEGORIES.TRACKER, 'weather')
-      let existingEntries = existingData?.content || []
+      const existingEntries = extractTrackerEntries<WeatherData>(existingData?.content)
+      const updatedEntries = existingEntries.filter((e: WeatherData) =>
+        !((entry.id && e.id === entry.id) || e.timestamp === entry.timestamp)
+      )
 
-      // Parse if string
-      if (typeof existingEntries === 'string') {
-        try {
-          existingEntries = JSON.parse(existingEntries)
-        } catch (e) {
-          console.error('❌ Failed to parse existing entries for delete:', e)
-          existingEntries = []
-        }
-      }
-
-      // Ensure array
-      if (!Array.isArray(existingEntries)) {
-        existingEntries = [existingEntries]
-      }
-
-      const updatedEntries = existingEntries.filter((e: WeatherData) => e.timestamp !== entry.timestamp)
-
-      await saveData(formattedDate, CATEGORIES.TRACKER, 'weather', updatedEntries, [])
+      await saveData(formattedDate, CATEGORIES.TRACKER, 'weather', { entries: updatedEntries }, [])
 
       toast({
         title: "🗑️ Weather entry deleted",
@@ -656,6 +633,8 @@ export default function WeatherEnvironmentTracker({ selectedDate = new Date() }:
 
         {/* Weather Tab */}
         <TabsContent value="weather" className="space-y-4">
+          <WeatherAutoFillCard onUseSnapshot={handleUseAutoFillSnapshot} />
+
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -668,7 +647,13 @@ export default function WeatherEnvironmentTracker({ selectedDate = new Date() }:
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                <Button onClick={() => setIsAddWeatherDialogOpen(true)} className="w-full">
+                <Button
+                  onClick={() => {
+                    setPrefillWeatherData(null)
+                    setIsAddWeatherDialogOpen(true)
+                  }}
+                  className="w-full"
+                >
                   <Plus className="h-4 w-4 mr-2" />
                   Add Weather Entry
                 </Button>
@@ -710,6 +695,11 @@ export default function WeatherEnvironmentTracker({ selectedDate = new Date() }:
                             </div>
                           </div>
                           <p className="text-sm">Impact: <strong>{impactDisplay(entry.impact)}</strong></p>
+                          {entry.metrics && (
+                            <p className="text-xs text-muted-foreground mt-1 rounded bg-muted/40 px-2 py-1">
+                              {formatWeatherSummary(entry.metrics)}
+                            </p>
+                          )}
                           {entry.description && (
                             <p className="text-sm text-muted-foreground mt-1">{entry.description}</p>
                           )}
@@ -877,8 +867,12 @@ export default function WeatherEnvironmentTracker({ selectedDate = new Date() }:
       {/* Weather Form Dialogs */}
       <WeatherForm
         isOpen={isAddWeatherDialogOpen}
-        onClose={() => setIsAddWeatherDialogOpen(false)}
+        onClose={() => {
+          setIsAddWeatherDialogOpen(false)
+          setPrefillWeatherData(null)
+        }}
         onSave={handleAddWeatherEntry}
+        initialData={prefillWeatherData}
       />
 
       <WeatherForm
@@ -892,7 +886,8 @@ export default function WeatherEnvironmentTracker({ selectedDate = new Date() }:
           weatherTypes: editingWeatherEntry.weatherTypes || [],
           impact: editingWeatherEntry.impact,
           description: editingWeatherEntry.description,
-          tags: editingWeatherEntry.tags || []
+          tags: editingWeatherEntry.tags || [],
+          metrics: editingWeatherEntry.metrics,
         } : null}
         isEditing={true}
       />

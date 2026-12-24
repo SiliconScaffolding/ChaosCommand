@@ -76,7 +76,7 @@ const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
  * AI add. Each one here is a real page that reads `content.entries`. Add a tracker only
  * when its page exists.
  */
-export const ENTRY_LIST_TRACKERS_WITHOUT_DATA_YET = ['urine-dipstick', 'seizure'] as const
+export const ENTRY_LIST_TRACKERS_WITHOUT_DATA_YET = ['urine-dipstick', 'seizure', 'weather'] as const
 const MAX_RECORDS = 400
 
 function isTombstoned(row: any): boolean {
@@ -91,6 +91,21 @@ function entriesOf(content: any): any[] | null {
     try { list = JSON.parse(list) } catch { return null }
   }
   return Array.isArray(list) ? list : null
+}
+
+/** Weather used to save a bare array `[entry, ...]` before CHA-857 standardized it to `{ entries }`.
+ *  Accept that legacy shape ONLY for `tracker/weather` so existing days stay appendable via MCP. */
+function entriesOfForTracker(content: any, category: string, subcategory: string): any[] | null {
+  const std = entriesOf(content)
+  if (std !== null) return std
+  if (category === 'tracker' && subcategory === 'weather' && content) {
+    let raw = content
+    if (typeof raw === 'string') {
+      try { raw = JSON.parse(raw) } catch { return null }
+    }
+    if (Array.isArray(raw)) return raw
+  }
+  return null
 }
 
 /** Is this profile unlocked AND opted in? Throws the message the AI should relay. */
@@ -142,7 +157,7 @@ export async function answerMcpRequest(
       const groups = new Map<string, { category: string; subcategory: string; days: number; first_date: string; last_date: string; keeps_entry_list: boolean }>()
       for (const r of rows) {
         const key = `${r.category}/${r.subcategory}`
-        const hasList = entriesOf(r.content) !== null
+        const hasList = entriesOfForTracker(r.content, r.category, r.subcategory) !== null
         const g = groups.get(key)
         if (!g) {
           groups.set(key, { category: r.category, subcategory: r.subcategory, days: 1, first_date: r.date, last_date: r.date, keeps_entry_list: hasList })
@@ -209,7 +224,7 @@ export async function answerMcpRequest(
           .filter(r => r.subcategory === subcategory && !isTombstoned(r))
         const knownListTracker = category === 'tracker' &&
           (ENTRY_LIST_TRACKERS_WITHOUT_DATA_YET as readonly string[]).includes(subcategory)
-        if (!knownListTracker && !sameTracker.some(r => entriesOf(r.content) !== null)) {
+        if (!knownListTracker && !sameTracker.some(r => entriesOfForTracker(r.content, category, subcategory) !== null)) {
           throw new Error(
             `"${category}/${subcategory}" has no days with an entries list yet, so nothing was added. ` +
             `Call chaos_list_trackers to see the exact names; only trackers with keeps_entry_list: true can be added to.`,
@@ -220,7 +235,7 @@ export async function answerMcpRequest(
         // a level showed up as "🌈 /10". Now a number field the app always fills in must be
         // a number, or an explicit null ("not recorded"); otherwise nothing is saved.
         const shapeProblems = [
-          ...checkEntryShape(entry as Record<string, any>, sameTracker.flatMap(r => entriesOf(r.content) || [])),
+          ...checkEntryShape(entry as Record<string, any>, sameTracker.flatMap(r => entriesOfForTracker(r.content, category, subcategory) || [])),
           ...(category === 'tracker' ? checkAgainstGuide(subcategory, entry as Record<string, any>) : []),
         ]
         if (shapeProblems.length > 0) {
@@ -229,7 +244,7 @@ export async function answerMcpRequest(
 
         const rowsThatDay = sameTracker.filter(r => r.date === date)
         const live = rowsThatDay[0] // live rows only (tombstones filtered above)
-        const existingList = live ? entriesOf(live.content) : []
+        const existingList = live ? entriesOfForTracker(live.content, category, subcategory) : []
         if (live && existingList === null) {
           throw new Error(
             `On ${date}, "${subcategory}" holds something other than an entries list, so nothing was added. ` +
@@ -256,8 +271,12 @@ export async function answerMcpRequest(
         }
 
         if (live) {
+          const baseContent =
+            live.content && typeof live.content === 'object' && !Array.isArray(live.content)
+              ? live.content
+              : {}
           await database.daily_data.update(live.id!, {
-            content: { ...live.content, entries },
+            content: { ...baseContent, entries },
             metadata: {
               ...(live.metadata || {}),
               created_at: live.metadata?.created_at || now,
@@ -305,7 +324,7 @@ export async function answerMcpRequest(
         const sameTracker = (await database.daily_data.where('category').equals(category).toArray())
           .filter(r => r.subcategory === subcategory && !isTombstoned(r))
         const live = sameTracker.find(r => r.date === date)
-        const list = live ? entriesOf(live.content) : null
+        const list = live ? entriesOfForTracker(live.content, category, subcategory) : null
         if (!live || list === null) {
           throw new Error(`"${subcategory}" has no entries list on ${date}, so there is nothing to edit. Read the day with chaos_read_entries to find the entry and its date.`)
         }
@@ -317,7 +336,7 @@ export async function answerMcpRequest(
         // Throws a plain-English reason (wrong id, protected field, guessed number…), nothing saved.
         const { entries, entry, changedFields } = applyEntryEdit(
           list, id, changes, now,
-          sameTracker.flatMap(r => entriesOf(r.content) || []),
+          sameTracker.flatMap(r => entriesOfForTracker(r.content, category, subcategory) || []),
         )
 
         // 🔒 Last look before writing: same profile, still unlocked?
@@ -326,7 +345,7 @@ export async function answerMcpRequest(
         }
 
         await database.daily_data.update(live.id!, {
-          content: { ...live.content, entries },
+          content: { ...(Array.isArray(live.content) ? {} : live.content), entries },
           metadata: {
             ...(live.metadata || {}),
             created_at: live.metadata?.created_at || now,

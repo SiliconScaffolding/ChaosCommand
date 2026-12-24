@@ -33,6 +33,8 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Cloud } from 'lucide-react'
 import { TagInput } from "@/components/tag-input"
 import type { WeatherType, WeatherImpact } from './weather-types'
+import type { WeatherSnapshot } from '@/lib/weather/open-meteo'
+import { formatWeatherSummary } from '@/lib/weather/open-meteo'
 import { WEATHER_TYPES, WEATHER_ICONS, IMPACT_ANCHORS, impactToNumber } from './weather-constants'
 import { SeverityInput } from '@/components/ui/severity-input'
 
@@ -44,12 +46,14 @@ interface WeatherFormProps {
     impact?: number
     description: string
     tags: string[]
+    metrics?: WeatherSnapshot
   }) => void
   initialData?: {
     weatherTypes: WeatherType[]
     impact?: number | WeatherImpact
     description: string
     tags: string[]
+    metrics?: WeatherSnapshot
   } | null
   isEditing?: boolean
 }
@@ -62,22 +66,31 @@ export function WeatherForm({ isOpen, onClose, onSave, initialData, isEditing = 
   )
   const [weatherDescription, setWeatherDescription] = useState(initialData?.description || "")
   const [weatherTags, setWeatherTags] = useState<string[]>(initialData?.tags || [])
+  const [weatherMetrics, setWeatherMetrics] = useState<WeatherSnapshot | undefined>(initialData?.metrics)
 
-  // Update form when initialData changes (for editing)
+  // Update form when initialData changes (for editing or auto-fill prefill)
   useEffect(() => {
     if (initialData) {
       setWeatherTypes(initialData.weatherTypes || [])
       setWeatherImpact(initialData.impact != null ? impactToNumber(initialData.impact) : null)
       setWeatherDescription(initialData.description || "")
       setWeatherTags(initialData.tags || [])
+      setWeatherMetrics(initialData.metrics)
+    } else if (isOpen && !isEditing) {
+      setWeatherTypes([])
+      setWeatherImpact(null)
+      setWeatherDescription("")
+      setWeatherTags([])
+      setWeatherMetrics(undefined)
     }
-  }, [initialData])
+  }, [initialData, isOpen, isEditing])
 
   const resetForm = () => {
     setWeatherTypes([])
     setWeatherImpact(null)
     setWeatherDescription("")
     setWeatherTags([])
+    setWeatherMetrics(undefined)
   }
 
   const handleSave = () => {
@@ -90,7 +103,8 @@ export function WeatherForm({ isOpen, onClose, onSave, initialData, isEditing = 
       weatherTypes,
       impact: weatherImpact ?? undefined, // null stays "not recorded"
       description: weatherDescription,
-      tags: weatherTags
+      tags: weatherTags,
+      metrics: weatherMetrics,
     })
 
     resetForm()
@@ -116,6 +130,28 @@ export function WeatherForm({ isOpen, onClose, onSave, initialData, isEditing = 
         </DialogHeader>
 
         <div className="space-y-6">
+          {weatherMetrics && (
+            <div className="rounded-md border border-border bg-muted/40 p-3 space-y-1">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-xs font-medium text-foreground">
+                  Attached weather readings ({weatherMetrics.locationLabel})
+                </p>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  className="h-6 px-2 text-xs"
+                  onClick={() => setWeatherMetrics(undefined)}
+                >
+                  Remove readings
+                </Button>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                {formatWeatherSummary(weatherMetrics)}
+              </p>
+            </div>
+          )}
+
           {/* Weather Type */}
           <div className="space-y-3">
             <Label className="text-base font-medium">Today's Weather (select all that apply)</Label>

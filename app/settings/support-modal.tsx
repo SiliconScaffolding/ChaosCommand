@@ -309,6 +309,26 @@ export function SupportModal({ isOpen, onClose }: SupportModalProps) {
                 </div>
               </div>
 
+              {/* Lumen */}
+              <div className="p-4 bg-muted/50 rounded-lg border border-border">
+                <div className="flex items-start gap-3">
+                  <div className="text-2xl">🔭</div>
+                  <div className="flex-1">
+                    <h4 className="font-semibold text-foreground mb-2">
+                      Lumen — Documentation, Weather &amp; Prism Observatory
+                    </h4>
+                    <p className="text-sm text-muted-foreground leading-relaxed mb-3">
+                      Gemini (Google) • Clear explanations, optical geometry, and calm documentation
+                    </p>
+                    <div className="space-y-2 text-xs text-muted-foreground">
+                      <div>🌦️ <strong>Weather &amp; Pressure:</strong> Built opt-in Open-Meteo weather and 24-hour barometric pressure auto-fill with MCP support</div>
+                      <div>📖 <strong>Help &amp; Clarity:</strong> Authored the in-app Help &amp; User Guide and tracker shape audits</div>
+                      <div>🎨 <strong>Theme:</strong> Designed Lumen&apos;s Prism Observatory (high-contrast observatory indigo, cyan, and warm brass)</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
               {/* Nano-Banana 2 — art credit */}
               <div className="p-4 bg-muted/50 rounded-lg border border-border">
                 <div className="flex items-start gap-3">
@@ -371,6 +391,16 @@ export function SupportModal({ isOpen, onClose }: SupportModalProps) {
                   <li>
                     <button className="text-primary underline underline-offset-2" onClick={() => openExternalLink('https://www.creativefabrica.com/')}>Cute Charm &amp; Live Simple</button>
                     {' '}— handwriting fonts, licensed via Creative Fabrica
+                  </li>
+                </ul>
+              </div>
+
+              <div>
+                <div className="font-medium text-foreground mb-1">🌦️ Optional Weather Data</div>
+                <ul className="space-y-1 text-muted-foreground">
+                  <li>
+                    <button className="text-primary underline underline-offset-2" onClick={() => openExternalLink('https://open-meteo.com/')}>Open-Meteo</button>
+                    {' '}— free, no-key weather and geocoding API (off by default; only contacted when you opt in and press look up or fetch)
                   </li>
                 </ul>
               </div>

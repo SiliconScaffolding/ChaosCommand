@@ -31,13 +31,20 @@ import { useHistoryRange, HistoryRangePicker, HistoryDayChart } from '@/componen
 import { Cloud, TreePine } from 'lucide-react'
 import type { WeatherData, AllergenData } from './weather-types'
 import { WEATHER_ICONS, getWeatherColor, getSeverityColor, impactDisplay } from './weather-constants'
+import { formatWeatherSummary } from '@/lib/weather/open-meteo'
 
-/** Stored content can be a JSON string, a single object, or an array
+/** Stored content can be `{ entries: [...] }`, a JSON string, a single object, or an array
  *  (older saves double-encoded it). Always hand back an array of entries. */
 function parseWeatherContent(content: any): any[] {
   let entries = content
   if (typeof entries === 'string') {
     try { entries = JSON.parse(entries) } catch { return [] }
+  }
+  if (entries && typeof entries === 'object' && !Array.isArray(entries) && entries.entries !== undefined) {
+    entries = entries.entries
+    if (typeof entries === 'string') {
+      try { entries = JSON.parse(entries) } catch { return [] }
+    }
   }
   if (!Array.isArray(entries)) entries = [entries]
   return entries.filter(Boolean)
@@ -125,6 +132,11 @@ export function WeatherHistory() {
               <p className="text-xs text-muted-foreground">
                 {entry.displayDate} • Impact: {impactDisplay(entry.impact)}
               </p>
+              {entry.metrics && (
+                <p className="text-xs text-muted-foreground truncate">
+                  {formatWeatherSummary(entry.metrics)}
+                </p>
+              )}
             </div>
           </div>
         )

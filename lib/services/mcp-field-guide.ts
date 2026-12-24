@@ -28,6 +28,16 @@ export interface TrackerGuide {
 }
 
 export const GUIDES: Record<string, TrackerGuide> = {
+  weather: {
+    about:
+      'What the weather was, and (only if they said) how it affected them. Never assume weather caused anything. ' +
+      'If you look the weather up yourself, use a place the user gave you for this, and put the readings and the change since yesterday in description.',
+    fields: {
+      weatherTypes: { kind: 'list', suggestions: ['Sunny', 'Cloudy', 'Rainy', 'Stormy', 'Snowy', 'Humid', 'Dry', 'High Pressure', 'Low Pressure', 'Pressure Swings'], about: 'What it was like' },
+      impact: { kind: 'number', min: 1, max: 10, about: 'How much it affected THEM, 1 to 10, their number. Leave out if they did not say.' },
+      description: { kind: 'text', about: 'Temperature, humidity, pressure, and each change since yesterday; and anything they said' },
+    },
+  },
   seizure: {
     about:
       'One episode per entry. Every field is optional: leave out whatever the user did not tell you, and never guess a time, a dose or whether something helped. ' +
