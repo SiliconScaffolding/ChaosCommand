@@ -28,8 +28,16 @@
  */
 
 'use client';
-import React, { useState, useEffect } from 'react';
-import { useDailyData, CATEGORIES, SUBCATEGORIES, formatDateForStorage } from '@/lib/database';
+import React, { useState } from 'react';
+import { useProviderRecords } from '@/lib/hooks/use-provider-records';
+import {
+  type Provider,
+  type AppointmentPlan,
+  type AppointmentReview as AppointmentReviewRecord,
+  formatAppointmentDate as formatDate,
+  isUpcomingAppointment as isUpcoming,
+} from '@/lib/appointments/provider-records';
+import { useToast } from '@/hooks/use-toast';
 import { openExternal } from '@/lib/open-external';
 import { KeyboardAvoidingWrapper } from '@/components/ui/keyboard-avoiding-wrapper';
 import AppCanvas from '@/components/app-canvas';
@@ -71,61 +79,16 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { confirmAsync } from "@/components/ui/confirm-host"
 
-interface Provider {
-  id: string;
-  name: string;
-  specialty: string;
-  organization: string;
-  phone: string;
-  address: string;
-  website?: string;
-  notes?: string;
-  tags?: string[];
-  createdAt: string;
-  updatedAt: string;
-}
-
-interface AppointmentPlan {
-  id: string;
-  providerId: string;
-  providerName: string;
-  appointmentDate: string;
-  appointmentTime: string;
-  lastVisitNotes: string;
-  newSymptoms: string;
-  appointmentGoals: string;
-  testsToDiscuss: string;
-  medicationQuestions: string;
-  questionsToAsk: string;
-  importedFromTags: string[];
-  addToCalendar: boolean;
-  reminderEnabled: boolean;
-  reminderDays: number;
-  createdAt: string;
-  updatedAt: string;
-}
-
-interface AppointmentReview {
-  id: string;
-  providerId: string;
-  providerName: string;
-  appointmentDate: string;
-  wentWell: string;
-  couldImprove: string;
-  testsOrReferrals: string;
-  doctorFeeling: string;
-  diagnosisMedChanges: string;
-  followUpNeeded: string;
-  overallRating: number;
-  createdAt: string;
-  updatedAt: string;
-}
-
-
-
 export default function ProvidersPage() {
   const router = useRouter();
-  const [providers, setProviders] = useState<Provider[]>([]);
+  const { toast } = useToast();
+  // Doctors, plans and reviews are NOT day-scoped. They live under one stable key and
+  // load by category (CHA-202: the "disappearing doctors" fix). That logic now has one
+  // home, shared with the planner and the Appointments page: lib/appointments/provider-records.ts
+  const {
+    providers, plans: appointments, reviews: appointmentReviews,
+    saveProvider, deleteProvider, savePlan, deletePlan, saveReview, deleteReview,
+  } = useProviderRecords();
   const [showAddDialog, setShowAddDialog] = useState(false);
   const [inputMethod, setInputMethod] = useState<'manual' | 'paste'>('manual');
   const [showParseDialog, setShowParseDialog] = useState(false);
@@ -133,89 +96,17 @@ export default function ProvidersPage() {
   const [selectedTagFilter, setSelectedTagFilter] = useState<string>('');
 
   // Appointment state
-  const [appointments, setAppointments] = useState<AppointmentPlan[]>([]);
-  const [appointmentReviews, setAppointmentReviews] = useState<AppointmentReview[]>([]);
   const [expandedProviders, setExpandedProviders] = useState<Set<string>>(new Set());
   const [showAppointmentDialog, setShowAppointmentDialog] = useState(false);
   const [showReviewDialog, setShowReviewDialog] = useState(false);
   const [selectedProviderId, setSelectedProviderId] = useState<string>('');
   const [editingAppointment, setEditingAppointment] = useState<AppointmentPlan | null>(null);
-  const [editingReview, setEditingReview] = useState<AppointmentReview | null>(null);
+  const [editingReview, setEditingReview] = useState<AppointmentReviewRecord | null>(null);
 
-  const { saveData, getAllCategoryData, deleteData, isLoading } = useDailyData();
-
-  // USER-category records (providers/appointments/reviews) are NOT day-scoped, but were
-  // historically written under formatDateForStorage(new Date()) and loaded with only
-  // "today" — so they vanished from view the next day, and edits/deletes of older ones
-  // silently missed. Fix: load ALL user records regardless of date, migrate any
-  // stragglers onto one stable key, and write new ones under that key. (CHA-202)
-  const PROVIDER_STORE_DATE = '2000-01-01';
-
-  // Load providers and appointments from storage on mount
-  useEffect(() => {
-    const loadData = async () => {
-      if (isLoading) return; // Wait for database to be ready
-
-      try {
-        // Get all USER category records — across ALL dates, not just today, so records
-        // created on previous days still load (this is the "disappearing doctors" fix).
-        const records = await getAllCategoryData(CATEGORIES.USER);
-        const providerList: Provider[] = [];
-        const appointmentList: AppointmentPlan[] = [];
-        const reviewList: AppointmentReview[] = [];
-
-        records.forEach(record => {
-          if (record.content) {
-            try {
-              // Check if this record is a provider
-              if (record.subcategory.startsWith(`${SUBCATEGORIES.PROVIDERS}-`)) {
-                const provider = JSON.parse(record.content);
-                providerList.push(provider);
-              }
-              // Check if this is an appointment plan
-              else if (record.subcategory.startsWith('appointment-plan-')) {
-                const appointment = JSON.parse(record.content);
-                appointmentList.push(appointment);
-              }
-              // Check if this is an appointment review
-              else if (record.subcategory.startsWith('appointment-review-')) {
-                const review = JSON.parse(record.content);
-                reviewList.push(review);
-              }
-            } catch (error) {
-              console.error('Failed to parse record:', error);
-            }
-          }
-        });
-
-        console.log(`🔍 LOADED ${providerList.length} providers, ${appointmentList.length} appointments, ${reviewList.length} reviews`);
-        setProviders(providerList);
-        setAppointments(appointmentList);
-        setAppointmentReviews(reviewList);
-
-        // One-time migration: move any records saved under a real date onto the stable
-        // key, so future edits/deletes (which use PROVIDER_STORE_DATE) hit the same row.
-        // Save-new-then-delete-old ordering means a mid-failure leaves a duplicate, never
-        // a data loss.
-        for (const rec of records) {
-          if (rec.content && rec.date !== PROVIDER_STORE_DATE && (
-                rec.subcategory.startsWith(`${SUBCATEGORIES.PROVIDERS}-`) ||
-                rec.subcategory.startsWith('appointment-plan-') ||
-                rec.subcategory.startsWith('appointment-review-'))) {
-            try {
-              await saveData(PROVIDER_STORE_DATE, CATEGORIES.USER, rec.subcategory, rec.content);
-              if (rec.date) await deleteData(rec.date, CATEGORIES.USER, rec.subcategory);
-            } catch (e) {
-              console.warn('Provider record migration skipped:', rec.subcategory, e);
-            }
-          }
-        }
-      } catch (error) {
-        console.error('Failed to load data:', error);
-      }
-    };
-    loadData();
-  }, [getAllCategoryData, saveData, deleteData, isLoading]);
+  const showProblem = (what: string, error: unknown) => {
+    console.error(what, error);
+    toast({ title: what, description: 'Nothing was changed. Please try again.', variant: 'destructive' });
+  };
 
   // Form state
   const [formData, setFormData] = useState<Partial<Provider>>({
@@ -282,21 +173,13 @@ export default function ProvidersPage() {
     };
 
     try {
-      // Save to WatermelonDB using provider ID as subcategory
-      await saveData(
-        PROVIDER_STORE_DATE, // stable key — these records aren't day-scoped (CHA-202)
-        CATEGORIES.USER,
-        `${SUBCATEGORIES.PROVIDERS}-${newProvider.id}`,
-        JSON.stringify(newProvider)
-      );
-
-      setProviders(prev => [...prev, newProvider]);
+      await saveProvider(newProvider);
       setFormData({});
       setShowAddDialog(false);
       setInputMethod('manual');
+      toast({ title: 'Provider saved', description: `${newProvider.name} is on your list.` });
     } catch (error) {
-      console.error('Failed to save provider:', error);
-      alert('Failed to save provider: ' + error);
+      showProblem('The provider could not be saved', error);
     }
   };
 
@@ -324,39 +207,24 @@ export default function ProvidersPage() {
     };
 
     try {
-      // Update in WatermelonDB using provider ID as subcategory
-      await saveData(
-        PROVIDER_STORE_DATE, // stable key — these records aren't day-scoped (CHA-202)
-        CATEGORIES.USER,
-        `${SUBCATEGORIES.PROVIDERS}-${editingProvider.id}`,
-        JSON.stringify(updatedProvider)
-      );
-
-      setProviders(prev => prev.map(p => p.id === editingProvider.id ? updatedProvider : p));
+      await saveProvider(updatedProvider);
       setFormData({});
       setShowAddDialog(false);
       setEditingProvider(null);
       setInputMethod('manual');
+      toast({ title: 'Provider updated', description: `${updatedProvider.name} is saved.` });
     } catch (error) {
-      console.error('Failed to update provider:', error);
-      alert('Failed to update provider: ' + error);
+      showProblem('The provider could not be saved', error);
     }
   };
 
-  const handleDeleteProvider = async (id: string) => {
+  const handleDeleteProvider = async (provider: Provider) => {
+    if (!(await confirmAsync({ title: `Delete ${provider.name}?`, description: 'This removes the provider. Appointments and reviews you saved with them stay on the Appointments page.', confirmText: 'Delete', destructive: true }))) return;
     try {
-      // Delete from WatermelonDB by setting content to empty
-      await saveData(
-        PROVIDER_STORE_DATE, // stable key — these records aren't day-scoped (CHA-202)
-        CATEGORIES.USER,
-        `${SUBCATEGORIES.PROVIDERS}-${id}`,
-        '' // Empty content effectively deletes the record
-      );
-
-      setProviders(prev => prev.filter(p => p.id !== id));
+      await deleteProvider(provider.id);
+      toast({ title: 'Provider deleted', description: `${provider.name} is off your list.` });
     } catch (error) {
-      console.error('Failed to delete provider:', error);
-      alert('Failed to delete provider: ' + error);
+      showProblem('The provider could not be deleted', error);
     }
   };
 
@@ -391,114 +259,25 @@ export default function ProvidersPage() {
 
   const handleSaveAppointment = async (appointment: AppointmentPlan) => {
     try {
-      // Save appointment to database
-      await saveData(
-        PROVIDER_STORE_DATE,
-        CATEGORIES.USER,
-        `appointment-plan-${appointment.id}`,
-        JSON.stringify(appointment)
-      );
-
-      // If "Add to Calendar" is enabled, create calendar entry
-      if (appointment.addToCalendar) {
-        await addToCalendar(appointment);
-      }
-
-      // If reminder is enabled, create reminder entry
-      if (appointment.reminderEnabled) {
-        await createReminder(appointment);
-      }
-
-      // Update local state
-      if (editingAppointment) {
-        setAppointments(prev => prev.map(a => a.id === editingAppointment.id ? appointment : a));
-      } else {
-        setAppointments(prev => [...prev, appointment]);
-      }
-
+      await savePlan(appointment); // also looks after its calendar entry and reminder
       setShowAppointmentDialog(false);
       setEditingAppointment(null);
       setSelectedProviderId('');
+      toast({ title: 'Appointment saved', description: `${appointment.providerName}, ${formatDate(appointment.appointmentDate)}.` });
     } catch (error) {
-      console.error('Failed to save appointment:', error);
-      alert('Failed to save appointment: ' + error);
+      showProblem('The appointment could not be saved', error);
     }
   };
 
-  const handleSaveReview = async (review: AppointmentReview) => {
+  const handleSaveReview = async (review: AppointmentReviewRecord) => {
     try {
-      await saveData(
-        PROVIDER_STORE_DATE,
-        CATEGORIES.USER,
-        `appointment-review-${review.id}`,
-        JSON.stringify(review)
-      );
-
-      if (editingReview) {
-        setAppointmentReviews(prev => prev.map(r => r.id === editingReview.id ? review : r));
-      } else {
-        setAppointmentReviews(prev => [...prev, review]);
-      }
-
+      await saveReview(review);
       setShowReviewDialog(false);
       setEditingReview(null);
       setSelectedProviderId('');
+      toast({ title: 'Review saved', description: `${review.providerName}, ${formatDate(review.appointmentDate)}.` });
     } catch (error) {
-      console.error('Failed to save review:', error);
-      alert('Failed to save review: ' + error);
-    }
-  };
-
-  const addToCalendar = async (appointment: AppointmentPlan) => {
-    try {
-      const calendarEntry = {
-        id: `appointment-${appointment.id}`,
-        title: `📅 Appointment: ${appointment.providerName}`,
-        time: appointment.appointmentTime,
-        notes: `Goals: ${appointment.appointmentGoals}\n\nSymptoms to discuss: ${appointment.newSymptoms}\n\nQuestions: ${appointment.questionsToAsk}`,
-        category: 'appointment',
-        type: 'appointment',
-        providerId: appointment.providerId,
-        appointmentId: appointment.id
-      };
-
-      // Save to daily calendar data
-      await saveData(
-        appointment.appointmentDate,
-        CATEGORIES.DAILY,
-        `appointment-${appointment.id}`,
-        JSON.stringify(calendarEntry)
-      );
-
-      console.log('✅ Added appointment to calendar');
-    } catch (error) {
-      console.error('Failed to add to calendar:', error);
-    }
-  };
-
-  const createReminder = async (appointment: AppointmentPlan) => {
-    try {
-      // Schedule for 9am local time on (appointmentDate - reminderDays).
-      // Lets the notification catch the user in the morning instead of midnight.
-      const reminderDate = new Date(appointment.appointmentDate);
-      reminderDate.setDate(reminderDate.getDate() - appointment.reminderDays);
-      reminderDate.setHours(9, 0, 0, 0);
-
-      const { scheduleReminder } = await import('@/lib/services/notification-service');
-      const days = appointment.reminderDays;
-      const when = days === 0 ? 'today' : days === 1 ? 'tomorrow' : `in ${days} day(s)`;
-
-      await scheduleReminder({
-        id: `appointment-${appointment.id}`,
-        title: `Appointment with ${appointment.providerName}`,
-        body: `You have an appointment ${when}${appointment.appointmentTime ? ` at ${appointment.appointmentTime}` : ''}.`,
-        fireAt: reminderDate.toISOString(),
-        source: `appointment-${appointment.id}`,
-      });
-
-      console.log('✅ Scheduled appointment reminder');
-    } catch (error) {
-      console.error('Failed to create reminder:', error);
+      showProblem('The review could not be saved', error);
     }
   };
 
@@ -522,14 +301,6 @@ export default function ProvidersPage() {
     return appointmentReviews.filter(review => review.providerId === providerId);
   };
 
-  const isUpcoming = (dateString: string) => {
-    return new Date(dateString) >= new Date();
-  };
-
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString();
-  };
-
   const handleEditAppointment = (appointment: AppointmentPlan) => {
     setEditingAppointment(appointment);
     setSelectedProviderId(appointment.providerId);
@@ -542,56 +313,14 @@ export default function ProvidersPage() {
     }
 
     try {
-      // Find the appointment to get its details for cleanup
-      const appointment = appointments.find(apt => apt.id === appointmentId);
-
-      // Delete the appointment record
-      await deleteData(
-        PROVIDER_STORE_DATE,
-        CATEGORIES.USER,
-        `appointment-plan-${appointmentId}`
-      );
-
-      // If it was added to calendar, remove calendar entry
-      if (appointment?.addToCalendar) {
-        try {
-          await deleteData(
-            appointment.appointmentDate,
-            CATEGORIES.DAILY,
-            `appointment-${appointmentId}`
-          );
-        } catch (error) {
-          console.warn('Could not delete calendar entry:', error);
-        }
-      }
-
-      // If it had reminders, remove reminder entry
-      if (appointment?.reminderEnabled) {
-        try {
-          const reminderDate = new Date(appointment.appointmentDate);
-          reminderDate.setDate(reminderDate.getDate() - appointment.reminderDays);
-
-          await deleteData(
-            formatDateForStorage(reminderDate),
-            CATEGORIES.DAILY,
-            `reminder-${appointmentId}`
-          );
-        } catch (error) {
-          console.warn('Could not delete reminder:', error);
-        }
-      }
-
-      // Update local state
-      setAppointments(prev => prev.filter(apt => apt.id !== appointmentId));
-
-      console.log('✅ Deleted appointment and related entries');
+      await deletePlan(appointmentId);
+      toast({ title: 'Appointment deleted' });
     } catch (error) {
-      console.error('Failed to delete appointment:', error);
-      alert('Failed to delete appointment: ' + error);
+      showProblem('The appointment could not be deleted', error);
     }
   };
 
-  const handleEditReview = (review: AppointmentReview) => {
+  const handleEditReview = (review: AppointmentReviewRecord) => {
     setEditingReview(review);
     setSelectedProviderId(review.providerId);
     setShowReviewDialog(true);
@@ -603,20 +332,10 @@ export default function ProvidersPage() {
     }
 
     try {
-      // Delete the review record
-      await deleteData(
-        PROVIDER_STORE_DATE,
-        CATEGORIES.USER,
-        `appointment-review-${reviewId}`
-      );
-
-      // Update local state
-      setAppointmentReviews(prev => prev.filter(review => review.id !== reviewId));
-
-      console.log('✅ Deleted appointment review');
+      await deleteReview(reviewId);
+      toast({ title: 'Review deleted' });
     } catch (error) {
-      console.error('Failed to delete review:', error);
-      alert('Failed to delete review: ' + error);
+      showProblem('The review could not be deleted', error);
     }
   };
 
@@ -928,7 +647,7 @@ export default function ProvidersPage() {
                       <Button
                         variant="ghost"
                         size="sm"
-                        onClick={() => handleDeleteProvider(provider.id)}
+                        onClick={() => handleDeleteProvider(provider)}
                         className="text-red-600 hover:text-red-700"
                       >
                         <Trash2 className="h-4 w-4" />

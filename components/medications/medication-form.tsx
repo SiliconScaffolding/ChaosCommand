@@ -49,7 +49,7 @@ import {
   DEFAULT_MEDICATION_FORM,
   MEDICATION_VALIDATION
 } from '@/lib/types/medication-types';
-import { useDailyData } from '@/lib/database';
+import { useProviderRecords } from '@/lib/hooks/use-provider-records';
 
 interface MedicationFormProps {
   isOpen: boolean;
@@ -80,10 +80,10 @@ export function MedicationForm({
   const [newReminderTime, setNewReminderTime] = useState('08:00');
   const [newTag, setNewTag] = useState('');
 
-  // Load providers for dropdown (copied from appointments system)
-  const [providers, setProviders] = useState<any[]>([]);
-  const [providersLoading, setProvidersLoading] = useState(false);
-  const { getCategoryData, isLoading: dbLoading } = useDailyData();
+  // Doctors for the dropdown, from the one shared loader. (This was a stale copy that
+  // looked under "today" and so never found anyone.) See lib/appointments/provider-records.ts
+  const { providers, loaded: providersLoaded } = useProviderRecords();
+  const providersLoading = !providersLoaded;
 
   // Last used pharmacy (stored in localStorage)
   const [lastPharmacy, setLastPharmacy] = useState<{name: string, phone: string} | null>(null);
@@ -99,40 +99,6 @@ export function MedicationForm({
       }
     }
   }, []);
-
-  // Load providers (copied from appointments system)
-  useEffect(() => {
-    const loadProviders = async () => {
-      if (dbLoading) return;
-
-      try {
-        setProvidersLoading(true);
-        // Get all USER category records and filter for provider subcategories
-        const records = await getCategoryData(new Date().toISOString().split('T')[0], 'user');
-        const providerList: any[] = [];
-
-        records.forEach(record => {
-          // Check if this record is a provider (subcategory starts with "providers-")
-          if (record.subcategory.startsWith('providers-') && record.content) {
-            try {
-              const provider = JSON.parse(record.content);
-              providerList.push(provider);
-            } catch (error) {
-              console.error('Failed to parse provider record:', error);
-            }
-          }
-        });
-
-        setProviders(providerList);
-        console.log(`👩‍⚕️ Loaded ${providerList.length} providers for medication form`);
-      } catch (error) {
-        console.error('Failed to load providers:', error);
-      } finally {
-        setProvidersLoading(false);
-      }
-    };
-    loadProviders();
-  }, [getCategoryData, dbLoading]);
 
   // Reset form when dialog opens/closes or initialData changes
   useEffect(() => {

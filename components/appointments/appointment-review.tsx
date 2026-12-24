@@ -24,8 +24,10 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { useDailyData } from '@/lib/database/hooks/use-daily-data';
-import { CATEGORIES, SUBCATEGORIES } from '@/lib/database/dexie-db';
+import { useProviderRecords } from '@/lib/hooks/use-provider-records';
+import type { AppointmentReview as Review } from '@/lib/appointments/provider-records';
+import { useToast } from '@/hooks/use-toast';
+import Link from 'next/link';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -35,44 +37,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Badge } from '@/components/ui/badge';
 import { Calendar, User, FileText, ThumbsUp, ThumbsDown, TestTube, Heart, Pill, Save, Star } from 'lucide-react';
 
-interface Provider {
-  id: string;
-  name: string;
-  specialty: string;
-  organization: string;
-  phone: string;
-  address: string;
-  rating?: string;
-  website?: string;
-  notes?: string;
-  createdAt: string;
-  updatedAt: string;
-}
-
-interface AppointmentReview {
-  id: string;
-  providerId: string;
-  providerName: string;
-  appointmentDate: string;
-  wentWell: string;
-  couldImprove: string;
-  testsOrReferrals: string;
-  doctorFeeling: string;
-  diagnosisMedChanges: string;
-  followUpNeeded: string;
-  overallRating: number;
-  createdAt: string;
-  updatedAt: string;
-}
-
 interface AppointmentReviewProps {
-  onSave?: (review: AppointmentReview) => void;
-  existingReview?: AppointmentReview;
+  onSave?: (review: Review) => void;
+  existingReview?: Review;
   preSelectedProviderId?: string;
 }
 
 export default function AppointmentReview({ onSave, existingReview, preSelectedProviderId }: AppointmentReviewProps) {
-  const [providers, setProviders] = useState<Provider[]>([]);
   const [selectedProviderId, setSelectedProviderId] = useState<string>(preSelectedProviderId || '');
   const [formData, setFormData] = useState({
     appointmentDate: '',
@@ -85,35 +56,9 @@ export default function AppointmentReview({ onSave, existingReview, preSelectedP
     overallRating: 0,
   });
 
-  const { getCategoryData, saveData, isLoading } = useDailyData();
-
-  // Load providers from storage
-  useEffect(() => {
-    const loadProviders = async () => {
-      if (isLoading) return;
-
-      try {
-        const records = await getCategoryData(CATEGORIES.USER, SUBCATEGORIES.PROVIDERS);
-        const providerList: any[] = [];
-
-        records.forEach(record => {
-          if (record.content) {
-            try {
-              const provider = JSON.parse(record.content);
-              providerList.push(provider);
-            } catch (error) {
-              console.error('Failed to parse provider record:', error);
-            }
-          }
-        });
-
-        setProviders(providerList);
-      } catch (error) {
-        console.error('Failed to load providers:', error);
-      }
-    };
-    loadProviders();
-  }, [getCategoryData, isLoading]);
+  // Doctors come from the one shared loader, never from "today". See provider-records.ts.
+  const { providers, loaded: providersLoaded } = useProviderRecords();
+  const { toast } = useToast();
 
   // Load existing review data
   useEffect(() => {
@@ -144,18 +89,36 @@ export default function AppointmentReview({ onSave, existingReview, preSelectedP
   };
 
   const handleSave = async () => {
-    if (!selectedProviderId || !formData.appointmentDate) {
-      alert('Please select a provider and appointment date');
+    // Say what's missing and put the person on it. (This used to stop without a word.)
+    const existing = existingReview;
+    const providerName = providers.find(p => p.id === selectedProviderId)?.name
+      // The doctor may have been removed since; the review still belongs to the person.
+      ?? (existing?.providerId === selectedProviderId ? existing?.providerName : undefined);
+    if (!selectedProviderId || !providerName) {
+      toast({
+        title: 'Not saved yet: pick a provider',
+        description: providers.length === 0
+          ? 'There are no providers saved. Add one under Healthcare Providers first.'
+          : 'Choose which provider this review is with, then save again.',
+        variant: 'destructive',
+      });
+      document.getElementById('review-provider')?.focus();
+      return;
+    }
+    if (!formData.appointmentDate) {
+      toast({
+        title: 'Not saved yet: pick a date',
+        description: 'Add the appointment date, then save again.',
+        variant: 'destructive',
+      });
+      document.getElementById('review-date')?.focus();
       return;
     }
 
-    const selectedProvider = providers.find(p => p.id === selectedProviderId);
-    if (!selectedProvider) return;
-
-    const review: AppointmentReview = {
+    const review: Review = {
       id: existingReview?.id || Date.now().toString(),
       providerId: selectedProviderId,
-      providerName: selectedProvider.name,
+      providerName,
       appointmentDate: formData.appointmentDate,
       wentWell: formData.wentWell,
       couldImprove: formData.couldImprove,
@@ -168,22 +131,8 @@ export default function AppointmentReview({ onSave, existingReview, preSelectedP
       updatedAt: new Date().toISOString()
     };
 
-    // Save to storage
-    try {
-      await saveData(
-        new Date().toISOString().split('T')[0],
-        CATEGORIES.USER,
-        `appointment-review-${review.id}`,
-        JSON.stringify(review)
-      );
-
-      if (onSave) {
-        onSave(review);
-      }
-    } catch (error) {
-      console.error('Failed to save appointment review:', error);
-      alert('Failed to save appointment review: ' + error);
-    }
+    // The page that opened this form does the saving (one save, one place).
+    onSave?.(review);
   };
 
   const selectedProvider = providers.find(p => p.id === selectedProviderId);
@@ -203,14 +152,14 @@ export default function AppointmentReview({ onSave, existingReview, preSelectedP
       {/* Provider Selection */}
       <Card className="p-6">
         <div className="space-y-4">
-          <Label className="text-lg font-semibold flex items-center gap-2">
+          <Label htmlFor="review-provider" className="text-lg font-semibold flex items-center gap-2">
             <User className="h-5 w-5" />
             Select Provider
           </Label>
           
           <Select value={selectedProviderId} onValueChange={handleProviderSelect}>
-            <SelectTrigger>
-              <SelectValue />
+            <SelectTrigger id="review-provider">
+              <SelectValue placeholder="Choose a provider" />
             </SelectTrigger>
             <SelectContent>
               {providers.map((provider) => (
@@ -225,6 +174,11 @@ export default function AppointmentReview({ onSave, existingReview, preSelectedP
               ))}
             </SelectContent>
           </Select>
+          {providersLoaded && providers.length === 0 && (
+            <p className="text-sm text-muted-foreground">
+              No providers saved yet. <Link href="/providers" className="underline">Add one under Healthcare Providers</Link> first.
+            </p>
+          )}
 
           {selectedProvider && (
             <div className="p-3 bg-green-50 rounded-lg">
@@ -240,12 +194,13 @@ export default function AppointmentReview({ onSave, existingReview, preSelectedP
       {/* Appointment Date */}
       <Card className="p-6">
         <div className="space-y-4">
-          <Label className="text-lg font-semibold flex items-center gap-2">
+          <Label htmlFor="review-date" className="text-lg font-semibold flex items-center gap-2">
             <Calendar className="h-5 w-5" />
             Appointment Date
           </Label>
           
           <Input
+            id="review-date"
             type="date"
             value={formData.appointmentDate}
             onChange={(e) => handleInputChange('appointmentDate', e.target.value)}
@@ -256,15 +211,17 @@ export default function AppointmentReview({ onSave, existingReview, preSelectedP
       {/* Overall Rating */}
       <Card className="p-6">
         <div className="space-y-4">
-          <Label className="text-lg font-semibold flex items-center gap-2">
+          <Label id="review-rating-label" className="text-lg font-semibold flex items-center gap-2">
             <Star className="h-5 w-5" />
             Overall Rating
           </Label>
           
-          <div className="flex gap-2">
+          <div className="flex gap-2" role="group" aria-labelledby="review-rating-label">
             {[1, 2, 3, 4, 5].map((rating) => (
               <Button
                 key={rating}
+                aria-label={`${rating} ${rating === 1 ? 'star' : 'stars'}`}
+                aria-pressed={formData.overallRating === rating}
                 variant={formData.overallRating >= rating ? "default" : "outline"}
                 size="sm"
                 onClick={() => handleInputChange('overallRating', rating)}
@@ -287,11 +244,12 @@ export default function AppointmentReview({ onSave, existingReview, preSelectedP
         {/* What Went Well */}
         <Card className="p-6">
           <div className="space-y-4">
-            <Label className="text-lg font-semibold flex items-center gap-2">
+            <Label htmlFor="review-wentWell" className="text-lg font-semibold flex items-center gap-2">
               <ThumbsUp className="h-5 w-5 text-green-500" />
               What Went Well?
             </Label>
             <Textarea
+              id="review-wentWell"
               value={formData.wentWell}
               onChange={(e) => handleInputChange('wentWell', e.target.value)}
               rows={4}
@@ -303,11 +261,12 @@ export default function AppointmentReview({ onSave, existingReview, preSelectedP
         {/* Could Have Improved */}
         <Card className="p-6">
           <div className="space-y-4">
-            <Label className="text-lg font-semibold flex items-center gap-2">
+            <Label htmlFor="review-couldImprove" className="text-lg font-semibold flex items-center gap-2">
               <ThumbsDown className="h-5 w-5 text-orange-500" />
               What Could Have Improved?
             </Label>
             <Textarea
+              id="review-couldImprove"
               value={formData.couldImprove}
               onChange={(e) => handleInputChange('couldImprove', e.target.value)}
               rows={4}
@@ -319,11 +278,12 @@ export default function AppointmentReview({ onSave, existingReview, preSelectedP
         {/* Tests or Referrals */}
         <Card className="p-6">
           <div className="space-y-4">
-            <Label className="text-lg font-semibold flex items-center gap-2">
+            <Label htmlFor="review-testsOrReferrals" className="text-lg font-semibold flex items-center gap-2">
               <TestTube className="h-5 w-5 text-blue-500" />
               Tests or Referrals
             </Label>
             <Textarea
+              id="review-testsOrReferrals"
               value={formData.testsOrReferrals}
               onChange={(e) => handleInputChange('testsOrReferrals', e.target.value)}
               rows={4}
@@ -335,11 +295,12 @@ export default function AppointmentReview({ onSave, existingReview, preSelectedP
         {/* Doctor's Attitude */}
         <Card className="p-6">
           <div className="space-y-4">
-            <Label className="text-lg font-semibold flex items-center gap-2">
+            <Label htmlFor="review-doctorFeeling" className="text-lg font-semibold flex items-center gap-2">
               <Heart className="h-5 w-5 text-red-500" />
               How Did the Doctor Seem?
             </Label>
             <Textarea
+              id="review-doctorFeeling"
               value={formData.doctorFeeling}
               onChange={(e) => handleInputChange('doctorFeeling', e.target.value)}
               rows={4}
@@ -353,11 +314,12 @@ export default function AppointmentReview({ onSave, existingReview, preSelectedP
       <div className="grid gap-6 md:grid-cols-2">
         <Card className="p-6">
           <div className="space-y-4">
-            <Label className="text-lg font-semibold flex items-center gap-2">
+            <Label htmlFor="review-diagnosisMedChanges" className="text-lg font-semibold flex items-center gap-2">
               <Pill className="h-5 w-5 text-purple-500" />
               Diagnosis & Medication Changes
             </Label>
             <Textarea
+              id="review-diagnosisMedChanges"
               value={formData.diagnosisMedChanges}
               onChange={(e) => handleInputChange('diagnosisMedChanges', e.target.value)}
               rows={4}
@@ -368,11 +330,12 @@ export default function AppointmentReview({ onSave, existingReview, preSelectedP
 
         <Card className="p-6">
           <div className="space-y-4">
-            <Label className="text-lg font-semibold flex items-center gap-2">
+            <Label htmlFor="review-followUpNeeded" className="text-lg font-semibold flex items-center gap-2">
               <Calendar className="h-5 w-5 text-indigo-500" />
               Follow-Up Needed
             </Label>
             <Textarea
+              id="review-followUpNeeded"
               value={formData.followUpNeeded}
               onChange={(e) => handleInputChange('followUpNeeded', e.target.value)}
               rows={4}
@@ -386,7 +349,6 @@ export default function AppointmentReview({ onSave, existingReview, preSelectedP
       <div className="flex justify-center">
         <Button
           onClick={handleSave}
-          disabled={!selectedProviderId || !formData.appointmentDate}
           className="gap-2"
           size="lg"
         >

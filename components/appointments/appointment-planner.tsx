@@ -24,8 +24,10 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { useDailyData } from '@/lib/database/hooks/use-daily-data';
-import { CATEGORIES, SUBCATEGORIES } from '@/lib/database/dexie-db';
+import { useProviderRecords } from '@/lib/hooks/use-provider-records';
+import type { AppointmentPlan } from '@/lib/appointments/provider-records';
+import { useToast } from '@/hooks/use-toast';
+import Link from 'next/link';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -35,40 +37,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Badge } from '@/components/ui/badge';
 import { Calendar, Clock, User, FileText, Target, TestTube, Pill, Save, Sparkles, Printer } from 'lucide-react';
 
-interface Provider {
-  id: string;
-  name: string;
-  specialty: string;
-  organization: string;
-  phone: string;
-  address: string;
-  rating?: string;
-  website?: string;
-  notes?: string;
-  createdAt: string;
-  updatedAt: string;
-}
-
-interface AppointmentPlan {
-  id: string;
-  providerId: string;
-  providerName: string;
-  appointmentDate: string;
-  appointmentTime: string;
-  lastVisitNotes: string;
-  newSymptoms: string;
-  appointmentGoals: string;
-  testsToDiscuss: string;
-  medicationQuestions: string;
-  questionsToAsk: string;
-  importedFromTags: string[];
-  addToCalendar: boolean;
-  reminderEnabled: boolean;
-  reminderDays: number;
-  createdAt: string;
-  updatedAt: string;
-}
-
 interface AppointmentPlannerProps {
   onSave?: (plan: AppointmentPlan) => void;
   existingPlan?: AppointmentPlan;
@@ -77,7 +45,6 @@ interface AppointmentPlannerProps {
 }
 
 export default function AppointmentPlanner({ onSave, existingPlan, preSelectedProviderId, onBack }: AppointmentPlannerProps) {
-  const [providers, setProviders] = useState<Provider[]>([]);
   const [selectedProviderId, setSelectedProviderId] = useState<string>('');
   const [formData, setFormData] = useState({
     appointmentDate: '',
@@ -94,37 +61,9 @@ export default function AppointmentPlanner({ onSave, existingPlan, preSelectedPr
   });
   const [importedTags, setImportedTags] = useState<string[]>([]);
 
-  const { getCategoryData, saveData, isLoading } = useDailyData();
-
-  // Load providers from storage
-  useEffect(() => {
-    const loadProviders = async () => {
-      if (isLoading) return;
-
-      try {
-        // Get all USER category records and filter for provider subcategories
-        const records = await getCategoryData(new Date().toISOString().split('T')[0], CATEGORIES.USER);
-        const providerList: any[] = [];
-
-        records.forEach(record => {
-          // Check if this record is a provider (subcategory starts with "providers-")
-          if (record.subcategory.startsWith(`${SUBCATEGORIES.PROVIDERS}-`) && record.content) {
-            try {
-              const provider = JSON.parse(record.content);
-              providerList.push(provider);
-            } catch (error) {
-              console.error('Failed to parse provider record:', error);
-            }
-          }
-        });
-
-        setProviders(providerList);
-      } catch (error) {
-        console.error('Failed to load providers:', error);
-      }
-    };
-    loadProviders();
-  }, [getCategoryData, isLoading]);
+  // Doctors come from the one shared loader, never from "today". See provider-records.ts.
+  const { providers, loaded: providersLoaded } = useProviderRecords();
+  const { toast } = useToast();
 
   // Load existing plan data and handle pre-selected provider
   useEffect(() => {
@@ -181,18 +120,36 @@ export default function AppointmentPlanner({ onSave, existingPlan, preSelectedPr
   };
 
   const handleSave = async () => {
-    if (!selectedProviderId || !formData.appointmentDate) {
-      alert('Please select a provider and appointment date');
+    // Say what's missing and put the person on it. (This used to stop without a word.)
+    const existing = existingPlan;
+    const providerName = providers.find(p => p.id === selectedProviderId)?.name
+      // The doctor may have been removed since; the plan still belongs to the person.
+      ?? (existing?.providerId === selectedProviderId ? existing?.providerName : undefined);
+    if (!selectedProviderId || !providerName) {
+      toast({
+        title: 'Not saved yet: pick a provider',
+        description: providers.length === 0
+          ? 'There are no providers saved. Add one under Healthcare Providers first.'
+          : 'Choose which provider this appointment is with, then save again.',
+        variant: 'destructive',
+      });
+      document.getElementById('plan-provider')?.focus();
       return;
     }
-
-    const selectedProvider = providers.find(p => p.id === selectedProviderId);
-    if (!selectedProvider) return;
+    if (!formData.appointmentDate) {
+      toast({
+        title: 'Not saved yet: pick a date',
+        description: 'Add the appointment date, then save again.',
+        variant: 'destructive',
+      });
+      document.getElementById('appointmentDate')?.focus();
+      return;
+    }
 
     const plan: AppointmentPlan = {
       id: existingPlan?.id || Date.now().toString(),
       providerId: selectedProviderId,
-      providerName: selectedProvider.name,
+      providerName,
       appointmentDate: formData.appointmentDate,
       appointmentTime: formData.appointmentTime,
       lastVisitNotes: formData.lastVisitNotes,
@@ -209,22 +166,8 @@ export default function AppointmentPlanner({ onSave, existingPlan, preSelectedPr
       updatedAt: new Date().toISOString()
     };
 
-    // Save to storage
-    try {
-      await saveData(
-        new Date().toISOString().split('T')[0],
-        CATEGORIES.USER,
-        `appointment-plan-${plan.id}`,
-        JSON.stringify(plan)
-      );
-
-      if (onSave) {
-        onSave(plan);
-      }
-    } catch (error) {
-      console.error('Failed to save appointment plan:', error);
-      alert('Failed to save appointment plan: ' + error);
-    }
+    // The page that opened this form does the saving (one save, one place).
+    onSave?.(plan);
   };
 
   const handlePrint = () => {
@@ -416,7 +359,7 @@ export default function AppointmentPlanner({ onSave, existingPlan, preSelectedPr
       <Card className="p-6">
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <Label className="text-lg font-semibold flex items-center gap-2">
+            <Label htmlFor="plan-provider" className="text-lg font-semibold flex items-center gap-2">
               <User className="h-5 w-5" />
               Select Provider
             </Label>
@@ -434,8 +377,8 @@ export default function AppointmentPlanner({ onSave, existingPlan, preSelectedPr
           </div>
           
           <Select value={selectedProviderId} onValueChange={handleProviderSelect}>
-            <SelectTrigger>
-              <SelectValue />
+            <SelectTrigger id="plan-provider">
+              <SelectValue placeholder="Choose a provider" />
             </SelectTrigger>
             <SelectContent>
               {providers.map((provider) => (
@@ -450,6 +393,11 @@ export default function AppointmentPlanner({ onSave, existingPlan, preSelectedPr
               ))}
             </SelectContent>
           </Select>
+          {providersLoaded && providers.length === 0 && (
+            <p className="text-sm text-muted-foreground">
+              No providers saved yet. <Link href="/providers" className="underline">Add one under Healthcare Providers</Link> first.
+            </p>
+          )}
 
           {selectedProvider && (
             <div className="p-3 bg-blue-50 rounded-lg">
@@ -519,11 +467,12 @@ export default function AppointmentPlanner({ onSave, existingPlan, preSelectedPr
         {/* Last Visit Notes */}
         <Card className="p-6">
           <div className="space-y-4">
-            <Label className="text-lg font-semibold flex items-center gap-2">
+            <Label htmlFor="plan-lastVisitNotes" className="text-lg font-semibold flex items-center gap-2">
               <FileText className="h-5 w-5" />
               Notes from Last Visit
             </Label>
             <Textarea
+              id="plan-lastVisitNotes"
               value={formData.lastVisitNotes}
               onChange={(e) => handleInputChange('lastVisitNotes', e.target.value)}
               rows={4}
@@ -535,11 +484,12 @@ export default function AppointmentPlanner({ onSave, existingPlan, preSelectedPr
         {/* New Symptoms */}
         <Card className="p-6">
           <div className="space-y-4">
-            <Label className="text-lg font-semibold flex items-center gap-2">
+            <Label htmlFor="plan-newSymptoms" className="text-lg font-semibold flex items-center gap-2">
               <Target className="h-5 w-5" />
               New Symptoms to Discuss
             </Label>
             <Textarea
+              id="plan-newSymptoms"
               value={formData.newSymptoms}
               onChange={(e) => handleInputChange('newSymptoms', e.target.value)}
               rows={4}
@@ -551,11 +501,12 @@ export default function AppointmentPlanner({ onSave, existingPlan, preSelectedPr
         {/* Appointment Goals */}
         <Card className="p-6">
           <div className="space-y-4">
-            <Label className="text-lg font-semibold flex items-center gap-2">
+            <Label htmlFor="plan-appointmentGoals" className="text-lg font-semibold flex items-center gap-2">
               <Target className="h-5 w-5" />
               Goals for This Appointment
             </Label>
             <Textarea
+              id="plan-appointmentGoals"
               value={formData.appointmentGoals}
               onChange={(e) => handleInputChange('appointmentGoals', e.target.value)}
               rows={4}
@@ -567,11 +518,12 @@ export default function AppointmentPlanner({ onSave, existingPlan, preSelectedPr
         {/* Tests to Discuss */}
         <Card className="p-6">
           <div className="space-y-4">
-            <Label className="text-lg font-semibold flex items-center gap-2">
+            <Label htmlFor="plan-testsToDiscuss" className="text-lg font-semibold flex items-center gap-2">
               <TestTube className="h-5 w-5" />
               Tests I'd Like to Discuss
             </Label>
             <Textarea
+              id="plan-testsToDiscuss"
               value={formData.testsToDiscuss}
               onChange={(e) => handleInputChange('testsToDiscuss', e.target.value)}
               rows={4}
@@ -585,11 +537,12 @@ export default function AppointmentPlanner({ onSave, existingPlan, preSelectedPr
       <div className="grid gap-6 md:grid-cols-2">
         <Card className="p-6">
           <div className="space-y-4">
-            <Label className="text-lg font-semibold flex items-center gap-2">
+            <Label htmlFor="plan-medicationQuestions" className="text-lg font-semibold flex items-center gap-2">
               <Pill className="h-5 w-5" />
               Medication Questions
             </Label>
             <Textarea
+              id="plan-medicationQuestions"
               value={formData.medicationQuestions}
               onChange={(e) => handleInputChange('medicationQuestions', e.target.value)}
               rows={4}
@@ -600,11 +553,12 @@ export default function AppointmentPlanner({ onSave, existingPlan, preSelectedPr
 
         <Card className="p-6">
           <div className="space-y-4">
-            <Label className="text-lg font-semibold flex items-center gap-2">
+            <Label htmlFor="plan-questionsToAsk" className="text-lg font-semibold flex items-center gap-2">
               <FileText className="h-5 w-5" />
               Other Questions to Ask
             </Label>
             <Textarea
+              id="plan-questionsToAsk"
               value={formData.questionsToAsk}
               onChange={(e) => handleInputChange('questionsToAsk', e.target.value)}
               rows={4}
@@ -692,7 +646,6 @@ export default function AppointmentPlanner({ onSave, existingPlan, preSelectedPr
       <div className="flex justify-center gap-4">
         <Button
           onClick={handleSave}
-          disabled={!selectedProviderId || !formData.appointmentDate}
           className="gap-2"
           size="lg"
         >

@@ -28,9 +28,16 @@
  */
 
 'use client';
-import React, { useState, useEffect } from 'react';
-import { useDailyData } from '@/lib/database/hooks/use-daily-data';
-import { CATEGORIES, SUBCATEGORIES } from '@/lib/database/dexie-db';
+import React, { useState } from 'react';
+import { useProviderRecords } from '@/lib/hooks/use-provider-records';
+import {
+  type AppointmentPlan,
+  type AppointmentReview as AppointmentReviewRecord,
+  formatAppointmentDate as formatDate,
+  isUpcomingAppointment as isUpcoming,
+} from '@/lib/appointments/provider-records';
+import { useToast } from '@/hooks/use-toast';
+import { confirmAsync } from '@/components/ui/confirm-host';
 import AppCanvas from '@/components/app-canvas';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -54,189 +61,63 @@ import AppointmentReview from '@/components/appointments/appointment-review';
 
 import { useRouter } from "next/navigation";
 
-interface AppointmentPlan {
-  id: string;
-  providerId: string;
-  providerName: string;
-  appointmentDate: string;
-  appointmentTime: string;
-  lastVisitNotes: string;
-  newSymptoms: string;
-  appointmentGoals: string;
-  testsToDiscuss: string;
-  medicationQuestions: string;
-  questionsToAsk: string;
-  importedFromTags: string[];
-  addToCalendar: boolean;
-  reminderEnabled: boolean;
-  reminderDays: number;
-  createdAt: string;
-  updatedAt: string;
-}
-
-interface AppointmentReview {
-  id: string;
-  providerId: string;
-  providerName: string;
-  appointmentDate: string;
-  wentWell: string;
-  couldImprove: string;
-  testsOrReferrals: string;
-  doctorFeeling: string;
-  diagnosisMedChanges: string;
-  followUpNeeded: string;
-  overallRating: number;
-  createdAt: string;
-  updatedAt: string;
-}
-
 export default function AppointmentsPage() {
   const router = useRouter();
-  const [appointmentPlans, setAppointmentPlans] = useState<AppointmentPlan[]>([]);
-  const [appointmentReviews, setAppointmentReviews] = useState<AppointmentReview[]>([]);
+  const { toast } = useToast();
+  // Plans and reviews from EVERY date, through the one shared loader.
+  const {
+    plans: appointmentPlans, reviews: appointmentReviews,
+    savePlan, saveReview, deletePlan, deleteReview,
+  } = useProviderRecords();
   const [showPlanDialog, setShowPlanDialog] = useState(false);
   const [showReviewDialog, setShowReviewDialog] = useState(false);
   const [editingPlan, setEditingPlan] = useState<AppointmentPlan | null>(null);
-  const [editingReview, setEditingReview] = useState<AppointmentReview | null>(null);
+  const [editingReview, setEditingReview] = useState<AppointmentReviewRecord | null>(null);
 
-  const { saveData, getCategoryData, isLoading } = useDailyData();
-
-  // Load data from storage
-  useEffect(() => {
-    const loadData = async () => {
-      if (isLoading) return;
-
-      try {
-        // Load appointment plans - get all USER category records and filter for appointment plans
-        const allUserRecords = await getCategoryData(new Date().toISOString().split('T')[0], CATEGORIES.USER);
-        const plans: AppointmentPlan[] = [];
-        const reviews: AppointmentReview[] = [];
-
-        allUserRecords.forEach(record => {
-          if (record.content) {
-            try {
-              // Check if this is an appointment plan
-              if (record.subcategory.startsWith('appointment-plan-')) {
-                const plan = JSON.parse(record.content);
-                plans.push(plan);
-              }
-              // Check if this is an appointment review
-              else if (record.subcategory.startsWith('appointment-review-')) {
-                const review = JSON.parse(record.content);
-                reviews.push(review);
-              }
-            } catch (error) {
-              console.error('Failed to parse appointment record:', error);
-            }
-          }
-        });
-
-        setAppointmentPlans(plans);
-        setAppointmentReviews(reviews);
-      } catch (error) {
-        console.error('Failed to load appointment data:', error);
-      }
-    };
-    loadData();
-  }, [getCategoryData, isLoading]);
+  const showProblem = (what: string, error: unknown) => {
+    console.error(what, error);
+    toast({ title: what, description: 'Nothing was changed. Please try again.', variant: 'destructive' });
+  };
 
   const handleSavePlan = async (plan: AppointmentPlan) => {
     try {
-      // Save to Dexie using plan ID as subcategory
-      await saveData(
-        new Date().toISOString().split('T')[0],
-        CATEGORIES.USER,
-        `appointment-plan-${plan.id}`,
-        JSON.stringify(plan)
-      );
-
-      // Refresh the data from storage to ensure consistency
-      const allUserRecords = await getCategoryData(new Date().toISOString().split('T')[0], CATEGORIES.USER);
-      const plans: AppointmentPlan[] = [];
-
-      allUserRecords.forEach(record => {
-        if (record.content && record.subcategory.startsWith('appointment-plan-')) {
-          try {
-            const planData = JSON.parse(record.content);
-            plans.push(planData);
-          } catch (error) {
-            console.error('Failed to parse appointment plan:', error);
-          }
-        }
-      });
-
-      setAppointmentPlans(plans);
+      await savePlan(plan);
       setShowPlanDialog(false);
       setEditingPlan(null);
+      toast({ title: 'Appointment saved', description: `${plan.providerName}, ${formatDate(plan.appointmentDate)}.` });
     } catch (error) {
-      console.error('Failed to save appointment plan:', error);
-      alert('Failed to save appointment plan: ' + error);
+      showProblem('The appointment could not be saved', error);
     }
   };
 
-  const handleSaveReview = async (review: AppointmentReview) => {
+  const handleSaveReview = async (review: AppointmentReviewRecord) => {
     try {
-      // Save to Dexie using review ID as subcategory
-      await saveData(
-        new Date().toISOString().split('T')[0],
-        CATEGORIES.USER,
-        `appointment-review-${review.id}`,
-        JSON.stringify(review)
-      );
-
-      // Refresh the data from storage to ensure consistency
-      const allUserRecords = await getCategoryData(new Date().toISOString().split('T')[0], CATEGORIES.USER);
-      const reviews: AppointmentReview[] = [];
-
-      allUserRecords.forEach(record => {
-        if (record.content && record.subcategory.startsWith('appointment-review-')) {
-          try {
-            const reviewData = JSON.parse(record.content);
-            reviews.push(reviewData);
-          } catch (error) {
-            console.error('Failed to parse appointment review:', error);
-          }
-        }
-      });
-
-      setAppointmentReviews(reviews);
+      await saveReview(review);
       setShowReviewDialog(false);
       setEditingReview(null);
+      toast({ title: 'Review saved', description: `${review.providerName}, ${formatDate(review.appointmentDate)}.` });
     } catch (error) {
-      console.error('Failed to save appointment review:', error);
-      alert('Failed to save appointment review: ' + error);
+      showProblem('The review could not be saved', error);
     }
   };
 
-  const handleDeletePlan = async (id: string) => {
+  const handleDeletePlan = async (plan: AppointmentPlan) => {
+    if (!(await confirmAsync({ title: 'Delete this appointment?', description: `${plan.providerName}, ${formatDate(plan.appointmentDate)}. This action cannot be undone.`, confirmText: 'Delete', destructive: true }))) return;
     try {
-      // Delete from Dexie by setting content to empty
-      await saveData(
-        new Date().toISOString().split('T')[0],
-        CATEGORIES.USER,
-        `appointment-plan-${id}`,
-        '' // Empty content effectively deletes the record
-      );
-      setAppointmentPlans(prev => prev.filter(p => p.id !== id));
+      await deletePlan(plan.id);
+      toast({ title: 'Appointment deleted' });
     } catch (error) {
-      console.error('Failed to delete appointment plan:', error);
-      alert('Failed to delete appointment plan: ' + error);
+      showProblem('The appointment could not be deleted', error);
     }
   };
 
-  const handleDeleteReview = async (id: string) => {
+  const handleDeleteReview = async (review: AppointmentReviewRecord) => {
+    if (!(await confirmAsync({ title: 'Delete this appointment review?', description: `${review.providerName}, ${formatDate(review.appointmentDate)}. This action cannot be undone.`, confirmText: 'Delete', destructive: true }))) return;
     try {
-      // Delete from Dexie by setting content to empty
-      await saveData(
-        new Date().toISOString().split('T')[0],
-        CATEGORIES.USER,
-        `appointment-review-${id}`,
-        '' // Empty content effectively deletes the record
-      );
-      setAppointmentReviews(prev => prev.filter(r => r.id !== id));
+      await deleteReview(review.id);
+      toast({ title: 'Review deleted' });
     } catch (error) {
-      console.error('Failed to delete appointment review:', error);
-      alert('Failed to delete appointment review: ' + error);
+      showProblem('The review could not be deleted', error);
     }
   };
 
@@ -245,7 +126,7 @@ export default function AppointmentsPage() {
     setShowPlanDialog(true);
   };
 
-  const handleEditReview = (review: AppointmentReview) => {
+  const handleEditReview = (review: AppointmentReviewRecord) => {
     setEditingReview(review);
     setShowReviewDialog(true);
   };
@@ -258,14 +139,6 @@ export default function AppointmentsPage() {
   const resetReviewForm = () => {
     setEditingReview(null);
     setShowReviewDialog(false);
-  };
-
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString();
-  };
-
-  const isUpcoming = (dateString: string) => {
-    return new Date(dateString) >= new Date();
   };
 
   const upcomingPlans = appointmentPlans.filter(plan => isUpcoming(plan.appointmentDate));
@@ -385,7 +258,7 @@ export default function AppointmentsPage() {
                           <Button
                             variant="ghost"
                             size="sm"
-                            onClick={() => handleDeletePlan(plan.id)}
+                            onClick={() => handleDeletePlan(plan)}
                             className="text-red-600 hover:text-red-700"
                           >
                             <Trash2 className="h-4 w-4" />
@@ -393,7 +266,7 @@ export default function AppointmentsPage() {
                         </div>
                       </div>
 
-                      {plan.importedFromTags.length > 0 && (
+                      {(plan.importedFromTags?.length ?? 0) > 0 && (
                         <div className="flex flex-wrap gap-1">
                           {plan.importedFromTags.slice(0, 3).map((tag) => (
                             <Badge key={tag} variant="secondary" className="text-xs">
@@ -448,7 +321,7 @@ export default function AppointmentsPage() {
                           <Button
                             variant="ghost"
                             size="sm"
-                            onClick={() => handleDeletePlan(plan.id)}
+                            onClick={() => handleDeletePlan(plan)}
                             className="text-red-600 hover:text-red-700"
                           >
                             <Trash2 className="h-4 w-4" />
@@ -515,7 +388,7 @@ export default function AppointmentsPage() {
                           <Button
                             variant="ghost"
                             size="sm"
-                            onClick={() => handleDeleteReview(review.id)}
+                            onClick={() => handleDeleteReview(review)}
                             className="text-red-600 hover:text-red-700"
                           >
                             <Trash2 className="h-4 w-4" />

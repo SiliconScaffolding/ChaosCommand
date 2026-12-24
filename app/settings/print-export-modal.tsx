@@ -17,6 +17,7 @@ import { Switch } from "@/components/ui/switch"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Printer, FileText, Stethoscope, Scale, ChevronRight, ChevronLeft, ChevronDown, Download, Loader2, User, X, Lock, AlertTriangle } from "lucide-react"
 import { Collapsible, CollapsibleTrigger, CollapsibleContent } from "@/components/ui/collapsible"
+import { pickCurrentRecords } from '@/lib/appointments/provider-records'
 import { useDailyData } from "@/lib/database/hooks/use-daily-data"
 import { CATEGORIES, formatDateForStorage, db } from "@/lib/database/dexie-db"
 import { useToast } from "@/hooks/use-toast"
@@ -424,13 +425,13 @@ export function PrintExportModal({ isOpen, onClose }: PrintExportModalProps) {
 
       // Appointments (category 'user', subcategory appointment-plan-/appointment-review-)
       // — attendance evidence for SSDI care-engagement. From MANAGE (CHA-246).
-      const appointments = (allUserDataFull || [])
-        .filter((r: any) => r.subcategory?.startsWith('appointment-'))
-        .map((r: any) => {
-          const c = typeof r.content === 'string' ? JSON.parse(r.content) : r.content
-          return c ? { ...c, _kind: r.subcategory.startsWith('appointment-review') ? 'review' : 'plan' } : null
-        })
-        .filter(Boolean)
+      // Read through the shared helper: a DELETED appointment is a blank row, and
+      // parsing that blank used to stop the whole PDF from being made.
+      const appointmentRecords = pickCurrentRecords(allUserDataFull || [])
+      const appointments = [
+        ...appointmentRecords.plans.map(p => ({ ...p, _kind: 'plan' })),
+        ...appointmentRecords.reviews.map(r => ({ ...r, _kind: 'review' })),
+      ]
 
       // Latest Patterns-page analysis snapshot — the insights the user actually
       // generated and saw in-app. Per Ren (2026-06-11): when these exist they are
