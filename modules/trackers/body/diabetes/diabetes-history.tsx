@@ -33,7 +33,9 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Clock, Activity, Droplets, Zap, Apple } from 'lucide-react'
-import { db, CATEGORIES, formatDateForStorage } from '@/lib/database'
+import { formatDateForStorage, historyEndDay } from '@/lib/utils/local-day'
+import { loadDiabetesRange } from './diabetes-days'
+import { shiftDay } from './diabetes-merge'
 import { DiabetesEntry, Timer, DiabetesHistoryProps } from './diabetes-types'
 import { getTimeRemaining, getBGRangeInfo } from './diabetes-constants'
 
@@ -49,32 +51,10 @@ export function DiabetesHistory({}: DiabetesHistoryProps) {
   const loadHistoryData = async () => {
     setIsLoading(true)
     try {
-      // Calculate date range
-      const endDate = new Date()
-      const startDate = new Date()
-      startDate.setDate(startDate.getDate() - dateRange)
-
-      const allEntries: DiabetesEntry[] = []
-
-      // Generate array of dates to check
-      const dates = []
-      for (let d = new Date(startDate); d <= endDate; d.setDate(d.getDate() + 1)) {
-        dates.push(formatDateForStorage(new Date(d)))
-      }
-
-      // Load entries for each date
-      for (const dateKey of dates) {
-        // Load diabetes entries
-        const entriesRecord = await db.daily_data
-          .where('[date+category+subcategory]')
-          .equals([dateKey, CATEGORIES.HEALTH, 'diabetes'])
-          .first()
-
-        if (entriesRecord?.content) {
-          const dateEntries = Array.isArray(entriesRecord.content) ? entriesRecord.content : [entriesRecord.content]
-          allEntries.push(...dateEntries)
-        }
-      }
+      // Every stored copy counts, so the second reading of a day shows up too.
+      const today = formatDateForStorage(new Date())
+      const start = shiftDay(today, -dateRange)
+      const allEntries = await loadDiabetesRange(start, historyEndDay(start, today))
 
       // Timer loading removed with the Timer History card — see the note below.
       // Maintain -> Devices owns 'diabetes_timers' now (CHA-254).

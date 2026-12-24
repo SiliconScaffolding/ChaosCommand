@@ -41,14 +41,15 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Badge } from '@/components/ui/badge'
 import { ArrowLeft, Plus, Edit, Trash2, Droplets, Zap, Apple } from 'lucide-react'
 import { useRouter } from 'next/navigation'
-import { db, CATEGORIES, formatDateForStorage, getCurrentTimestamp } from '@/lib/database'
-import { format, subDays } from 'date-fns'
-import { useDailyData } from '@/lib/database/hooks/use-daily-data'
+import { getCurrentTimestamp } from '@/lib/database'
 import { toast } from '@/hooks/use-toast'
 
 // Local imports
 import { DiabetesEntry, Timer } from './diabetes-types'
 import { INSULIN_TYPES, MOOD_OPTIONS, COMMON_TAGS, getTimeRemaining } from './diabetes-constants'
+import { deleteDiabetesEntry, loadDiabetesRange, saveDiabetesEntry } from './diabetes-days'
+import { shiftDay } from './diabetes-merge'
+import { formatDateForStorage, historyEndDay } from '@/lib/utils/local-day'
 import DiabetesFlaskAnalytics from './diabetes-flask-analytics'
 import { DiabetesHistory } from './diabetes-history'
 import { celebrate } from '@/lib/particle-physics-engine'
@@ -63,7 +64,7 @@ export default function DiabetesTracker() {
   const [entries, setEntries] = useState<DiabetesEntry[]>([])
   const [isAddModalOpen, setIsAddModalOpen] = useState(false)
   const [editingEntry, setEditingEntry] = useState<DiabetesEntry | null>(null)
-  const [currentDate, setCurrentDate] = useState(new Date().toISOString().split('T')[0])
+  const [currentDate, setCurrentDate] = useState(formatDateForStorage(new Date()))
 
   // Form state
   const [formBloodGlucose, setFormBloodGlucose] = useState('')
@@ -77,9 +78,6 @@ export default function DiabetesTracker() {
   const [customTag, setCustomTag] = useState('')
 
   const currentUserId = 'default' // TODO: Get from theme/user context
-
-  // Database hook
-  const { saveData } = useDailyData()
 
   // Load data
   useEffect(() => {
@@ -106,20 +104,7 @@ export default function DiabetesTracker() {
 
   const loadEntries = async () => {
     try {
-      const dateKey = formatDateForStorage(new Date(currentDate))
-      const diabetesRecord = await db.daily_data
-        .where('[date+category+subcategory]')
-        .equals([dateKey, CATEGORIES.HEALTH, 'diabetes'])
-        .first()
-
-      if (diabetesRecord?.content) {
-        const loadedEntries = Array.isArray(diabetesRecord.content) 
-          ? diabetesRecord.content 
-          : [diabetesRecord.content]
-        setEntries(loadedEntries)
-      } else {
-        setEntries([])
-      }
+      setEntries(await loadDiabetesRange(currentDate, currentDate))
     } catch (error) {
       console.error('Error loading diabetes entries:', error)
     }
@@ -128,25 +113,9 @@ export default function DiabetesTracker() {
   // Load ALL entries across date range for analytics
   const loadAllEntries = async (days: number = 30): Promise<DiabetesEntry[]> => {
     try {
-      const allEntries: DiabetesEntry[] = []
-      const today = new Date()
-
-      for (let i = 0; i < days; i++) {
-        const date = format(subDays(today, i), 'yyyy-MM-dd')
-        const dateKey = formatDateForStorage(new Date(date + 'T12:00:00'))
-
-        const diabetesRecord = await db.daily_data
-          .where('[date+category+subcategory]')
-          .equals([dateKey, CATEGORIES.HEALTH, 'diabetes'])
-          .first()
-
-        if (diabetesRecord?.content) {
-          const loadedEntries = Array.isArray(diabetesRecord.content)
-            ? diabetesRecord.content
-            : [diabetesRecord.content]
-          allEntries.push(...loadedEntries)
-        }
-      }
+      const today = formatDateForStorage(new Date())
+      const start = shiftDay(today, -(days - 1))
+      const allEntries = await loadDiabetesRange(start, historyEndDay(start, today))
 
       console.log(`🩸 Loaded ${allEntries.length} diabetes entries across ${days} days`)
       return allEntries
@@ -173,7 +142,8 @@ export default function DiabetesTracker() {
       id: editingEntry?.id || `diabetes-${Date.now()}`,
       user_id: currentUserId,
       entry_date: currentDate,
-      entry_time: new Date().toTimeString().slice(0, 5),
+      // Fixing a typo later must not move the reading to "now".
+      entry_time: editingEntry?.entry_time || new Date().toTimeString().slice(0, 5),
       blood_glucose: formBloodGlucose ? parseFloat(formBloodGlucose) : undefined,
       ketones: formKetones ? parseFloat(formKetones) : undefined,
       insulin_type: formInsulinType || undefined,
@@ -186,28 +156,8 @@ export default function DiabetesTracker() {
     }
 
     try {
-      let updatedEntries
-      if (editingEntry) {
-        updatedEntries = entries.map(e => e.id === editingEntry.id ? newEntry : e)
-      } else {
-        updatedEntries = [...entries, newEntry]
-      }
-
-      const dateKey = formatDateForStorage(new Date(currentDate))
-      await db.daily_data.put({
-        date: dateKey,
-        category: CATEGORIES.HEALTH,
-        subcategory: 'diabetes',
-        content: updatedEntries,
-        tags: [],
-        metadata: {
-          created_at: getCurrentTimestamp(),
-          updated_at: getCurrentTimestamp(),
-          user_id: currentUserId
-        }
-      })
-
-      setEntries(updatedEntries)
+      await saveDiabetesEntry(newEntry)
+      await loadEntries()
       resetForm()
       setEditingEntry(null)
       setIsAddModalOpen(false)
@@ -236,30 +186,8 @@ export default function DiabetesTracker() {
     if (!(await confirmAsync({ title: 'Delete this entry?', confirmText: 'Delete', destructive: true }))) return
 
     try {
-      const updatedEntries = entries.filter(e => e.id !== id)
-      const dateKey = formatDateForStorage(new Date(currentDate))
-
-      if (updatedEntries.length === 0) {
-        await db.daily_data
-          .where('[date+category+subcategory]')
-          .equals([dateKey, CATEGORIES.HEALTH, 'diabetes'])
-          .delete()
-      } else {
-        await db.daily_data.put({
-          date: dateKey,
-          category: CATEGORIES.HEALTH,
-          subcategory: 'diabetes',
-          content: updatedEntries,
-          tags: [],
-          metadata: {
-            created_at: getCurrentTimestamp(),
-            updated_at: getCurrentTimestamp(),
-            user_id: currentUserId
-          }
-        })
-      }
-
-      setEntries(updatedEntries)
+      await deleteDiabetesEntry(id, currentDate)
+      await loadEntries()
       toast({
         title: "Entry Deleted",
         description: "The diabetes entry has been removed."
