@@ -10,6 +10,7 @@
 import { useState, useEffect, useMemo } from "react"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { PressChip, ToggleChip } from '@/components/ui/pressable'
+import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -230,6 +231,16 @@ export function PrintExportModal({ isOpen, onClose }: PrintExportModalProps) {
   const [includeLabs, setIncludeLabs] = useState(true)
   const [includeTimeline, setIncludeTimeline] = useState(true)
   const [includeWorkDisability, setIncludeWorkDisability] = useState(false)
+  // 💼 How many work records exist. The lawyer's copy is built around them, and the page to add them
+  // is easy to miss (Ren, 2026-12-24), so this screen says so instead of quietly printing nothing.
+  const [workRecords, setWorkRecords] = useState<number | null>(null)
+  useEffect(() => {
+    if (step !== 2) return
+    getAllCategoryData(CATEGORIES.USER).then((rows: any) => setWorkRecords((rows || []).filter((r: any) => {
+      const sub = String(r.subcategory || '')
+      return !r.metadata?.deleted_at && (isMissedWorkRow(sub) || isEmploymentRow(sub) || isDisabilityRow(sub))
+    }).length)).catch(() => setWorkRecords(null))
+  }, [step]) // eslint-disable-line react-hooks/exhaustive-deps
   // 🧬 Off every single time, for every audience. In the US, life and disability insurers may still use it.
   const [includeGenetics, setIncludeGenetics] = useState(false)
   const [passwordProtect, setPasswordProtect] = useState(false)
@@ -894,6 +905,12 @@ export function PrintExportModal({ isOpen, onClose }: PrintExportModalProps) {
                     <div>
                       <Label htmlFor="report-includeWorkDisability">Include Work & Disability</Label>
                       <p className="text-xs text-muted-foreground">Missed work days, employment history, applications</p>
+                      {workRecords === 0 && (
+                        <p className="text-sm mt-1">
+                          Nothing is logged there yet, so this part would be blank.{' '}
+                          <Link href="/work-disability" className="underline font-medium" onClick={onClose}>Add it in Manage → Work &amp; Disability</Link>
+                        </p>
+                      )}
                     </div>
                     <Switch id="report-includeWorkDisability" checked={includeWorkDisability} onCheckedChange={setIncludeWorkDisability} />
                   </div>
