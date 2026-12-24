@@ -30,8 +30,11 @@ export function checkSiteAddress(input: string): SiteCheck {
   if (url.protocol !== 'https:') return { ok: false, message: 'Only https:// addresses are allowed, so your readings and token travel encrypted.' }
   if (url.username || url.password) return { ok: false, message: "Please leave the name and password out of the address; use a read-only token below instead." }
   if (url.search || url.hash) return { ok: false, message: 'Just the site address, please, without anything after a ? or #. Put the token in the token box.' }
-  const path = url.pathname.replace(/\/+$/, '')
-  return { ok: true, site: `${url.origin}${path}` }
+  // The app's network permission allows exactly <site>/api/v1/entries.json, so the site has to
+  // live at the top of its address. If someone pasted the API path itself, tidy it away.
+  const path = url.pathname.replace(/\/api\/v1\/entries(\.json)?\/?$/i, '').replace(/\/+$/, '')
+  if (path) return { ok: false, message: 'Just the main site address, please (like https://your-site.example.org), with nothing after the last slash.' }
+  return { ok: true, site: url.origin }
 }
 
 /** The one URL we ever request. */

@@ -240,6 +240,8 @@ async function main() {
   console.log('\n🔐 Nightscout site + token')
   check(eq(checkSiteAddress('my-cgm.example.org/'), { ok: true, site: 'https://my-cgm.example.org' }), 'bare address → https, trailing slash trimmed')
   check(!checkSiteAddress('http://my-cgm.example.org').ok, 'http:// refused')
+  check(eq(checkSiteAddress('https://my-cgm.example.org:8443/api/v1/entries.json'), { ok: true, site: 'https://my-cgm.example.org:8443' }), 'a pasted API path is tidied away; a port is kept')
+  check(!checkSiteAddress('https://example.org/my-nightscout').ok, 'a site under a sub-path refused (the app permission only allows /api/v1/entries.json at the top)')
   check(!checkSiteAddress('https://me:pw@my-cgm.example.org').ok, 'a name/password in the address refused')
   check(!checkSiteAddress('https://my-cgm.example.org/?token=abc').ok, 'a ?query in the address refused (token goes in its own box)')
   const u = new URL(entriesUrl('https://my-cgm.example.org', 'readonly-abc123', 1000, 1000 + 86_400_000))

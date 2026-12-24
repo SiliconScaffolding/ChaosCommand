@@ -39,7 +39,7 @@ export default function DiabetesPage() {
     <AppCanvas>
       <DiabetesTracker />
       {/* 📥 CGM file / Nightscout import (Ren, 2026-12-24) */}
-      <div className="max-w-4xl mx-auto px-6">
+      <div className="max-w-4xl mx-auto px-1 sm:px-6">
         <GlucoseImportCard />
       </div>
       {/* Back to Body Button */}

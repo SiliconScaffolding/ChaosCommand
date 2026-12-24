@@ -148,15 +148,15 @@ export function GlucoseImportCard() {
   const skipped = pending ? Object.entries(pending.result.skipped).filter(([, n]) => n > 0) : []
 
   return (
-    <Card className="mt-6">
-      <CardHeader>
-        <CardTitle className="text-xl">📥 Import CGM readings</CardTitle>
+    <Card className="mt-6" role="region" aria-labelledby={`${id}-title`} data-cgm-import="">
+      <CardHeader className="px-3 sm:px-6">
+        <CardTitle id={`${id}-title`} className="text-xl break-words">📥 Import CGM readings</CardTitle>
         <p className="text-sm text-muted-foreground">
           From a file your CGM app exported: Dexcom Clarity, LibreView, xDrip+, Tidepool, or Nightscout.
           The file is read on this device; nothing is uploaded.
         </p>
       </CardHeader>
-      <CardContent className="space-y-5">
+      <CardContent className="space-y-5 px-3 sm:px-6">
         <div className="space-y-2">
           <Label htmlFor={`${id}-file`}>Choose a CGM export file</Label>
           <Input
@@ -189,15 +189,15 @@ export function GlucoseImportCard() {
         </div>
         {pending && (
           <div className="flex flex-wrap gap-2">
-            <Button onClick={onConfirm} disabled={busy}>Yes, import {plural(pending.summary.readings, 'reading')}</Button>
+            <Button className="h-auto min-h-10 whitespace-normal" onClick={onConfirm} disabled={busy}>Yes, import {plural(pending.summary.readings, 'reading')}</Button>
             <Button variant="outline" onClick={onCancel} disabled={busy}>Cancel</Button>
           </div>
         )}
         {error && <p role="alert" className="text-sm font-medium text-destructive">{error}</p>}
 
         <div className="border-t pt-4 space-y-3">
-          <div className="flex items-center gap-3">
-            <Switch id={`${id}-ns-on`} checked={nsOn} onCheckedChange={toggleNs} />
+          <div className="flex flex-wrap items-center gap-3">
+            <Switch className="shrink-0" id={`${id}-ns-on`} checked={nsOn} onCheckedChange={toggleNs} />
             <Label htmlFor={`${id}-ns-on`}>Get readings from my Nightscout site</Label>
           </div>
           {nsOn && (
@@ -222,7 +222,7 @@ export function GlucoseImportCard() {
               <div className="space-y-1">
                 <Label htmlFor={`${id}-ns-days`}>How far back</Label>
                 <select id={`${id}-ns-days`} value={days} onChange={e => setDays(e.target.value)}
-                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
+                  className="flex min-h-10 w-full min-w-0 rounded-md border border-input bg-background px-3 py-2 text-sm">
                   <option value="1">Last day</option>
                   <option value="3">Last 3 days</option>
                   <option value="7">Last 7 days</option>
@@ -231,8 +231,8 @@ export function GlucoseImportCard() {
                 </select>
               </div>
               <div className="flex flex-wrap gap-2">
-                <Button onClick={onNightscout} disabled={busy || !site.trim()}>Check Nightscout for readings</Button>
-                <Button variant="outline" onClick={forgetNs} disabled={busy}>Forget my Nightscout details</Button>
+                <Button className="h-auto min-h-10 whitespace-normal" onClick={onNightscout} disabled={busy || !site.trim()}>Check Nightscout for readings</Button>
+                <Button className="h-auto min-h-10 whitespace-normal" variant="outline" onClick={forgetNs} disabled={busy}>Forget my Nightscout details</Button>
               </div>
             </div>
           )}

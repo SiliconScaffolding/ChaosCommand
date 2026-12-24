@@ -246,7 +246,7 @@ const NOT_RECOGNIZED =
   'Tidepool (.xlsx, CSV of the CGM sheet, or JSON) and Nightscout entries.json. Nothing was imported.'
 const EVERSENSE_NOT_YET =
   "This looks like an Eversense file. We haven't seen the layout of Eversense exports yet, so rather than guess, " +
-  'nothing was imported. (If your Eversense app shares to Nightscout or Tidepool, those work.)'
+  'nothing was imported. (If your Eversense readings also go to xDrip+, Nightscout or Tidepool, those exports and the Nightscout button work.)'
 
 /** Read CGM data from text (CSV or JSON). */
 export function parseGlucoseText(text: string, opts: ParseOptions = {}): ParseOutcome {
