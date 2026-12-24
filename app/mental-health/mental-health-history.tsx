@@ -19,6 +19,7 @@ import { format, differenceInDays, parseISO } from 'date-fns'
 import { useHistoryRange, HistoryRangePicker, HistoryDayChart, entryDay } from '@/components/history/history-range'
 import { MentalHealthEntry, MindMoodEpisodeType } from './mental-health-types'
 import { EPISODE_TYPES, getEpisodeTypeInfo, getEpisodeTypeColor, MOOD_OPTIONS } from './mental-health-constants'
+import { medsAnswerText } from './mind-mood-answers'
 import { summarizeRatings, statText, ratedOfText } from '@/lib/services/rating'
 
 interface Props {
@@ -141,6 +142,16 @@ export function MindMoodHistory({ entries, onEdit, onDelete, onAddNew }: Props) 
                     )}
                     {entry.copingStrategies && entry.copingStrategies.length > 0 && (
                       <div className="text-sm mb-1"><span className="font-medium">Coping:</span> {entry.copingStrategies.join(', ')}</div>
+                    )}
+                    {/* 💊 Saved since forever, shown nowhere until 2026-12-24 (Mind audit) */}
+                    {medsAnswerText(entry) && (
+                      <div className="text-sm mb-1"><span className="font-medium">Psych meds:</span> {medsAnswerText(entry)}</div>
+                    )}
+                    {entry.medicationNotes && (
+                      <div className="text-sm mb-1"><span className="font-medium">Med notes:</span> {entry.medicationNotes}</div>
+                    )}
+                    {entry.meltdownPrecursorsPresent && !entry.meltdownOccurred && (
+                      <div className="text-sm mb-1"><span className="font-medium">Meltdown precursors</span> present</div>
                     )}
                     {entry.therapyNotes && (
                       <div className="text-sm mb-1"><span className="font-medium">Therapy:</span> {entry.therapyNotes}</div>

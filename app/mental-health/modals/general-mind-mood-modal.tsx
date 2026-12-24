@@ -39,9 +39,13 @@ import {
   MOOD_SWING_DIRECTIONS,
   getRedFlagWarnings,
 } from '../mental-health-constants'
+import { answerFieldsForSave, medsAnswerFromEntry, type MedsAnswer } from '../mind-mood-answers'
 import { TagInput } from '@/components/tag-input'
 import { KeyboardAvoidingWrapper } from '@/components/ui/keyboard-avoiding-wrapper'
 import { EntryDateTimePicker, todayISO, nowTime, dateTimeToISO, isoToDateTime } from '@/components/entry-datetime-picker'
+
+/** Radix Select can't hold '' as an item, so "not recorded" gets a stand-in that is never saved. */
+const NOT_RECORDED = '__not-recorded__'
 
 export function GeneralMindMoodModal({ isOpen, onClose, onSave, editingEntry, initialEpisodeType }: MindMoodModalProps) {
   const emergency = useEmergencyInfo()
@@ -49,7 +53,8 @@ export function GeneralMindMoodModal({ isOpen, onClose, onSave, editingEntry, in
   const [entryTime, setEntryTime] = useState(nowTime())
   const [episodeType, setEpisodeType] = useState<MindMoodEpisodeType>(initialEpisodeType || 'general')
 
-  const [mood, setMood] = useState('okay')
+  // 🧠 Blank until somebody picks one. Blank = not recorded (mind-mood-answers.ts)
+  const [mood, setMood] = useState('')
   const [moodIntensity, setMoodIntensity] = useState<number | undefined>(undefined)
   const [emotionalState, setEmotionalState] = useState<string[]>([])
 
@@ -66,7 +71,7 @@ export function GeneralMindMoodModal({ isOpen, onClose, onSave, editingEntry, in
   const [regulationDifficulty, setRegulationDifficulty] = useState<number | undefined>(undefined)
 
   // Mood-specific
-  const [moodSwingDirection, setMoodSwingDirection] = useState<string>('stable')
+  const [moodSwingDirection, setMoodSwingDirection] = useState<string>('')
 
   // Cognitive-specific
   const [cognitiveDomains, setCognitiveDomains] = useState<string[]>([])
@@ -79,7 +84,7 @@ export function GeneralMindMoodModal({ isOpen, onClose, onSave, editingEntry, in
   const [cognitiveSymptoms, setCognitiveSymptoms] = useState<string[]>([])
   const [copingStrategies, setCopingStrategies] = useState<string[]>([])
   const [therapyNotes, setTherapyNotes] = useState('')
-  const [medicationTaken, setMedicationTaken] = useState(false)
+  const [medsAnswer, setMedsAnswer] = useState<MedsAnswer>('')
   const [medicationNotes, setMedicationNotes] = useState('')
   const [notes, setNotes] = useState('')
   const [tags, setTags] = useState<string[]>([])
@@ -98,7 +103,7 @@ export function GeneralMindMoodModal({ isOpen, onClose, onSave, editingEntry, in
         setEntryTime(editingEntry.time || nowTime())
       }
       setEpisodeType(editingEntry.episodeType || 'general')
-      setMood(editingEntry.mood || 'okay')
+      setMood(editingEntry.mood || '')
       setMoodIntensity(editingEntry.moodIntensity ?? undefined)
       setEmotionalState(editingEntry.emotionalState || [])
       setAnxietyLevel(editingEntry.anxietyLevel ?? undefined)
@@ -111,7 +116,7 @@ export function GeneralMindMoodModal({ isOpen, onClose, onSave, editingEntry, in
       setDrivelLevel(editingEntry.drivelLevel ?? undefined)
       setSocialEngagementLevel(editingEntry.socialEngagementLevel ?? undefined)
       setRegulationDifficulty(editingEntry.regulationDifficulty ?? undefined)
-      setMoodSwingDirection(editingEntry.moodSwingDirection || 'stable')
+      setMoodSwingDirection(editingEntry.moodSwingDirection || '')
       setCognitiveDomains(editingEntry.cognitiveDomains || [])
       setMeltdownPrecursorsPresent(editingEntry.meltdownPrecursorsPresent || false)
       setMeltdownOccurred(editingEntry.meltdownOccurred || false)
@@ -119,7 +124,7 @@ export function GeneralMindMoodModal({ isOpen, onClose, onSave, editingEntry, in
       setCognitiveSymptoms(editingEntry.cognitiveSymptoms || [])
       setCopingStrategies(editingEntry.copingStrategies || [])
       setTherapyNotes(editingEntry.therapyNotes || '')
-      setMedicationTaken(editingEntry.medicationTaken || false)
+      setMedsAnswer(medsAnswerFromEntry(editingEntry))
       setMedicationNotes(editingEntry.medicationNotes || '')
       setNotes(editingEntry.notes || '')
       setTags(editingEntry.tags || [])
@@ -131,16 +136,16 @@ export function GeneralMindMoodModal({ isOpen, onClose, onSave, editingEntry, in
   const resetForm = () => {
     setEntryDate(todayISO()); setEntryTime(nowTime())
     setEpisodeType(initialEpisodeType || 'general')
-    setMood('okay'); setMoodIntensity(undefined); setEmotionalState([])
+    setMood(''); setMoodIntensity(undefined); setEmotionalState([])
     setAnxietyLevel(undefined); setDepressionLevel(undefined); setManiaLevel(undefined)
     setEnergyLevel(undefined); setStressLevel(undefined); setBrainFogSeverity(undefined)
     setMotivationLevel(undefined); setDrivelLevel(undefined); setSocialEngagementLevel(undefined)
     setRegulationDifficulty(undefined)
-    setMoodSwingDirection('stable')
+    setMoodSwingDirection('')
     setCognitiveDomains([])
     setMeltdownPrecursorsPresent(false); setMeltdownOccurred(false)
     setTriggers([]); setCognitiveSymptoms([]); setCopingStrategies([])
-    setTherapyNotes(''); setMedicationTaken(false); setMedicationNotes('')
+    setTherapyNotes(''); setMedsAnswer(''); setMedicationNotes('')
     setNotes(''); setTags([])
   }
 
@@ -153,7 +158,7 @@ export function GeneralMindMoodModal({ isOpen, onClose, onSave, editingEntry, in
       date: entryDate,
       time: entryTime,
       episodeType,
-      mood,
+      ...answerFieldsForSave({ mood, moodSwingDirection, meds: medsAnswer }),
       moodIntensity: moodIntensity,
       emotionalState,
       anxietyLevel: anxietyLevel,
@@ -166,7 +171,6 @@ export function GeneralMindMoodModal({ isOpen, onClose, onSave, editingEntry, in
       drivelLevel: drivelLevel,
       socialEngagementLevel: socialEngagementLevel,
       regulationDifficulty: regulationDifficulty,
-      moodSwingDirection: (moodSwingDirection || undefined) as any,
       cognitiveDomains: cognitiveDomains.length > 0 ? cognitiveDomains : undefined,
       meltdownPrecursorsPresent: meltdownPrecursorsPresent || undefined,
       meltdownOccurred: meltdownOccurred || undefined,
@@ -174,7 +178,6 @@ export function GeneralMindMoodModal({ isOpen, onClose, onSave, editingEntry, in
       cognitiveSymptoms,
       copingStrategies,
       therapyNotes,
-      medicationTaken,
       medicationNotes,
       notes,
       tags,
@@ -258,19 +261,20 @@ export function GeneralMindMoodModal({ isOpen, onClose, onSave, editingEntry, in
               <Collapsible open={openSections.mood} onOpenChange={() => toggleSection('mood')}>
                 <CollapsibleTrigger asChild>
                   <Button variant="outline" className="w-full justify-between h-auto py-3">
-                    <span className="font-medium">Overall mood: {MOOD_OPTIONS.find(m => m.value === mood)?.emoji} {MOOD_OPTIONS.find(m => m.value === mood)?.label}</span>
+                    <span className="font-medium">Overall mood: {mood ? <>{MOOD_OPTIONS.find(m => m.value === mood)?.emoji} {MOOD_OPTIONS.find(m => m.value === mood)?.label}</> : <span className="text-muted-foreground">not recorded</span>}</span>
                     {openSections.mood ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
                   </Button>
                 </CollapsibleTrigger>
                 <CollapsibleContent className="pt-3 space-y-3">
-                  <div className="grid grid-cols-3 md:grid-cols-4 gap-2">
+                  <p className="text-xs text-muted-foreground">Tap again to clear. Left blank, it's saved as &quot;not recorded.&quot;</p>
+                  <div className="grid grid-cols-3 md:grid-cols-4 gap-2" role="group" aria-label="Overall mood">
                     {MOOD_OPTIONS.map(m => (
                       <Button
                         key={m.value}
                         type="button"
                         variant={mood === m.value ? 'default' : 'outline'}
                         aria-pressed={mood === m.value}
-                        onClick={() => setMood(m.value)}
+                        onClick={() => setMood(mood === m.value ? '' : m.value)}
                         className="h-auto py-2 flex flex-col items-center"
                       >
                         <span className="text-xl">{m.emoji}</span>
@@ -290,9 +294,10 @@ export function GeneralMindMoodModal({ isOpen, onClose, onSave, editingEntry, in
                   </div>
                   <div>
                     <Label htmlFor="general-mind-mood-modal-mood-swing-direction">Mood swing direction</Label>
-                    <Select value={moodSwingDirection} onValueChange={setMoodSwingDirection}>
-                      <SelectTrigger id="general-mind-mood-modal-mood-swing-direction"><SelectValue /></SelectTrigger>
+                    <Select value={moodSwingDirection} onValueChange={(v) => setMoodSwingDirection(v === NOT_RECORDED ? '' : v)}>
+                      <SelectTrigger id="general-mind-mood-modal-mood-swing-direction"><SelectValue placeholder="Not recorded" /></SelectTrigger>
                       <SelectContent>
+                        <SelectItem value={NOT_RECORDED}>Not recorded</SelectItem>
                         {MOOD_SWING_DIRECTIONS.map(d => <SelectItem key={d.value} value={d.value}>{d.label}</SelectItem>)}
                       </SelectContent>
                     </Select>
@@ -528,9 +533,17 @@ export function GeneralMindMoodModal({ isOpen, onClose, onSave, editingEntry, in
               </CollapsibleTrigger>
               <CollapsibleContent className="pt-3 space-y-3">
                 <div><Label htmlFor="general-mind-mood-modal-therapy-notes">Therapy notes</Label><Textarea id="general-mind-mood-modal-therapy-notes" rows={2} value={therapyNotes} onChange={(e) => setTherapyNotes(e.target.value)} placeholder="What came up in session today..." /></div>
-                <div className="flex items-center space-x-2">
-                  <Checkbox id="medtaken" checked={medicationTaken} onCheckedChange={(v) => setMedicationTaken(!!v)} />
-                  <Label htmlFor="medtaken" className="text-sm">Took psych meds as prescribed</Label>
+                {/* 💊 Three answers, because "didn't tick the box" is not "didn't take them" */}
+                <div role="radiogroup" aria-labelledby="medtaken-q">
+                  <p id="medtaken-q" className="text-sm font-medium mb-2">Took psych meds as prescribed?</p>
+                  <div className="flex flex-wrap gap-2">
+                    {([['yes', 'Yes'], ['no', 'No'], ['', 'Not answering']] as [MedsAnswer, string][]).map(([v, label]) => (
+                      <Button key={label} type="button" size="sm" role="radio" aria-checked={medsAnswer === v}
+                        variant={medsAnswer === v ? 'default' : 'outline'} onClick={() => setMedsAnswer(v)}>
+                        {label}
+                      </Button>
+                    ))}
+                  </div>
                 </div>
                 <div><Label htmlFor="general-mind-mood-modal-med-notes">Med notes</Label><Textarea id="general-mind-mood-modal-med-notes" rows={2} value={medicationNotes} onChange={(e) => setMedicationNotes(e.target.value)} placeholder="Missed a dose? Side effects?" /></div>
               </CollapsibleContent>
