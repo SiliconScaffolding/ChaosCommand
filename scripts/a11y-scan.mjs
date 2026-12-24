@@ -192,6 +192,13 @@ async function skipFirstTimeScreens(page) {
             for (const v of axe.violations) for (const n of v.nodes) {
               contrast.push((n.target?.[0] || '?') + ' — ' + (n.failureSummary || '').replace(/\s+/g, ' ').slice(0, 120));
             }
+            // 🕯️ Words painted the SAME colour as what's behind them. axe files these under "can't tell" (it
+            // can't know whether they're hidden on purpose), so white-on-white in the low-vision theme sat
+            // here unreported from May to December 2026. Invisible words are a finding.
+            for (const v of axe.incomplete) for (const n of v.nodes) {
+              const same = n.any?.some(c => c.data?.messageKey === 'equalRatio' || c.data?.contrastRatio === 1);
+              if (same) contrast.push((n.target?.[0] || '?') + ' — INVISIBLE: the words are the same colour as the background — ' + n.html.replace(/\s+/g, ' ').slice(0, 110));
+            }
             // overflow
             const ov = await page.evaluate(OVERFLOW_FN);
             if (contrast.length || ov.docOverflow) {

@@ -1253,9 +1253,9 @@ body.theme-calm [class*="muted"] {
   color: #03045d !important;
 }
 
-body.theme-accessibility .text-muted-foreground {
-  color: #ffffff !important;
-}
+/* 🕯️ (2026-12-24) theme-accessibility had "quiet words are white" here, left from when that theme was dark.
+   It went black-on-white in May 2026 and every quiet word vanished: white on white, in the low-vision theme.
+   Its own tokens already say near-black on light and near-white on dark, so nothing belongs here. */
 
 body.theme-ace .text-muted-foreground {
   color: #B19CD9 !important; /* Soft purple muted text */
@@ -1332,9 +1332,9 @@ body.theme-calm .text-muted-foreground {
   color: #5a7ba8 !important;
 }
 
-body.theme-accessibility .text-muted-foreground {
-  color: #ffffff !important;
-}
+/* 🕯️ (2026-12-24) theme-accessibility had "quiet words are white" here, left from when that theme was dark.
+   It went black-on-white in May 2026 and every quiet word vanished: white on white, in the low-vision theme.
+   Its own tokens already say near-black on light and near-white on dark, so nothing belongs here. */
 
 body.theme-ace .text-muted-foreground {
   color: #B19CD9 !important; /* Soft purple muted text */
@@ -3498,3 +3498,16 @@ body[class*="theme-"] a.bg-destructive { color: hsl(var(--destructive-foreground
 body[class*="theme-"] a.bg-primary { color: hsl(var(--primary-foreground)) !important; }
 body[class*="theme-"] a.bg-destructive:hover { color: hsl(var(--destructive-foreground)) !important; }
 body[class*="theme-"] a.bg-primary:hover { color: hsl(var(--primary-foreground)) !important; }
+/* …and so do the words INSIDE the button: some themes color every span, and the small line was faded too. */
+body[class*="theme-"] a.bg-destructive * { color: inherit !important; opacity: 1 !important; }
+body[class*="theme-"] a.bg-primary * { color: inherit !important; }
+
+/* 💬 The other crisis buttons (text a line, 911, Poison Help) get the same promise: ink you can read on that
+   theme, never the link color. Basketball Court had them orange on cream, 1.9:1. The two high-contrast themes
+   already do their own thing here, and pass. */
+body[class*="theme-"]:not(.theme-accessibility):not(.theme-colorblind) a.inline-flex[href^="sms:"]:not(.bg-destructive):not(.bg-primary) { color: hsl(var(--foreground)) !important; }
+body[class*="theme-"]:not(.theme-accessibility):not(.theme-colorblind) a.crisis-emergency-btn:not(.bg-destructive):not(.bg-primary):not(.crisis-emergency-poison:hover) { color: hsl(var(--foreground)) !important; }
+body[class*="theme-"]:not(.theme-accessibility):not(.theme-colorblind) a.inline-flex[href^="sms:"] *, body[class*="theme-"]:not(.theme-accessibility):not(.theme-colorblind) a.crisis-emergency-btn * { color: inherit !important; opacity: 1 !important; }
+/* 911 still reads as red and Poison Help as green: the border and the picture carry the color, the words carry the words. */
+body[class*="theme-"]:not(.theme-accessibility):not(.theme-colorblind) a.crisis-emergency-911 > svg { color: hsl(var(--destructive)) !important; }
+body[class*="theme-"]:not(.theme-accessibility):not(.theme-colorblind) a.crisis-emergency-poison:not(:hover) > svg { color: hsl(var(--success)) !important; }

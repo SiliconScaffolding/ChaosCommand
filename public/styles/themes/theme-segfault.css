@@ -27,7 +27,7 @@ body.theme-segfault {
   --destructive: 0 85% 60%; /* bright CRT red — danger MUST read as red, esp. the 911 card.
                                (was BSOD-blue 240 100% 25% as a terminal in-joke, but --destructive
                                is the safety/danger token app-wide; blue danger = unsafe. 056) */
-  --destructive-foreground: 0 0% 100%;
+  --destructive-foreground: 0 0% 4%; /* 2026-12-24: white was 3.7:1 on this bright red ("Call 988"). Dark ink is over 5:1, and the red stays bright. */
   /* semantic status tokens (info/success/warning) — see 056 */
   --info: 205 90% 70%;
   --info-foreground: 0 0% 100%;

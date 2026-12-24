@@ -10,8 +10,10 @@
 
 import { MAIN_ID, MENU_ID, focusHeading, focusQuietly } from '@/lib/utils/focus-home'
 
+// (bg-background, not bg-card: some themes style anything with "card" in its class, and Basketball Court
+// made these two hidden links pop out across the top of every page)
 const LOOK =
-  'sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-md focus:border focus:bg-card focus:px-4 focus:py-2 focus:text-foreground focus:shadow-lg'
+  'sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-md focus:border focus:bg-background focus:px-4 focus:py-2 focus:text-foreground focus:shadow-lg'
 
 export default function SkipLinks() {
   const toMain = (event: React.MouseEvent) => {
