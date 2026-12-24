@@ -6,7 +6,7 @@
 
 ## 🎨 Theme Issues
 
-### Luka's Neon Penguin Theme
+### Neon Penguin Theme
 - **Phantom hover overlay on sidebar** - FIXED! ✅🐧
   - Root cause: `[class*="card"]` selector was matching Tailwind's `bg-card` utility on sidebar
   - Fixed by targeting specific card components (.card, .tracker-card, .module-card) instead
@@ -119,7 +119,7 @@
   2. `* { color: inherit !important }` killed all icon/badge/status colors
   3. `*::before, *::after { display: none }` killed functional pseudo-elements (form control marks, focus rings)
 - **Fix (2026-05-02):**
-  - Card selector now targets `.card`, `.tracker-card`, `.module-card` specifically — same fix as the Luka Penguin theme regression
+  - Card selector now targets `.card`, `.tracker-card`, `.module-card` specifically — same fix as the Neon Penguin theme regression
   - Removed the `color: inherit` catch-all — per-component rules already enforce contrast intentionally
   - Pseudo-element rule now strips animation/transition/background-image only, leaves display alone
   - Re-added to theme picker in `components/customize/visual-settings-panel.tsx`

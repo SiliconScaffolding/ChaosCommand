@@ -319,7 +319,7 @@ body.theme-light {
 
 /* 🚨 NUKE ALL PHANTOM OVERLAYS - NO MORE BLACK BOXES! */
 
-/* === THEME: 🏀 LUKA'S BASKETBALL COURT === */
+/* === THEME: 🏀 BASKETBALL COURT === */
 body.theme-chaos {
   --primary-purple: #1a1a1a;        /* Court black for main UI blocks */
   --accent-orange: #ff8c00;         /* Basketball orange for highlights */
@@ -1429,7 +1429,7 @@ body.theme-taupe .sidebar-btn-6 { background-color: #7d6a52 !important; color: #
 body.theme-taupe .sidebar-btn-guide { background-color: #6f8a82 !important; color: #ffffff !important; } /* Muted Teal Guide */
 body.theme-taupe .sidebar-btn-custom { background-color: #b07d3f !important; color: #ffffff !important; } /* Ochre Custom */
 
-/* === 🏀 LUKA'S BASKETBALL COURT BUTTONS === */
+/* === 🏀 BASKETBALL COURT BUTTONS === */
 body.theme-chaos .sidebar-btn-1 { background-color: #ff8c00 !important; color: #ffffff !important; } /* Basketball Orange */
 body.theme-chaos .sidebar-btn-2 { background-color: #1a1a1a !important; color: #ff8c00 !important; } /* Court Black */
 body.theme-chaos .sidebar-btn-3 { background-color: #ff6b35 !important; color: #ffffff !important; } /* Bright Orange */

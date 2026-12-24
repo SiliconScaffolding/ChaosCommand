@@ -121,8 +121,8 @@ export default function SurvivalButton() {
     // 🎆 EPIC PARTICLE PHYSICS CELEBRATION!
     const currentTheme = document.body.className.match(/theme-[\w-]+/)?.[0];
 
-    if (currentTheme === 'theme-chaos' || currentTheme === 'theme-luka-penguin') {
-      // 🐧 PENGUIN PARTY FOR LUKA!
+    if (currentTheme === 'theme-chaos' || currentTheme === 'theme-neon-penguin') {
+      // 🐧 PENGUIN PARTY!
       penguinParty();
     } else {
       // 🎨 THEME-AWARE CELEBRATION FOR EVERYONE!

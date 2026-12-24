@@ -481,7 +481,7 @@ function detectFoodPatterns(opts: InsightOpts): PatternInsight[] {
     })
   }
 
-  // Celiac aftermath pattern (Ren's Luka context)
+  // Celiac aftermath pattern
   const celiacEvents = sigs.filter(s => s.isCeliacFamily)
   const aftermathEvents = celiacEvents.filter(s => s.hadAftermath)
   if (celiacEvents.length >= 4 && aftermathEvents.length / celiacEvents.length >= 0.5) {

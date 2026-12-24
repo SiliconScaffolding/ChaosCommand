@@ -13,7 +13,7 @@
  * celiac/autoimmune (different pattern — GI/joint/cognitive without
  * airway), and other intolerances.
  *
- * Built fresh after Luka's celiac diagnosis 2026-05-10. Celiac
+ * Celiac gets its own episode type, separate from allergy. Celiac
  * reactions don't fit the EpiPen-anaphylaxis frame — they're GI-
  * dominant slow-burn autoimmune flares with joint, fatigue, and
  * neuro symptoms. The tracker distinguishes the two patterns so

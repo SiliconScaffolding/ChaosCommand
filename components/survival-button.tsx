@@ -249,7 +249,7 @@ export default function SurvivalButton() {
     const currentTheme = document.body.className.match(/theme-[\w-]+/)?.[0];
 
     if (currentTheme === 'theme-chaos') {
-      // 🐧 PENGUIN PARTY FOR LUKA! (secret penguins on the basketball court)
+      // 🐧 PENGUIN PARTY! (secret penguins on the basketball court)
       penguinParty();
     } else {
       // 🎨 THEME-AWARE CELEBRATION FOR EVERYONE!
