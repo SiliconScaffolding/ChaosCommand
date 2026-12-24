@@ -21,6 +21,7 @@ import { getNamespaceId, namespaceForPin, clearSessionKey, clearNamespacePointer
 import { deleteCurrentProfile } from "@/lib/database/dexie-db"
 import { recordBackup } from "@/lib/backup-reminder"
 import { KeyboardAvoidingWrapper } from '@/components/ui/keyboard-avoiding-wrapper'
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { useConfirmDialog } from '@/components/ui/confirm-dialog'
 
 import { useRouter } from "next/navigation";
@@ -206,18 +207,20 @@ export function DataManagementModal({ isOpen, onClose }: DataManagementModalProp
     }
   }
 
-  if (!isOpen) return null
-
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-      <div className="bg-card rounded-lg max-w-2xl max-h-[80dvh] overflow-y-auto p-6">
+    <Dialog open={isOpen} onOpenChange={(open) => { if (!open) onClose() }}>
+      {/* A stray click outside doesn't close it, same as before: there may be a password typed. */}
+      <DialogContent
+        className="block bg-card rounded-lg max-w-2xl max-h-[80dvh] overflow-y-auto p-6"
+        aria-describedby={undefined}
+        onInteractOutside={(event) => event.preventDefault()}
+      >
         <KeyboardAvoidingWrapper>
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-xl font-semibold flex items-center gap-2">
+            <DialogTitle className="text-xl font-semibold flex items-center gap-2">
               <Database className="h-5 w-5" />
               Data Management
-            </h2>
-            <button onClick={onClose} className="text-muted-foreground hover:text-foreground text-2xl">×</button>
+            </DialogTitle>
           </div>
 
           <div className="space-y-6 py-2">
@@ -356,6 +359,7 @@ export function DataManagementModal({ isOpen, onClose }: DataManagementModalProp
                   </p>
                   <Input
                     type="password"
+                    aria-label="Re-enter this profile's PIN"
                     placeholder="Re-enter this profile's PIN"
                     value={deleteConfirmPin}
                     onChange={(e) => { setDeleteConfirmPin(e.target.value); if (deletePinError) setDeletePinError('') }}
@@ -363,7 +367,7 @@ export function DataManagementModal({ isOpen, onClose }: DataManagementModalProp
                     maxLength={20}
                     autoFocus
                   />
-                  {deletePinError && <p className="text-xs text-destructive">{deletePinError}</p>}
+                  {deletePinError && <p role="alert" className="text-xs text-destructive">{deletePinError}</p>}
                   <div className="flex gap-2">
                     <Button
                       onClick={handleDeleteProfile}
@@ -387,10 +391,10 @@ export function DataManagementModal({ isOpen, onClose }: DataManagementModalProp
             </p>
           </div>
         </KeyboardAvoidingWrapper>
-      </div>
+      </DialogContent>
       {/* Radix portals to <body>, so it paints above this z-50 overlay. Must be rendered
           for useConfirmDialog's promise to ever resolve — without it the await hangs. */}
       {confirmDialog}
-    </div>
+    </Dialog>
   )
 }

@@ -26,6 +26,7 @@
 import React, { useState, useEffect, useCallback } from 'react'
 import { getPref } from '@/lib/prefs'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { confirmAsync } from '@/components/ui/confirm-host'
 import { Button } from "@/components/ui/button"
 
 
@@ -117,7 +118,7 @@ export const FERTILITY_SYMPTOM_OPTIONS = [
 ]
 
 export default function ReproductiveHealthTracker() {
-  const { saveData, getSpecificData, getDateRange, deleteData, isLoading } = useDailyData()
+  const { saveData, getSpecificData, getDateRange, getAllCategoryData, deleteData, isLoading } = useDailyData()
   const { userPin, logout } = useUser()
   const [currentDate, setCurrentDate] = useState(() => {
     const today = new Date()
@@ -128,8 +129,9 @@ export default function ReproductiveHealthTracker() {
 
   const [entries, setEntries] = useState<ReproductiveHealthEntry[]>([])
   const [isCalendarOpen, setIsCalendarOpen] = useState(false)
-  const [gspotArmed, setGspotArmed] = useState(false)              // two-step arm for the irreversible G-Spot
   const [gspotDeleted, setGspotDeleted] = useState<number | null>(null) // post-delete result; logout offered separately
+  const [gspotSpoken, setGspotSpoken] = useState('') // the same result, read aloud
+  const gspotNext = React.useRef<HTMLDivElement>(null) // focus lands here, not ON a button, so a repeated Enter does nothing
 
 
   // Form state
@@ -316,16 +318,36 @@ export default function ReproductiveHealthTracker() {
   // Nova's UX-safety rule: one button = one job. Delete does ONLY delete, then reports success
   // unambiguously; logout is offered as a SEPARATE, deliberate step so a user never wonders
   // "did it work?" mid-panic. The big sidebar Logout remains the actual emergency exit.
+  // Step 2 is the app's shared "are you sure?" dialog: it reads the warning out loud, starts
+  // on Cancel, and Escape backs out.
+  const askGSpot = async () => {
+    const yes = await confirmAsync({
+      title: 'Do you need to nuke THIS MODAL ONLY?',
+      description:
+        'Permanently deletes all your reproductive-health data from this device. ' +
+        'The rest of your tracking is untouched.\n\n100% destructive — you cannot get it back.',
+      confirmText: 'Delete reproductive data',
+      destructive: true,
+    })
+    if (yes) await handleGSpotNuke()
+  }
+
   const handleGSpotNuke = async () => {
     try {
-      const today = formatDateForStorage(new Date())
-      const records = await getDateRange('2000-01-01', today, CATEGORIES.TRACKER)
+      // Every entry there is, whatever its date. "ALL" has to include one logged for next week.
+      const records = await getAllCategoryData(CATEGORIES.TRACKER)
       const repro = records.filter(r => r.subcategory === 'reproductive-health')
       for (const r of repro) {
         await deleteData(r.date, CATEGORIES.TRACKER, 'reproductive-health')
       }
       await loadAllEntries()       // refresh the now-empty view
       setGspotDeleted(repro.length) // show the clear result + the separate logout offer
+      // While the "are you sure?" dialog fades out, screen readers ignore the page behind it.
+      // Wait for that, or the most important sentence here is said to nobody.
+      setTimeout(() => {
+        setGspotSpoken(`Deleted. ${repro.length} reproductive ${repro.length === 1 ? 'entry' : 'entries'} permanently removed. The rest of your tracking is untouched.`)
+        gspotNext.current?.focus({ preventScroll: true })
+      }, 500)
     } catch (error) {
       console.error('G-Spot nuke failed:', error)
       toast({
@@ -598,49 +620,36 @@ export default function ReproductiveHealthTracker() {
           bites; reports success clearly; then offers logout as a SEPARATE step (Nova's one-job rule). */}
       <Card className="mt-8 border-dashed">
         <CardContent className="p-4">
+          {/* 🔊 always here, so the result is read out the moment it appears */}
+          <div role="status" className="sr-only">
+            {gspotSpoken}
+          </div>
           {gspotDeleted !== null ? (
             <div className="space-y-2">
               <p className="text-sm font-medium">
                 ✅ Deleted. {gspotDeleted} reproductive {gspotDeleted === 1 ? 'entry' : 'entries'} permanently removed.
               </p>
               <p className="text-xs text-muted-foreground">The rest of your tracking is untouched.</p>
-              <div className="flex gap-2 pt-1">
+              <div ref={gspotNext} tabIndex={-1} data-focus-home="true" role="group" aria-label="What next?" className="flex gap-2 pt-1">
                 <Button variant="outline" size="sm" onClick={() => logout()}>
                   Log out now
                 </Button>
                 <Button
                   variant="ghost"
                   size="sm"
-                  onClick={() => { setGspotDeleted(null); setGspotArmed(false) }}
+                  onClick={() => { setGspotDeleted(null); setGspotSpoken('') }}
                 >
                   Done
                 </Button>
               </div>
             </div>
-          ) : !gspotArmed ? (
+          ) : (
             <button
-              onClick={() => setGspotArmed(true)}
+              onClick={askGSpot}
               className="text-xs text-muted-foreground/70 underline hover:text-muted-foreground"
             >
               The G-Spot 😏
             </button>
-          ) : (
-            <div className="space-y-2">
-              <p className="text-sm font-medium">Do you need to nuke THIS MODAL ONLY?</p>
-              <p className="text-xs text-muted-foreground">
-                Permanently deletes <strong>all your reproductive-health data</strong> from this device.
-                The rest of your tracking is untouched.{' '}
-                <strong>100% destructive — you cannot get it back.</strong>
-              </p>
-              <div className="flex gap-2 pt-1">
-                <Button variant="destructive" size="sm" onClick={handleGSpotNuke}>
-                  Delete reproductive data
-                </Button>
-                <Button variant="outline" size="sm" onClick={() => setGspotArmed(false)}>
-                  Cancel
-                </Button>
-              </div>
-            </div>
           )}
         </CardContent>
       </Card>
