@@ -152,7 +152,7 @@ export default function HelpPage() {
                 <div className="rounded-md border border-border bg-muted/30 p-3">
                   <dt className="font-semibold">Body</dt>
                   <dd className="text-muted-foreground mt-1">
-                    Physical health trackers: Upper Digestive, Lower Digestive (Bathroom), Urine Dipstick, General Pain, Head Pain, Dysautonomia, Endocrine (Diabetes with CGM import, Thyroid, Adrenal), Food Allergens, Reproductive Health &amp; Fertility, Weather &amp; Environment, Seizures (with Rescue Medicine tracking), Cardiac, Respiratory, Skin, Postpartum &amp; Newborn, Genitourinary, Ear/Nose/Throat (ENT), Joint / MSK, Neuro / Neuromuscular, Autoimmune / Connective Tissue, Vitals, and Pulse Oximetry.
+                    Physical health trackers: Upper Digestive, Lower Digestive (Bathroom), Urine Dipstick, General Pain, Head Pain, Dysautonomia, Endocrine (Diabetes with CGM import, Thyroid, Adrenal), Food Allergens, Reproductive Health &amp; Fertility, Weather &amp; Environment, Seizures, Cardiac, Respiratory, Skin, Postpartum &amp; Newborn, Genitourinary, Ear/Nose/Throat (ENT), Joint / MSK, Neuro / Neuromuscular, Autoimmune / Connective Tissue, Vitals, and Pulse Oximetry. (Trackers that use rescue meds — like migraines, seizures, asthma, or anxiety — let you log what you took and whether it helped right inside the event form.)
                   </dd>
                 </div>
 
@@ -251,13 +251,13 @@ export default function HelpPage() {
               </div>
 
               <div className="rounded-md border border-border bg-muted/30 p-3 space-y-1">
-                <h2 className="font-semibold">Seizure Rescue Medicine Tracking</h2>
+                <h2 className="font-semibold">Missed Work, Employment &amp; SSDI (Manage → Missed Work &amp; Disability)</h2>
                 <p className="text-muted-foreground">
-                  Inside the{' '}
-                  <Link href="/seizure" className="underline font-medium">
-                    Seizure tracker
+                  Easy to miss because it&apos;s tucked inside{' '}
+                  <Link href="/work-disability" className="underline font-medium">
+                    Manage → Missed Work &amp; Disability
                   </Link>
-                  , the <strong>Rescue medicine</strong> section sits right in the open on every event form so you can log what you took (such as Ativan, Klonopin, Valtoco/Diastat, Nayzilam, or another rescue med), how many minutes in you took it, how long it took to work, and whether it helped — and those details carry straight into your history, charts, and doctor printouts.
+                  : log missed work / caregiving / school days, employment history, workplace accommodations (requested vs. received), and SSDI / disability applications, plus a built-in SSDI guide. This is the exact section that fills the <strong>Functional Impact &amp; Work Capacity</strong> pages of the <strong>Lawyer / Attorney PDF printout</strong>.
                 </p>
               </div>
 
