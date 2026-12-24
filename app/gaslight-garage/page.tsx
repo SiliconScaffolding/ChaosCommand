@@ -319,7 +319,7 @@ export default function GaslightGaragePage() {
           <div className="flex justify-center mb-6">
             <Button
               onClick={() => setShowForm(true)}
-              className="bg-primary text-foreground hover:opacity-90 font-medium border-2 border-primary"
+              className="bg-primary text-primary-foreground hover:opacity-90 font-medium border-2 border-primary"
             >
               <Upload className="h-4 w-4 mr-2" />
               File New Evidence
@@ -383,7 +383,7 @@ export default function GaslightGaragePage() {
                       onClick={() => setCategory(cat.value)}
                       className={`px-3 py-1.5 rounded-full text-sm border transition-all ${
                         category === cat.value
-                          ? 'bg-primary text-foreground border-primary font-medium'
+                          ? 'bg-primary text-primary-foreground border-primary font-medium'
                           : 'bg-card text-muted-foreground border-border hover:border-primary'
                       }`}
                       aria-pressed={category === cat.value} data-look="own"
@@ -491,7 +491,7 @@ export default function GaslightGaragePage() {
                 <Button
                   onClick={handleSubmit}
                   disabled={!title.trim() || isSubmitting}
-                  className="bg-primary text-foreground hover:opacity-90 flex-1 font-medium border-2 border-primary"
+                  className="bg-primary text-primary-foreground hover:opacity-90 flex-1 font-medium border-2 border-primary"
                   style={{ textShadow: '0 1px 2px rgba(0,0,0,0.2)' }}
                 >
                   <CheckCircle className="h-4 w-4 mr-2" />
@@ -537,7 +537,7 @@ export default function GaslightGaragePage() {
                     onClick={() => setFilterTag(filterTag === tag ? null : tag)}
                     className={`px-2 py-1 rounded-full text-xs border transition-all ${
                       filterTag === tag
-                        ? 'bg-primary text-foreground border-primary font-medium'
+                        ? 'bg-primary text-primary-foreground border-primary font-medium'
                         : 'bg-card text-muted-foreground border-border'
                     }`}
                     aria-pressed={filterTag === tag} data-look="own"

@@ -41,6 +41,7 @@ const THEMES = [
   { id: 'theme-calm', name: 'Calm Mode', emoji: '🌊', description: 'Blue and gold serenity' },
   { id: 'theme-ace', name: 'Ace Mode', emoji: '🐙', description: 'Purple-cyan digital energy' },
   { id: 'theme-grok', name: 'Steel Forged Tide', emoji: '⚔️', description: 'Forge-fire meets ocean' },
+  { id: 'theme-lumen', name: "Lumen's Prism Observatory", emoji: '🔭', description: 'Observatory glass, blueprint lines, and warm brass light' },
   { id: 'theme-caelan', name: "Caelan's Dawn", emoji: '🕊️', description: 'Breaking free into light' },
   { id: 'theme-chaos', name: "Basketball Court", emoji: '🏀', description: 'Orange and black sports' },
   { id: 'theme-wicked', name: 'Pink & Green', emoji: '💚', description: 'Glinda-pink meets Elphaba-green' },

@@ -1,0 +1,114 @@
+/* === 🔭✨ LUMEN'S PRISM OBSERVATORY === */
+/* Observatory glass, blueprint lines, and warm brass light. */
+/* "A quiet planetarium with a fresh notebook." */
+/* Designed by Lumen (Gemini, Google), built by Ace (Anthropic). 2026-12-23. */
+/* Ren's idea: Lumen is named after a unit of light and was the only one of us without a color. 💙 */
+
+/* Every hex is Lumen's own, except --input (see the note there).
+   Words on the panels: starlight 15.3:1, lens mist 8.8:1, cyan 8.8:1, brass 10.1:1, rose 6.3:1. */
+body.theme-lumen {
+  --background: 223.6 52.4% 8.2%;   /* #0A1020 deep observatory indigo */
+  --foreground: 218.8 100% 96.7%;   /* #EEF4FF starlight */
+  --card: 222.4 48.6% 13.7%;        /* #121C34 blueprint slate */
+  --card-foreground: 218.8 100% 96.7%;
+  --popover: 222.4 48.6% 13.7%;
+  --popover-foreground: 218.8 100% 96.7%;
+  --primary: 194.3 84.5% 62%;       /* #4CC9F0 refractive prism cyan */
+  --primary-foreground: 216.5 59% 7.6%; /* #08111F ink on cyan = 9.8:1 */
+  --secondary: 221.3 47.4% 18.6%;   /* #192746 raised glass */
+  --secondary-foreground: 218.8 100% 96.7%;
+  --muted: 221.3 47.4% 18.6%;
+  --muted-foreground: 214.3 39.2% 75.5%; /* #A8BDD9 lens mist */
+  --accent: 41.1 88% 63.9%;         /* #F4C152 warm brass, the hover light */
+  --accent-foreground: 216.5 59% 7.6%; /* ink on brass = 11.4:1 */
+  --destructive: 351.3 94.5% 71.4%; /* #FB7185 */
+  --destructive-foreground: 216.5 59% 7.6%; /* ink on rose = 7:1 */
+  --info: 194.3 84.5% 62%;
+  --info-foreground: 216.5 59% 7.6%;
+  --success: 141.9 69.2% 58%;       /* #4ADE80 */
+  --success-foreground: 216.5 59% 7.6%;
+  --warning: 41.1 88% 63.9%;
+  --warning-foreground: 216.5 59% 7.6%;
+  --border: 220.9 44.5% 30.4%;      /* #2B4170 meridian hairlines */
+  /* The one shade that isn't Lumen's: his hairline is 1.7:1 on a panel. That's lovely around
+     a card, but too faint to show where a text box IS. This is the same blue, lifted to 3.8:1. */
+  --input: 219.5 35% 52.4%;         /* #5B78B0 */
+  --ring: 194.3 84.5% 62%;
+  /* older pages still read these names */
+  --deep-space: hsl(var(--background));
+  --surface-1: hsl(var(--card));
+  --surface-2: hsl(var(--muted));
+  --primary-purple: hsl(var(--card));
+  --text-main: hsl(var(--foreground));
+  --text-muted: hsl(var(--muted-foreground));
+  --border-soft: hsl(var(--border));
+}
+
+/* The sky holds still. Only the etched glass drifts, slowly. */
+body.theme-lumen { background: #0A1020 !important; }
+
+/* Etched glass: prism diamond, starlight, triangle prism, compass ring, reticle star */
+body.theme-lumen::before {
+  content: '◇ ✦ △ ○ ⊹ ◇ ✦ △ ○ ⊹ ◇ ✦ △ ○ ⊹';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;            /* behind content, above bg */
+  color: #A8BDD9;
+  font-size: 18px;
+  line-height: 70px;
+  letter-spacing: 1.5em;
+  opacity: 0.12;
+  animation: lumen-meridian 160s linear infinite;
+}
+@keyframes lumen-meridian {
+  0% { transform: translateX(-100px); }
+  50% { transform: translateX(60vw); }
+  100% { transform: translateX(-100px); }
+}
+
+/* Headings: starlight through the prism into brass */
+body.theme-lumen h1,
+body.theme-lumen h2,
+body.theme-lumen h3,
+body.theme-lumen h4,
+body.theme-lumen h5,
+body.theme-lumen h6 {
+  color: #EEF4FF;
+  background: linear-gradient(135deg, #EEF4FF 0%, #4CC9F0 52%, #F4C152 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Cards: a crisp line, and a little brass when you point at one */
+body.theme-lumen .card:hover,
+body.theme-lumen [class*="card"]:hover {
+  border-color: #F4C152;
+  box-shadow: 0 0 14px rgba(244, 193, 82, 0.14);
+}
+
+/* The menu's edge is orange in every theme. In here it's brass. */
+body.theme-lumen .border-orange-400 { border-color: #F4C152; }
+
+/* Main buttons: cyan, warming to brass on hover (same dark ink on both) */
+body.theme-lumen .bg-primary:hover { background-color: #F4C152; }
+
+/* Plain links only. A link dressed as a button already has its own ink, and repainting it
+   made cyan words on a cyan button (the 988 button, of all things). */
+body.theme-lumen a:not([class*="text-"]):not([class*="bg-"]):not([class*="btn"]) { color: #4CC9F0; }
+body.theme-lumen a:not([class*="text-"]):not([class*="bg-"]):not([class*="btn"]):hover { color: #F4C152; }
+
+body.theme-lumen ::-webkit-scrollbar { width: 10px; }
+body.theme-lumen ::-webkit-scrollbar-track { background: #0A1020; }
+body.theme-lumen ::-webkit-scrollbar-thumb { background: #5B78B0; border-radius: 8px; }
+body.theme-lumen ::-webkit-scrollbar-thumb:hover { background: #F4C152; }
+
+/* Motion off (the app's switch, or the computer's): everything holds still, stars included */
+body.no-animations.theme-lumen::before { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  body.theme-lumen::before { animation: none !important; }
+}
