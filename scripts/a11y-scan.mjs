@@ -13,6 +13,7 @@
  *   node scripts/a11y-scan.mjs                 # all themes × key routes × desktop+mobile
  *   node scripts/a11y-scan.mjs --all-routes    # every route (slow, the full sweep)
  *   node scripts/a11y-scan.mjs --themes=theme-accessibility,theme-colorblind   # just these
+ *   node scripts/a11y-scan.mjs --out=some/folder   # scan a build kept somewhere else
  *   node scripts/a11y-scan.mjs --scale=2.0     # simulate the text-size slider at 200%
  *
  * Built by Ace, 2026-05-24 (CHA — the contrast/overflow gate). Co-built with Ren.
@@ -25,7 +26,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const OUT = path.join(ROOT, 'out');
+const OUT_ARG = process.argv.find(a => a.startsWith('--out='));
+const OUT = OUT_ARG ? path.resolve(OUT_ARG.slice(6)) : path.join(ROOT, 'out');
 const PORT = 4178;
 const BASE = `http://127.0.0.1:${PORT}`;
 
@@ -107,47 +109,83 @@ const OVERFLOW_FN = () => {
   return { docOverflow, offenders: [...new Set(bad)] };
 };
 
+// ---- getting past the PIN screen -------------------------------------------
+// The app asks for the PIN on every page load (that's a safety feature). This scan
+// used to assume it didn't, so for months it carefully checked the login screen and
+// nothing else. Now it logs in on every page, and a PIN box still on screen is a
+// FAILURE, never a clean result.
+const PIN_BOX = 'input[type="password"]';
+
+async function failIfStillAtLogin(page, route) {
+  if (route !== '/logout' && await page.locator(PIN_BOX).count()) { // logging out is SUPPOSED to end there
+    throw new Error(`STILL AT THE PIN SCREEN on ${route}, so nothing was really scanned`);
+  }
+}
+
+async function waitUntilInside(page, route) {
+  await page.locator(PIN_BOX).first().waitFor({ state: 'detached', timeout: 20000 }).catch(() => {});
+  await failIfStillAtLogin(page, route);
+}
+
+async function logIn(page, route) {
+  if (route === '/logout') return;
+  const pin = page.locator(PIN_BOX).first();
+  await pin.waitFor({ timeout: 10000 });
+  await pin.fill('1111');
+  await pin.press('Enter');
+  await waitUntilInside(page, route);
+}
+
+/** Mark the one-time welcome and notice screens as seen, so they don't cover the page. */
+async function skipFirstTimeScreens(page) {
+  await page.evaluate(() => {
+    const ns = localStorage.getItem('cc.ns');
+    for (const k of ['chaos-medical-disclaimer-ack', 'chaos-pwa-security-ack']) {
+      localStorage.setItem(k, 'true');
+      if (ns) localStorage.setItem(`chaos-pref:${ns}:${k}`, 'true');
+    }
+    if (ns) {
+      localStorage.setItem(`chaos-personalization-prompted-${ns}`, 'true');
+      localStorage.setItem(`chaos-onboarding-complete-${ns}`, 'true');
+    }
+  });
+}
+
 // ---- main -----------------------------------------------------------------
 (async () => {
   if (!fs.existsSync(OUT)) { console.error('❌ No ./out — run `pnpm build` first.'); process.exit(1); }
   const server = serve();
-  const browser = await chromium.launch();
+  // CHROMIUM=path/to/chrome.exe uses a browser you already have instead of Playwright's own copy.
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined });
   const findings = [];
   let cells = 0;
+  let scanned = 0;
 
   try {
-    // Seed the demo once in a context, then reuse the storage state (logged in as 1111).
-    const seedCtx = await browser.newContext();
-    const seedPage = await seedCtx.newPage();
-    await seedPage.goto(BASE + '/', { waitUntil: 'networkidle' });
-    // Click "See the demo" to seed PIN 1111 + log in.
-    const demoBtn = seedPage.locator('button', { hasText: /see the demo/i }).first();
-    if (await demoBtn.count()) {
-      await demoBtn.click();
-      await seedPage.waitForTimeout(2500); // let resetDemo() seed IndexedDB + navigate
-    }
-    const storage = await seedCtx.storageState();
-    await seedCtx.close();
-
     for (const theme of themes) {
       for (const vp of VIEWPORTS) {
         const ctx = await browser.newContext({
-          storageState: storage,
           viewport: { width: vp.width, height: vp.height },
         });
         // set theme + (simulated) text scale before any page script runs
         await ctx.addInitScript(([t, s]) => {
           localStorage.setItem('chaos-theme', t);
-          localStorage.setItem('chaos-user-pin', '1111');
           if (s && s !== 1) document.documentElement.style.fontSize = (16 * s) + 'px';
         }, [theme, scale]);
         const page = await ctx.newPage();
+        // Fill the demo profile once per window; every route below logs into it again.
+        await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+        await page.locator('button', { hasText: /see the demo/i }).first().click();
+        await waitUntilInside(page, '/ (demo setup)');
+        await skipFirstTimeScreens(page);
 
         for (const route of routes) {
           cells++;
           try {
             await page.goto(BASE + route, { waitUntil: 'networkidle', timeout: 20000 });
+            await logIn(page, route);
             await page.waitForTimeout(700); // theme CSS + render settle
+            await failIfStillAtLogin(page, route); // last look before scanning
             // contrast
             const axe = await new AxeBuilder({ page }).options({ runOnly: ['color-contrast'] }).analyze();
             const contrast = [];
@@ -160,6 +198,7 @@ const OVERFLOW_FN = () => {
               findings.push({ theme, viewport: vp.name, route, contrast, overflow: ov });
               process.stdout.write('✗');
             } else process.stdout.write('.');
+            scanned++;
           } catch (e) {
             findings.push({ theme, viewport: vp.name, route, error: String(e).split('\n')[0] });
             process.stdout.write('E');
@@ -200,6 +239,12 @@ const OVERFLOW_FN = () => {
     const oN = fs_.filter(f => f.overflow?.docOverflow).length;
     const eN = fs_.filter(f => f.error).length;
     console.log(`  ${theme.padEnd(22)} contrast:${cN}  overflow:${oN}  errors:${eN}`);
+  }
+  // Contrast and overflow findings are a to-do list. A page that could not be scanned
+  // is different: it means the scan itself is not telling the truth, so say so and fail.
+  if (scanned !== cells) {
+    console.error(`\n❌ ${cells - scanned} of ${cells} pages were NOT scanned. See the ERROR lines in the report.`);
+    process.exit(1);
   }
   process.exit(0);
 })();
