@@ -12,6 +12,7 @@
 import AppCanvas from "@/components/app-canvas"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Collapsible, CollapsibleTrigger, CollapsibleContent } from "@/components/ui/collapsible"
+import { CardTitleButton } from '@/components/ui/pressable'
 import { Button } from "@/components/ui/button"
 import { Settings2, Palette, Eye, PartyPopper, ChevronDown, UserRound, PanelLeft } from "lucide-react"
 import VisualSettingsPanel from "@/components/customize/visual-settings-panel"
@@ -41,12 +42,13 @@ export default function CustomizePage() {
             the page a wall (Ren, 2026-06-11 smoke test: "overwhelming"). */}
         <Collapsible defaultOpen={false}>
           <Card>
-            <CollapsibleTrigger asChild>
-              <CardHeader className="cursor-pointer select-none hover:bg-muted/30 transition-colors [&[data-state=open]_.chev]:rotate-180">
+              <CardHeader className="relative cursor-pointer select-none hover:bg-muted/30 transition-colors [&:has([data-state=open])_.chev]:rotate-180">
                 <CardTitle className="flex items-center justify-between gap-2">
                   <span className="flex items-center gap-2">
                     <Palette className="h-5 w-5" />
-                    Visual Settings
+                    <CollapsibleTrigger asChild>
+                      <CardTitleButton>Visual Settings</CardTitleButton>
+                    </CollapsibleTrigger>
                   </span>
                   <ChevronDown className="chev h-5 w-5 shrink-0 transition-transform" />
                 </CardTitle>
@@ -54,7 +56,6 @@ export default function CustomizePage() {
                   Theme, motion intensity, celebration level, font.
                 </CardDescription>
               </CardHeader>
-            </CollapsibleTrigger>
             <CollapsibleContent>
               <CardContent>
                 <VisualSettingsPanel />
@@ -65,12 +66,13 @@ export default function CustomizePage() {
 
         <Collapsible defaultOpen={false}>
           <Card>
-            <CollapsibleTrigger asChild>
-              <CardHeader className="cursor-pointer select-none hover:bg-muted/30 transition-colors [&[data-state=open]_.chev]:rotate-180">
+              <CardHeader className="relative cursor-pointer select-none hover:bg-muted/30 transition-colors [&:has([data-state=open])_.chev]:rotate-180">
                 <CardTitle className="flex items-center justify-between gap-2">
                   <span className="flex items-center gap-2">
                     <UserRound className="h-5 w-5" />
-                    About You
+                    <CollapsibleTrigger asChild>
+                      <CardTitleButton>About You</CardTitleButton>
+                    </CollapsibleTrigger>
                   </span>
                   <ChevronDown className="chev h-5 w-5 shrink-0 transition-transform" />
                 </CardTitle>
@@ -79,7 +81,6 @@ export default function CustomizePage() {
                   default; gendered terms like "Mama" are yours if you want them.
                 </CardDescription>
               </CardHeader>
-            </CollapsibleTrigger>
             <CollapsibleContent>
               <CardContent>
                 <PersonalizationPanel />
@@ -90,12 +91,13 @@ export default function CustomizePage() {
 
         <Collapsible defaultOpen={false}>
           <Card>
-            <CollapsibleTrigger asChild>
-              <CardHeader className="cursor-pointer select-none hover:bg-muted/30 transition-colors [&[data-state=open]_.chev]:rotate-180">
+              <CardHeader className="relative cursor-pointer select-none hover:bg-muted/30 transition-colors [&:has([data-state=open])_.chev]:rotate-180">
                 <CardTitle className="flex items-center justify-between gap-2">
                   <span className="flex items-center gap-2">
                     <Eye className="h-5 w-5" />
-                    Visible Trackers
+                    <CollapsibleTrigger asChild>
+                      <CardTitleButton>Visible Trackers</CardTitleButton>
+                    </CollapsibleTrigger>
                   </span>
                   <ChevronDown className="chev h-5 w-5 shrink-0 transition-transform" />
                 </CardTitle>
@@ -106,7 +108,6 @@ export default function CustomizePage() {
                   buttons — flip them on either surface, both stay in sync.
                 </CardDescription>
               </CardHeader>
-            </CollapsibleTrigger>
             <CollapsibleContent>
               <CardContent>
                 <VisibleTrackersPanel />
@@ -117,12 +118,13 @@ export default function CustomizePage() {
 
         <Collapsible defaultOpen={false}>
           <Card>
-            <CollapsibleTrigger asChild>
-              <CardHeader className="cursor-pointer select-none hover:bg-muted/30 transition-colors [&[data-state=open]_.chev]:rotate-180">
+              <CardHeader className="relative cursor-pointer select-none hover:bg-muted/30 transition-colors [&:has([data-state=open])_.chev]:rotate-180">
                 <CardTitle className="flex items-center justify-between gap-2">
                   <span className="flex items-center gap-2">
                     <PartyPopper className="h-5 w-5" />
-                    Celebrate When I Save
+                    <CollapsibleTrigger asChild>
+                      <CardTitleButton>Celebrate When I Save</CardTitleButton>
+                    </CollapsibleTrigger>
                   </span>
                   <ChevronDown className="chev h-5 w-5 shrink-0 transition-transform" />
                 </CardTitle>
@@ -133,7 +135,6 @@ export default function CustomizePage() {
                   you want it. Global confetti level still applies on top of this.
                 </CardDescription>
               </CardHeader>
-            </CollapsibleTrigger>
             <CollapsibleContent>
               <CardContent>
                 <CelebrateTrackersPanel />
@@ -144,12 +145,13 @@ export default function CustomizePage() {
 
         <Collapsible defaultOpen={false}>
           <Card>
-            <CollapsibleTrigger asChild>
-              <CardHeader className="cursor-pointer select-none hover:bg-muted/30 transition-colors [&[data-state=open]_.chev]:rotate-180">
+              <CardHeader className="relative cursor-pointer select-none hover:bg-muted/30 transition-colors [&:has([data-state=open])_.chev]:rotate-180">
                 <CardTitle className="flex items-center justify-between gap-2">
                   <span className="flex items-center gap-2">
                     <PanelLeft className="h-5 w-5" />
-                    Sidebar Declutter
+                    <CollapsibleTrigger asChild>
+                      <CardTitleButton>Sidebar Declutter</CardTitleButton>
+                    </CollapsibleTrigger>
                   </span>
                   <ChevronDown className="chev h-5 w-5 shrink-0 transition-transform" />
                 </CardTitle>
@@ -159,7 +161,6 @@ export default function CustomizePage() {
                   Customize, Settings, and Logout always stay.
                 </CardDescription>
               </CardHeader>
-            </CollapsibleTrigger>
             <CollapsibleContent>
               <CardContent>
                 <SidebarDeclutterPanel />
