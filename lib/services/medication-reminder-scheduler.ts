@@ -30,6 +30,9 @@ import {
 } from '@/lib/services/notification-service'
 import { isMobilePlatform } from '@/lib/platform'
 import type { Medication } from '@/lib/types/medication-types'
+import { getNamespaceId, isDemoSession } from '@/lib/database/session-crypto'
+import { getPref } from '@/lib/prefs'
+import { CHECKIN_BODY, CHECKIN_TITLE } from '@/lib/services/daily-checkin-scheduler'
 
 export const MED_REMINDER_ACTION_TYPE = 'chaos-med-reminder'
 
@@ -37,12 +40,17 @@ export const MED_REMINDER_ACTION_TYPE = 'chaos-med-reminder'
 // exact prior set — including times/meds that were since edited or deleted —
 // before arming the fresh set. Without this, removing a time would orphan its
 // OS alarm forever.
-const MANIFEST_KEY = 'chaos-med-reminder-keys'
+// Each profile keeps its own list. There used to be one list for the whole device, so signing in to a
+// second PIN (or just looking at the sample data) cancelled the first person's medicine alarms.
+const OLD_SHARED_MANIFEST_KEY = 'chaos-med-reminder-keys'
+const manifestKey = (): string => `${OLD_SHARED_MANIFEST_KEY}:${getNamespaceId() || 'none'}`
+const whose = (): string => (getNamespaceId() || 'none').slice(0, 8)
+export const DISCREET_REMINDERS_KEY = 'chaos-discreet-reminders'
 
 function readManifest(): string[] {
   if (typeof window === 'undefined') return []
   try {
-    const raw = localStorage.getItem(MANIFEST_KEY)
+    const raw = localStorage.getItem(manifestKey())
     const parsed = raw ? JSON.parse(raw) : []
     return Array.isArray(parsed) ? parsed : []
   } catch { return [] }
@@ -50,7 +58,7 @@ function readManifest(): string[] {
 
 function writeManifest(keys: string[]): void {
   if (typeof window === 'undefined') return
-  try { localStorage.setItem(MANIFEST_KEY, JSON.stringify(keys)) } catch { /* non-fatal */ }
+  try { localStorage.setItem(manifestKey(), JSON.stringify(keys)) } catch { /* non-fatal */ }
 }
 
 /**
@@ -117,6 +125,9 @@ function buildBucketNotification(
   const labels = meds.map(m => (m.reminderLabel || '').trim()).filter(Boolean)
   const genericCount = meds.length - labels.length
 
+  // 🤫 The person asked for pop-ups that don't mention medicine. Same words as an ordinary check-in.
+  if (getPref(DISCREET_REMINDERS_KEY) === 'true') return { title: CHECKIN_TITLE, body: CHECKIN_BODY }
+
   if (meds.length === 1) {
     const only = meds[0]
     const name = (only.reminderLabel || '').trim() || 'medication'
@@ -151,11 +162,21 @@ function medsCategoryOn(): boolean {
 // minute, then marks itself fired — no spam), so we pre-arm a rolling window.
 const DESKTOP_WINDOW_DAYS = 2
 
+/** Alarms set by an older version sit in the one shared list. Clear them once; each profile re-arms its own. */
+function takeOldSharedManifest(): string[] {
+  try {
+    const raw = localStorage.getItem(OLD_SHARED_MANIFEST_KEY)
+    localStorage.removeItem(OLD_SHARED_MANIFEST_KEY)
+    const keys = raw ? JSON.parse(raw) : []
+    return Array.isArray(keys) ? keys : []
+  } catch { return [] }
+}
+
 /** Cancel every medication reminder we previously armed (manifest-driven). Each
  *  key may be an OS alarm (mobile) OR an in-app ticker reminder (desktop), so we
  *  cancel BOTH — whichever doesn't exist is a harmless no-op. */
 export async function cancelAllMedicationReminders(): Promise<void> {
-  const prior = readManifest()
+  const prior = [...readManifest(), ...takeOldSharedManifest()]
   await Promise.all(prior.flatMap(k => [cancelOsNotification(k), cancelReminder(k)]))
   writeManifest([])
 }
@@ -178,7 +199,10 @@ let _lastMedFingerprint: string | null = null
 let _lastMedArmed = 0
 
 export async function syncMedicationReminders(medications: Medication[], force = false): Promise<number> {
+  // Nobody signed in, or only the sample data open: leave everyone's real alarms exactly as they are.
+  if (!getNamespaceId() || isDemoSession()) return 0
   const fingerprint = JSON.stringify([
+    getNamespaceId(), getPref(DISCREET_REMINDERS_KEY),
     medsCategoryOn(),
     isMobilePlatform(),
     (medications || []).map(m => [m.id, m.enableReminders, m.active, m.reminderTimes, m.reminderLabel, m.dose]),
@@ -234,7 +258,7 @@ export async function syncMedicationReminders(medications: Medication[], force =
     if (mobile) {
       // Stable key per TIME bucket → re-syncing unchanged meds re-arms the same
       // id (cancel-then-add inside the helper = no duplicate).
-      const key = `med-reminder-bucket-${hm.hour}-${hm.minute}`
+      const key = `med-reminder-bucket-${whose()}-${hm.hour}-${hm.minute}`
       const ok = await scheduleRecurringOsNotification({
         key, title, body,
         match: { hour: hm.hour, minute: hm.minute },
@@ -251,7 +275,7 @@ export async function syncMedicationReminders(medications: Medication[], force =
         fire.setDate(fire.getDate() + off)
         fire.setHours(hm.hour, hm.minute, 0, 0)
         if (fire.getTime() <= now) continue
-        const id = `med-reminder-bucket-${hm.hour}-${hm.minute}-${fire.toISOString().split('T')[0]}`
+        const id = `med-reminder-bucket-${whose()}-${hm.hour}-${hm.minute}-${fire.toISOString().split('T')[0]}`
         await scheduleReminder({ id, title, body, fireAt: fire.toISOString(), source: 'med-reminder' })
         armedKeys.push(id); armed++
       }

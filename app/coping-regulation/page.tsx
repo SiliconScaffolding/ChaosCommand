@@ -24,6 +24,7 @@
 'use client';
 import React, { useState, useEffect, useRef, useCallback } from 'react'
 import { getPref } from '@/lib/prefs'
+import { isDemoSession } from '@/lib/database/session-crypto'
 import AppCanvas from '@/components/app-canvas'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Pressable } from '@/components/ui/pressable'
@@ -326,7 +327,8 @@ export default function CopingRegulationPage() {
         let cust: CopingTechnique[] = custRec?.content ? JSON.parse(custRec.content) : []
 
         try {
-          if (!sessRec) {
+          // (the sample profile must never carry off a real person's old entries)
+          if (!sessRec && !isDemoSession()) {
             const old = localStorage.getItem('coping-sessions')
             if (old) {
               sess = JSON.parse(old)
@@ -334,7 +336,7 @@ export default function CopingRegulationPage() {
               localStorage.removeItem('coping-sessions')
             }
           }
-          if (!custRec) {
+          if (!custRec && !isDemoSession()) {
             const old = localStorage.getItem('custom-techniques')
             if (old) {
               cust = JSON.parse(old)

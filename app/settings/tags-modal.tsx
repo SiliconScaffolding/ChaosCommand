@@ -9,6 +9,7 @@
 "use client"
 
 import { useState, useEffect, useCallback } from "react"
+import { isDemoSession } from "@/lib/database/session-crypto"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -100,7 +101,7 @@ export function TagsModal({ isOpen, onClose }: TagsModalProps) {
 
       // Migrate any orphaned localStorage tags to database
       const savedLocalTags = localStorage.getItem('chaos-user-tags')
-      if (savedLocalTags) {
+      if (savedLocalTags && !isDemoSession()) {
         try {
           const localTags = JSON.parse(savedLocalTags)
           if (Array.isArray(localTags) && localTags.length > 0) {

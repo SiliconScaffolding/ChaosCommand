@@ -795,9 +795,13 @@ export default function OnboardingPage() {
       if (section.id === 'manage') continue
       const sectionHasRecommendation = section.trackers.some(t => recommendedViz.has(t.id))
       const hidden = sectionHasRecommendation
-        ? section.trackers.filter(t => !recommendedViz.has(t.id)).map(t => t.id)
+        // Crisis Support is never tidied away, whatever was or wasn't ticked
+        ? section.trackers.filter(t => !recommendedViz.has(t.id) && t.id !== 'crisis-support').map(t => t.id)
         : []
-      localStorage.setItem(section.storageKey, JSON.stringify(hidden))
+      // Saved to THIS profile. It used to go in one shared spot that a page only looked at the first
+      // time, so doing the setup again changed nothing, and the next person on the device got these.
+      setPref(section.storageKey, JSON.stringify(hidden))
+      localStorage.removeItem(section.storageKey)
     }
 
     // Mark complete globally AND per-PIN
@@ -809,8 +813,9 @@ export default function OnboardingPage() {
       localStorage.setItem(`chaos-personalization-prompted-${profileId}`, 'true')
     }
 
-    // Save symptom selections for potential future reference
-    localStorage.setItem('chaos-onboarding-symptoms', JSON.stringify([...selectedSymptoms]))
+    // This used to leave a plain, unencrypted list of the person's symptoms on the device, and nothing
+    // ever read it. It isn't kept anymore, and any old copy is erased.
+    localStorage.removeItem('chaos-onboarding-symptoms')
 
     router.push('/')
   }

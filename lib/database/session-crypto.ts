@@ -75,6 +75,11 @@ async function computeNamespaceId(pin: string): Promise<string> {
   return [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 32)
 }
 
+/** The sample profile's id. (PIN 1111 is public, so this is no secret; a golden checks it still matches.) */
+export const DEMO_NAMESPACE = 'a88fc5e12ed5071473b841139f55b1ea'
+/** Is the sample profile the one that's open right now? It should never take, show or change a real person's things. */
+export const isDemoSession = (): boolean => getNamespaceId() === DEMO_NAMESPACE
+
 /**
  * Public: compute the namespace hash for an ARBITRARY pin (not necessarily the
  * active session). Used by the few call sites that must open a SPECIFIC profile's

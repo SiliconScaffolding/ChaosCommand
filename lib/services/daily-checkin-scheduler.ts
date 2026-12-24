@@ -40,8 +40,8 @@ const ALL_KEYS = [
   ...[1, 2, 3, 4, 5, 6, 7].map(wd => `${BASE_KEY}-wd-${wd}`),
 ]
 
-const CHECKIN_TITLE = 'Daily check-in 💜'
-const CHECKIN_BODY =
+export const CHECKIN_TITLE = 'Daily check-in 💜'
+export const CHECKIN_BODY =
   'Want to track today, or are you skipping? Either is real data. Tap to open your routines.'
 
 interface CheckinPrefs {

@@ -24,6 +24,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import { getPersonalPref, setPref } from "@/lib/prefs"
 import { format } from "date-fns"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
@@ -70,7 +71,7 @@ export default function FoodChoiceForm({
 
   // Load recent foods from localStorage on mount
   useEffect(() => {
-    const stored = localStorage.getItem('recentFoods')
+    const stored = getPersonalPref('recentFoods')
     if (stored) {
       try {
         setRecentFoods(JSON.parse(stored))
@@ -88,7 +89,7 @@ export default function FoodChoiceForm({
     // Add to recent foods (avoid duplicates, keep most recent first)
     const updated = [trimmed, ...recentFoods.filter(f => f !== trimmed)].slice(0, 12) // Keep top 12
     setRecentFoods(updated)
-    localStorage.setItem('recentFoods', JSON.stringify(updated))
+    setPref('recentFoods', JSON.stringify(updated))
   }
 
   const [calories, setCalories] = useState('')

@@ -26,7 +26,12 @@ import {
 
 export default function MedicationReminderSync() {
   const router = useRouter()
-  const { medications } = useMedicationTracker()
+  const { medications, isLoading } = useMedicationTracker()
+  // The list is empty for a moment while it loads. Acting on that would cancel every alarm, and closing
+  // the app right then would leave them cancelled. So nothing happens until a load has really finished.
+  const sawLoading = useRef(false), ready = useRef(false)
+  if (isLoading) sawLoading.current = true
+  else if (sawLoading.current || medications.length) ready.current = true
   // Latest meds in a ref so the settings-change listener re-syncs against
   // current data without re-subscribing every render.
   const medsRef = useRef(medications)
@@ -34,14 +39,15 @@ export default function MedicationReminderSync() {
 
   // (1) Re-arm whenever the medication list changes.
   useEffect(() => {
+    if (!ready.current) return
     void syncMedicationReminders(medications).then(n => {
       if (n > 0) console.log(`💊 Medication reminders: armed ${n} alarm(s)`)
     })
-  }, [medications])
+  }, [medications, isLoading])
 
   // (2) Re-arm on a settings toggle (master / medication-reminders category).
   useEffect(() => {
-    const onSettings = () => { void syncMedicationReminders(medsRef.current) }
+    const onSettings = () => { if (ready.current) void syncMedicationReminders(medsRef.current) }
     window.addEventListener('chaos-notif-settings-changed', onSettings)
     return () => window.removeEventListener('chaos-notif-settings-changed', onSettings)
   }, [])

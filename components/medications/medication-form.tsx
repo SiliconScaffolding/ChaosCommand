@@ -31,6 +31,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { getPersonalPref, setPref } from '@/lib/prefs';
 import { X, Plus, Trash2, Clock, Calculator } from 'lucide-react';
 import { addDays, format } from 'date-fns';
 import { Button } from '@/components/ui/button';
@@ -90,7 +91,7 @@ export function MedicationForm({
 
   // Load last pharmacy on mount
   useEffect(() => {
-    const saved = localStorage.getItem('lastUsedPharmacy');
+    const saved = getPersonalPref('lastUsedPharmacy');
     if (saved) {
       try {
         setLastPharmacy(JSON.parse(saved));
@@ -251,7 +252,7 @@ export function MedicationForm({
         phone: pharmacyPhone.trim()
       };
       setLastPharmacy(pharmacyData);
-      localStorage.setItem('lastUsedPharmacy', JSON.stringify(pharmacyData));
+      setPref('lastUsedPharmacy', JSON.stringify(pharmacyData));
     }
   };
 

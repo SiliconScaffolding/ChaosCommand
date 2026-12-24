@@ -27,7 +27,7 @@
  * persisted namespace pointer 'cc.ns'.
  */
 
-import { getNamespaceId } from './database/session-crypto'
+import { getNamespaceId, isDemoSession } from './database/session-crypto'
 import { renameProfileKey, LEGACY_PIN_VALUE_KEYS } from './profile-key'
 
 const NS = 'chaos-pref'
@@ -102,6 +102,9 @@ export function getPref(key: string, fallback: string | null = null): string | n
     const scoped = localStorage.getItem(nsKey(pin, key))
     if (scoped !== null) return scoped
 
+    // The sample profile starts from the app's own defaults, never from somebody's leftover settings.
+    if (isDemoSession()) return fallback
+
     // One-time migration: adopt the legacy global value for this PIN if present.
     const legacy = localStorage.getItem(key)
     if (legacy !== null) {
@@ -112,6 +115,17 @@ export function getPref(key: string, fallback: string | null = null): string | n
   } catch {
     return fallback
   }
+}
+
+/**
+ * For little memories that say something about a person: recent foods, recent drinks, last pharmacy.
+ * They used to be kept once for the whole device, so everybody's PIN shared them. The first real
+ * profile to ask takes the old copy with it, and the shared one is erased.
+ */
+export function getPersonalPref(key: string): string | null {
+  const value = getPref(key)
+  try { if (activePin() && !isDemoSession()) localStorage.removeItem(key) } catch { /* no-op */ }
+  return value
 }
 
 /** Write a per-PIN pref (or legacy global if no PIN is active yet). */

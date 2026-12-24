@@ -24,6 +24,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import { getPersonalPref, setPref } from "@/lib/prefs"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -109,7 +110,7 @@ export function HydrationForm({
 
   // Load recent drinks from localStorage
   useEffect(() => {
-    const stored = localStorage.getItem('recentDrinks')
+    const stored = getPersonalPref('recentDrinks')
     if (stored) {
       try {
         setRecentDrinks(JSON.parse(stored))
@@ -165,7 +166,7 @@ export function HydrationForm({
     // Add to recent drinks (avoid duplicates, keep most recent first)
     const updated = [trimmed, ...recentDrinks.filter(d => d !== trimmed)].slice(0, 8)
     setRecentDrinks(updated)
-    localStorage.setItem('recentDrinks', JSON.stringify(updated))
+    setPref('recentDrinks', JSON.stringify(updated))
   }
 
   const addTag = () => {

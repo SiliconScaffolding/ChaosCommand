@@ -24,6 +24,8 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import { getPref, setPref } from "@/lib/prefs"
+import { DISCREET_REMINDERS_KEY } from "@/lib/services/medication-reminder-scheduler"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Switch } from "@/components/ui/switch"
@@ -47,6 +49,7 @@ export function NotificationsModal({ isOpen, onClose }: NotificationsModalProps)
   const [medicationReminders, setMedicationReminders] = useState(false)
   const [appointmentAlerts, setAppointmentAlerts] = useState(false)
   const [dailyCheckIns, setDailyCheckIns] = useState(false)
+  const [discreet, setDiscreet] = useState(false)
   const [reminderTime, setReminderTime] = useState("20:00")
   const [reminderFrequency, setReminderFrequency] = useState("daily")
 
@@ -104,6 +107,7 @@ export function NotificationsModal({ isOpen, onClose }: NotificationsModalProps)
 
     setNotificationsEnabled(savedNotificationsEnabled)
     setMedicationReminders(savedMedicationReminders)
+    setDiscreet(getPref(DISCREET_REMINDERS_KEY) === 'true')
     setAppointmentAlerts(savedAppointmentAlerts)
     setDailyCheckIns(savedDailyCheckIns)
     setReminderTime(savedReminderTime)
@@ -169,6 +173,12 @@ export function NotificationsModal({ isOpen, onClose }: NotificationsModalProps)
     // the med list and reconciles on this event). Per-med times are set in the
     // Manage → Medications form; this is the category-level on/off.
     window.dispatchEvent(new Event('chaos-notif-settings-changed'))
+  }
+
+  const handleDiscreetToggle = (on: boolean) => {
+    setDiscreet(on)
+    setPref(DISCREET_REMINDERS_KEY, on.toString())
+    window.dispatchEvent(new Event('chaos-notif-settings-changed')) // re-word the alarms already set
   }
 
   const handleAppointmentAlertsToggle = (enabled: boolean) => {
@@ -320,6 +330,20 @@ export function NotificationsModal({ isOpen, onClose }: NotificationsModalProps)
                   disabled={!notificationsEnabled}
                 />
               </div>
+            </div>
+
+            {/* 🤫 For anybody whose screen gets looked at */}
+            <div className="flex items-center justify-between gap-3 p-3 border rounded-lg">
+              <div>
+                <div className="font-medium">Discreet reminders</div>
+                <div id="discreet-note" className="text-xs text-muted-foreground">
+                  Medication reminders pop up as an ordinary &quot;Daily check-in&quot;, with nothing about medicine on the screen.
+                </div>
+              </div>
+              <Switch aria-label="Discreet reminders" aria-describedby="discreet-note"
+                checked={discreet} onCheckedChange={handleDiscreetToggle}
+                disabled={!notificationsEnabled || !medicationReminders}
+              />
             </div>
 
             {/* Appointment Alerts */}
