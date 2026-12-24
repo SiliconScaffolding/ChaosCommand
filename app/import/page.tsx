@@ -137,7 +137,7 @@ export default function ImportRecordsPage() {
       const id =
         raw.id ||
         `medical-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`
-      const date = raw.date || now.split("T")[0]
+      const date = raw.date || formatDateForStorage(new Date())
       const newEvent = {
         id,
         type: raw.type || "diagnosis",
@@ -157,8 +157,11 @@ export default function ImportRecordsPage() {
       }
       try {
         const subcategory = `${SUBCATEGORIES.MEDICAL_EVENTS}-${id}`
+        const storageDate = /^\d{4}-\d{2}-\d{2}$/.test(date)
+          ? date
+          : formatDateForStorage(new Date(`${date}T12:00:00`))
         await saveData(
-          formatDateForStorage(new Date(date)),
+          storageDate,
           CATEGORIES.USER,
           subcategory,
           JSON.stringify(newEvent)
