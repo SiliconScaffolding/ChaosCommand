@@ -15,6 +15,7 @@
 'use client'
 
 import React, { useState, useEffect } from 'react'
+import { entryMoment } from '@/lib/utils/local-day'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -291,7 +292,7 @@ export default function PostpartumTracker() {
                               )}
                             </div>
                             <div className="text-xs text-muted-foreground">
-                              {format(new Date(entry.timestamp), 'h:mm a')}
+                              {format(entryMoment(entry), 'h:mm a')}
                             </div>
                             {entry.notes && (
                               <div className="text-xs mt-1 text-muted-foreground line-clamp-1">{entry.notes}</div>

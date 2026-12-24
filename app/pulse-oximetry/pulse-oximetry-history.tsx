@@ -5,6 +5,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { entryMoment } from '@/lib/utils/local-day'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Activity, FileText, Watch } from 'lucide-react'
@@ -134,7 +135,7 @@ export function PulseOximetryHistory({ refreshTrigger, onChanged }: PulseOxHisto
                       {summarize(e) || (e.kind === 'session' ? 'Session' : 'Reading')}
                     </div>
                     <div className="text-xs text-muted-foreground">
-                      {format(new Date(e.timestamp), 'h:mm a')}{e.notes ? ` • ${e.notes}` : ''}
+                      {format(entryMoment(e), 'h:mm a')}{e.notes ? ` • ${e.notes}` : ''}
                     </div>
                   </div>
                   <Button size="sm" variant="ghost" onClick={() => handleDelete(e)}>Delete</Button>

@@ -450,12 +450,10 @@ export class AdvancedBlandDataGenerator {
 
     debugInfo.totalRecords = records.length
 
-    // Store debug info in localStorage for UI to display
-    localStorage.setItem('gspot2-debug', JSON.stringify({
-      ...debugInfo,
-      sampleDates: records.slice(0, 5).map(r => r.date),
-      timestamp: new Date().toISOString()
-    }))
+    // Never persist generator debug metadata in unencrypted localStorage.
+    try {
+      if (typeof localStorage !== 'undefined') localStorage.removeItem('gspot2-debug')
+    } catch { /* ignore */ }
 
     return records
   }

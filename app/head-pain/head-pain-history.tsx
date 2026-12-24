@@ -10,6 +10,7 @@
 'use client'
 
 import React, { useMemo, useState } from 'react'
+import { entryMoment } from '@/lib/utils/local-day'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { summarizeRatings, readRatingFrom, statText, ratedOfText } from '@/lib/services/rating'
 import { Button } from '@/components/ui/button'
@@ -149,7 +150,7 @@ export function HeadPainHistory({ entries, onEdit, onDelete, onAddNew }: Props) 
                     </div>
                     <div className="text-sm text-muted-foreground mb-2">
                       {format(parseISO(entry.date), 'EEEE, MMMM d, yyyy')}
-                      {entry.timestamp && ` • ${format(new Date(entry.timestamp), 'h:mm a')}`}
+                      {entry.timestamp && ` • ${format(entryMoment(entry), 'h:mm a')}`}
                       {entry.duration && ` • ${entry.duration}`}
                     </div>
                     {entry.painLocation && entry.painLocation.length > 0 && (

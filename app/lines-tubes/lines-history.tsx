@@ -12,6 +12,7 @@
 "use client"
 
 import React, { useEffect, useMemo, useState } from "react"
+import { entryMoment } from '@/lib/utils/local-day'
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { EditEntryButton, DeleteEntryButton } from '@/components/ui/entry-actions'
@@ -162,7 +163,7 @@ export function LinesHistory({ onEdit, onDelete, refreshTrigger }: LinesHistoryP
                     </div>
                     <div className="text-sm text-muted-foreground mb-2">
                       {format(parseISO(entry.date), "EEEE, MMMM d, yyyy")}
-                      {entry.timestamp && ` • ${format(new Date(entry.timestamp), "h:mm a")}`}
+                      {entry.timestamp && ` • ${format(entryMoment(entry), "h:mm a")}`}
                     </div>
                     {(entry.redness || entry.warmth || entry.swelling || entry.drainagePresent || entry.odorPresent) && (
                       <div className="text-sm mb-1">

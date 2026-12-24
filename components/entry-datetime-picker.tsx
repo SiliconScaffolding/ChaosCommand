@@ -60,8 +60,11 @@ export const dateTimeToISO = (date: string, time: string): string => {
 }
 
 /** Helper: split ISO timestamp into date + time */
-export const isoToDateTime = (iso: string): { date: string; time: string } => {
-  const d = new Date(iso)
+export const isoToDateTime = (iso: string | null | undefined): { date: string; time: string } => {
+  const d = new Date(iso || '')
+  // Older entries can have no time saved (a real backup had some). Reformatting "no time" crashed the
+  // whole page the moment somebody pressed Edit. Noon is the app's usual stand-in for "time not known".
+  if (Number.isNaN(d.getTime())) return { date: todayISO(), time: '12:00' }
   return {
     date: format(d, 'yyyy-MM-dd'),
     time: format(d, 'HH:mm'),

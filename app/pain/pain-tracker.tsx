@@ -17,6 +17,7 @@
 'use client'
 
 import React, { useState, useEffect } from 'react'
+import { entryMoment } from '@/lib/utils/local-day'
 import { getPref } from '@/lib/prefs'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -301,7 +302,7 @@ export default function PainTracker() {
                               )}
                             </div>
                             <div className="text-xs text-muted-foreground">
-                              {entry.timestamp && format(new Date(entry.timestamp), 'h:mm a')}
+                              {entry.timestamp && format(entryMoment(entry), 'h:mm a')}
                               {entry.painLocations && entry.painLocations.length > 0 && ` • ${entry.painLocations.slice(0, 3).join(', ')}`}
                               {entry.painLocations && entry.painLocations.length > 3 && ` +${entry.painLocations.length - 3}`}
                             </div>

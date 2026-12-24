@@ -29,6 +29,20 @@ import { isDemoPin, ensureDemoSeeded } from '@/lib/database/demo-profile'
 import { deriveSession, clearSessionKey, clearNamespacePointer } from '@/lib/database/session-crypto'
 import { migratePlaintextProfileIfNeeded } from '@/lib/database/migrate-to-encrypted'
 import { migrateProfileKeys, getPref } from '@/lib/prefs'
+import { clearLastLabParserDiagnostics } from '@/lib/services/lab-parser'
+
+const LEGACY_PLAINTEXT_KEYS = [
+  'chaos-lab-parser-last-trace',
+  'chaos-last-save-error',
+  'gspot2-debug',
+] as const
+
+function scrubLegacyPlaintextStorage(): void {
+  if (typeof window === 'undefined' || !window.localStorage) return
+  for (const key of LEGACY_PLAINTEXT_KEYS) {
+    try { window.localStorage.removeItem(key) } catch { /* ignore */ }
+  }
+}
 
 interface UserContextType {
   userPin: string | null
@@ -123,10 +137,11 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
     // Close the current DB connection BEFORE clearing the session
     closeDB()
 
-    // Wipe the in-memory encryption key + the persisted namespace pointer so a
-    // locked profile has NO way to read its own ciphertext until re-unlocked.
+    // Wipe the in-memory encryption key, namespace pointer, and any in-memory/legacy diagnostics.
     clearSessionKey()
     clearNamespacePointer()
+    clearLastLabParserDiagnostics()
+    scrubLegacyPlaintextStorage()
 
     setUserPin(null)
     setIsLoggedIn(false)
@@ -144,6 +159,11 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
     // Quick user switching without losing any data
     logout()
   }
+
+  // Scrub any legacy plaintext diagnostic keys left on disk by older builds.
+  useEffect(() => {
+    scrubLegacyPlaintextStorage()
+  }, [])
 
   // OPTIONAL "auto-lock in background" — tightens the app-switch case. When enabled,
   // hiding the app (mobile background / desktop minimize) logs out immediately, so

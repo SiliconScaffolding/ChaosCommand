@@ -2,6 +2,7 @@
 
 'use client';
 import React, { useState, useEffect } from 'react'
+import { entryMoment } from '@/lib/utils/local-day'
 import { getPref } from '@/lib/prefs'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -161,7 +162,7 @@ export default function SubstanceTracker() {
                               {entry.attachmentImages && entry.attachmentImages.length > 0 && <Badge variant="outline" className="bg-info/10 text-info border-blue-300">📎 {entry.attachmentImages.length}</Badge>}
                             </div>
                             <div className="text-xs text-muted-foreground">
-                              {format(new Date(entry.timestamp), 'h:mm a')}
+                              {format(entryMoment(entry), 'h:mm a')}
                               {entry.methodOfUse && ` • ${entry.methodOfUse}`}
                               {entry.effectIntensity && ` • Effect ${entry.effectIntensity}/10`}
                             </div>

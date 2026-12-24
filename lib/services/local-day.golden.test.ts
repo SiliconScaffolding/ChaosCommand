@@ -10,7 +10,7 @@ process.env.TZ = 'America/New_York' // before any date is made
 
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { daysFromToday, formatDateForStorage, historyEndDay, reallyBelongsTo, storedDay } from '../utils/local-day'
+import { daysFromToday, entryMoment, formatDateForStorage, historyEndDay, reallyBelongsTo, storedDay } from '../utils/local-day'
 import { entriesInRows, shiftDay } from '../../modules/trackers/body/diabetes/diabetes-merge'
 
 let pass = 0, fail = 0
@@ -23,6 +23,8 @@ console.log('\n📅 local days')
 const ninePm = new Date('2026-12-23T21:00:00-05:00')
 check(ninePm.toISOString().startsWith('2026-12-24'), '(the trap: UTC already says Dec 24)')
 check(formatDateForStorage(ninePm) === '2026-12-23', 'at 9 pm on Dec 23, today is Dec 23')
+check(formatDateForStorage(entryMoment({ date: '2026-05-10' })) === '2026-05-10', 'an old entry with no time still lands on its own day')
+check(![{}, null, { timestamp: '', date: 'junk' }].some(e => Number.isNaN(entryMoment(e as any).getTime())), 'nothing saved at all still gives a date that can be shown')
 check(historyEndDay('2000-01-01', '2026-12-23', ninePm) === '2026-12-24', 'a history ending today still finds an entry filed under tomorrow')
 check(historyEndDay('2026-12-23', '2026-12-23', ninePm) === '2026-12-23', 'asking for one single day still means that day')
 check(historyEndDay('2026-11-01', '2026-11-30', ninePm) === '2026-11-30', '"only November" is still only November')

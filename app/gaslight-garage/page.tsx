@@ -222,7 +222,7 @@ export default function GaslightGaragePage() {
 
       // Reload entries
       await loadEntries()
-      console.log(`🔥 Evidence filed: ${entry.title}`)
+      // Evidence saved (never log entry titles to console).
     } catch (e) {
       console.error("Failed to save evidence:", e)
     } finally {

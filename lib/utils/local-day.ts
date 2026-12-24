@@ -73,3 +73,20 @@ export function reallyBelongsTo(filedUnder: string, savedAt: unknown): string | 
   const nextDay = new Date(saved.getFullYear(), saved.getMonth(), saved.getDate() + 1, 12)
   return formatDateForStorage(nextDay) === filedUnder ? formatDateForStorage(saved) : null
 }
+
+/**
+ * 🕛 When did this entry happen, as a Date that is always safe to format?
+ *
+ * Some older entries have no time saved. Asking a date library to format "nothing" throws, and that
+ * took down the whole list (or the whole page) for one old entry. So: the saved moment if there is
+ * one, else noon on the entry's day, else today at noon.
+ */
+export function entryMoment(e: { timestamp?: string | null; date?: string | null } | null | undefined): Date {
+  for (const v of [e?.timestamp, e?.date]) {
+    if (!v) continue
+    const d = storedDay(String(v))
+    if (!Number.isNaN(d.getTime())) return d
+  }
+  const now = new Date()
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12)
+}

@@ -6,6 +6,7 @@
 'use client'
 
 import React, { useState, useEffect } from 'react'
+import { entryMoment } from '@/lib/utils/local-day'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { EditEntryButton, DeleteEntryButton } from '@/components/ui/entry-actions'
@@ -107,7 +108,7 @@ export function RespiratoryHistory({ onEdit, onDelete, refreshTrigger }: Props) 
                     </div>
                   </div>
                   <div className="text-xs text-muted-foreground mb-1">
-                    {format(new Date(entry.timestamp), 'h:mm a')}
+                    {format(entryMoment(entry), 'h:mm a')}
                     {entry.spo2Lowest && ` • Lowest SpO2 ${entry.spo2Lowest}%`}
                     {entry.peakFlowReading && ` • PF ${entry.peakFlowReading} L/min`}
                     {entry.timeToResolutionMin && ` • ${entry.timeToResolutionMin} min to resolve`}

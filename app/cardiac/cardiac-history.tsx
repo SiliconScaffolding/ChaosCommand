@@ -17,6 +17,7 @@
 'use client'
 
 import React, { useState, useEffect } from 'react'
+import { entryMoment } from '@/lib/utils/local-day'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { EditEntryButton, DeleteEntryButton } from '@/components/ui/entry-actions'
@@ -215,7 +216,7 @@ export function CardiacHistory({ onEdit, onDelete, refreshTrigger }: CardiacHist
                       </div>
                     </div>
                     <div className="text-xs text-muted-foreground mb-1">
-                      {format(new Date(entry.timestamp), 'h:mm a')}
+                      {format(entryMoment(entry), 'h:mm a')}
                       {entry.duration && ` • ${entry.duration}`}
                       {entry.hrPeak && ` • Peak HR ${entry.hrPeak}`}
                       {entry.bpAtEvent && ` • BP ${entry.bpAtEvent}`}

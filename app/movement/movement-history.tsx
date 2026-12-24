@@ -61,15 +61,11 @@ export function MovementHistory({
       const movementEntries = data
         .map(data => {
           try {
-            console.log('🔍 Raw data.content:', data.content)
-            console.log('🔍 Type of data.content:', typeof data.content)
-
             // ✅ JSON PARSING: EXACT pattern from migration plan line 78
             let entries = data.content
 
             // If it's a string, parse it
             if (typeof entries === 'string') {
-              console.log('🔧 Parsing string data...')
               try {
                 entries = JSON.parse(entries)
               } catch (e) {
@@ -83,11 +79,8 @@ export function MovementHistory({
               entries = [entries]
             }
 
-            console.log('🔍 After first parse:', entries)
-
             // 🔧 DOUBLE-PARSE FIX: Check if array elements are still strings
             if (Array.isArray(entries) && entries.length > 0 && typeof entries[0] === 'string') {
-              console.log('🔧 Double-stringified detected! Parsing again...')
               try {
                 entries = entries.map(item => typeof item === 'string' ? JSON.parse(item) : item)
               } catch (e) {
@@ -96,12 +89,8 @@ export function MovementHistory({
               }
             }
 
-            console.log('🔍 Final parsed entries:', entries)
-
             // Return the first entry (movement tracker stores single entries)
             const entry = entries[0]
-            console.log('🔍 Individual entry:', entry)
-            console.log('🔍 Entry type:', entry?.type)
 
             // Add safety checks for required fields
             if (!entry) return null
@@ -208,7 +197,6 @@ export function MovementHistory({
         ) : (
           <div className="space-y-4">
             {entries.map((entry) => {
-              console.log('Entry in map function:', entry, 'Type:', entry.type)
               const movementType = getMovementType(entry.type)
               const intensityLevel = getIntensityLevel(entry.intensity)
 

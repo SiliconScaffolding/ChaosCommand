@@ -10,6 +10,7 @@
 'use client'
 
 import React, { useMemo, useState } from 'react'
+import { entryMoment } from '@/lib/utils/local-day'
 import { isAnaphylaxis, neededEmergencyCare, usedEpinephrine } from '@/lib/services/report-facts'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -144,7 +145,7 @@ export function FoodAllergensHistory({ entries, onEdit, onDelete, onAddNew }: Pr
                     </div>
                     <div className="text-sm text-muted-foreground mb-2">
                       {format(new Date(entry.date || entry.timestamp), 'EEEE, MMMM d, yyyy')}
-                      {entry.timestamp && ` • ${format(new Date(entry.timestamp), 'h:mm a')}`}
+                      {entry.timestamp && ` • ${format(entryMoment(entry), 'h:mm a')}`}
                       {entry.exposureSource && ` • ${entry.exposureSource}`}
                     </div>
                     {entry.symptoms && entry.symptoms.length > 0 && (

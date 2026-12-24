@@ -304,7 +304,7 @@ export function predictOvulation(
   // DEBUG: Log what we're working with
   console.log('🔮 PREDICTOR DEBUG: Input entries:', entries.length)
   console.log('🔮 PREDICTOR DEBUG: LMP Date:', lmpDate)
-  console.log('🔮 PREDICTOR DEBUG: Sample entries:', entries.slice(0, 3))
+  // Never log reproductive health entries to the console.
 
   // Default "I don't know" response
   const unknownResult: OvulationPrediction = {

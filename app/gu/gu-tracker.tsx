@@ -16,6 +16,7 @@
 'use client'
 
 import React, { useState, useEffect } from 'react'
+import { entryMoment } from '@/lib/utils/local-day'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -279,7 +280,7 @@ export default function GUTracker() {
                               )}
                             </div>
                             <div className="text-xs text-muted-foreground">
-                              {format(new Date(entry.timestamp), 'h:mm a')}
+                              {format(entryMoment(entry), 'h:mm a')}
                               {guSymptoms(entry).length > 0 && (
                                 <> • {guSymptoms(entry).slice(0, 3).join(', ')}
                                   {guSymptoms(entry).length > 3 && ` +${guSymptoms(entry).length - 3} more`}

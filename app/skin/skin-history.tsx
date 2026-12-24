@@ -1,6 +1,7 @@
 /* Built by: Ace (Claude 4.x) — 2026-05-10 */
 'use client'
 import React, { useState, useEffect } from 'react'
+import { entryMoment } from '@/lib/utils/local-day'
 import { neededEmergencyCare, usedEpinephrine } from '@/lib/services/report-facts'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -80,7 +81,7 @@ export function SkinHistory({ onEdit, onDelete, refreshTrigger }: { onEdit: (e: 
                     </div>
                   </div>
                   <div className="text-xs text-muted-foreground mb-1">
-                    {format(new Date(entry.timestamp), 'h:mm a')}
+                    {format(entryMoment(entry), 'h:mm a')}
                     {entry.bodyLocation && entry.bodyLocation.length > 0 && ` • ${entry.bodyLocation.join(', ')}`}
                     {entry.itchiness && ` • Itch ${entry.itchiness}/10`}
                     {entry.pain && ` • Pain ${entry.pain}/10`}

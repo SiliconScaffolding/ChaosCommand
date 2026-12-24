@@ -29,6 +29,7 @@
 'use client'
 
 import React, { useState, useEffect } from 'react'
+import { entryMoment } from '@/lib/utils/local-day'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { EditEntryButton, DeleteEntryButton } from '@/components/ui/entry-actions'
@@ -300,7 +301,7 @@ export function DysautonomiaHistory({ onEdit, onDelete, refreshTrigger }: Dysaut
                         )}
 
                         <div className="text-xs text-muted-foreground mt-2">
-                          {format(new Date(entry.timestamp), 'h:mm a')}
+                          {format(entryMoment(entry), 'h:mm a')}
                         </div>
                       </div>
                     )

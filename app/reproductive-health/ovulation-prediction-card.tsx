@@ -67,7 +67,7 @@ export function OvulationPredictionCard({
   useEffect(() => {
     setIsClient(true)
     // DEBUG: Log the data to see what we're getting
-    console.log('🔍 DEBUG: Entries passed to prediction:', entries)
+    // Never log reproductive health entries to the console.
     console.log('🔍 DEBUG: LMP Date:', lmpDate)
     console.log('🔍 DEBUG: Average cycle length:', averageCycleLength)
 

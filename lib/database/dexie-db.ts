@@ -153,11 +153,19 @@ const ENCRYPTED_FIELDS: Record<string, string[]> = {
  *  This function is not that: it writes one localStorage key and displays
  *  nothing, so it costs nothing and keeps the diagnosis retrievable. Read it
  *  with `localStorage.getItem('chaos-last-save-error')`. */
+// Keep the last save-error summary strictly in memory (error class only, never
+// written to unencrypted localStorage). Also clears any legacy copy on disk.
+let _lastSaveError: string | null = null;
+export function getLastSaveError(): string | null { return _lastSaveError; }
+
 function recordSaveFailure(where: string, err: unknown): void {
+  const errName = err instanceof Error ? err.name : 'Error';
+  _lastSaveError = `[${where}] ${errName}`;
   try {
-    const msg = err instanceof Error ? `${err.name}: ${err.message}` : String(err);
-    localStorage.setItem('chaos-last-save-error', `[${where}] ${msg}`);
-  } catch { /* localStorage unavailable — nothing more we can do */ }
+    if (typeof localStorage !== 'undefined') {
+      localStorage.removeItem('chaos-last-save-error');
+    }
+  } catch { /* ignore */ }
 }
 
 async function encryptRow(row: any, fields: string[], encrypted: boolean): Promise<any> {

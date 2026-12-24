@@ -6,6 +6,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
+import { entryMoment } from '@/lib/utils/local-day'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Activity, Droplet, HeartPulse, TrendingDown } from 'lucide-react'
@@ -52,7 +53,7 @@ export function PulseOximetryAnalytics({ refreshTrigger }: PulseOxAnalyticsProps
 
   const data = useMemo(() => {
     const sorted = [...entries].sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime())
-    const lbl = (e: PulseOxEntry) => format(new Date(e.timestamp), 'MM/dd')
+    const lbl = (e: PulseOxEntry) => format(entryMoment(e), 'MM/dd')
 
     const spotPts = sorted.filter(e => e.kind === 'spot').map(e => ({ label: lbl(e), spo2: e.spo2, pulse: e.pulse }))
     const sessionPts = sorted.filter(e => e.kind === 'session').map(e => ({

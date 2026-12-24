@@ -7,6 +7,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { entryMoment } from '@/lib/utils/local-day'
 import { getPref } from '@/lib/prefs'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -256,7 +257,7 @@ export default function VitalsTracker() {
                 <div className="flex-1">
                   <div className="font-medium text-sm">{summarize(e) || 'Note only'}</div>
                   <div className="text-xs text-muted-foreground">
-                    {format(new Date(e.timestamp), 'h:mm a')}{e.notes ? ` • ${e.notes}` : ''}
+                    {format(entryMoment(e), 'h:mm a')}{e.notes ? ` • ${e.notes}` : ''}
                   </div>
                 </div>
                 <Button size="sm" variant="ghost" onClick={() => handleDelete(e.id)}>Delete</Button>

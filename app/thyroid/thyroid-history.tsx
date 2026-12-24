@@ -16,6 +16,7 @@
 'use client'
 
 import React, { useEffect, useMemo, useState } from 'react'
+import { entryMoment } from '@/lib/utils/local-day'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { EditEntryButton, DeleteEntryButton } from '@/components/ui/entry-actions'
@@ -267,7 +268,7 @@ export function ThyroidHistory({ onEdit, onDelete, refreshTrigger }: ThyroidHist
 
                     <div className="text-sm text-muted-foreground mb-2">
                       {format(parseISO(entry.date), 'EEEE, MMMM d, yyyy')}
-                      {entry.timestamp && ` • ${format(new Date(entry.timestamp), 'h:mm a')}`}
+                      {entry.timestamp && ` • ${format(entryMoment(entry), 'h:mm a')}`}
                     </div>
 
                     {entry.direction && (

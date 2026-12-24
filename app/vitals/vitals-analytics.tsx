@@ -6,6 +6,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
+import { entryMoment } from '@/lib/utils/local-day'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Activity, HeartPulse, Droplet, Thermometer, Scale, Wind } from 'lucide-react'
@@ -65,7 +66,7 @@ export function VitalsAnalytics({ refreshTrigger }: VitalsAnalyticsProps) {
   const { points, stats } = useMemo(() => {
     const pts: Point[] = entries
       .map(e => ({
-        label: format(new Date(e.timestamp), 'MM/dd'),
+        label: format(entryMoment(e), 'MM/dd'),
         ts: new Date(e.timestamp).getTime(),
         systolic: e.systolic, diastolic: e.diastolic, heartRate: e.heartRate,
         spo2: e.spo2, temperature: e.temperature, respRate: e.respRate, weight: e.weight,

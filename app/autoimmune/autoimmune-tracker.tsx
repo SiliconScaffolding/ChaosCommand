@@ -5,6 +5,7 @@
 import { emergencyNumber } from '@/lib/emergency/emergency-text'
 import { useEmergencyInfo } from '@/lib/emergency/use-emergency-info'
 import React, { useState, useEffect } from 'react'
+import { entryMoment } from '@/lib/utils/local-day'
 import { getPref } from '@/lib/prefs'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -163,7 +164,7 @@ export default function AutoimmuneTracker() {
                               {entry.erVisitRequired && <Badge variant="destructive">ER</Badge>}
                             </div>
                             <div className="text-xs text-muted-foreground">
-                              {format(new Date(entry.timestamp), 'h:mm a')}
+                              {format(entryMoment(entry), 'h:mm a')}
                               {entry.severity && ` • Severity ${entry.severity}/10`}
                             </div>
                           </div>

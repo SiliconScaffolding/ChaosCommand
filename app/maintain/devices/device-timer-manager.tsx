@@ -691,7 +691,7 @@ export function DeviceTimerManager({ timers, onTimersChange, currentUserId }: De
                                 durationMinutes: 30,
                                 reminderMinutesBefore: 24 * 60,
                               }}
-                              filename={`change-${timer.type}-${(timer.name ?? 'timer').replace(/\W+/g, '-').toLowerCase()}.ics`}
+                              filename={`device-reminder-${timer.type}.ics`}
                             />
                           )}
                           {isExpired && (

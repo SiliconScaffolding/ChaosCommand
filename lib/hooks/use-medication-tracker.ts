@@ -226,7 +226,7 @@ export function useMedicationTracker(): UseMedicationTrackerReturn {
       setMedications(prev => [newMedication, ...prev]);
       notifyMedicationsChanged(); // re-arm reminders in the scheduler's instance
 
-      console.log(`💊 Added medication: ${newMedication.brandName || newMedication.genericName}`);
+      console.log('💊 Added medication');
     } catch (err) {
       const errorMsg = err instanceof Error ? err.message : 'Failed to add medication';
       setError(errorMsg);
@@ -328,7 +328,7 @@ export function useMedicationTracker(): UseMedicationTrackerReturn {
       );
       notifyMedicationsChanged(); // re-arm reminders in the scheduler's instance
 
-      console.log(`💊 Updated medication: ${updatedMedication.brandName || updatedMedication.genericName}`);
+      console.log('💊 Updated medication');
     } catch (err) {
       const errorMsg = err instanceof Error ? err.message : 'Failed to update medication';
       setError(errorMsg);
@@ -375,7 +375,7 @@ export function useMedicationTracker(): UseMedicationTrackerReturn {
       setMedications(prev => prev.filter(med => med.id !== id));
       notifyMedicationsChanged(); // re-arm reminders in the scheduler's instance
 
-      console.log(`💊 Deleted medication: ${medication.brandName || medication.genericName}`);
+      console.log('💊 Deleted medication');
     } catch (err) {
       const errorMsg = err instanceof Error ? err.message : 'Failed to delete medication';
       setError(errorMsg);
@@ -442,7 +442,7 @@ export function useMedicationTracker(): UseMedicationTrackerReturn {
         reminderEntry
       );
 
-      console.log(`💊 Created refill reminder for ${medication.brandName || medication.genericName}`);
+      console.log('💊 Created refill reminder');
     } catch (err) {
       console.error('Failed to create refill reminder:', err);
       throw err;

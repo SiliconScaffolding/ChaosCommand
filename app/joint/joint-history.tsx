@@ -1,6 +1,7 @@
 /* Built by: Ace (Claude 4.x) — 2026-05-10 */
 'use client'
 import React, { useState, useEffect, useMemo } from 'react'
+import { entryMoment } from '@/lib/utils/local-day'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { EditEntryButton, DeleteEntryButton } from '@/components/ui/entry-actions'
@@ -105,7 +106,7 @@ export function JointHistory({ onEdit, onDelete, refreshTrigger }: { onEdit: (e:
                       </div>
                     </div>
                     <div className="text-xs text-muted-foreground mb-1">
-                      {format(new Date(entry.timestamp), 'h:mm a')}
+                      {format(entryMoment(entry), 'h:mm a')}
                       {entry.jointAffected && entry.jointAffected.length > 0 && ` • ${entry.jointAffected.join(', ')}`}
                       {entry.musclesAffected && entry.musclesAffected.length > 0 && ` • ${entry.musclesAffected.join(', ')}`}
                       {entry.swellingPresent && ` • Swelling`}

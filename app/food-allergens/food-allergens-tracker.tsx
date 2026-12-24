@@ -24,6 +24,7 @@
 import { emergencyNumber } from '@/lib/emergency/emergency-text'
 import { useEmergencyInfo } from '@/lib/emergency/use-emergency-info'
 import React, { useState, useEffect } from 'react'
+import { entryMoment } from '@/lib/utils/local-day'
 import { getPref } from '@/lib/prefs'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -124,7 +125,7 @@ export function FoodAllergensTracker() {
               }
               if (!entry.timestamp) entry.timestamp = entry.created_at || new Date().toISOString()
               if (!entry.date) {
-                try { entry.date = format(new Date(entry.timestamp), 'yyyy-MM-dd') } catch {}
+                try { entry.date = format(entryMoment(entry), 'yyyy-MM-dd') } catch {}
               }
               if (!entry.symptoms) entry.symptoms = []
               all.push(entry)
@@ -320,7 +321,7 @@ export function FoodAllergensTracker() {
                               )}
                             </div>
                             <div className="text-xs text-muted-foreground">
-                              {entry.timestamp && format(new Date(entry.timestamp), 'h:mm a')}
+                              {entry.timestamp && format(entryMoment(entry), 'h:mm a')}
                               {entry.exposureSource && ` • ${entry.exposureSource}`}
                               {entry.reactionTime && ` • onset ${entry.reactionTime}`}
                             </div>

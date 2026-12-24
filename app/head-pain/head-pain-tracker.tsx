@@ -19,6 +19,7 @@
 import { emergencyNumber } from '@/lib/emergency/emergency-text'
 import { useEmergencyInfo } from '@/lib/emergency/use-emergency-info'
 import React, { useState, useEffect } from 'react'
+import { entryMoment } from '@/lib/utils/local-day'
 import { getPref } from '@/lib/prefs'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { readRating } from '@/lib/services/rating'
@@ -268,7 +269,7 @@ export function HeadPainTracker() {
                               )}
                             </div>
                             <div className="text-xs text-muted-foreground">
-                              {entry.timestamp && format(new Date(entry.timestamp), 'h:mm a')}
+                              {entry.timestamp && format(entryMoment(entry), 'h:mm a')}
                               {entry.duration && ` • ${entry.duration}`}
                               {/* 🌈 2026-12-10: a stored null baseline is "not recorded" (it used to print "baseline null/10"); delta only when BOTH are rated (level is CHA-772's read-wherever-it-sits) */}
                               {readRating(entry.baselineHeadachePain) !== null && ` • baseline ${entry.baselineHeadachePain}/10${level !== null ? ` (delta +${level - (entry.baselineHeadachePain as number)})` : ''}`}

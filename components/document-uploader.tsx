@@ -458,7 +458,7 @@ export default function DocumentUploader({ onEventsExtracted, onLabsExtracted, m
       }
       const base64Data = btoa(binary);
 
-      console.log(`🧮 Processing ${file.name} (${(bytes.length / 1024).toFixed(1)} KB) locally...`);
+      console.log(`🧮 Processing document (${(bytes.length / 1024).toFixed(1)} KB) locally...`);
 
       // 🛡️ Fetch demographics for personal info filtering (name, DOB, etc.)
       let demographics = null;
@@ -487,7 +487,7 @@ export default function DocumentUploader({ onEventsExtracted, onLabsExtracted, m
         const doc = await extractDocFromBase64(base64Data, file.type, file.name);
         extractedText = doc.text;
         pdfTokens = doc.tokens;
-        console.log(`📄 Extracted ${extractedText.length} characters (${pdfTokens.length} page(s) of tokens) from ${file.name}`);
+        console.log(`📄 Extracted ${extractedText.length} characters (${pdfTokens.length} page(s) of tokens)`);
 
         // ⚠️ A SCANNED PDF IS A PICTURE, AND "FOUND NOTHING" IS THE WRONG ANSWER.
         //
@@ -576,7 +576,7 @@ export default function DocumentUploader({ onEventsExtracted, onLabsExtracted, m
         }
       }
 
-      console.log(`🎉 Local parse done: ${allEvents.length} events + ${mappedLabs.length} labs from ${file.name}`);
+      console.log(`🎉 Local parse done: ${allEvents.length} events + ${mappedLabs.length} labs`);
 
       // Wrong-name guard: demographics filled in but the user's first name is
       // nowhere in the doc → maybe it's someone else's (a relative's labs).
@@ -654,7 +654,7 @@ export default function DocumentUploader({ onEventsExtracted, onLabsExtracted, m
             // TEMPORARILY COMMENTED OUT FOR DEBUGGING
             // await hybridDB.saveProvider(newProvider);
 
-            console.log(`🏥 AUTO-CREATED PROVIDER: ${newProvider.name}`);
+            console.log('🏥 Auto-created provider record');
           }
 
           // Link event to provider (only if provider was created)
@@ -688,7 +688,7 @@ export default function DocumentUploader({ onEventsExtracted, onLabsExtracted, m
           if (results.length === 0) continue;
           const fileDate = labFileDates[filename] || formatDateForStorage(new Date());
           onLabsExtracted({ filename, date: fileDate, results });
-          console.log(`🧪 ${results.length} approved lab results saved from ${filename} (date=${fileDate})`);
+          console.log(`🧪 ${results.length} approved lab results saved`);
 
           const abnormal = results.filter(r => r.is_abnormal);
           if (abnormal.length > 0) {
@@ -805,7 +805,7 @@ export default function DocumentUploader({ onEventsExtracted, onLabsExtracted, m
   const handleConfirmSingleEvent = async (event: ParsedMedicalEvent) => {
     try {
       onEventsExtracted([event]);
-      console.log(`✅ Added single event: ${event.title}`);
+      console.log('✅ Added single timeline event');
     } catch (error) {
       console.error('❌ Error adding event:', error);
     }
