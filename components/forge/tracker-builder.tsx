@@ -24,6 +24,7 @@
 'use client';
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { CardTitleButton } from '@/components/ui/pressable';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -435,8 +436,7 @@ export default function TrackerBuilder({ editId }: { editId?: string }) {
                     <div key={field.id} className="bg-muted rounded-lg overflow-hidden">
                       {/* Field Header - Click to expand */}
                       <div
-                        className="flex items-center justify-between p-3 cursor-pointer hover:bg-muted/80"
-                        onClick={() => setExpandedFieldId(expandedFieldId === field.id ? null : field.id)}
+                        className="relative flex items-center justify-between p-3 cursor-pointer hover:bg-muted/80"
                       >
                         <div className="flex items-center gap-2">
                           {expandedFieldId === field.id ? (
@@ -445,7 +445,15 @@ export default function TrackerBuilder({ editId }: { editId?: string }) {
                             <ChevronDown className="h-4 w-4 text-muted-foreground" />
                           )}
                           <div>
-                            <div className="font-medium">{field.name}</div>
+                            <div className="font-medium">
+                              <CardTitleButton
+                                aria-expanded={expandedFieldId === field.id}
+                                aria-label={`${field.name}, ${field.type} field options`}
+                                onClick={() => setExpandedFieldId(expandedFieldId === field.id ? null : field.id)}
+                              >
+                                {field.name}
+                              </CardTitleButton>
+                            </div>
                             <div className="text-xs text-muted-foreground">
                               {field.type} {field.required && '• required'}
                               {(field.type === 'dropdown' || field.type === 'multiselect') &&
@@ -454,13 +462,14 @@ export default function TrackerBuilder({ editId }: { editId?: string }) {
                           </div>
                         </div>
                         <Button
+                          aria-label={`Remove field ${field.name}`}
                           variant="ghost"
                           size="sm"
                           onClick={(e) => {
                             e.stopPropagation();
                             removeField(field.id);
                           }}
-                          className="text-red-500 hover:text-red-700"
+                          className="relative z-10 text-red-500 hover:text-red-700"
                         >
                           <Trash2 className="h-4 w-4" />
                         </Button>
@@ -560,6 +569,7 @@ export default function TrackerBuilder({ editId }: { editId?: string }) {
                                       className="h-7 text-xs flex-1"
                                     />
                                     <Button
+                                      aria-label={`Remove option ${idx + 1}`}
                                       variant="ghost"
                                       size="sm"
                                       className="h-7 w-7 p-0 text-red-500 hover:text-red-700"
@@ -591,6 +601,7 @@ export default function TrackerBuilder({ editId }: { editId?: string }) {
                                   className="h-7 text-xs flex-1"
                                 />
                                 <Button
+                                  aria-label="Add option"
                                   variant="outline"
                                   size="sm"
                                   className="h-7 px-2"
