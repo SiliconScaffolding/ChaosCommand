@@ -28,7 +28,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT_ARG = process.argv.find(a => a.startsWith('--out='));
 const OUT = OUT_ARG ? path.resolve(OUT_ARG.slice(6)) : path.join(ROOT, 'out');
-const PORT = 4178;
+const PORT = Number(process.env.PORT) || 4178; // set PORT and REPORT to run a few themes side by side
 const BASE = `http://127.0.0.1:${PORT}`;
 
 // ---- config ---------------------------------------------------------------
@@ -175,7 +175,7 @@ async function skipFirstTimeScreens(page) {
         const page = await ctx.newPage();
         // Fill the demo profile once per window; every route below logs into it again.
         await page.goto(BASE + '/', { waitUntil: 'networkidle' });
-        await page.locator('button', { hasText: /see the demo/i }).first().click();
+        await page.locator('button', { hasText: /see the demo/i }).first().click({ force: true });
         await waitUntilInside(page, '/ (demo setup)');
         await skipFirstTimeScreens(page);
 
@@ -236,10 +236,10 @@ async function skipFirstTimeScreens(page) {
     lines.push('');
   }
   const report = lines.join('\n');
-  fs.writeFileSync(path.join(ROOT, 'a11y-report.md'), report);
+  fs.writeFileSync(path.resolve(ROOT, process.env.REPORT || 'a11y-report.md'), report);
   console.log(`\n\n${'='.repeat(60)}`);
   console.log(`Scanned ${cells} cells · ${findings.length} with findings.`);
-  console.log(`Report → a11y-report.md`);
+  console.log(`Report → ${process.env.REPORT || 'a11y-report.md'}`);
   // brief console summary
   for (const [theme, fs_] of Object.entries(byTheme)) {
     const cN = fs_.reduce((a, f) => a + (f.contrast?.length || 0), 0);
