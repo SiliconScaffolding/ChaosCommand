@@ -190,9 +190,9 @@ export function DeviceTimerManager({ timers, onTimersChange, currentUserId }: De
     setTimerType('cgm')
     setCustomName('')
     setTimerName('')
-    setTimerInsertedDate('')
+    setTimerInsertedDate(formatDateForStorage(new Date()))
     setTimerInsertedTime('')
-    setTimerDays('')
+    setTimerDays(getDeviceConfig('cgm').defaultDays.toString())
     setSerialNumber('')
     setLotNumber('')
     setPhoto('')
@@ -224,10 +224,20 @@ export function DeviceTimerManager({ timers, onTimersChange, currentUserId }: De
       return
     }
 
+    const parsedDays = parseInt(timerDays, 10)
+    if (!Number.isFinite(parsedDays) || parsedDays < 1 || parsedDays > 365) {
+      toast({
+        title: 'Invalid duration',
+        description: 'Enter how many days it lasts (between 1 and 365).',
+        variant: 'destructive',
+      })
+      return
+    }
+
     // Time is optional — default to midnight if the user didn't bother.
     const insertedDateTime = new Date(`${timerInsertedDate}T${timerInsertedTime || '00:00'}`)
     const expirationDateTime = new Date(insertedDateTime)
-    expirationDateTime.setDate(expirationDateTime.getDate() + parseInt(timerDays))
+    expirationDateTime.setDate(expirationDateTime.getDate() + parsedDays)
 
     const preset = getDeviceConfig(timerType, customName)
     const newTimer: DeviceTimer = {
@@ -313,27 +323,37 @@ export function DeviceTimerManager({ timers, onTimersChange, currentUserId }: De
           : `${newTimer.name} is running. Change by ${new Date(newTimer.expires_at).toLocaleDateString()}.`,
       })
 
+      if (editingTimer) {
+        const oldExpiryDate = formatDateForStorage(new Date(editingTimer.expires_at))
+        const newExpiryDate = formatDateForStorage(new Date(newTimer.expires_at))
+        if (oldExpiryDate !== newExpiryDate) {
+          await removeFromCalendar(editingTimer)
+        }
+      }
       await addToCalendar(newTimer)
       await scheduleTimerNotifications(newTimer)
 
       // Log the change event. On a restart, compute how long the PRIOR instance
-      // actually lasted (replace-now minus old start) vs what was expected —
-      // that's the early-failure / warranty signal.
-      const expectedDays = parseInt(timerDays)
+      // actually lasted (replace-now minus old start) vs what the PRIOR instance
+      // was expected to last — that's the early-failure / warranty signal.
       if (editingTimer) {
         const priorStart = new Date(editingTimer.inserted_at).getTime()
+        const priorExpectedDays = Math.max(
+          1,
+          Math.round((new Date(editingTimer.expires_at).getTime() - priorStart) / (1000 * 60 * 60 * 24))
+        )
         const actualDays = Math.max(0, Math.round((Date.now() - priorStart) / (1000 * 60 * 60 * 24)))
         await logDeviceEvent({
           timerId: newTimer.id, type: newTimer.type, customName: newTimer.customName, name: newTimer.name,
           action: 'restarted', inserted_at: newTimer.inserted_at, expires_at: newTimer.expires_at,
-          expectedDays, actualDays, earlyFailure: actualDays < expectedDays - 1,
+          expectedDays: priorExpectedDays, actualDays, earlyFailure: actualDays < priorExpectedDays - 1,
           serialNumber: newTimer.serialNumber, lotNumber: newTimer.lotNumber,
         })
       } else {
         await logDeviceEvent({
           timerId: newTimer.id, type: newTimer.type, customName: newTimer.customName, name: newTimer.name,
           action: 'started', inserted_at: newTimer.inserted_at, expires_at: newTimer.expires_at,
-          expectedDays, serialNumber: newTimer.serialNumber, lotNumber: newTimer.lotNumber,
+          expectedDays: parsedDays, serialNumber: newTimer.serialNumber, lotNumber: newTimer.lotNumber,
         })
       }
     } catch (error) {

@@ -13,14 +13,15 @@
 
 import React, { useState, useEffect } from "react"
 import { Button } from "@/components/ui/button"
+import { EditEntryButton, DeleteEntryButton } from "@/components/ui/entry-actions"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Badge } from "@/components/ui/badge"
-import { Cable, BarChart3, History, Plus } from "lucide-react"
+import { Cable, BarChart3, History, Plus, Edit, Trash2 } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import { format } from "date-fns"
 
-import type { LinesEntry } from "./lines-types"
+import type { LinesEntry, ProblemType } from "./lines-types"
 import { PROBLEM_TYPES, LINES_SUBCATEGORY, SEVERITY_LABELS, deviceName, deviceIcon } from "./lines-constants"
 import { LinesHistory } from "./lines-history"
 import { LinesAnalytics } from "./lines-analytics"
@@ -43,6 +44,7 @@ export default function LinesTracker() {
 
   const [modalOpen, setModalOpen] = useState(false)
   const [editingEntry, setEditingEntry] = useState<LinesEntry | null>(null)
+  const [initialProblemType, setInitialProblemType] = useState<ProblemType>("routine-check")
 
   useEffect(() => { loadEntries() }, [refreshTrigger])
 
@@ -84,6 +86,24 @@ export default function LinesTracker() {
     const updated: LinesEntry = { ...editingEntry, ...entryData, id: editingEntry.id }
     try {
       await saveData(updated.date, CATEGORIES.TRACKER, `${LINES_SUBCATEGORY}-${updated.id}`, updated, updated.tags ?? [])
+      // If the user changed the event date, tombstone the old date's row so it doesn't duplicate.
+      if (editingEntry.date && updated.date !== editingEntry.date) {
+        const database = getDB()
+        const oldRecord = await database.daily_data
+          .where("[date+category+subcategory]")
+          .equals([editingEntry.date, CATEGORIES.TRACKER, `${LINES_SUBCATEGORY}-${updated.id}`])
+          .first()
+        if (oldRecord && oldRecord.id != null) {
+          await database.daily_data.update(oldRecord.id, {
+            metadata: {
+              ...(oldRecord.metadata ?? {}),
+              created_at: oldRecord.metadata?.created_at ?? new Date().toISOString(),
+              updated_at: new Date().toISOString(),
+              deleted_at: new Date().toISOString(),
+            },
+          })
+        }
+      }
       setModalOpen(false); setEditingEntry(null); setRefreshTrigger(p => p + 1)
       toast({ title: "Event Updated", description: "Line/tube event updated" })
     } catch (error) {
@@ -147,7 +167,7 @@ export default function LinesTracker() {
                     key={type.id}
                     variant="outline"
                     className="h-auto py-3 flex flex-col items-start text-left"
-                    onClick={() => { setEditingEntry(null); setModalOpen(true) }}
+                    onClick={() => { setEditingEntry(null); setInitialProblemType(type.id); setModalOpen(true) }}
                   >
                     <span className="text-xl mb-1">{type.icon}</span>
                     <span className="font-semibold text-sm">{type.name}</span>
@@ -159,7 +179,7 @@ export default function LinesTracker() {
           </Card>
 
           <div className="flex justify-center">
-            <Button size="lg" onClick={() => { setEditingEntry(null); setModalOpen(true) }} className="gap-2">
+            <Button size="lg" onClick={() => { setEditingEntry(null); setInitialProblemType("routine-check"); setModalOpen(true) }} className="gap-2">
               <Plus className="h-5 w-5" />Log New Event
             </Button>
           </div>
@@ -188,8 +208,8 @@ export default function LinesTracker() {
                             {entry.notes && <div className="text-xs mt-1 text-muted-foreground line-clamp-1">{entry.notes}</div>}
                           </div>
                           <div className="flex gap-1">
-                            <Button size="sm" variant="ghost" onClick={() => handleEditEntry(entry)}>Edit</Button>
-                            <Button size="sm" variant="ghost" onClick={() => handleDeleteEntry(entry)}>Delete</Button>
+                            <EditEntryButton what="lines and tubes entry" entry={entry} size="sm" variant="ghost" onClick={() => handleEditEntry(entry)}><Edit className="h-4 w-4" /></EditEntryButton>
+                            <DeleteEntryButton what="lines and tubes entry" entry={entry} size="sm" variant="ghost" onClick={() => handleDeleteEntry(entry)}><Trash2 className="h-4 w-4" /></DeleteEntryButton>
                           </div>
                         </div>
                       </CardContent>
@@ -215,6 +235,7 @@ export default function LinesTracker() {
         onClose={() => { setModalOpen(false); setEditingEntry(null) }}
         onSave={editingEntry ? handleUpdateEntry : handleSaveEntry}
         editingEntry={editingEntry}
+        initialProblemType={initialProblemType}
       />
     </div>
   )

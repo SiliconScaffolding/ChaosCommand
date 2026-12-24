@@ -125,24 +125,26 @@ export default function DeviceHistoryPage() {
               getDay={(e) => format(new Date(e.at), "yyyy-MM-dd")}
               getValue={(e) => e.actualDays} valueLabel="days it lasted" />
 
-            {/* Per-device stats */}
-            <Card>
-              <CardHeader><CardTitle className="text-base">By device</CardTitle></CardHeader>
-              <CardContent className="space-y-2">
-                {stats.map(s => {
-                  const cfg = getDeviceConfig(s.type)
-                  return (
-                    <div key={s.name} className="flex items-center justify-between text-sm">
-                      <span className="flex items-center gap-2"><span>{cfg.icon}</span> {s.name}</span>
-                      <span className="text-muted-foreground">
-                        {s.changes} change{s.changes === 1 ? "" : "s"} · avg {s.avg}d
-                        {s.early > 0 && <span className="text-destructive"> · {s.early} early</span>}
-                      </span>
-                    </div>
-                  )
-                })}
-              </CardContent>
-            </Card>
+            {/* Per-device stats (only when at least one change/stop recorded a duration) */}
+            {stats.length > 0 && (
+              <Card>
+                <CardHeader><CardTitle className="text-base">By device</CardTitle></CardHeader>
+                <CardContent className="space-y-2">
+                  {stats.map(s => {
+                    const cfg = getDeviceConfig(s.type)
+                    return (
+                      <div key={s.name} className="flex items-center justify-between text-sm">
+                        <span className="flex items-center gap-2"><span>{cfg.icon}</span> {s.name}</span>
+                        <span className="text-muted-foreground">
+                          {s.changes} change{s.changes === 1 ? "" : "s"} · avg {s.avg}d
+                          {s.early > 0 && <span className="text-destructive"> · {s.early} early</span>}
+                        </span>
+                      </div>
+                    )
+                  })}
+                </CardContent>
+              </Card>
+            )}
 
             {/* Event log */}
             <Card>

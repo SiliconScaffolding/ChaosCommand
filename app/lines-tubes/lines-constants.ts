@@ -129,6 +129,7 @@ export const OUTPUT_COLORS: { value: OutputColor; label: string; description: st
 ]
 
 export const SEVERITY_LABELS: { level: number; label: string; color: string }[] = [
+  { level: 0, label: "None", color: "text-muted-foreground" },
   { level: 1, label: "Minimal", color: "text-muted-foreground" },
   { level: 2, label: "Very mild", color: "text-muted-foreground" },
   { level: 3, label: "Mild", color: "text-muted-foreground" },

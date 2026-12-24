@@ -128,4 +128,5 @@ export interface LinesModalProps {
   onClose: () => void
   onSave: (entry: Omit<LinesEntry, "id">) => void
   editingEntry?: LinesEntry | null
+  initialProblemType?: ProblemType
 }
