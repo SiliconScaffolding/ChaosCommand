@@ -89,7 +89,7 @@ html body button.border {
 
 /* A card title that is a link keeps the look of a title. Themes repaint plain links;
    the doubled class outranks them, so making the card reachable changed nothing you can see. */
-html body a.card-title-link.card-title-link {
+html body a.title-stays-title.title-stays-title {
   color: inherit !important;
   text-decoration: none !important;
   text-shadow: inherit !important;
@@ -99,6 +99,18 @@ html body a.card-title-link.card-title-link {
   padding: 0 !important;
   min-height: 0 !important;
   min-width: 0 !important;
+  /* any of these would trap the click area inside the title instead of the whole card */
+  position: static !important;
+  transform: none !important;
+  filter: none !important;
+  backdrop-filter: none !important;
+}
+html body a.title-stays-title.title-stays-title::after {
+  content: '' !important;
+  display: block !important;
+  position: absolute !important;
+  inset: 0 !important;
+  margin: 0 !important;
 }
 
 /* Scale ALL hover transforms with bounce intensity slider */

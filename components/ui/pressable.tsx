@@ -49,17 +49,53 @@ export const Pressable = React.forwardRef<HTMLDivElement, React.HTMLAttributes<H
 )
 Pressable.displayName = 'Pressable'
 
+/** Backup for the grown click area. Ace's theme animates its headings, and a browser quirk
+ *  then traps that area inside the title. So the card also passes its own clicks along,
+ *  unless the click was on the title itself or on some other control. */
+function usePassCardClicks() {
+  const title = React.useRef<HTMLElement | null>(null)
+  React.useEffect(() => {
+    const card = title.current?.closest<HTMLElement>('.relative')
+    if (!card) return
+    const onClick = (event: MouseEvent) => {
+      const hit = event.target as Element | null
+      if (event.defaultPrevented || hit?.closest('a, button, input, select, textarea, label, [role="button"], [role="dialog"]')) return
+      title.current?.click()
+    }
+    card.addEventListener('click', onClick)
+    return () => card.removeEventListener('click', onClick)
+  }, [])
+  return title
+}
+
 export function CardTitleLink({ href, className, children }: { href: string; className?: string; children: React.ReactNode }) {
-  // .card-title-link (chaos-themes.css) keeps the title colour; themes repaint plain links.
-  return <Link href={href} className={cn("card-title-link", COVERS_CARD, className)}>{children}</Link>
+  const title = usePassCardClicks()
+  // No "card" in this class name: themes style anything whose class contains that word,
+  // and one of those styles traps the click area inside the title too.
+  // .title-stays-title (chaos-themes.css) keeps the title colour; themes repaint plain links.
+  return <Link ref={title as React.RefObject<HTMLAnchorElement>} href={href} className={cn('title-stays-title', COVERS_CARD, className)}>{children}</Link>
 }
 
 export const CardTitleButton = React.forwardRef<HTMLSpanElement, React.HTMLAttributes<HTMLSpanElement>>(
-  ({ className, children, ...props }, ref) => (
-    <span ref={ref} role="button" tabIndex={0} onKeyDown={pressWithKeys} className={cn(COVERS_CARD, className)} {...props}>
-      {children}
-    </span>
-  )
+  ({ className, children, ...props }, forwarded) => {
+    const title = usePassCardClicks()
+    return (
+      <span
+        ref={(node) => {
+          title.current = node
+          if (typeof forwarded === 'function') forwarded(node)
+          else if (forwarded) forwarded.current = node
+        }}
+        role="button"
+        tabIndex={0}
+        onKeyDown={pressWithKeys}
+        className={cn(COVERS_CARD, className)}
+        {...props}
+      >
+        {children}
+      </span>
+    )
+  }
 )
 CardTitleButton.displayName = 'CardTitleButton'
 

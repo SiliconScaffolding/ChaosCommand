@@ -37,6 +37,7 @@ const toasters = ['app/layout.tsx', 'components/app-wrapper.tsx'].map(p => (src(
 check(toasters[0] + toasters[1] === 1, 'exactly one <Toaster />, so messages are spoken once')
 check(/<main id="main-content">/.test(src('app/layout.tsx')), 'the page content is a <main>')
 check(/<SliderPrimitive\.Thumb\s+aria-label=\{ariaLabel\}/.test(src('components/ui/slider.tsx')), "a slider's name reaches the part that gets focus")
+check(!/['"`\s]card-/.test(src('components/ui/pressable.tsx')), 'no "card" class on card titles (themes would grab it and shrink the click area)')
 check(/role="alert" id="pin-error"/.test(src('components/pin-login.tsx')), 'PIN errors are spoken')
 
 console.log(`\n${pass} passed, ${fail} failed`)
