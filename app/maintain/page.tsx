@@ -96,9 +96,17 @@ export default function MaintainPage() {
                   <CardDescription>{section.description}</CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <Button variant="default" className="w-full" disabled={!available} aria-label={available ? `Open ${section.name}` : `${section.name}, coming soon`}>
-                    {available ? <>Open <ArrowRight className="ml-2 h-4 w-4" /></> : "Coming soon"}
-                  </Button>
+                  {available ? (
+                    <Button variant="default" className="w-full" asChild onClick={(e) => e.stopPropagation()}>
+                      <Link href={section.href} aria-label={`Open ${section.name}`}>
+                        Open <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
+                      </Link>
+                    </Button>
+                  ) : (
+                    <Button variant="default" className="w-full" disabled aria-label={`${section.name}, coming soon`}>
+                      Coming soon
+                    </Button>
+                  )}
                 </CardContent>
               </Card>
             );

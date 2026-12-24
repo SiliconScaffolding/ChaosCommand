@@ -26,7 +26,7 @@ import { ArrowLeft, ArrowRight, Pill, CheckCircle2, AlertCircle, Clock } from "l
 import { useMedicationTracker } from "@/lib/hooks/use-medication-tracker"
 import { getPref, setPref } from "@/lib/prefs"
 import { MEDICATION_KIND_META, medicationKind } from "@/lib/types/medication-types"
-import { formatDateForStorage, useDailyData, CATEGORIES } from "@/lib/database"
+import { formatDateForStorage, useDailyData, CATEGORIES, db } from "@/lib/database"
 import { ADHERENCE_SUBCATEGORY } from "@/lib/medications/adherence"
 
 import Link from "next/link";
@@ -159,13 +159,28 @@ export default function MaintainMedicationsPage() {
   // Durable, syncable, PDF-visible adherence record for a date. Snapshots which
   // meds were expected that day so "missed" stays computable later. Runs
   // alongside the localStorage pref (which drives the instant UI). Fire-and-forget.
+  // If every dose is unchecked (empty taken), remove the day's record so an
+  // accidental tap-on/tap-off never turns an unlogged day into a 0% adherence day.
   const persistAdherence = (date: string, taken: Record<string, string>) => {
-    const expected = doses.map(d => ({
-      id: d.key,
-      name: d.med.brandName || d.med.genericName || "Medication",
-      dose: d.med.dose,
-      time: d.time,
-    }))
+    if (Object.keys(taken).length === 0) {
+      try {
+        void db.daily_data
+          .where('[date+category+subcategory]')
+          .equals([date, CATEGORIES.TRACKER, ADHERENCE_SUBCATEGORY])
+          .delete()
+      } catch { /* non-fatal */ }
+      return
+    }
+    const expected = doses.map(d => {
+      const baseName = d.med.brandName || d.med.genericName || "Medication"
+      const name = d.time && d.key.includes("@") ? `${baseName} (${d.time})` : baseName
+      return {
+        id: d.key,
+        name,
+        dose: d.med.dose,
+        time: d.time,
+      }
+    })
     try {
       void saveData(date, CATEGORIES.TRACKER, ADHERENCE_SUBCATEGORY, { date, expected, taken }, [])
     } catch { /* non-fatal — pref still holds the day */ }
@@ -210,13 +225,13 @@ export default function MaintainMedicationsPage() {
     }
     return rows
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedDate, medications, showHistory])
+  }, [selectedDate, medications, showHistory, takenMap])
 
   const refillInfo = (refillDate?: string): { days: number; label: string } | null => {
     if (!refillDate) return null
     const due = new Date(refillDate + 'T12:00:00')
-    const now = new Date()
-    const days = Math.ceil((due.getTime() - now.getTime()) / (1000 * 60 * 60 * 24))
+    const todayNoon = new Date(today + 'T12:00:00')
+    const days = Math.round((due.getTime() - todayNoon.getTime()) / (1000 * 60 * 60 * 24))
     if (days < 0) return { days, label: 'Refill overdue' }
     if (days <= 7) return { days, label: days === 0 ? 'Refill due today' : `Refill in ${days}d` }
     return null
@@ -363,6 +378,7 @@ export default function MaintainMedicationsPage() {
           <div className="space-y-2">
             <button
               type="button"
+              aria-expanded={showHistory}
               className="text-sm text-muted-foreground underline w-full text-center"
               onClick={() => setShowHistory(s => !s)}
             >

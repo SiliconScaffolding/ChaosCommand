@@ -59,26 +59,10 @@ export function LinesHistory({ onEdit, onDelete, refreshTrigger }: LinesHistoryP
     }
   }
 
-  const handleDelete = async (entry: LinesEntry) => {
-    try {
-      const database = getDB()
-      const record = await database.daily_data.where("subcategory").equals(`${LINES_SUBCATEGORY}-${entry.id}`).first()
-      if (record && record.id != null) {
-        await database.daily_data.update(record.id, {
-          metadata: {
-            ...(record.metadata ?? {}),
-            created_at: record.metadata?.created_at ?? new Date().toISOString(),
-            updated_at: new Date().toISOString(),
-            deleted_at: new Date().toISOString(),
-          },
-        })
-      }
-      onDelete(entry)
-      toast({ title: "Event Deleted", description: "Line/tube event removed" })
-    } catch (error) {
-      console.error("Error deleting Lines entry:", error)
-      toast({ title: "Delete Error", description: "Failed to delete event", variant: "destructive" })
-    }
+  const handleDelete = (entry: LinesEntry) => {
+    // Delegate to parent (LinesTracker.handleDeleteEntry) so the row is soft-deleted
+    // once and a single confirmation toast is shown.
+    onDelete(entry)
   }
 
   const filtered = useMemo(() => {

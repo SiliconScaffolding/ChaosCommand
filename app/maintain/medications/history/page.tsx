@@ -148,6 +148,7 @@ export default function MedAdherenceHistoryPage() {
                       {m.missedDates.length > 0 && (
                         <button
                           type="button"
+                          aria-expanded={isOpen}
                           className="text-xs text-muted-foreground underline flex items-center gap-1"
                           onClick={() => setExpanded(isOpen ? null : m.id)}
                         >

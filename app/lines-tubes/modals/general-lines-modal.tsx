@@ -35,8 +35,9 @@ import {
 import { EntryDateTimePicker, todayISO, nowTime, dateTimeToISO, isoToDateTime } from "@/components/entry-datetime-picker"
 import { TagInput } from "@/components/tag-input"
 import { SeverityInput } from '@/components/ui/severity-input'
+import { ratingText } from '@/lib/services/rating'
 
-export function GeneralLinesModal({ isOpen, onClose, onSave, editingEntry }: LinesModalProps) {
+export function GeneralLinesModal({ isOpen, onClose, onSave, editingEntry, initialProblemType = "routine-check" }: LinesModalProps) {
   const [entryDate, setEntryDate] = useState(todayISO())
   const [entryTime, setEntryTime] = useState(nowTime())
   const [deviceType, setDeviceType] = useState<DeviceType>("picc")
@@ -54,9 +55,9 @@ export function GeneralLinesModal({ isOpen, onClose, onSave, editingEntry }: Lin
   const [odorPresent, setOdorPresent] = useState(false)
   const [feverPresent, setFeverPresent] = useState(false)
 
-  // Function
-  const [flushes, setFlushes] = useState(true)
-  const [draining, setDraining] = useState(true)
+  // Function (unset by default so an untouched form never fabricates "flushes: true" on an occlusion log)
+  const [flushes, setFlushes] = useState(false)
+  const [draining, setDraining] = useState(false)
   const [fullyDislodged, setFullyDislodged] = useState(false)
   const [partiallyDislodged, setPartiallyDislodged] = useState(false)
 
@@ -105,8 +106,8 @@ export function GeneralLinesModal({ isOpen, onClose, onSave, editingEntry }: Lin
       setDrainageDescription(editingEntry.drainageDescription ?? "")
       setOdorPresent(editingEntry.odorPresent ?? false)
       setFeverPresent(editingEntry.feverPresent ?? false)
-      setFlushes(editingEntry.flushes ?? true)
-      setDraining(editingEntry.draining ?? true)
+      setFlushes(editingEntry.flushes === true)
+      setDraining(editingEntry.draining === true)
       setFullyDislodged(editingEntry.fullyDislodged ?? false)
       setPartiallyDislodged(editingEntry.partiallyDislodged ?? false)
       setOutputMl(editingEntry.outputMl?.toString() ?? "")
@@ -129,10 +130,10 @@ export function GeneralLinesModal({ isOpen, onClose, onSave, editingEntry }: Lin
     } else {
       setEntryDate(todayISO()); setEntryTime(nowTime())
       setDeviceType("picc"); setDeviceLabel(""); setDaysSincePlacement("")
-      setProblemType("routine-check"); setSeverity(undefined)
+      setProblemType(initialProblemType); setSeverity(undefined)
       setRedness(false); setWarmth(false); setSwelling(false)
       setDrainagePresent(false); setDrainageDescription(""); setOdorPresent(false); setFeverPresent(false)
-      setFlushes(true); setDraining(true); setFullyDislodged(false); setPartiallyDislodged(false)
+      setFlushes(false); setDraining(false); setFullyDislodged(false); setPartiallyDislodged(false)
       setOutputMl(""); setOutputColor(""); setNoOutput(false); setOutputBlood(false)
       setAbdominalDistension(false); setCramping(false); setVomiting(false)
       setBreathingDifficulty(false); setCantClearSecretions(false)
@@ -140,7 +141,7 @@ export function GeneralLinesModal({ isOpen, onClose, onSave, editingEntry }: Lin
       setFlushedAttempted(false); setDressingChanged(false); setHomeHealthNotified(false); setProviderNotified(false); setErVisit(false)
       setNotes(""); setTags([])
     }
-  }, [isOpen, editingEntry])
+  }, [isOpen, editingEntry, initialProblemType])
 
   const isCentral = CENTRAL_DEVICES.includes(deviceType)
   const isFeeding = FEEDING_DEVICES.includes(deviceType)
@@ -175,8 +176,8 @@ export function GeneralLinesModal({ isOpen, onClose, onSave, editingEntry }: Lin
       drainageDescription: drainageDescription.trim() || undefined,
       odorPresent: odorPresent || undefined,
       feverPresent: feverPresent || undefined,
-      flushes: isVascular || isFeeding ? flushes : undefined,
-      draining: hasOutput ? draining : undefined,
+      flushes: (isVascular || isFeeding) && flushes ? true : undefined,
+      draining: hasOutput && draining ? true : undefined,
       fullyDislodged: fullyDislodged || undefined,
       partiallyDislodged: partiallyDislodged || undefined,
       outputMl: outputMl ? parseFloat(outputMl) : undefined,
@@ -397,7 +398,7 @@ export function GeneralLinesModal({ isOpen, onClose, onSave, editingEntry }: Lin
           {/* Pain */}
           {problemType === "pain" && (
             <div className="space-y-2">
-              <Label className="text-xs">Pain severity: {painSeverity}/10</Label>
+              <Label className="text-xs">Pain severity: {ratingText(painSeverity)}</Label>
               <SeverityInput
                   value={painSeverity}
                   onChange={setPainSeverity}
@@ -411,7 +412,12 @@ export function GeneralLinesModal({ isOpen, onClose, onSave, editingEntry }: Lin
 
           {/* Overall severity */}
           <div className="space-y-2">
-            <Label>Overall severity: <span className={severityLabel?.color}>{severity}/10 — {severityLabel?.label}</span></Label>
+            <Label>
+              Overall severity:{' '}
+              <span className={severityLabel?.color}>
+                {ratingText(severity)}{severityLabel ? ` — ${severityLabel.label}` : ''}
+              </span>
+            </Label>
             <SeverityInput
                   value={severity}
                   onChange={setSeverity}
