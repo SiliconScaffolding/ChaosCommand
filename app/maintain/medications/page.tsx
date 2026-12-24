@@ -22,16 +22,42 @@ import AppCanvas from "@/components/app-canvas"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
-import { ArrowLeft, ArrowRight, Pill, CheckCircle2, AlertCircle, Clock } from "lucide-react"
+import { ArrowLeft, ArrowRight, Pill, CheckCircle2, AlertCircle, Clock, SkipForward, Undo2 } from "lucide-react"
 import { useMedicationTracker } from "@/lib/hooks/use-medication-tracker"
 import { getPref, setPref } from "@/lib/prefs"
 import { MEDICATION_KIND_META, medicationKind } from "@/lib/types/medication-types"
 import { formatDateForStorage, useDailyData, CATEGORIES, db } from "@/lib/database"
 import { ADHERENCE_SUBCATEGORY } from "@/lib/medications/adherence"
+import { MCP_DATA_CHANGED_EVENT } from "@/lib/mcp-bridge"
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
 
 import Link from "next/link";
 
 function takenKey(date: string) { return `med-taken-${date}` }
+function skippedKey(date: string) { return `med-skipped-${date}` }
+
+type SkippedMap = Record<string, { at: string; reason?: string }>
+
+const QUICK_SKIP_REASONS = [
+  "Pharmacy was out",
+  "Side effects",
+  "Held for test / procedure",
+  "Forgot",
+  "Skipped on purpose",
+] as const
+
+function readSkippedMap(date: string): SkippedMap {
+  try {
+    const saved = getPref(skippedKey(date))
+    if (!saved) return {}
+    const parsed = JSON.parse(saved)
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {}
+  } catch {
+    return {}
+  }
+}
 
 // Read a date's taken-map, tolerating the old array-of-ids shape.
 function readTakenMap(date: string): Record<string, string> {
@@ -129,6 +155,9 @@ export default function MaintainMedicationsPage() {
   const today = formatDateForStorage(new Date())
   const [selectedDate, setSelectedDate] = useState(today)
   const [takenMap, setTakenMap] = useState<Record<string, string>>({})
+  const [skippedMap, setSkippedMap] = useState<SkippedMap>({})
+  const [skippingDose, setSkippingDose] = useState<{ key: string; label: string } | null>(null)
+  const [skipReason, setSkipReason] = useState("")
   const [ready, setReady] = useState(false)
   const [showHistory, setShowHistory] = useState(false)
 
@@ -153,16 +182,32 @@ export default function MaintainMedicationsPage() {
 
   useEffect(() => {
     setTakenMap(readTakenMap(selectedDate))
+    setSkippedMap(readSkippedMap(selectedDate))
     setReady(true)
+  }, [selectedDate])
+
+  // Live refresh when an AI assistant checks off, skips, or undoes a dose via MCP.
+  useEffect(() => {
+    const onMcpChange = (ev: Event) => {
+      const detail = (ev as CustomEvent)?.detail
+      if (!detail || detail.subcategory === ADHERENCE_SUBCATEGORY) {
+        setTakenMap(readTakenMap(selectedDate))
+        setSkippedMap(readSkippedMap(selectedDate))
+      }
+    }
+    window.addEventListener(MCP_DATA_CHANGED_EVENT, onMcpChange)
+    return () => window.removeEventListener(MCP_DATA_CHANGED_EVENT, onMcpChange)
   }, [selectedDate])
 
   // Durable, syncable, PDF-visible adherence record for a date. Snapshots which
   // meds were expected that day so "missed" stays computable later. Runs
-  // alongside the localStorage pref (which drives the instant UI). Fire-and-forget.
-  // If every dose is unchecked (empty taken), remove the day's record so an
+  // alongside the localStorage prefs (which drive the instant UI). Fire-and-forget.
+  // If every dose is unchecked AND unskipped, remove the day's record so an
   // accidental tap-on/tap-off never turns an unlogged day into a 0% adherence day.
-  const persistAdherence = (date: string, taken: Record<string, string>) => {
-    if (Object.keys(taken).length === 0) {
+  const persistAdherence = (date: string, taken: Record<string, string>, skipped: SkippedMap) => {
+    const hasTaken = Object.keys(taken).length > 0
+    const hasSkipped = Object.keys(skipped).length > 0
+    if (!hasTaken && !hasSkipped) {
       try {
         void db.daily_data
           .where('[date+category+subcategory]')
@@ -181,33 +226,75 @@ export default function MaintainMedicationsPage() {
         time: d.time,
       }
     })
+    const payload = hasSkipped ? { date, expected, taken, skipped } : { date, expected, taken }
     try {
-      void saveData(date, CATEGORIES.TRACKER, ADHERENCE_SUBCATEGORY, { date, expected, taken }, [])
+      void saveData(date, CATEGORIES.TRACKER, ADHERENCE_SUBCATEGORY, payload, [])
     } catch { /* non-fatal — pref still holds the day */ }
   }
 
   const toggleTaken = (id: string) => {
-    const next = { ...takenMap }
-    if (id in next) {
-      delete next[id]
+    const nextTaken = { ...takenMap }
+    const nextSkipped = { ...skippedMap }
+    if (id in nextTaken) {
+      delete nextTaken[id]
     } else {
       // Real time only when logging "today"; back-dated entries store noon as a marker.
-      next[id] = selectedDate === today ? new Date().toISOString() : `${selectedDate}T12:00:00`
+      nextTaken[id] = selectedDate === today ? new Date().toISOString() : `${selectedDate}T12:00:00`
+      delete nextSkipped[id]
     }
-    setTakenMap(next)
-    try { setPref(takenKey(selectedDate), JSON.stringify(next)) } catch {}
-    persistAdherence(selectedDate, next)
+    setTakenMap(nextTaken)
+    setSkippedMap(nextSkipped)
+    try {
+      setPref(takenKey(selectedDate), JSON.stringify(nextTaken))
+      setPref(skippedKey(selectedDate), JSON.stringify(nextSkipped))
+    } catch {}
+    persistAdherence(selectedDate, nextTaken, nextSkipped)
+  }
+
+  const markSkipped = (id: string, reason?: string) => {
+    const nextTaken = { ...takenMap }
+    const nextSkipped = { ...skippedMap }
+    delete nextTaken[id]
+    const at = selectedDate === today ? new Date().toISOString() : `${selectedDate}T12:00:00`
+    const trimmed = reason?.trim()
+    nextSkipped[id] = trimmed ? { at, reason: trimmed } : { at }
+    setTakenMap(nextTaken)
+    setSkippedMap(nextSkipped)
+    try {
+      setPref(takenKey(selectedDate), JSON.stringify(nextTaken))
+      setPref(skippedKey(selectedDate), JSON.stringify(nextSkipped))
+    } catch {}
+    persistAdherence(selectedDate, nextTaken, nextSkipped)
+  }
+
+  const undoSkip = (id: string) => {
+    const nextSkipped = { ...skippedMap }
+    delete nextSkipped[id]
+    setSkippedMap(nextSkipped)
+    try { setPref(skippedKey(selectedDate), JSON.stringify(nextSkipped)) } catch {}
+    persistAdherence(selectedDate, takenMap, nextSkipped)
   }
 
   const takeAllInGroup = (keys: string[]) => {
-    const next = { ...takenMap }
+    const nextTaken = { ...takenMap }
+    const nextSkipped = { ...skippedMap }
     const stamp = selectedDate === today ? new Date().toISOString() : `${selectedDate}T12:00:00`
-    for (const k of keys) if (!(k in next)) next[k] = stamp
-    setTakenMap(next)
-    try { setPref(takenKey(selectedDate), JSON.stringify(next)) } catch {}
-    persistAdherence(selectedDate, next)
+    for (const k of keys) {
+      if (!(k in nextTaken)) {
+        nextTaken[k] = stamp
+        delete nextSkipped[k]
+      }
+    }
+    setTakenMap(nextTaken)
+    setSkippedMap(nextSkipped)
+    try {
+      setPref(takenKey(selectedDate), JSON.stringify(nextTaken))
+      setPref(skippedKey(selectedDate), JSON.stringify(nextSkipped))
+    } catch {}
+    persistAdherence(selectedDate, nextTaken, nextSkipped)
   }
   const takenCount = doses.filter(d => d.key in takenMap).length
+  const skippedCount = doses.filter(d => d.key in skippedMap).length
   const allTaken = doses.length > 0 && takenCount === doses.length
 
   // 7-day adherence strip (selectedDate going back 6 days)
@@ -254,20 +341,29 @@ export default function MaintainMedicationsPage() {
   const renderDoseCard = (dose: typeof doses[number]) => {
     const med = dose.med
     const name = med.brandName || med.genericName || 'Medication'
+    const label = [name, med.dose, dose.time].filter(Boolean).join(', ')
     const takenAt = takenMap[dose.key]
     const taken = dose.key in takenMap
+    const skipInfo = skippedMap[dose.key]
+    const skipped = Boolean(skipInfo)
     const refill = refillInfo(med.refillDate)
     const timeStr = fmtTime(takenAt)
     return (
       <Card
         key={dose.key}
-        className={`cursor-pointer transition-colors ${taken ? 'bg-success/5 border-success/20' : 'hover:bg-accent/40'}`}
+        className={`cursor-pointer transition-colors ${
+          taken
+            ? 'bg-success/5 border-success/20'
+            : skipped
+              ? 'bg-warning/5 border-warning/30'
+              : 'hover:bg-accent/40'
+        }`}
         onClick={() => toggleTaken(dose.key)}
       >
         <CardContent className="py-3 flex items-center gap-3">
-          <Checkbox aria-label={[name, med.dose, dose.time].filter(Boolean).join(', ')} checked={taken} onCheckedChange={() => toggleTaken(dose.key)} onClick={(e) => e.stopPropagation()} />
+          <Checkbox aria-label={label} checked={taken} onCheckedChange={() => toggleTaken(dose.key)} onClick={(e) => e.stopPropagation()} />
           <div className="flex-1 min-w-0">
-            <div className={`font-medium ${taken ? 'line-through text-muted-foreground' : ''}`}>
+            <div className={`font-medium ${taken ? 'line-through text-muted-foreground' : skipped ? 'text-muted-foreground' : ''}`}>
               {name}
               {med.dose ? <span className="text-muted-foreground font-normal"> · {med.dose}</span> : null}
             </div>
@@ -288,13 +384,48 @@ export default function MaintainMedicationsPage() {
                   <Clock className="h-3 w-3" /> taken {timeStr}
                 </span>
               )}
+              {skipped && (
+                <span className="inline-flex items-center gap-1 text-warning font-medium">
+                  <SkipForward className="h-3 w-3" /> skipped{skipInfo.reason ? ` — ${skipInfo.reason}` : ''}
+                </span>
+              )}
             </div>
           </div>
-          {refill && selectedDate === today && (
-            <span className={`shrink-0 text-xs inline-flex items-center gap-1 ${refill.days < 0 ? 'text-destructive' : 'text-warning'}`}>
-              <AlertCircle className="h-3.5 w-3.5" /> {refill.label}
-            </span>
-          )}
+          <div className="flex items-center gap-1.5 shrink-0" onClick={(e) => e.stopPropagation()}>
+            {refill && selectedDate === today && (
+              <span className={`text-xs inline-flex items-center gap-1 ${refill.days < 0 ? 'text-destructive' : 'text-warning'}`}>
+                <AlertCircle className="h-3.5 w-3.5" /> {refill.label}
+              </span>
+            )}
+            {skipped ? (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="h-7 px-2 text-xs"
+                aria-label={`Undo skip for ${label}`}
+                onClick={() => undoSkip(dose.key)}
+              >
+                <Undo2 className="h-3.5 w-3.5 mr-1" aria-hidden="true" />
+                Undo
+              </Button>
+            ) : !taken ? (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="h-7 px-2 text-xs text-muted-foreground"
+                aria-label={`Mark ${label} skipped`}
+                onClick={() => {
+                  setSkippingDose({ key: dose.key, label })
+                  setSkipReason("")
+                }}
+              >
+                <SkipForward className="h-3.5 w-3.5 mr-1" aria-hidden="true" />
+                Skip
+              </Button>
+            ) : null}
+          </div>
         </CardContent>
       </Card>
     )
@@ -333,7 +464,10 @@ export default function MaintainMedicationsPage() {
             {allTaken ? (
               <span className="flex items-center justify-center gap-1.5"><CheckCircle2 className="h-4 w-4" /> All {doses.length} taken {selectedDate === today ? 'today' : 'this day'} — nice. 💜</span>
             ) : (
-              <>{takenCount} of {doses.length} taken {selectedDate === today ? 'today' : 'this day'}</>
+              <>
+                {takenCount} of {doses.length} taken {selectedDate === today ? 'today' : 'this day'}
+                {skippedCount > 0 ? ` · ${skippedCount} skipped` : ''}
+              </>
             )}
           </div>
         )}
@@ -421,6 +555,59 @@ export default function MaintainMedicationsPage() {
           </Button>
         </div>
       </div>
+
+      {/* Optional skip-reason dialog */}
+      <Dialog open={Boolean(skippingDose)} onOpenChange={(open) => { if (!open) setSkippingDose(null) }}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Mark dose skipped</DialogTitle>
+            <DialogDescription>
+              {skippingDose?.label} — optional reason (helps your doctor tell &ldquo;pharmacy was out&rdquo; apart from a blank).
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="flex flex-wrap gap-1.5">
+              {QUICK_SKIP_REASONS.map(r => (
+                <Button
+                  key={r}
+                  type="button"
+                  size="sm"
+                  variant={skipReason === r ? "default" : "outline"}
+                  aria-pressed={skipReason === r}
+                  onClick={() => setSkipReason(prev => (prev === r ? "" : r))}
+                  className="h-7 text-xs"
+                >
+                  {r}
+                </Button>
+              ))}
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="skip-reason-input">Why? (optional)</Label>
+              <Input
+                id="skip-reason-input"
+                value={skipReason}
+                onChange={(e) => setSkipReason(e.target.value)}
+                placeholder="e.g. Pharmacy was out, held before lab draw"
+              />
+            </div>
+            <div className="flex gap-2">
+              <Button
+                type="button"
+                className="flex-1"
+                onClick={() => {
+                  if (skippingDose) markSkipped(skippingDose.key, skipReason)
+                  setSkippingDose(null)
+                }}
+              >
+                Save skipped
+              </Button>
+              <Button type="button" variant="outline" className="flex-1" onClick={() => setSkippingDose(null)}>
+                Cancel
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </AppCanvas>
   );
 }

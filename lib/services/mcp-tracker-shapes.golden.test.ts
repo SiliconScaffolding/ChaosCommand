@@ -12,7 +12,10 @@ import {
   parseRowEntryContent,
   parseDiabetesRowContent,
   buildDiabetesEntry,
+  resolveMedicationDoseTarget,
   mergeAdherenceDose,
+  describeMedicationProposal,
+  applyMedicationEdit,
 } from './mcp-tracker-shapes'
 import { checkAgainstGuide, GUIDES } from './mcp-field-guide'
 
@@ -83,28 +86,75 @@ assert('buildDiabetesEntry stamps app id and source', dEntry.id === 'diabetes-ai
 assert('buildDiabetesEntry sets entry_date and fallback entry_time', dEntry.entry_date === '2026-12-24' && dEntry.entry_time === '09:00')
 assert('buildDiabetesEntry preserves blood_glucose', dEntry.blood_glucose === 118)
 
-// 6. mergeAdherenceDose (no overwrites!)
+// 6. Dose key parity, BID disambiguation, skipped + undo (no overwrites, made-up meds only!)
+const onceDailyNoSlot = resolveMedicationDoseTarget(
+  { id: 'med-1', name: 'Examplol', dose: '10 mg', reminderTimes: [] },
+  'Examplol',
+)
+assert('0 reminderTimes resolves to bare med.id', onceDailyNoSlot.ok && onceDailyNoSlot.doseKey === 'med-1')
+
+const onceDailyOneSlot = resolveMedicationDoseTarget(
+  { id: 'med-2', name: 'Sampletrin', dose: '25 mg', reminderTimes: ['8:00 AM'] },
+  'Sampletrin',
+)
+assert('1 reminderTime resolves to id@slot', onceDailyOneSlot.ok && onceDailyOneSlot.doseKey === 'med-2@8:00 AM')
+
+const bidMed = { id: 'med-3', name: 'Examplol', dose: '10 mg', reminderTimes: ['8:00 AM', '8:00 PM'] }
+const bidAmbiguous = resolveMedicationDoseTarget(bidMed, 'Examplol')
+assert('BID med with no time is refused with which-dose prompt', bidAmbiguous.ok === false && bidAmbiguous.error.includes('8:00 AM') && bidAmbiguous.error.includes('8:00 PM'))
+
+const bidMorningBucket = resolveMedicationDoseTarget(bidMed, 'Examplol', 'morning')
+assert('BID med matches unique morning bucket to 8:00 AM', bidMorningBucket.ok && bidMorningBucket.doseKey === 'med-3@8:00 AM')
+
+const bidExactEvening = resolveMedicationDoseTarget(bidMed, 'Examplol', '8:00 PM')
+assert('BID med matches exact 8:00 PM slot', bidExactEvening.ok && bidExactEvening.doseKey === 'med-3@8:00 PM')
+
 const firstDose = mergeAdherenceDose(
   null,
   '2026-12-24',
-  { medicationName: 'Metformin', dose: '500 mg', time: '8:00 AM' },
+  { medicationName: 'Examplol', dose: '10 mg', time: '8:00 AM' },
   '2026-12-24T13:00:00.000Z',
-  { id: 'med-1', name: 'Metformin', dose: '500 mg', time: '8:00 AM' },
+  bidMed,
 )
-assert('first dose links matched med id with time slot', firstDose.doseKey === 'med-1@8:00 AM')
-assert('first dose formats BID display name', firstDose.displayName === 'Metformin (8:00 AM)')
+assert('first dose links matched med id with time slot', firstDose.ok && firstDose.doseKey === 'med-3@8:00 AM')
+assert('first dose formats BID display name', firstDose.ok && firstDose.displayName === 'Examplol (8:00 AM)')
 
-const secondDose = mergeAdherenceDose(
-  firstDose.content,
+const skippedEvening = mergeAdherenceDose(
+  firstDose.ok ? firstDose.content : null,
   '2026-12-24',
-  { medicationName: 'Vitamin D', dose: '2000 IU' },
-  '2026-12-24T13:05:00.000Z',
+  { medicationName: 'Examplol', time: '8:00 PM', action: 'skipped', reason: 'pharmacy was out' },
+  '2026-12-24T23:00:00.000Z',
+  bidMed,
 )
-assert('second dose preserves first dose in expected and taken', secondDose.content.expected.length === 2 && 'med-1@8:00 AM' in secondDose.content.taken)
-assert('second dose adds new dose to taken', secondDose.doseKey in secondDose.content.taken)
+assert('skipped evening preserves morning taken and records skipped reason', skippedEvening.ok && 'med-3@8:00 AM' in skippedEvening.content.taken && skippedEvening.content.skipped?.['med-3@8:00 PM']?.reason === 'pharmacy was out')
 
-// 7. Field guides
-assert('all key trackers have field guides', ['hydration', 'sleep', 'movement', 'sensory', 'lines-tubes', 'diabetes', 'medication-adherence', 'missed-work'].every(k => k in GUIDES))
+const undoEvening = mergeAdherenceDose(
+  skippedEvening.ok ? skippedEvening.content : null,
+  '2026-12-24',
+  { medicationName: 'Examplol', time: '8:00 PM', action: 'undo' },
+  '2026-12-24T23:05:00.000Z',
+  bidMed,
+)
+assert('undo removes skipped dose while keeping morning taken', undoEvening.ok && !undoEvening.content.skipped?.['med-3@8:00 PM'] && 'med-3@8:00 AM' in undoEvening.content.taken && !undoEvening.isEmptyDay)
+
+const undoMorning = mergeAdherenceDose(
+  undoEvening.ok ? undoEvening.content : null,
+  '2026-12-24',
+  { medicationName: 'Examplol', time: '8:00 AM', action: 'undo' },
+  '2026-12-24T23:06:00.000Z',
+  bidMed,
+)
+assert('undoing last dose marks day empty so row can be deleted', undoMorning.ok && undoMorning.isEmptyDay === true)
+
+// 7. Medication list proposal & edit audit history
+const prop = describeMedicationProposal('edit', 'Examplol', { id: 'med-3', dose: '10 mg' }, { id: 'hacked', dose: '15 mg' })
+assert('proposal ignores protected id and describes dose change', prop.changedFields.length === 1 && prop.changedFields[0] === 'dose' && prop.description.includes('10 mg → 15 mg'))
+
+const editRes = applyMedicationEdit({ id: 'med-3', brandName: 'Examplol', dose: '10 mg', source: 'user' }, { id: 'hacked', dose: '15 mg' }, '2026-12-24T15:00:00Z')
+assert('applyMedicationEdit preserves id/source and logs previous dose in aiEditHistory', editRes.updated.id === 'med-3' && editRes.updated.source === 'user' && editRes.updated.dose === '15 mg' && editRes.updated.aiEdited === true && editRes.updated.aiEditHistory[0].previous.dose === '10 mg')
+
+// 8. Field guides
+assert('all key trackers have field guides', ['hydration', 'sleep', 'movement', 'sensory', 'lines-tubes', 'diabetes', 'medication-adherence', 'medications', 'missed-work'].every(k => k in GUIDES))
 assert('diabetes guide accepts valid reading', checkAgainstGuide('diabetes', { blood_glucose: 124, carbs: 30 }).length === 0)
 assert('diabetes guide rejects out-of-range glucose', checkAgainstGuide('diabetes', { blood_glucose: 2 }).length > 0)
 assert('lines-tubes guide rejects unknown deviceType', checkAgainstGuide('lines-tubes', { deviceType: 'toaster' }).length > 0)

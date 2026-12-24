@@ -152,28 +152,28 @@ export default function HelpPage() {
                 <div className="rounded-md border border-border bg-muted/30 p-3">
                   <dt className="font-semibold">Body</dt>
                   <dd className="text-muted-foreground mt-1">
-                    Physical health trackers: Pain, Head Pain, Energy &amp; Pacing, Sleep, Vitals, Heart/Cardiac, Dysautonomia, Seizures (with Rescue Med tracking), Autoimmune, Joints, Neuro, Respiratory, Diabetes, Bathroom, Upper Digestive, Urinary &amp; Urine Dipstick, Skin, ENT, Thyroid, Adrenal, Endocrine, Lines &amp; Tubes, Reproductive Health, Postpartum, Weather &amp; Environment, and Food Allergens.
+                    Physical health trackers: Upper Digestive, Lower Digestive (Bathroom), Urine Dipstick, General Pain, Head Pain, Dysautonomia, Endocrine (Diabetes with CGM import, Thyroid, Adrenal), Food Allergens, Reproductive Health &amp; Fertility, Weather &amp; Environment, Seizures, Cardiac, Respiratory, Skin, Postpartum &amp; Newborn, Genitourinary, Ear/Nose/Throat (ENT), Joint / MSK, Neuro / Neuromuscular, Autoimmune / Connective Tissue, Vitals, and Pulse Oximetry. (Trackers that use rescue meds — like migraines, seizures, asthma, or anxiety — let you log what you took and whether it helped right inside the event form.)
                   </dd>
                 </div>
 
                 <div className="rounded-md border border-border bg-muted/30 p-3">
                   <dt className="font-semibold">Mind</dt>
                   <dd className="text-muted-foreground mt-1">
-                    Brain Fog, Anxiety &amp; Panic, Mind &amp; Mood, Sensory, Coping &amp; Regulation, Self-Care, Journal, Substance Use, and immediate <strong>Crisis Support</strong> (real tap-to-call / tap-to-text links and your personal safety plan).
+                    Brain Fog &amp; Cognitive, Mind &amp; Mood, Anxiety &amp; Panic, Self-Care, Sensory Processing, Journal, and immediate <strong>Crisis Support</strong> (real tap-to-call / tap-to-text links and your personal safety plan).
                   </dd>
                 </div>
 
                 <div className="rounded-md border border-border bg-muted/30 p-3">
                   <dt className="font-semibold">Maintain</dt>
                   <dd className="text-muted-foreground mt-1">
-                    Daily upkeep: Today&apos;s Medications checklist, Hydration, Movement, and medical Devices &amp; Timers (like CGM sensors, infusion sets, or site rotations).
+                    Ongoing care &amp; upkeep: Today&apos;s Medications checklist (took / skipped / undo), Devices &amp; Timers (CGM sensors, pump sites, injectables, dressings), and Lines &amp; Tubes.
                   </dd>
                 </div>
 
                 <div className="rounded-md border border-border bg-muted/30 p-3">
                   <dt className="font-semibold">Choice</dt>
                   <dd className="text-muted-foreground mt-1">
-                    Low-pressure decision helpers (like Food Choice) for when executive dysfunction makes picking what to eat or do feel impossible.
+                    Things within your choice: Sleep, Hydration, Food Choice, Movement, Energy &amp; Pacing, Coping &amp; Regulation, and Substance Use.
                   </dd>
                 </div>
 
@@ -187,7 +187,7 @@ export default function HelpPage() {
                 <div className="rounded-md border border-border bg-muted/30 p-3">
                   <dt className="font-semibold">Manage</dt>
                   <dd className="text-muted-foreground mt-1">
-                    The paperwork side of health: Medications list, Healthcare Providers, Appointments planner, Diagnoses &amp; Timeline, Lab Results (with local parser), Demographics, Work &amp; Disability logs, and Gaslight Garage (keeping exact receipts when providers dismiss you).
+                    The paperwork &amp; records side of health: Medical Summary one-page handout, Medications &amp; Supplements registry, Healthcare Providers &amp; Appointments, Medical History &amp; Timeline, Add to Timeline, Import Medical Records (desktop), Demographics &amp; Emergency Info, Lab Results &amp; Tests, Missed Work &amp; Disability, Known Genetic Variants (yours and family in separate drawers), and Gaslight Garage.
                   </dd>
                 </div>
 
@@ -208,7 +208,7 @@ export default function HelpPage() {
                 <div className="rounded-md border border-border bg-muted/30 p-3">
                   <dt className="font-semibold">Customize, Settings &amp; Logout</dt>
                   <dd className="text-muted-foreground mt-1">
-                    <strong>Customize</strong> controls themes, fonts, motion, and which doors/trackers are shown. <strong>Settings</strong> holds backups, PDF exports, device sync, notifications, AI access, and About/Credits. <strong>Logout</strong> is the big one-tap lock button at the bottom of the sidebar.
+                    <strong>Customize</strong> controls themes, fonts, motion, which doors/trackers are shown, and your default <strong>Open to…</strong> start page on sign-in. <strong>Settings</strong> holds backups, PDF exports, device sync, notifications, AI access, and About/Credits. <strong>Logout</strong> is the big one-tap lock button at the bottom of the sidebar.
                   </dd>
                 </div>
               </dl>
@@ -251,13 +251,13 @@ export default function HelpPage() {
               </div>
 
               <div className="rounded-md border border-border bg-muted/30 p-3 space-y-1">
-                <h2 className="font-semibold">Seizure Rescue Medicine Tracking</h2>
+                <h2 className="font-semibold">Missed Work, Employment &amp; SSDI (Manage → Missed Work &amp; Disability)</h2>
                 <p className="text-muted-foreground">
-                  Inside the{' '}
-                  <Link href="/seizure" className="underline font-medium">
-                    Seizure tracker
+                  Easy to miss because it&apos;s tucked inside{' '}
+                  <Link href="/work-disability" className="underline font-medium">
+                    Manage → Missed Work &amp; Disability
                   </Link>
-                  , the <strong>Rescue medicine</strong> section sits right in the open on every event form so you can log what you took (such as Ativan, Klonopin, Valtoco/Diastat, Nayzilam, or another rescue med), how many minutes in you took it, how long it took to work, and whether it helped — and those details carry straight into your history, charts, and doctor printouts.
+                  : log missed work / caregiving / school days, employment history, workplace accommodations (requested vs. received), and SSDI / disability applications, plus a built-in SSDI guide. This is the exact section that fills the <strong>Functional Impact &amp; Work Capacity</strong> pages of the <strong>Lawyer / Attorney PDF printout</strong>.
                 </p>
               </div>
 

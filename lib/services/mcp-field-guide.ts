@@ -155,13 +155,37 @@ export const GUIDES: Record<string, TrackerGuide> = {
     },
   },
   'medication-adherence': {
-    about: 'Log a medication dose taken on a date (tracker/medication-adherence). Merges cleanly without overwriting other doses taken that day.',
+    about:
+      'Log a medication dose as taken, skipped (with optional reason), or undo a misclick (tracker/medication-adherence). ' +
+      'For medications with multiple scheduled doses per day, pass `time` matching the slot (e.g. "8:00 AM" or "evening") — the bridge refuses to guess.',
     fields: {
-      medicationName: { kind: 'text', about: 'Required: name of the medication taken' },
-      dose: { kind: 'text', about: 'Dose taken, e.g. "500 mg"' },
-      time: { kind: 'text', about: 'Scheduled slot or time, e.g. "8:00 AM" or "Morning"' },
-      takenAt: { kind: 'text', about: 'ISO timestamp when taken (defaults to now)' },
+      medicationName: { kind: 'text', about: 'Required: name of the medication' },
+      action: { kind: 'choice', options: ['taken', 'skipped', 'undo'], about: 'Defaults to "taken". Use "skipped" with optional reason, or "undo" to clear a misclick.' },
+      reason: { kind: 'text', about: 'Optional reason when action is "skipped" (e.g. "pharmacy was out", "held before procedure", "side effects")' },
+      dose: { kind: 'text', about: 'Dose taken, e.g. "10 mg"' },
+      time: { kind: 'text', about: 'Scheduled slot or time, e.g. "8:00 AM" or "8:00 PM" (required when a med has multiple daily slots)' },
+      takenAt: { kind: 'text', about: 'ISO timestamp when taken or skipped (defaults to now)' },
       notes: { kind: 'text', about: 'Optional note' },
+    },
+  },
+  medications: {
+    about:
+      'Add a new medication (chaos_add_entry) or update an existing medication (chaos_update_entry, by med id) in Manage → Medications under Read & write access. ' +
+      'Every change shows a visible notice with Undo and keeps previous values in aiEditHistory. Deleting is never allowed.',
+    fields: {
+      brandName: { kind: 'text', about: 'Brand or display name (at least brandName or genericName is required on add)' },
+      genericName: { kind: 'text', about: 'Generic name' },
+      dose: { kind: 'text', about: 'Dose, e.g. "10 mg"' },
+      frequency: { kind: 'text', about: 'Frequency, e.g. "Once daily", "Twice daily", "As needed"' },
+      reminderTimes: { kind: 'list', about: 'Scheduled dose times, e.g. ["8:00 AM", "8:00 PM"]' },
+      time: { kind: 'text', about: 'Optional free-text schedule note, e.g. "With breakfast"' },
+      dailyMaintain: { kind: 'yes', about: 'true to include in Today\'s Medications daily checklist' },
+      active: { kind: 'yes', about: 'false when stopped/inactive' },
+      dateStarted: { kind: 'text', about: 'YYYY-MM-DD date started' },
+      dateStopped: { kind: 'text', about: 'YYYY-MM-DD date stopped' },
+      conditionTreating: { kind: 'text', about: 'What it treats' },
+      prescribingDoctor: { kind: 'text', about: 'Prescriber name' },
+      notes: { kind: 'text', about: 'Any extra notes' },
     },
   },
   'missed-work': {

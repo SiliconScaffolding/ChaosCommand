@@ -32,6 +32,7 @@ import { invoke } from '@tauri-apps/api/core'
 import { listen } from '@tauri-apps/api/event'
 import { importData } from '@/lib/database/migration-helper'
 import { useToast } from '@/hooks/use-toast'
+import { ToastAction } from '@/components/ui/toast'
 import { answerMcpRequest, type McpRequest } from '@/lib/mcp-bridge'
 
 interface AppWrapperProps {
@@ -261,18 +262,32 @@ function AppContent({ children }: AppWrapperProps) {
     listen<McpRequest>('chaos:mcp-request', async (event) => {
       const req = event.payload
       try {
-        const result = await answerMcpRequest(req, ({ date, subcategory, action, fields }) => {
+        const result = await answerMcpRequest(req, ({ date, subcategory, action, fields, summary, undo }) => {
+          const undoAction = undo ? (
+            <ToastAction
+              altText="Undo AI change"
+              onClick={() => {
+                void undo().then(() => {
+                  toast({ title: '↩️ Undone', description: 'Reverted the AI change.' })
+                })
+              }}
+            >
+              Undo
+            </ToastAction>
+          ) : undefined
           // ✏️ An edit gets the same visible notice as an add, and says which fields changed.
           toast(action === 'edited'
             ? {
                 title: '🤖 Your AI edited an entry',
-                description: `${subcategory} · ${date}: changed ${(fields || []).join(', ') || 'a field'} (via AI Access). It's marked as AI-edited, and the old values are kept on the entry.`,
-                duration: 8000,
+                description: summary || `${subcategory} · ${date}: changed ${(fields || []).join(', ') || 'a field'} (via AI Access). It's marked as AI-edited, and the old values are kept on the entry.`,
+                duration: 10000,
+                action: undoAction,
               }
             : {
                 title: '🤖 Your AI added an entry',
-                description: `${subcategory} · ${date} (via AI Access). It's marked as AI-added.`,
-                duration: 6000,
+                description: summary || `${subcategory} · ${date} (via AI Access). It's marked as AI-added.`,
+                duration: undo ? 10000 : 6000,
+                action: undoAction,
               })
         })
         await invoke('mcp_respond', { id: req.id, ok: true, result })

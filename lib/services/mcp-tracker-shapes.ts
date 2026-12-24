@@ -176,24 +176,154 @@ export interface AdherenceExpectedItem {
   time?: string
 }
 
+export interface AdherenceSkipEntry {
+  at: string
+  reason?: string
+}
+
 export interface AdherenceDayContent {
   date: string
   expected: AdherenceExpectedItem[]
   taken: Record<string, string>
+  skipped?: Record<string, AdherenceSkipEntry>
+}
+
+export type AdherenceDoseAction = 'taken' | 'skipped' | 'undo'
+
+export interface MatchedMedInfo {
+  id: string
+  name: string
+  dose?: string
+  time?: string
+  reminderTimes?: string[]
+}
+
+function slotBucket(timeStr: string): 'morning' | 'afternoon' | 'evening' | 'bedtime' | 'anytime' {
+  const t = timeStr.toLowerCase()
+  if (/bed|night|\bhs\b|qhs|before sleep/.test(t)) return 'bedtime'
+  if (/morning|breakfast|wake|\bam\b|a\.m\./.test(t)) return 'morning'
+  if (/noon|lunch|midday|afternoon/.test(t)) return 'afternoon'
+  if (/evening|dinner|supper|\bpm\b|p\.m\./.test(t)) return 'evening'
+  const m = t.match(/(\d{1,2})(?::(\d{2}))?\s*(am|pm)?/)
+  if (m) {
+    let hr = parseInt(m[1], 10)
+    const ap = m[3]
+    if (ap === 'pm' && hr < 12) hr += 12
+    if (ap === 'am' && hr === 12) hr = 0
+    if (hr < 12) return 'morning'
+    if (hr < 17) return 'afternoon'
+    if (hr < 21) return 'evening'
+    return 'bedtime'
+  }
+  return 'anytime'
 }
 
 /**
- * Merge a single AI-logged medication dose into a day's `{ date, expected, taken }`
- * adherence record without overwriting any other doses already logged that day.
+ * Resolve the exact `doseKey` matching `app/maintain/medications/page.tsx`'s `buildDoses()`:
+ *   - 0 reminderTimes → bare `med.id`
+ *   - 1 reminderTime  → `${med.id}@${reminderTimes[0]}`
+ *   - 2+ reminderTimes → must match `requestedTime` (exact, case-insensitive, or unique
+ *     time-of-day bucket like "morning"/"evening"); otherwise refuses with a clear "which dose?" error.
+ */
+export function resolveMedicationDoseTarget(
+  matchedMed: MatchedMedInfo | undefined,
+  rawName: string,
+  requestedTime?: string,
+): { ok: true; doseKey: string; displayName: string; slotTime?: string } | { ok: false; error: string } {
+  const req = requestedTime?.trim() || ''
+
+  if (!matchedMed) {
+    const slug = rawName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'dose'
+    const doseKey = req ? `mcp-med-${slug}@${req}` : `mcp-med-${slug}`
+    const displayName = req ? `${rawName} (${req})` : rawName
+    return { ok: true, doseKey, displayName, slotTime: req || undefined }
+  }
+
+  const times = (Array.isArray(matchedMed.reminderTimes) ? matchedMed.reminderTimes : [])
+    .map(t => (typeof t === 'string' ? t.trim() : ''))
+    .filter(Boolean)
+
+  if (times.length === 0) {
+    return {
+      ok: true,
+      doseKey: matchedMed.id,
+      displayName: matchedMed.name,
+      slotTime: req || matchedMed.time,
+    }
+  }
+
+  if (times.length === 1) {
+    const slot = times[0]
+    return {
+      ok: true,
+      doseKey: `${matchedMed.id}@${slot}`,
+      displayName: `${matchedMed.name} (${slot})`,
+      slotTime: slot,
+    }
+  }
+
+  // 2+ scheduled doses: never guess — require a matching slot or unique bucket.
+  if (!req) {
+    return {
+      ok: false,
+      error: `${matchedMed.name} has multiple scheduled doses (${times.join(', ')}). Ask which dose and retry with time: ${times.map(t => `"${t}"`).join(' or ')}.`,
+    }
+  }
+
+  const exact = times.find(t => t.toLowerCase() === req.toLowerCase())
+  if (exact) {
+    return {
+      ok: true,
+      doseKey: `${matchedMed.id}@${exact}`,
+      displayName: `${matchedMed.name} (${exact})`,
+      slotTime: exact,
+    }
+  }
+
+  const reqBucket = slotBucket(req)
+  if (reqBucket !== 'anytime') {
+    const bucketMatches = times.filter(t => slotBucket(t) === reqBucket)
+    if (bucketMatches.length === 1) {
+      const slot = bucketMatches[0]
+      return {
+        ok: true,
+        doseKey: `${matchedMed.id}@${slot}`,
+        displayName: `${matchedMed.name} (${slot})`,
+        slotTime: slot,
+      }
+    }
+  }
+
+  return {
+    ok: false,
+    error: `Which dose of ${matchedMed.name}? "${req}" did not match one unique slot among (${times.join(', ')}). Retry with one of those exact times.`,
+  }
+}
+
+/**
+ * Merge a single AI-logged medication dose action (`taken` | `skipped` | `undo`) into
+ * a day's `{ date, expected, taken, skipped }` adherence record without overwriting
+ * any other doses already logged that day.
  */
 export function mergeAdherenceDose(
   existingContent: unknown,
   date: string,
   entry: Record<string, any>,
   nowIso: string,
-  matchedMed?: { id: string; name: string; dose?: string; time?: string },
-): { content: AdherenceDayContent; doseKey: string; displayName: string; takenAt: string } {
-  let base: AdherenceDayContent = { date, expected: [], taken: {} }
+  matchedMed?: MatchedMedInfo,
+):
+  | {
+      ok: true
+      content: AdherenceDayContent
+      doseKey: string
+      displayName: string
+      action: AdherenceDoseAction
+      at: string
+      reason?: string
+      isEmptyDay: boolean
+    }
+  | { ok: false; error: string } {
+  let base: AdherenceDayContent = { date, expected: [], taken: {}, skipped: {} }
   if (existingContent) {
     try {
       const parsed = typeof existingContent === 'string' ? JSON.parse(existingContent) : existingContent
@@ -202,34 +332,152 @@ export function mergeAdherenceDose(
           date: typeof parsed.date === 'string' ? parsed.date : date,
           expected: Array.isArray(parsed.expected) ? [...parsed.expected] : [],
           taken: parsed.taken && typeof parsed.taken === 'object' ? { ...parsed.taken } : {},
+          skipped: parsed.skipped && typeof parsed.skipped === 'object' ? { ...parsed.skipped } : {},
         }
       }
     } catch { /* start from clean empty day */ }
   }
 
   const rawName = typeof entry.medicationName === 'string' ? entry.medicationName.trim() : ''
-  const doseStr = typeof entry.dose === 'string' && entry.dose.trim() ? entry.dose.trim() : matchedMed?.dose
-  const timeStr = typeof entry.time === 'string' && entry.time.trim() ? entry.time.trim() : matchedMed?.time
-  const displayBase = matchedMed?.name || rawName
-  const doseKey = matchedMed
-    ? (timeStr && matchedMed.time ? `${matchedMed.id}@${timeStr}` : matchedMed.id)
-    : `mcp-med-${displayBase.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'dose'}${timeStr ? `@${timeStr}` : ''}`
-  const displayName = timeStr && doseKey.includes('@') ? `${displayBase} (${timeStr})` : displayBase
+  const reqTime = typeof entry.time === 'string' ? entry.time.trim() : undefined
+  const target = resolveMedicationDoseTarget(matchedMed, rawName, reqTime)
+  if (target.ok === false) return { ok: false, error: target.error }
 
-  const takenAt =
+  const action: AdherenceDoseAction =
+    entry.action === 'skipped' || entry.action === 'undo' ? entry.action : 'taken'
+  const doseStr = typeof entry.dose === 'string' && entry.dose.trim() ? entry.dose.trim() : matchedMed?.dose
+  const at =
     typeof entry.takenAt === 'string' && entry.takenAt.trim()
       ? entry.takenAt.trim()
       : nowIso
+  const reason =
+    typeof entry.reason === 'string' && entry.reason.trim()
+      ? entry.reason.trim()
+      : undefined
 
-  if (!base.expected.some(e => e.id === doseKey)) {
-    base.expected.push({
-      id: doseKey,
-      name: displayName,
-      ...(doseStr ? { dose: doseStr } : {}),
-      ...(timeStr ? { time: timeStr } : {}),
-    })
+  const { doseKey, displayName, slotTime } = target
+  const skipped = { ...(base.skipped || {}) }
+  const taken = { ...base.taken }
+
+  if (action === 'undo') {
+    delete taken[doseKey]
+    delete skipped[doseKey]
+  } else {
+    if (!base.expected.some(e => e.id === doseKey)) {
+      base.expected.push({
+        id: doseKey,
+        name: displayName,
+        ...(doseStr ? { dose: doseStr } : {}),
+        ...(slotTime ? { time: slotTime } : {}),
+      })
+    }
+    if (action === 'skipped') {
+      delete taken[doseKey]
+      skipped[doseKey] = reason ? { at, reason } : { at }
+    } else {
+      delete skipped[doseKey]
+      taken[doseKey] = at
+    }
   }
-  base.taken[doseKey] = takenAt
 
-  return { content: base, doseKey, displayName, takenAt }
+  const hasSkipped = Object.keys(skipped).length > 0
+  const hasTaken = Object.keys(taken).length > 0
+  const finalContent: AdherenceDayContent = {
+    date: base.date,
+    expected: base.expected,
+    taken,
+    ...(hasSkipped ? { skipped } : {}),
+  }
+
+  return {
+    ok: true,
+    content: finalContent,
+    doseKey,
+    displayName,
+    action,
+    at,
+    reason,
+    isEmptyDay: !hasTaken && !hasSkipped,
+  }
+}
+
+const PROTECTED_MED_FIELDS = new Set(['id', 'createdAt', 'created_at', 'source', 'aiEditHistory'])
+
+/** Format a human-readable confirmation prompt for an AI-proposed medication list change. */
+export function describeMedicationProposal(
+  mode: 'add' | 'edit',
+  medName: string,
+  before: Record<string, any> | null,
+  changes: Record<string, any>,
+): { title: string; description: string; changedFields: string[] } {
+  const formatVal = (v: unknown): string => {
+    if (v === undefined || v === null || v === '') return 'blank'
+    if (Array.isArray(v)) return v.length ? v.join(', ') : 'none'
+    if (typeof v === 'boolean') return v ? 'yes' : 'no'
+    return String(v)
+  }
+
+  if (mode === 'add') {
+    const bits: string[] = []
+    if (changes.dose) bits.push(String(changes.dose))
+    if (Array.isArray(changes.reminderTimes) && changes.reminderTimes.length > 0) {
+      bits.push(`at ${changes.reminderTimes.join(', ')}`)
+    } else if (changes.time) {
+      bits.push(`(${changes.time})`)
+    }
+    if (changes.frequency) bits.push(String(changes.frequency))
+    if (changes.dailyMaintain) bits.push('daily checklist')
+    const detail = bits.length > 0 ? ` (${bits.join(' · ')})` : ''
+    return {
+      title: `Add ${medName} to your medication list?`,
+      description: `An AI assistant proposed adding ${medName}${detail}. Nothing is saved unless you confirm.`,
+      changedFields: Object.keys(changes).filter(k => !PROTECTED_MED_FIELDS.has(k)),
+    }
+  }
+
+  const lines: string[] = []
+  const changedFields: string[] = []
+  for (const [k, nextVal] of Object.entries(changes)) {
+    if (PROTECTED_MED_FIELDS.has(k) || nextVal === undefined) continue
+    const prevVal = before ? before[k] : undefined
+    if (JSON.stringify(prevVal) === JSON.stringify(nextVal)) continue
+    changedFields.push(k)
+    lines.push(`${k}: ${formatVal(prevVal)} → ${formatVal(nextVal)}`)
+  }
+  return {
+    title: `Update ${medName} on your medication list?`,
+    description: lines.length > 0
+      ? `Proposed changes:\n${lines.join('\n')}\n\nPrevious values are kept in edit history.`
+      : `No fields changed on ${medName}.`,
+    changedFields,
+  }
+}
+
+/** Apply an approved AI medication edit while keeping old values in `aiEditHistory`. */
+export function applyMedicationEdit(
+  existing: Record<string, any>,
+  changes: Record<string, any>,
+  nowIso: string,
+): { updated: Record<string, any>; changedFields: string[] } {
+  const prevSnapshot: Record<string, any> = {}
+  const changedFields: string[] = []
+  const next: Record<string, any> = { ...existing }
+
+  for (const [k, val] of Object.entries(changes)) {
+    if (PROTECTED_MED_FIELDS.has(k) || val === undefined) continue
+    if (JSON.stringify(existing[k]) === JSON.stringify(val)) continue
+    prevSnapshot[k] = existing[k] ?? null
+    next[k] = val
+    changedFields.push(k)
+  }
+
+  const history = Array.isArray(existing.aiEditHistory) ? [...existing.aiEditHistory] : []
+  if (changedFields.length > 0) {
+    history.push({ at: nowIso, fields: changedFields, previous: prevSnapshot })
+    next.aiEdited = true
+    next.aiEditHistory = history
+    next.updatedAt = nowIso
+  }
+
+  return { updated: next, changedFields }
 }

@@ -125,10 +125,27 @@ export function AiAccessModal({ isOpen, onClose }: AiAccessModalProps) {
   )
   const shown = showToken ? token : masked
   const on = Boolean(status?.enabled && level !== "off")
+  const [medNoticeVisible, setMedNoticeVisible] = useState(false)
+
+  useEffect(() => {
+    if (!isOpen) return
+    const current = getMcpAccessLevel()
+    if (current === "readwrite" && getPref("chaos-mcp-meds-notice-seen") !== "true") {
+      setMedNoticeVisible(true)
+    } else {
+      setMedNoticeVisible(false)
+    }
+  }, [isOpen])
+
+  const dismissMedNotice = () => {
+    try { setPref("chaos-mcp-meds-notice-seen", "true") } catch { /* ignore */ }
+    setMedNoticeVisible(false)
+  }
+
   const LEVELS: { value: McpAccessLevel; label: string; hint: string }[] = [
     { value: "off", label: "Off", hint: "Nothing can connect." },
     { value: "read", label: "Read only", hint: "Your AI can look, but can't add or change anything." },
-    { value: "readwrite", label: "Read & write", hint: "Your AI can look, add entries, and fix entries in your trackers. Never delete." },
+    { value: "readwrite", label: "Read & write", hint: "Your AI can look, add entries, and fix entries in your trackers — including your medication list. Never delete." },
   ]
 
   return (
@@ -172,6 +189,16 @@ export function AiAccessModal({ isOpen, onClose }: AiAccessModalProps) {
               <p className="text-sm text-muted-foreground">
                 {LEVELS.find(l => l.value === (on ? level : "off"))?.hint}
               </p>
+              {medNoticeVisible && on && level === "readwrite" && (
+                <div className="rounded-md border border-warning/40 bg-warning/10 p-3 text-xs space-y-2">
+                  <p className="text-foreground">
+                    <strong>Heads up:</strong> Read &amp; write now includes your medication list (adding meds, updating doses or schedules, and marking meds stopped — never deleting, with previous values kept in history and an Undo button on every change).
+                  </p>
+                  <Button type="button" size="sm" variant="outline" className="h-7 text-xs" onClick={dismissMedNotice}>
+                    Got it
+                  </Button>
+                </div>
+              )}
               {on && !status.running && (
                 <div className="text-sm rounded border border-border p-2 space-y-2">
                   <p>{status.port_error ?? "Opening the door for your AI…"}</p>
