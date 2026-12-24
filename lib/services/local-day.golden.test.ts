@@ -10,7 +10,7 @@ process.env.TZ = 'America/New_York' // before any date is made
 
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { formatDateForStorage, historyEndDay } from '../utils/local-day'
+import { formatDateForStorage, historyEndDay, reallyBelongsTo } from '../utils/local-day'
 import { entriesInRows, shiftDay } from '../../modules/trackers/body/diabetes/diabetes-merge'
 
 let pass = 0, fail = 0
@@ -28,6 +28,12 @@ check(historyEndDay('2026-12-23', '2026-12-23', ninePm) === '2026-12-23', 'askin
 check(historyEndDay('2026-11-01', '2026-11-30', ninePm) === '2026-11-30', '"only November" is still only November')
 check(historyEndDay('2026-01-01', '2026-12-31', new Date('2026-12-31T21:00:00-05:00')) === '2027-01-01', 'works across New Year')
 check(historyEndDay('2026-01-01', '2026-03-08', new Date('2026-03-08T00:30:00-05:00')) === '2026-03-09', 'works on the night the clocks change')
+
+console.log('\n🌙 last night, filed under today by an older version')
+check(reallyBelongsTo('2026-12-24', '2026-12-24T02:00:00.000Z') === '2026-12-23', 'saved 9 pm Dec 23, filed Dec 24: belongs to Dec 23')
+check(reallyBelongsTo('2026-12-24', '2026-12-24T15:00:00.000Z') === null, 'saved this morning: already in the right place')
+check(reallyBelongsTo('2026-12-20', '2026-12-24T02:00:00.000Z') === null, 'an older day filled in later is left alone')
+check(reallyBelongsTo('2026-12-24', undefined) === null && reallyBelongsTo('2026-12-24', 'soup') === null, "no idea when it was saved: don't touch it")
 
 console.log('\n🩸 glucose days')
 const e = (id: string, day: string, bg: number) => ({ id, entry_date: day, entry_time: '08:00', blood_glucose: bg, created_at: '', user_id: 'default' })

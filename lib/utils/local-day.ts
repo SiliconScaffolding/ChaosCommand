@@ -36,3 +36,21 @@ export function historyEndDay(start: string, end: string, now: Date = new Date()
   const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 12)
   return formatDateForStorage(tomorrow)
 }
+
+/**
+ * 🌙 Was this really LAST NIGHT's entry, filed a day ahead by an older version?
+ *
+ * Custom trackers keep one entry per day, so saving "today" replaces what's already under
+ * today. If what's there is a misfiled evening entry, that would quietly erase last night.
+ * Every entry carries the moment it was saved, so we can tell: this returns the day it
+ * belongs to, or null when it's already in the right place (or we can't be sure).
+ *
+ * Only ever ONE day off. Anything further is a person filling in a past day on purpose.
+ */
+export function reallyBelongsTo(filedUnder: string, savedAt: unknown): string | null {
+  if (typeof savedAt !== 'string') return null
+  const saved = new Date(savedAt)
+  if (Number.isNaN(saved.getTime())) return null
+  const nextDay = new Date(saved.getFullYear(), saved.getMonth(), saved.getDate() + 1, 12)
+  return formatDateForStorage(nextDay) === filedUnder ? formatDateForStorage(saved) : null
+}

@@ -20,6 +20,8 @@ import { Badge } from '@/components/ui/badge'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ArrowLeft, Save, CheckCircle, History, BarChart3, Pencil, Trash2 } from 'lucide-react'
 import { useDailyData, formatDateForStorage } from '@/lib/database'
+import { reallyBelongsTo } from '@/lib/utils/local-day'
+import { confirmAsync } from '@/components/ui/confirm-host'
 import { useToast } from '@/hooks/use-toast'
 import type { TrackerField, CustomTracker } from '@/components/forge/tracker-builder'
 import CustomTrackerAnalytics from '@/components/forge/custom-tracker-analytics'
@@ -54,7 +56,7 @@ export default function CustomTrackerPage() {
   )
   const [historyLoading, setHistoryLoading] = useState(false)
   const [editingDate, setEditingDate] = useState<string | null>(null)
-  const { getCategoryData, getAllCategoryData, saveData, getDateRange, deleteData } = useDailyData()
+  const { getCategoryData, getAllCategoryData, saveData, getDateRange, deleteData, getSpecificData } = useDailyData()
   const { toast } = useToast()
 
   useEffect(() => {
@@ -130,6 +132,23 @@ export default function CustomTrackerPage() {
     if (!tracker) return
     try {
       const date = editingDate || formatDateForStorage(new Date())
+      if (!editingDate) {
+        // 🌙 Older versions filed evening entries under the next day. If one is sitting where today's
+        // goes, move it back to the night it belongs to first, so saving today can't erase it.
+        const category = tracker.category || 'custom'
+        const there = await getSpecificData(date, category, `custom-${tracker.id}`)
+        const itsDay = there?.content && reallyBelongsTo(date, there.content.savedAt)
+        if (there && itsDay) {
+          const alsoThere = await getSpecificData(itsDay, category, `custom-${tracker.id}`)
+          if (!alsoThere?.content) {
+            await saveData(itsDay, category, `custom-${tracker.id}`, there.content, there.tags)
+          } else if (!(await confirmAsync({
+            title: 'Replace last night\'s entry?',
+            description: `An entry you saved last night is filed under today, and ${itsDay} already has one of its own. Saving now replaces last night's.`,
+            confirmText: 'Replace it',
+          }))) return
+        }
+      }
       await saveData(
         date,
         tracker.category || 'custom',

@@ -99,25 +99,10 @@ export default function AppointmentPlanner({ onSave, existingPlan, preSelectedPr
     setSelectedProviderId(providerId);
   };
 
-  // TODO: This will auto-import from symptom/mood/pain tags when those trackers are built
-  const handleAutoImportFromTags = () => {
-    // Placeholder for tag-based auto-import
-    // This will pull recent symptoms, mood changes, pain levels, etc.
-    const mockImportedData = {
-      newSymptoms: 'Recent fatigue and joint pain (imported from symptom tracker)',
-      appointmentGoals: 'Discuss new symptoms and review current treatment plan',
-      testsToDiscuss: 'Blood work to check inflammation markers',
-      medicationQuestions: 'Side effects from current medication'
-    };
-    
-    const mockTags = ['fatigue', 'joint-pain', 'inflammation'];
-    
-    setFormData(prev => ({
-      ...prev,
-      ...mockImportedData
-    }));
-    setImportedTags(mockTags);
-  };
+  // 🚫 There was an "Auto-Import from Tags" button here. It was a placeholder: it filled the page with
+  // MADE-UP symptoms ("joint pain, imported from symptom tracker") over whatever had been typed. On a page
+  // people carry into a doctor's office, invented symptoms are worse than no button. (2026-12-23)
+  // When it comes back it reads the person's real entries, adds to what they typed, and shows its sources.
 
   const handleSave = async () => {
     // Say what's missing and put the person on it. (This used to stop without a word.)
@@ -363,17 +348,6 @@ export default function AppointmentPlanner({ onSave, existingPlan, preSelectedPr
               <User className="h-5 w-5" />
               Select Provider
             </Label>
-            {importedTags.length === 0 && (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handleAutoImportFromTags}
-                className="gap-2"
-              >
-                <Sparkles className="h-4 w-4" />
-                Auto-Import from Tags
-              </Button>
-            )}
           </div>
           
           <Select value={selectedProviderId} onValueChange={handleProviderSelect}>
