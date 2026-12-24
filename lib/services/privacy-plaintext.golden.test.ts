@@ -60,5 +60,9 @@ assert('medication hook does not log brandName or genericName', !/console\.log\(
 const docUploader = readRel('components/document-uploader.tsx')
 assert('document-uploader does not log file.name or newProvider.name', !/console\.log\(.*file\.name/.test(docUploader) && !/console\.log\(.*newProvider\.name/.test(docUploader))
 
+const notifService = readRel('lib/services/notification-service.ts')
+assert('notification-service prunes old reminders and legacy named med subcategories', notifService.includes('pruneReminderRows') && notifService.includes('isLegacyNamedMedReminderSubcategory'))
+assert('notification-service does not log record.id', !notifService.includes('Scheduled reminder ${record.id}'))
+
 console.log(`\nResult: ${passed} passed, ${failed} failed\n`)
 if (failed > 0) process.exit(1)

@@ -317,7 +317,7 @@ export async function scheduleReminder(input: Omit<ReminderRecord, 'status' | 'c
       },
     })
   }
-  console.log(`🔔 Scheduled reminder ${record.id} for ${record.fireAt}`)
+  console.log('🔔 Scheduled reminder')
 }
 
 export async function cancelReminder(id: string): Promise<void> {
@@ -375,6 +375,61 @@ async function markReminderStatus(dbId: number, status: ReminderRecord['status']
  */
 export const STALE_GRACE_MS = 60 * 60 * 1000
 
+/**
+ * How long fired / missed / cancelled reminder rows are kept before pruning.
+ * Prevents the `reminders` category from accumulating hundreds of old rows over months.
+ */
+export const REMINDER_RETENTION_DAYS = 7
+
+/**
+ * Legacy pre-bucket medication reminder subcategories embedded the medicine name
+ * directly in the unencrypted `subcategory` column (e.g. `reminder-med-new-<name>`).
+ * Current scheduler uses opaque `reminder-med-reminder-bucket-<H>-<M>-<date>` keys.
+ */
+export function isLegacyNamedMedReminderSubcategory(subcategory: string | undefined): boolean {
+  if (!subcategory) return false
+  if (subcategory.startsWith('reminder-med-reminder-bucket-')) return false
+  return subcategory.startsWith('reminder-med-')
+}
+
+/**
+ * Clean up old non-pending reminder rows (> maxAgeDays) AND drop any legacy
+ * `reminder-med-*` rows that carried a medication name in the unencrypted subcategory.
+ */
+export async function pruneReminderRows(maxAgeDays = REMINDER_RETENTION_DAYS): Promise<number> {
+  const rows = await (db as any)[REMINDERS_TABLE]
+    .where('category')
+    .equals(REMINDER_CATEGORY)
+    .toArray()
+  const cutoffMs = Date.now() - maxAgeDays * 24 * 60 * 60 * 1000
+  const toDelete: number[] = []
+
+  for (const row of rows) {
+    if (row.id == null) continue
+    if (isLegacyNamedMedReminderSubcategory(row.subcategory)) {
+      toDelete.push(row.id)
+      continue
+    }
+    const content = row.content as ReminderRecord | undefined
+    if (!content) {
+      toDelete.push(row.id)
+      continue
+    }
+    if (content.status === 'fired' || content.status === 'missed' || content.status === 'dismissed') {
+      const refIso = content.fireAt || row.metadata?.updated_at || row.metadata?.created_at
+      const refMs = refIso ? new Date(refIso).getTime() : 0
+      if (!Number.isFinite(refMs) || refMs < cutoffMs) {
+        toDelete.push(row.id)
+      }
+    }
+  }
+
+  if (toDelete.length > 0) {
+    await (db as any)[REMINDERS_TABLE].bulkDelete(toDelete)
+  }
+  return toDelete.length
+}
+
 export async function processReminderQueue(): Promise<number> {
   const pending = await getPendingReminders()
   const nowTs = Date.now()
@@ -397,6 +452,9 @@ export async function processReminderQueue(): Promise<number> {
   if (skippedStale > 0) {
     console.log(`🔕 Retired ${skippedStale} stale reminder(s) silently (past ${STALE_GRACE_MS / 60000}min grace) — no flood`)
   }
+  try {
+    await pruneReminderRows()
+  } catch { /* non-fatal */ }
   return fired
 }
 
