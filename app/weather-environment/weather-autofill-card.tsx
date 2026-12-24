@@ -183,7 +183,7 @@ export function WeatherAutoFillCard({ onUseSnapshot }: WeatherAutoFillCardProps)
 
       <CardContent className="space-y-4">
         <p className="text-xs text-muted-foreground rounded-md border border-border bg-muted/40 p-3">
-          <strong>What leaves your device:</strong> Nothing while this is off. When you look up a place or fetch weather, only the city or ZIP code you type (or its rounded coordinates) is sent to Open-Meteo. No GPS is used, no health data is ever sent, and your saved location stays on this device.
+          <strong>What leaves your device:</strong> Nothing while this is off. When you look up a place or fetch weather, only the city or ZIP code you type (or its rounded coordinates) is sent to Open-Meteo. Like any website you visit, Open-Meteo can also see your internet address. No GPS is used, no health data is ever sent, and your saved location stays on this device.
         </p>
 
         {prefs.enabled && (
@@ -197,6 +197,7 @@ export function WeatherAutoFillCard({ onUseSnapshot }: WeatherAutoFillCardProps)
                 <Input
                   id="weather-autofill-location"
                   type="text"
+                  aria-describedby="weather-nearby-ok"
                   value={locationInput}
                   onChange={(e) => setLocationInput(e.target.value)}
                   onKeyDown={(e) => {
@@ -218,6 +219,10 @@ export function WeatherAutoFillCard({ onUseSnapshot }: WeatherAutoFillCardProps)
                   {isLookingUp ? 'Looking up...' : 'Look up'}
                 </Button>
               </div>
+              {/* Ren, 2026-12-24: "a nearby zipcode is close enough for gov't work if safety is an issue too" */}
+              <p id="weather-nearby-ok" className="text-xs text-muted-foreground">
+                It doesn&apos;t have to be yours. A nearby town or ZIP code is close enough for government work, so if writing down where you live isn&apos;t safe for you, use one a little way off.
+              </p>
             </div>
 
             {/* Candidate chooser when multiple places match */}
