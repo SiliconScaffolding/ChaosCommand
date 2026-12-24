@@ -28,6 +28,7 @@
 
 import AppCanvas from "@/components/app-canvas"
 import DiabetesTracker from '@/modules/trackers/body/diabetes/diabetes-tracker'
+import GlucoseImportCard from '@/modules/trackers/body/diabetes/glucose-import-card'
 import { Button } from "@/components/ui/button"
 import { ArrowLeft } from "lucide-react"
 
@@ -37,6 +38,10 @@ export default function DiabetesPage() {
   return (
     <AppCanvas>
       <DiabetesTracker />
+      {/* 📥 CGM file / Nightscout import (Ren, 2026-12-24) */}
+      <div className="max-w-4xl mx-auto px-6">
+        <GlucoseImportCard />
+      </div>
       {/* Back to Body Button */}
       <div className="flex justify-center pt-4">
         <Button variant="outline" asChild>
