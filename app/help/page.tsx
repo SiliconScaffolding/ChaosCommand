@@ -152,28 +152,28 @@ export default function HelpPage() {
                 <div className="rounded-md border border-border bg-muted/30 p-3">
                   <dt className="font-semibold">Body</dt>
                   <dd className="text-muted-foreground mt-1">
-                    Physical health trackers: Pain, Head Pain, Energy &amp; Pacing, Sleep, Vitals, Heart/Cardiac, Dysautonomia, Seizures (with Rescue Med tracking), Autoimmune, Joints, Neuro, Respiratory, Diabetes, Bathroom, Upper Digestive, Urinary &amp; Urine Dipstick, Skin, ENT, Thyroid, Adrenal, Endocrine, Lines &amp; Tubes, Reproductive Health, Postpartum, Weather &amp; Environment, and Food Allergens.
+                    Physical health trackers: Upper Digestive, Lower Digestive (Bathroom), Urine Dipstick, General Pain, Head Pain, Dysautonomia, Endocrine (Diabetes with CGM import, Thyroid, Adrenal), Food Allergens, Reproductive Health &amp; Fertility, Weather &amp; Environment, Seizures (with Rescue Medicine tracking), Cardiac, Respiratory, Skin, Postpartum &amp; Newborn, Genitourinary, Ear/Nose/Throat (ENT), Joint / MSK, Neuro / Neuromuscular, Autoimmune / Connective Tissue, Vitals, and Pulse Oximetry.
                   </dd>
                 </div>
 
                 <div className="rounded-md border border-border bg-muted/30 p-3">
                   <dt className="font-semibold">Mind</dt>
                   <dd className="text-muted-foreground mt-1">
-                    Brain Fog, Anxiety &amp; Panic, Mind &amp; Mood, Sensory, Coping &amp; Regulation, Self-Care, Journal, Substance Use, and immediate <strong>Crisis Support</strong> (real tap-to-call / tap-to-text links and your personal safety plan).
+                    Brain Fog &amp; Cognitive, Mind &amp; Mood, Anxiety &amp; Panic, Self-Care, Sensory Processing, Journal, and immediate <strong>Crisis Support</strong> (real tap-to-call / tap-to-text links and your personal safety plan).
                   </dd>
                 </div>
 
                 <div className="rounded-md border border-border bg-muted/30 p-3">
                   <dt className="font-semibold">Maintain</dt>
                   <dd className="text-muted-foreground mt-1">
-                    Daily upkeep: Today&apos;s Medications checklist, Hydration, Movement, and medical Devices &amp; Timers (like CGM sensors, infusion sets, or site rotations).
+                    Ongoing care &amp; upkeep: Today&apos;s Medications checklist (took / skipped / undo), Devices &amp; Timers (CGM sensors, pump sites, injectables, dressings), and Lines &amp; Tubes.
                   </dd>
                 </div>
 
                 <div className="rounded-md border border-border bg-muted/30 p-3">
                   <dt className="font-semibold">Choice</dt>
                   <dd className="text-muted-foreground mt-1">
-                    Low-pressure decision helpers (like Food Choice) for when executive dysfunction makes picking what to eat or do feel impossible.
+                    Things within your choice: Sleep, Hydration, Food Choice, Movement, Energy &amp; Pacing, Coping &amp; Regulation, and Substance Use.
                   </dd>
                 </div>
 
@@ -187,7 +187,7 @@ export default function HelpPage() {
                 <div className="rounded-md border border-border bg-muted/30 p-3">
                   <dt className="font-semibold">Manage</dt>
                   <dd className="text-muted-foreground mt-1">
-                    The paperwork side of health: Medications list, Healthcare Providers, Appointments planner, Diagnoses &amp; Timeline, Lab Results (with local parser), Demographics, Work &amp; Disability logs, and Gaslight Garage (keeping exact receipts when providers dismiss you).
+                    The paperwork &amp; records side of health: Medical Summary one-page handout, Medications &amp; Supplements registry, Healthcare Providers &amp; Appointments, Medical History &amp; Timeline, Add to Timeline, Import Medical Records (desktop), Demographics &amp; Emergency Info, Lab Results &amp; Tests, Missed Work &amp; Disability, Known Genetic Variants (yours and family in separate drawers), and Gaslight Garage.
                   </dd>
                 </div>
 
@@ -208,7 +208,7 @@ export default function HelpPage() {
                 <div className="rounded-md border border-border bg-muted/30 p-3">
                   <dt className="font-semibold">Customize, Settings &amp; Logout</dt>
                   <dd className="text-muted-foreground mt-1">
-                    <strong>Customize</strong> controls themes, fonts, motion, and which doors/trackers are shown. <strong>Settings</strong> holds backups, PDF exports, device sync, notifications, AI access, and About/Credits. <strong>Logout</strong> is the big one-tap lock button at the bottom of the sidebar.
+                    <strong>Customize</strong> controls themes, fonts, motion, which doors/trackers are shown, and your default <strong>Open to…</strong> start page on sign-in. <strong>Settings</strong> holds backups, PDF exports, device sync, notifications, AI access, and About/Credits. <strong>Logout</strong> is the big one-tap lock button at the bottom of the sidebar.
                   </dd>
                 </div>
               </dl>
