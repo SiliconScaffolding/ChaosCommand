@@ -223,7 +223,7 @@ export function GeneralBathroomModal({ isOpen, onClose, onSave, editingEntry, in
               </CollapsibleTrigger>
               <CollapsibleContent className="pt-3">
                 <Select value={episodeType} onValueChange={(v) => setEpisodeType(v as BathroomEpisodeType)}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectTrigger aria-label="What happened?"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     {EPISODE_TYPES.map(t => <SelectItem key={t.id} value={t.id}>{t.icon} {t.name}</SelectItem>)}
                   </SelectContent>
@@ -243,28 +243,28 @@ export function GeneralBathroomModal({ isOpen, onClose, onSave, editingEntry, in
                 </CollapsibleTrigger>
                 <CollapsibleContent className="pt-3 space-y-3">
                   <div>
-                    <Label>Bristol scale — closest match (Optional)</Label>
+                    <Label htmlFor="general-bathroom-modal-bristol-scale-closest-match-optional">Bristol scale — closest match (Optional)</Label>
                     <Select value={bristolScale} onValueChange={setBristolScale}>
-                      <SelectTrigger><SelectValue placeholder="Pick the closest" /></SelectTrigger>
+                      <SelectTrigger id="general-bathroom-modal-bristol-scale-closest-match-optional"><SelectValue placeholder="Pick the closest" /></SelectTrigger>
                       <SelectContent>
                         {BRISTOL_SCALE.map(b => <SelectItem key={b.value} value={b.value}>{b.label}</SelectItem>)}
                       </SelectContent>
                     </Select>
                   </div>
                   <div>
-                    <Label>Number of BMs today</Label>
-                    <Input type="number" min="0" value={bowelCount} onChange={(e) => setBowelCount(e.target.value)} />
+                    <Label htmlFor="general-bathroom-modal-number-of-bms-today">Number of BMs today</Label>
+                    <Input id="general-bathroom-modal-number-of-bms-today" type="number" min="0" value={bowelCount} onChange={(e) => setBowelCount(e.target.value)} />
                   </div>
                   {episodeType === 'constipation' && (
                     <div>
-                      <Label>Days without a BM (if applicable)</Label>
-                      <Input type="number" min="0" value={noStoolDays} onChange={(e) => setNoStoolDays(e.target.value)} placeholder="e.g., 3" />
+                      <Label htmlFor="general-bathroom-modal-days-without-a-bm-if-applicable">Days without a BM (if applicable)</Label>
+                      <Input id="general-bathroom-modal-days-without-a-bm-if-applicable" type="number" min="0" value={noStoolDays} onChange={(e) => setNoStoolDays(e.target.value)} placeholder="e.g., 3" />
                     </div>
                   )}
                   <div>
-                    <Label>Pain level (Gremlin Detection)</Label>
+                    <Label htmlFor="general-bathroom-modal-pain-level-gremlin-detection">Pain level (Gremlin Detection)</Label>
                     <Select value={painLevel} onValueChange={setPainLevel}>
-                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectTrigger id="general-bathroom-modal-pain-level-gremlin-detection"><SelectValue /></SelectTrigger>
                       <SelectContent>
                         {PAIN_LEVELS.map(p => <SelectItem key={p.value} value={p.value}>{p.emoji} {p.label}</SelectItem>)}
                       </SelectContent>
@@ -286,9 +286,9 @@ export function GeneralBathroomModal({ isOpen, onClose, onSave, editingEntry, in
                   </div>
                   {bloodInStool && (
                     <div className="ml-6">
-                      <Label>Blood color</Label>
+                      <Label htmlFor="general-bathroom-modal-blood-color">Blood color</Label>
                       <Select value={bloodColor} onValueChange={setBloodColor}>
-                        <SelectTrigger><SelectValue /></SelectTrigger>
+                        <SelectTrigger id="general-bathroom-modal-blood-color"><SelectValue /></SelectTrigger>
                         <SelectContent>
                           {BLOOD_COLORS.map(c => <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>)}
                         </SelectContent>
@@ -310,21 +310,21 @@ export function GeneralBathroomModal({ isOpen, onClose, onSave, editingEntry, in
                 </CollapsibleTrigger>
                 <CollapsibleContent className="pt-3 space-y-3">
                   <div>
-                    <Label>Pattern</Label>
+                    <Label htmlFor="general-bathroom-modal-pattern">Pattern</Label>
                     <Select value={urinaryType} onValueChange={setUrinaryType}>
-                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectTrigger id="general-bathroom-modal-pattern"><SelectValue /></SelectTrigger>
                       <SelectContent>
                         {URINARY_TYPES.map(u => <SelectItem key={u.value} value={u.value}>{u.label}</SelectItem>)}
                       </SelectContent>
                     </Select>
                   </div>
                   <div>
-                    <Label>Visits today</Label>
-                    <Input type="number" min="0" value={urineCount} onChange={(e) => setUrineCount(e.target.value)} placeholder="e.g., 8" />
+                    <Label htmlFor="general-bathroom-modal-visits-today">Visits today</Label>
+                    <Input id="general-bathroom-modal-visits-today" type="number" min="0" value={urineCount} onChange={(e) => setUrineCount(e.target.value)} placeholder="e.g., 8" />
                   </div>
                   <div>
-                    <Label>Urine color (Optional)</Label>
-                    <Input value={urineColor} onChange={(e) => setUrineColor(e.target.value)} placeholder="e.g., dark yellow, pink, cloudy" />
+                    <Label htmlFor="general-bathroom-modal-urine-color-optional">Urine color (Optional)</Label>
+                    <Input id="general-bathroom-modal-urine-color-optional" value={urineColor} onChange={(e) => setUrineColor(e.target.value)} placeholder="e.g., dark yellow, pink, cloudy" />
                   </div>
                   <div>
                     <Label>Pain (urination): {urinaryPainScore}/10</Label>
@@ -387,9 +387,9 @@ export function GeneralBathroomModal({ isOpen, onClose, onSave, editingEntry, in
                 <div className="flex items-center space-x-2"><Checkbox id="diet" checked={recentDietChange} onCheckedChange={(v) => setRecentDietChange(!!v)} /><Label htmlFor="diet" className="text-sm">Recent diet change</Label></div>
                 <div className="flex items-center space-x-2"><Checkbox id="med" checked={recentMedChange} onCheckedChange={(v) => setRecentMedChange(!!v)} /><Label htmlFor="med" className="text-sm">Recent med change</Label></div>
                 <div>
-                  <Label>Hydration today</Label>
+                  <Label htmlFor="general-bathroom-modal-hydration-today">Hydration today</Label>
                   <Select value={hydrationLevel} onValueChange={setHydrationLevel}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger id="general-bathroom-modal-hydration-today"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="good">Good</SelectItem>
                       <SelectItem value="low">Low</SelectItem>
@@ -441,7 +441,7 @@ export function GeneralBathroomModal({ isOpen, onClose, onSave, editingEntry, in
                 </Button>
               </CollapsibleTrigger>
               <CollapsibleContent className="pt-3">
-                <Textarea rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Anything else..." />
+                <Textarea aria-label="Notes, optional" rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Anything else..." />
               </CollapsibleContent>
             </Collapsible>
 

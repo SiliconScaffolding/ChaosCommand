@@ -402,9 +402,9 @@ export function SelfCareForm({ initialData, selectedCategory, onSave, onCancel }
 
         {/* Tags */}
         <div>
-          <Label>Tags (optional)</Label>
+          <Label htmlFor="self-care-form-tags-optional">Tags (optional)</Label>
           <div className="flex gap-2 mt-2">
-            <Input
+            <Input id="self-care-form-tags-optional"
               value={tagInput}
               onChange={(e) => setTagInput(e.target.value)}
               placeholder="Add a tag..."

@@ -281,7 +281,7 @@ export function EnergyPacingAnalytics({ refreshTrigger = 0 }: EnergyAnalyticsPro
           Pacing Analytics
         </h3>
         <Select value={timeRange} onValueChange={(v) => setTimeRange(v as any)}>
-          <SelectTrigger className="w-36">
+          <SelectTrigger aria-label="Time range" className="w-36">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -365,7 +365,7 @@ export function EnergyPacingAnalytics({ refreshTrigger = 0 }: EnergyAnalyticsPro
                     <span className="text-sm font-medium">Success Rate</span>
                     <span className="text-lg font-bold">{analytics.pacingSuccessRate}%</span>
                   </div>
-                  <Progress value={analytics.pacingSuccessRate} className="h-3" />
+                  <Progress aria-label="Pacing success rate" value={analytics.pacingSuccessRate} className="h-3" />
                 </div>
                 {analytics.pacingTrend !== 0 && (
                   <Badge variant="outline" className={analytics.pacingTrend > 0 ? 'text-success' : 'text-warning'}>
@@ -429,7 +429,7 @@ export function EnergyPacingAnalytics({ refreshTrigger = 0 }: EnergyAnalyticsPro
                         <span className="text-sm font-medium">{info.label}</span>
                       </div>
                       <div className="flex-1">
-                        <Progress
+                        <Progress aria-label={info.label}
                           value={percent}
                           className={`h-4 ${
                             level === 'safe' ? '[&>div]:bg-success' :

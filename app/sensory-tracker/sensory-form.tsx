@@ -324,7 +324,7 @@ export function SensoryForm({ initialData, onSave, onCancel }: SensoryFormProps)
                       onCheckedChange={(checked) => { if (!checked) setOtherTrigger('') }}
                     />
                     <Label htmlFor="trigger-other" className="text-sm">Other:</Label>
-                    <Input
+                    <Input aria-label="Other trigger"
                       value={otherTrigger}
                       onChange={(e) => setOtherTrigger(e.target.value)}
                       placeholder="Type custom trigger..."
@@ -373,7 +373,7 @@ export function SensoryForm({ initialData, onSave, onCancel }: SensoryFormProps)
                       onCheckedChange={(checked) => { if (!checked) setOtherSymptom('') }}
                     />
                     <Label htmlFor="symptom-other" className="text-sm">Other:</Label>
-                    <Input
+                    <Input aria-label="Other symptom"
                       value={otherSymptom}
                       onChange={(e) => setOtherSymptom(e.target.value)}
                       placeholder="Type custom symptom..."
@@ -422,7 +422,7 @@ export function SensoryForm({ initialData, onSave, onCancel }: SensoryFormProps)
                       onCheckedChange={(checked) => { if (!checked) setOtherRecovery('') }}
                     />
                     <Label htmlFor="recovery-other" className="text-sm">Other:</Label>
-                    <Input
+                    <Input aria-label="Other recovery strategy"
                       value={otherRecovery}
                       onChange={(e) => setOtherRecovery(e.target.value)}
                       placeholder="Type custom strategy..."
@@ -472,7 +472,7 @@ export function SensoryForm({ initialData, onSave, onCancel }: SensoryFormProps)
                       onCheckedChange={(checked) => { if (!checked) setOtherTool('') }}
                     />
                     <Label htmlFor="tool-other" className="text-sm">Other:</Label>
-                    <Input
+                    <Input aria-label="Other comfort tool"
                       value={otherTool}
                       onChange={(e) => setOtherTool(e.target.value)}
                       placeholder="Type custom tool..."
@@ -559,9 +559,9 @@ export function SensoryForm({ initialData, onSave, onCancel }: SensoryFormProps)
 
         {/* Tags */}
         <div>
-          <Label>Tags (optional)</Label>
+          <Label htmlFor="sensory-form-tags-optional">Tags (optional)</Label>
           <div className="flex gap-2 mt-2">
-            <Input
+            <Input id="sensory-form-tags-optional"
               value={tagInput}
               onChange={(e) => setTagInput(e.target.value)}
               placeholder="Add a tag..."

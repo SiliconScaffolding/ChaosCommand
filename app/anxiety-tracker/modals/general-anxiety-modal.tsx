@@ -295,7 +295,7 @@ export function GeneralAnxietyModal({ isOpen, onClose, onSave, editingEntry, ini
               </CollapsibleTrigger>
               <CollapsibleContent className="pt-3">
                 <Select value={episodeType} onValueChange={(v) => setEpisodeType(v as AnxietyEpisodeType)}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectTrigger aria-label="Episode type"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     {EPISODE_TYPES.map(t => <SelectItem key={t.id} value={t.id}>{t.icon} {t.name}</SelectItem>)}
                   </SelectContent>
@@ -367,9 +367,9 @@ export function GeneralAnxietyModal({ isOpen, onClose, onSave, editingEntry, ini
                 <div className="flex items-start space-x-2"><Checkbox id="cm" checked={crisisContactMade} onCheckedChange={(v) => setCrisisContactMade(!!v)} /><Label htmlFor="cm" className="text-sm">Reached out for crisis support</Label></div>
                 {crisisContactMade && (
                   <div className="ml-6">
-                    <Label className="text-xs">Who?</Label>
+                    <Label htmlFor="general-anxiety-modal-who" className="text-xs">Who?</Label>
                     <Select value={crisisContactType} onValueChange={setCrisisContactType}>
-                      <SelectTrigger className="max-w-xs"><SelectValue placeholder="Select" /></SelectTrigger>
+                      <SelectTrigger id="general-anxiety-modal-who" className="max-w-xs"><SelectValue placeholder="Select" /></SelectTrigger>
                       <SelectContent>
                         <SelectItem value="988">{/* stored value stays '988' for old entries; the label names the user's line */}{crisisLineShort(emergency)} (crisis line)</SelectItem>
                         <SelectItem value="therapist">Therapist</SelectItem>
@@ -398,12 +398,12 @@ export function GeneralAnxietyModal({ isOpen, onClose, onSave, editingEntry, ini
                 </CollapsibleTrigger>
                 <CollapsibleContent className="pt-3 space-y-3">
                   <div>
-                    <Label>Intrusion theme</Label>
-                    <Input value={intrusionTheme} onChange={(e) => setIntrusionTheme(e.target.value)} placeholder="e.g., contamination, harm, scrupulosity, just-right" />
+                    <Label htmlFor="general-anxiety-modal-intrusion-theme">Intrusion theme</Label>
+                    <Input id="general-anxiety-modal-intrusion-theme" value={intrusionTheme} onChange={(e) => setIntrusionTheme(e.target.value)} placeholder="e.g., contamination, harm, scrupulosity, just-right" />
                   </div>
                   <div>
-                    <Label>Compulsions performed (Optional)</Label>
-                    <Input
+                    <Label htmlFor="general-anxiety-modal-compulsions-performed-optional">Compulsions performed (Optional)</Label>
+                    <Input id="general-anxiety-modal-compulsions-performed-optional"
                       placeholder="e.g., washing, checking, counting (comma-separated)"
                       value={compulsionsPerformed.join(', ')}
                       onChange={(e) => setCompulsionsPerformed(e.target.value.split(',').map(s => s.trim()).filter(Boolean))}
@@ -435,8 +435,8 @@ export function GeneralAnxietyModal({ isOpen, onClose, onSave, editingEntry, ini
                 </CollapsibleTrigger>
                 <CollapsibleContent className="pt-3 space-y-3">
                   <div>
-                    <Label>Phobia trigger</Label>
-                    <Input value={phobiaTrigger} onChange={(e) => setPhobiaTrigger(e.target.value)} placeholder="e.g., needles, dogs, heights" />
+                    <Label htmlFor="general-anxiety-modal-phobia-trigger">Phobia trigger</Label>
+                    <Input id="general-anxiety-modal-phobia-trigger" value={phobiaTrigger} onChange={(e) => setPhobiaTrigger(e.target.value)} placeholder="e.g., needles, dogs, heights" />
                   </div>
                   <div className="flex items-center space-x-2">
                     <Checkbox id="avoid" checked={avoidanceUsed} onCheckedChange={(v) => setAvoidanceUsed(!!v)} />
@@ -504,13 +504,13 @@ export function GeneralAnxietyModal({ isOpen, onClose, onSave, editingEntry, ini
                   ))}
                 </div>
                 <div>
-                  <Label>Where were you?</Label>
-                  <Input value={location} onChange={(e) => setLocation(e.target.value)} placeholder="e.g., work, grocery store, home" />
+                  <Label htmlFor="general-anxiety-modal-where-were-you">Where were you?</Label>
+                  <Input id="general-anxiety-modal-where-were-you" value={location} onChange={(e) => setLocation(e.target.value)} placeholder="e.g., work, grocery store, home" />
                 </div>
                 <div>
-                  <Label>Social context</Label>
+                  <Label htmlFor="general-anxiety-modal-social-context">Social context</Label>
                   <Select value={socialContext} onValueChange={setSocialContext}>
-                    <SelectTrigger><SelectValue placeholder="Who were you with?" /></SelectTrigger>
+                    <SelectTrigger id="general-anxiety-modal-social-context"><SelectValue placeholder="Who were you with?" /></SelectTrigger>
                     <SelectContent>
                       {SOCIAL_CONTEXT.map((s: any) => (
                         <SelectItem key={typeof s === 'string' ? s : s.value} value={typeof s === 'string' ? s : s.value}>
@@ -533,9 +533,9 @@ export function GeneralAnxietyModal({ isOpen, onClose, onSave, editingEntry, ini
               </CollapsibleTrigger>
               <CollapsibleContent className="pt-3 space-y-3">
                 <div>
-                  <Label>Onset speed</Label>
+                  <Label htmlFor="general-anxiety-modal-onset-speed">Onset speed</Label>
                   <Select value={onsetSpeed} onValueChange={setOnsetSpeed}>
-                    <SelectTrigger><SelectValue placeholder="How fast did it ramp up?" /></SelectTrigger>
+                    <SelectTrigger id="general-anxiety-modal-onset-speed"><SelectValue placeholder="How fast did it ramp up?" /></SelectTrigger>
                     <SelectContent>
                       {ONSET_SPEED.map((s: any) => (
                         <SelectItem key={typeof s === 'string' ? s : s.value} value={typeof s === 'string' ? s : s.value}>
@@ -546,9 +546,9 @@ export function GeneralAnxietyModal({ isOpen, onClose, onSave, editingEntry, ini
                   </Select>
                 </div>
                 <div>
-                  <Label>Duration</Label>
+                  <Label htmlFor="general-anxiety-modal-duration">Duration</Label>
                   <Select value={duration} onValueChange={setDuration}>
-                    <SelectTrigger><SelectValue placeholder="How long did it last?" /></SelectTrigger>
+                    <SelectTrigger id="general-anxiety-modal-duration"><SelectValue placeholder="How long did it last?" /></SelectTrigger>
                     <SelectContent>
                       {DURATION_OPTIONS.map((d: any) => (
                         <SelectItem key={typeof d === 'string' ? d : d.value} value={typeof d === 'string' ? d : d.value}>
@@ -559,8 +559,8 @@ export function GeneralAnxietyModal({ isOpen, onClose, onSave, editingEntry, ini
                   </Select>
                 </div>
                 <div>
-                  <Label>Recovery time</Label>
-                  <Input value={recoveryTime} onChange={(e) => setRecoveryTime(e.target.value)} placeholder="e.g., 30 min, all day" />
+                  <Label htmlFor="general-anxiety-modal-recovery-time">Recovery time</Label>
+                  <Input id="general-anxiety-modal-recovery-time" value={recoveryTime} onChange={(e) => setRecoveryTime(e.target.value)} placeholder="e.g., 30 min, all day" />
                 </div>
               </CollapsibleContent>
             </Collapsible>
@@ -627,7 +627,7 @@ export function GeneralAnxietyModal({ isOpen, onClose, onSave, editingEntry, ini
                 </Button>
               </CollapsibleTrigger>
               <CollapsibleContent className="pt-3">
-                <Textarea rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Anything else you want to remember..." />
+                <Textarea aria-label="Notes, optional" rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Anything else you want to remember..." />
               </CollapsibleContent>
             </Collapsible>
 

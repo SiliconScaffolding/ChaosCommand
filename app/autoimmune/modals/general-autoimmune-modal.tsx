@@ -120,7 +120,7 @@ export function GeneralAutoimmuneModal({ isOpen, onClose, onSave, editingEntry, 
             </CollapsibleTrigger>
             <CollapsibleContent className="pt-3">
               <Select value={episodeType} onValueChange={(v) => { const t = v as AutoimmuneEpisodeType; setEpisodeType(t); if (!CROSS_LIST_TARGET[t]) setCrossList(false) }}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger aria-label="Event type"><SelectValue /></SelectTrigger>
                 <SelectContent>{EPISODE_TYPES.map(t => <SelectItem key={t.id} value={t.id} textValue={t.name}>{t.icon} {t.name}</SelectItem>)}</SelectContent>
               </Select>
             </CollapsibleContent>
@@ -231,7 +231,7 @@ export function GeneralAutoimmuneModal({ isOpen, onClose, onSave, editingEntry, 
             </CollapsibleTrigger>
             <CollapsibleContent className="pt-3">
               <div className="grid grid-cols-2 gap-3">
-                <div><Label>Duration</Label><Input value={duration} onChange={(e) => setDuration(e.target.value)} placeholder="e.g., all day, 3 days, ongoing" /></div>
+                <div><Label htmlFor="general-autoimmune-modal-duration">Duration</Label><Input id="general-autoimmune-modal-duration" value={duration} onChange={(e) => setDuration(e.target.value)} placeholder="e.g., all day, 3 days, ongoing" /></div>
                 <div className="flex items-end pb-2"><div className="flex items-center space-x-2"><Checkbox id="er" checked={erVisitRequired} onCheckedChange={(v) => setErVisitRequired(!!v)} /><Label htmlFor="er">ER / urgent care</Label></div></div>
               </div>
             </CollapsibleContent>

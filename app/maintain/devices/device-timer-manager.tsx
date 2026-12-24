@@ -499,7 +499,7 @@ export function DeviceTimerManager({ timers, onTimersChange, currentUserId }: De
               <div>
                 <Label htmlFor="timerType">Device Type</Label>
                 <Select value={timerType} onValueChange={onTypeChange}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectTrigger id="timerType"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     {DEVICE_PRESETS.map(p => (
                       <SelectItem key={p.key} value={p.key}>{p.icon} {p.name}</SelectItem>

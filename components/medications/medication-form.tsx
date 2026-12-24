@@ -959,7 +959,7 @@ export function MedicationForm({
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="flex items-center gap-2">
-                <Input
+                <Input aria-label="Add a tag"
                   placeholder="Add a tag (e.g., 'daily', 'pain relief', 'diabetes')"
                   value={newTag}
                   onChange={(e) => setNewTag(e.target.value)}

@@ -336,7 +336,7 @@ export function SafetyPlanManager({ refreshTrigger }: SafetyPlanManagerProps) {
           {isEditing ? (
             <div className="space-y-2">
               <div className="flex gap-2">
-                <Input
+                <Input aria-label="Add a warning sign"
                   value={warningSignsInput}
                   onChange={(e) => setWarningSignsInput(e.target.value)}
                   placeholder="Add warning sign..."
@@ -398,7 +398,7 @@ export function SafetyPlanManager({ refreshTrigger }: SafetyPlanManagerProps) {
           {isEditing ? (
             <div className="space-y-2">
               <div className="flex gap-2">
-                <Input
+                <Input aria-label="Add a coping strategy"
                   value={copingStrategiesInput}
                   onChange={(e) => setCopingStrategiesInput(e.target.value)}
                   placeholder="Add coping strategy..."
@@ -461,12 +461,12 @@ export function SafetyPlanManager({ refreshTrigger }: SafetyPlanManagerProps) {
           {isEditing && (
             <div className="space-y-2 mb-4 p-3 border rounded-lg">
               <div className="grid grid-cols-2 gap-2">
-                <Input
+                <Input aria-label="Crisis contact name"
                   placeholder="Contact name"
                   value={newCrisisContact.name}
                   onChange={(e) => setNewCrisisContact({...newCrisisContact, name: e.target.value})}
                 />
-                <Input
+                <Input aria-label="Crisis contact phone number"
                   placeholder="Phone number"
                   type="tel"
                   value={newCrisisContact.phone}
@@ -475,19 +475,19 @@ export function SafetyPlanManager({ refreshTrigger }: SafetyPlanManagerProps) {
                 />
               </div>
               <div className="grid grid-cols-2 gap-2">
-                <Input
+                <Input aria-label="Crisis contact available hours"
                   placeholder="Available hours"
                   value={newCrisisContact.available}
                   onChange={(e) => setNewCrisisContact({...newCrisisContact, available: e.target.value})}
                 />
-                <Input
+                <Input aria-label="Crisis contact address, optional"
                   placeholder="Address (optional)"
                   value={newCrisisContact.address}
                   onChange={(e) => setNewCrisisContact({...newCrisisContact, address: e.target.value})}
                 />
               </div>
               <div className="flex gap-2">
-                <Input
+                <Input aria-label="Crisis contact notes"
                   placeholder="Notes"
                   value={newCrisisContact.notes}
                   onChange={(e) => setNewCrisisContact({...newCrisisContact, notes: e.target.value})}
@@ -573,33 +573,33 @@ export function SafetyPlanManager({ refreshTrigger }: SafetyPlanManagerProps) {
           {isEditing && (
             <div className="space-y-2 mb-4 p-3 border rounded-lg">
               <div className="grid grid-cols-2 gap-2">
-                <Input
+                <Input aria-label="Emergency contact name"
                   placeholder="Contact name"
                   value={newEmergencyContact.name}
                   onChange={(e) => setNewEmergencyContact({...newEmergencyContact, name: e.target.value})}
                 />
-                <Input
+                <Input aria-label="Emergency contact relationship"
                   placeholder="Relationship"
                   value={newEmergencyContact.relationship}
                   onChange={(e) => setNewEmergencyContact({...newEmergencyContact, relationship: e.target.value})}
                 />
               </div>
               <div className="grid grid-cols-2 gap-2">
-                <Input
+                <Input aria-label="Emergency contact phone number"
                   placeholder="Phone number"
                   type="tel"
                   value={newEmergencyContact.phone}
                   onChange={(e) => setNewEmergencyContact({...newEmergencyContact, phone: e.target.value})}
                   className="font-mono"
                 />
-                <Input
+                <Input aria-label="Emergency contact address, optional"
                   placeholder="Address (optional)"
                   value={newEmergencyContact.address}
                   onChange={(e) => setNewEmergencyContact({...newEmergencyContact, address: e.target.value})}
                 />
               </div>
               <div className="flex gap-2">
-                <Input
+                <Input aria-label="Emergency contact notes"
                   placeholder="Notes"
                   value={newEmergencyContact.notes}
                   onChange={(e) => setNewEmergencyContact({...newEmergencyContact, notes: e.target.value})}
@@ -685,7 +685,7 @@ export function SafetyPlanManager({ refreshTrigger }: SafetyPlanManagerProps) {
           {isEditing ? (
             <div className="space-y-2">
               <div className="flex gap-2">
-                <Input
+                <Input aria-label="Add a reason to live"
                   value={reasonsToLiveInput}
                   onChange={(e) => setReasonsToLiveInput(e.target.value)}
                   placeholder="Add reason to live..."
@@ -754,7 +754,7 @@ export function SafetyPlanManager({ refreshTrigger }: SafetyPlanManagerProps) {
           {isEditing ? (
             <div className="space-y-2">
               <div className="flex gap-2">
-                <Input
+                <Input aria-label="Add a safe space"
                   value={safeSpacesInput}
                   onChange={(e) => setSafeSpacesInput(e.target.value)}
                   placeholder="Add safe space..."

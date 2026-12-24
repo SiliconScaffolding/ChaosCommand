@@ -226,7 +226,7 @@ export default function FieldSelector({ onAddField }: FieldSelectorProps) {
           {/* Search */}
           <div className="relative">
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input
+            <Input aria-label="Search medical terms"
               placeholder="Search medical terms..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}

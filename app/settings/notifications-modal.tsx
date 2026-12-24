@@ -269,7 +269,7 @@ export function NotificationsModal({ isOpen, onClose }: NotificationsModalProps)
                   Master switch for all notification features
                 </div>
               </div>
-              <Switch
+              <Switch aria-label="Enable notifications"
                 checked={notificationsEnabled}
                 onCheckedChange={handleNotificationsToggle}
               />
@@ -314,7 +314,7 @@ export function NotificationsModal({ isOpen, onClose }: NotificationsModalProps)
                 </div>
               </div>
               <div className="flex items-center gap-2">
-                <Switch
+                <Switch aria-label="Medication reminders"
                   checked={medicationReminders}
                   onCheckedChange={handleMedicationRemindersToggle}
                   disabled={!notificationsEnabled}
@@ -335,7 +335,7 @@ export function NotificationsModal({ isOpen, onClose }: NotificationsModalProps)
               </div>
               <div className="flex items-center gap-2">
                 <Badge variant="secondary">Coming Soon</Badge>
-                <Switch
+                <Switch aria-label="Appointment alerts"
                   checked={appointmentAlerts}
                   onCheckedChange={handleAppointmentAlertsToggle}
                   disabled={!notificationsEnabled}
@@ -354,7 +354,7 @@ export function NotificationsModal({ isOpen, onClose }: NotificationsModalProps)
                   </div>
                 </div>
               </div>
-              <Switch
+              <Switch aria-label="Daily check-ins"
                 checked={dailyCheckIns}
                 onCheckedChange={handleDailyCheckInsToggle}
                 disabled={!notificationsEnabled}
@@ -377,7 +377,7 @@ export function NotificationsModal({ isOpen, onClose }: NotificationsModalProps)
                     </div>
                   </div>
                 </div>
-                <Switch
+                <Switch aria-label="Desktop reminders when the window is closed"
                   checked={desktopBackground}
                   onCheckedChange={handleDesktopBackgroundToggle}
                 />
@@ -468,7 +468,7 @@ export function NotificationsModal({ isOpen, onClose }: NotificationsModalProps)
                   (no OS notification needed).
                 </div>
               </div>
-              <Switch
+              <Switch aria-label="Back-up reminders"
                 checked={backupReminderEnabled}
                 onCheckedChange={handleBackupReminderToggle}
               />
@@ -538,7 +538,7 @@ export function NotificationsModal({ isOpen, onClose }: NotificationsModalProps)
                 <div>
                   <Label htmlFor="reminder-frequency" className="text-sm">Frequency</Label>
                   <Select value={reminderFrequency} onValueChange={handleReminderFrequencyChange}>
-                    <SelectTrigger>
+                    <SelectTrigger id="reminder-frequency">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>

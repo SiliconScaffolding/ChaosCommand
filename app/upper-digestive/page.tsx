@@ -715,7 +715,7 @@ export default function UpperDigestiveTracker() {
               <div>
                 <Label htmlFor="severity">Severity Level</Label>
                 <Select value={severity} onValueChange={setSeverity}>
-                  <SelectTrigger>
+                  <SelectTrigger id="severity">
                     <SelectValue placeholder="Select severity level" />
                   </SelectTrigger>
                   <SelectContent>
@@ -783,7 +783,7 @@ export default function UpperDigestiveTracker() {
 
               {/* Tags */}
               <div>
-                <Label>Tags</Label>
+                <Label htmlFor="upper-digestive-tags">Tags</Label>
                 <div className="flex flex-wrap gap-2 mt-2">
                   {tags.map((tag) => (
                     <RemoveChip name={tag} key={tag} variant="secondary" className="cursor-pointer" onClick={() => removeTag(tag)}>
@@ -792,7 +792,7 @@ export default function UpperDigestiveTracker() {
                   ))}
                 </div>
                 <div className="flex gap-2 mt-2">
-                  <Input
+                  <Input id="upper-digestive-tags"
                     placeholder="Add a tag..."
                     value={tagInput}
                     onChange={(e) => setTagInput(e.target.value)}

@@ -369,7 +369,7 @@ export function GeneralSeizureModal({ isOpen, onClose, onSave, editingEntry, ini
               </CollapsibleTrigger>
               <CollapsibleContent className="pt-3">
                 <Select value={episodeType} onValueChange={(v) => setEpisodeType(v as SeizureEpisodeType)}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectTrigger aria-label="Episode type"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     {EPISODE_TYPES.map(t => (
                       <SelectItem key={t.id} value={t.id}>{t.icon} {t.name}</SelectItem>
@@ -394,9 +394,9 @@ export function GeneralSeizureModal({ isOpen, onClose, onSave, editingEntry, ini
               </CollapsibleTrigger>
               <CollapsibleContent className="pt-3 space-y-3">
                 <div>
-                  <Label>Duration category</Label>
+                  <Label htmlFor="general-seizure-modal-duration-category">Duration category</Label>
                   <Select value={durationCategory} onValueChange={(v) => setDurationCategory(v as DurationCategory)}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger id="general-seizure-modal-duration-category"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       {DURATION_OPTIONS.map(d => (
                         <SelectItem key={d.value} value={d.value}>
@@ -407,8 +407,8 @@ export function GeneralSeizureModal({ isOpen, onClose, onSave, editingEntry, ini
                   </Select>
                 </div>
                 <div>
-                  <Label>Exact duration in minutes (if known)</Label>
-                  <Input
+                  <Label htmlFor="general-seizure-modal-exact-duration-in-minutes-if-known">Exact duration in minutes (if known)</Label>
+                  <Input id="general-seizure-modal-exact-duration-in-minutes-if-known"
                     type="number"
                     step="0.5"
                     min="0"
@@ -443,8 +443,8 @@ export function GeneralSeizureModal({ isOpen, onClose, onSave, editingEntry, ini
                 {multipleConsecutive && (
                   <div className="ml-6 space-y-3">
                     <div>
-                      <Label>How many?</Label>
-                      <Input
+                      <Label htmlFor="general-seizure-modal-how-many">How many?</Label>
+                      <Input id="general-seizure-modal-how-many"
                         type="number"
                         min="2"
                         placeholder="e.g., 3"
@@ -464,8 +464,8 @@ export function GeneralSeizureModal({ isOpen, onClose, onSave, editingEntry, ini
                 </div>
                 {rescueMedicationUsed && (
                   <div className="ml-6">
-                    <Label>Which med, dose, when?</Label>
-                    <Input
+                    <Label htmlFor="general-seizure-modal-which-med-dose-when">Which med, dose, when?</Label>
+                    <Input id="general-seizure-modal-which-med-dose-when"
                       placeholder="e.g., Nayzilam 5mg intranasal at 14:32"
                       value={rescueMedicationDetails}
                       onChange={(e) => setRescueMedicationDetails(e.target.value)}
@@ -489,7 +489,7 @@ export function GeneralSeizureModal({ isOpen, onClose, onSave, editingEntry, ini
               </CollapsibleTrigger>
               <CollapsibleContent className="pt-3">
                 <Select value={consciousness} onValueChange={(v) => setConsciousness(v as ConsciousnessLevel)}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectTrigger aria-label="Awareness during the episode"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     {CONSCIOUSNESS_OPTIONS.map(c => (
                       <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>
@@ -523,8 +523,8 @@ export function GeneralSeizureModal({ isOpen, onClose, onSave, editingEntry, ini
                       ))}
                     </div>
                     <div>
-                      <Label>Aura description</Label>
-                      <Textarea
+                      <Label htmlFor="general-seizure-modal-aura-description">Aura description</Label>
+                      <Textarea id="general-seizure-modal-aura-description"
                         rows={2}
                         placeholder="What did the warning feel like?"
                         value={auraDescription}
@@ -557,8 +557,8 @@ export function GeneralSeizureModal({ isOpen, onClose, onSave, editingEntry, ini
                   ))}
                 </div>
                 <div>
-                  <Label>Other / description</Label>
-                  <Textarea
+                  <Label htmlFor="general-seizure-modal-other-description">Other / description</Label>
+                  <Textarea id="general-seizure-modal-other-description"
                     rows={2}
                     placeholder="Anything else witnessed or felt during"
                     value={symptomDescription}
@@ -578,9 +578,9 @@ export function GeneralSeizureModal({ isOpen, onClose, onSave, editingEntry, ini
               </CollapsibleTrigger>
               <CollapsibleContent className="pt-3 space-y-3">
                 <div>
-                  <Label>Time to feeling normal</Label>
+                  <Label htmlFor="general-seizure-modal-time-to-feeling-normal">Time to feeling normal</Label>
                   <Select value={recoveryTime} onValueChange={setRecoveryTime}>
-                    <SelectTrigger><SelectValue placeholder="Select recovery time" /></SelectTrigger>
+                    <SelectTrigger id="general-seizure-modal-time-to-feeling-normal"><SelectValue placeholder="Select recovery time" /></SelectTrigger>
                     <SelectContent>
                       {RECOVERY_TIME_OPTIONS.map(r => <SelectItem key={r} value={r}>{r}</SelectItem>)}
                     </SelectContent>
@@ -607,8 +607,8 @@ export function GeneralSeizureModal({ isOpen, onClose, onSave, editingEntry, ini
               </CollapsibleTrigger>
               <CollapsibleContent className="pt-3 space-y-3">
                 <div>
-                  <Label>Where were you?</Label>
-                  <Input value={location} onChange={(e) => setLocation(e.target.value)} placeholder="e.g., kitchen, in bed, driving" />
+                  <Label htmlFor="general-seizure-modal-where-were-you">Where were you?</Label>
+                  <Input id="general-seizure-modal-where-were-you" value={location} onChange={(e) => setLocation(e.target.value)} placeholder="e.g., kitchen, in bed, driving" />
                 </div>
                 <div className="flex items-center space-x-2">
                   <Checkbox id="witness" checked={witnessPresent} onCheckedChange={(v) => setWitnessPresent(!!v)} />
@@ -621,8 +621,8 @@ export function GeneralSeizureModal({ isOpen, onClose, onSave, editingEntry, ini
                 {injuriesOccurred && (
                   <div className="ml-6 space-y-3">
                     <div>
-                      <Label>Injury details</Label>
-                      <Input value={injuryDetails} onChange={(e) => setInjuryDetails(e.target.value)} placeholder="e.g., bumped head, scrape on elbow" />
+                      <Label htmlFor="general-seizure-modal-injury-details">Injury details</Label>
+                      <Input id="general-seizure-modal-injury-details" value={injuryDetails} onChange={(e) => setInjuryDetails(e.target.value)} placeholder="e.g., bumped head, scrape on elbow" />
                     </div>
                     <div className="flex items-center space-x-2">
                       <Checkbox id="er" checked={injuryRequiredER} onCheckedChange={(v) => setInjuryRequiredER(!!v)} />
@@ -664,8 +664,8 @@ export function GeneralSeizureModal({ isOpen, onClose, onSave, editingEntry, ini
                 </div>
                 {medicationMissed && (
                   <div className="ml-6">
-                    <Label>Which med / when missed?</Label>
-                    <Input
+                    <Label htmlFor="general-seizure-modal-which-med-when-missed">Which med / when missed?</Label>
+                    <Input id="general-seizure-modal-which-med-when-missed"
                       placeholder="e.g., Keppra evening dose, ~6 hours late"
                       value={missedMedicationDetails}
                       onChange={(e) => setMissedMedicationDetails(e.target.value)}
@@ -685,8 +685,8 @@ export function GeneralSeizureModal({ isOpen, onClose, onSave, editingEntry, ini
               </CollapsibleTrigger>
               <CollapsibleContent className="pt-3 space-y-3">
                 <div>
-                  <Label>Hours of sleep last night</Label>
-                  <Input
+                  <Label htmlFor="general-seizure-modal-hours-of-sleep-last-night">Hours of sleep last night</Label>
+                  <Input id="general-seizure-modal-hours-of-sleep-last-night"
                     type="number"
                     min="0"
                     max="24"
@@ -762,7 +762,7 @@ export function GeneralSeizureModal({ isOpen, onClose, onSave, editingEntry, ini
                 </Button>
               </CollapsibleTrigger>
               <CollapsibleContent className="pt-3">
-                <Textarea rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Additional details..." />
+                <Textarea aria-label="Notes, optional" rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Additional details..." />
               </CollapsibleContent>
             </Collapsible>
 

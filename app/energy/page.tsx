@@ -489,7 +489,7 @@ export default function EnergyPacingTracker() {
                       </div>
                     </div>
 
-                    <Progress value={progressPercent} className="h-3 mb-2" />
+                    <Progress aria-label="Energy used today" value={progressPercent} className="h-3 mb-2" />
 
                     <p className="text-sm text-center">
                       {PEM_RISK_INFO[pemRiskLevel].message}
@@ -622,7 +622,7 @@ export default function EnergyPacingTracker() {
                   </div>
                   <div className="flex items-center gap-2 w-full sm:w-auto">
                     <Search className="h-4 w-4 text-muted-foreground shrink-0" />
-                    <Input
+                    <Input aria-label="Search activities"
                       placeholder="Search..."
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
@@ -783,9 +783,9 @@ export default function EnergyPacingTracker() {
 
               {/* Custom Activity */}
               <div className="space-y-3">
-                <Label>Custom Activity</Label>
+                <Label htmlFor="energy-custom-activity">Custom Activity</Label>
                 <div className="flex gap-2">
-                  <Input
+                  <Input id="energy-custom-activity"
                     placeholder="Activity name..."
                     value={customActivityName}
                     onChange={(e) => setCustomActivityName(e.target.value)}
@@ -821,8 +821,8 @@ export default function EnergyPacingTracker() {
 
               {/* Notes */}
               <div className="space-y-2">
-                <Label>Notes (optional)</Label>
-                <Textarea
+                <Label htmlFor="energy-notes-optional">Notes (optional)</Label>
+                <Textarea id="energy-notes-optional"
                   placeholder="Any notes about this activity..."
                   value={activityNotes}
                   onChange={(e) => setActivityNotes(e.target.value)}

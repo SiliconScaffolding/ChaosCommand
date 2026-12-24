@@ -89,9 +89,9 @@ export function FertilityForm({ formData, updateFormData, onSave, isLoading }: F
             <CardContent className="space-y-4">
               {/* BBT */}
               <div>
-                <Label className="text-sm font-medium">Basal Body Temperature (BBT)</Label>
+                <Label htmlFor="fertility-form-basal-body-temperature-bbt" className="text-sm font-medium">Basal Body Temperature (BBT)</Label>
                 <div className="flex items-center gap-2 mt-1">
-                  <Input
+                  <Input id="fertility-form-basal-body-temperature-bbt"
                     type="number"
                     step="0.1"
                     min="95"
@@ -217,7 +217,7 @@ export function FertilityForm({ formData, updateFormData, onSave, isLoading }: F
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <Textarea
+              <Textarea aria-label="Notes, optional"
                 value={formData.notes || ''}
                 onChange={(e) => updateFormData('notes', e.target.value)}
                 placeholder="Any fertility signs, patterns, or observations? The fertility fairies are listening! 🧚‍♀️✨"

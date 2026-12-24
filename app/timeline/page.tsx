@@ -736,7 +736,7 @@ export default function TimelinePage() {
                   <div>
                     <Label htmlFor="type">Event Type *</Label>
                     <Select value={formData.type} onValueChange={(value) => handleInputChange('type', value)}>
-                      <SelectTrigger>
+                      <SelectTrigger id="type">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -753,7 +753,7 @@ export default function TimelinePage() {
                   <div>
                     <Label htmlFor="status">Status</Label>
                     <Select value={formData.status} onValueChange={(value) => handleInputChange('status', value)}>
-                      <SelectTrigger>
+                      <SelectTrigger id="status">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -808,7 +808,7 @@ export default function TimelinePage() {
                       handleInputChange('providerId', value);
                       handleInputChange('provider', selectedProvider?.name || '');
                     }}>
-                      <SelectTrigger>
+                      <SelectTrigger id="provider">
                         <SelectValue placeholder="Select provider..." />
                       </SelectTrigger>
                       <SelectContent>
@@ -836,7 +836,7 @@ export default function TimelinePage() {
                   <div>
                     <Label htmlFor="severity">Severity</Label>
                     <Select value={formData.severity} onValueChange={(value) => handleInputChange('severity', value)}>
-                      <SelectTrigger>
+                      <SelectTrigger id="severity">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -944,14 +944,14 @@ export default function TimelinePage() {
           </div>
 
           <div className="flex gap-2 flex-1">
-            <Input
+            <Input aria-label="Search events"
               placeholder="Search events..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="flex-1"
             />
             <Select value={filterType} onValueChange={setFilterType}>
-              <SelectTrigger className="w-32 sm:w-40">
+              <SelectTrigger aria-label="Filter by type" className="w-32 sm:w-40">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

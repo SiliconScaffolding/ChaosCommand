@@ -317,9 +317,9 @@ export function PotsEpisodeModal({ isOpen, onClose, onSave, editingEntry }: Epis
 
           {/* Position Change */}
           <div className="space-y-3">
-            <Label>Position Change (Optional)</Label>
+            <Label htmlFor="pots-episode-modal-position-change-optional">Position Change (Optional)</Label>
             <Select value={positionChange} onValueChange={setPositionChange}>
-              <SelectTrigger>
+              <SelectTrigger id="pots-episode-modal-position-change-optional">
                 <SelectValue placeholder="Select position change" />
               </SelectTrigger>
               <SelectContent>
@@ -347,7 +347,7 @@ export function PotsEpisodeModal({ isOpen, onClose, onSave, editingEntry }: Epis
                 className="flex-1"
               />
               <Select value={durationUnit} onValueChange={setDurationUnit}>
-                <SelectTrigger className="w-32">
+                <SelectTrigger aria-label="Duration unit" className="w-32">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

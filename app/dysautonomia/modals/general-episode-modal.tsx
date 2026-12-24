@@ -267,9 +267,9 @@ export function GeneralEpisodeModal({ isOpen, onClose, onSave, editingEntry }: E
 
           {/* Position Change */}
           <div className="space-y-3">
-            <Label>Position Change (Optional)</Label>
+            <Label htmlFor="general-episode-modal-position-change-optional">Position Change (Optional)</Label>
             <Select value={positionChange} onValueChange={setPositionChange}>
-              <SelectTrigger>
+              <SelectTrigger id="general-episode-modal-position-change-optional">
                 <SelectValue placeholder="Select position change" />
               </SelectTrigger>
               <SelectContent>
@@ -297,7 +297,7 @@ export function GeneralEpisodeModal({ isOpen, onClose, onSave, editingEntry }: E
                 className="flex-1"
               />
               <Select value={durationUnit} onValueChange={setDurationUnit}>
-                <SelectTrigger className="w-32">
+                <SelectTrigger aria-label="Duration unit" className="w-32">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

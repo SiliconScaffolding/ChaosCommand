@@ -148,7 +148,7 @@ export function CycleAnalytics({ entries, lmpDate, averageCycleLength = 28, clas
               <span className="text-sm font-medium">Current Cycle Progress</span>
               <span className="text-sm text-muted-foreground">Day {currentCycleDay} of ~{averageCycleLength}</span>
             </div>
-            <Progress 
+            <Progress aria-label="Current cycle progress" 
               value={(currentCycleDay / averageCycleLength) * 100} 
               className="w-full"
             />

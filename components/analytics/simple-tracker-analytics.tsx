@@ -97,7 +97,7 @@ export function SimpleTrackerAnalytics({
           <div className="flex items-center justify-between">
             <CardTitle className="text-base">Time Window</CardTitle>
             <Select value={String(windowDays)} onValueChange={v => setWindowDays(parseInt(v))}>
-              <SelectTrigger className="w-40">
+              <SelectTrigger aria-label="Time window" className="w-40">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

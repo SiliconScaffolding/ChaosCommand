@@ -91,7 +91,7 @@ export function DiabetesHistory({}: DiabetesHistoryProps) {
       <div className="flex justify-between items-center">
         <h2 className="text-xl font-semibold">History</h2>
         <Select value={dateRange.toString()} onValueChange={(value) => setDateRange(parseInt(value))}>
-          <SelectTrigger className="w-40">
+          <SelectTrigger aria-label="Time range" className="w-40">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

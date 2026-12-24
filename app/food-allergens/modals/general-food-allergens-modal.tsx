@@ -317,7 +317,7 @@ export function GeneralFoodAllergensModal({ isOpen, onClose, onSave, editingEntr
               </CollapsibleTrigger>
               <CollapsibleContent className="pt-3">
                 <Select value={episodeType} onValueChange={(v) => setEpisodeType(v as FoodReactionEpisodeType)}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectTrigger aria-label="Reaction type"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     {EPISODE_TYPES.map(t => <SelectItem key={t.id} value={t.id}>{t.icon} {t.name}</SelectItem>)}
                   </SelectContent>
@@ -338,8 +338,8 @@ export function GeneralFoodAllergensModal({ isOpen, onClose, onSave, editingEntr
               </CollapsibleTrigger>
               <CollapsibleContent className="pt-3 space-y-3">
                 <div>
-                  <Label>What food / substance?</Label>
-                  <Input
+                  <Label htmlFor="general-food-allergens-modal-what-food-substance">What food / substance?</Label>
+                  <Input id="general-food-allergens-modal-what-food-substance"
                     value={allergenName}
                     onChange={(e) => setAllergenName(e.target.value)}
                     placeholder="e.g., gluten, peanut, shellfish, dairy"
@@ -356,18 +356,18 @@ export function GeneralFoodAllergensModal({ isOpen, onClose, onSave, editingEntr
                   <Label htmlFor="known" className="text-sm">This is a previously confirmed allergen / sensitivity</Label>
                 </div>
                 <div>
-                  <Label>Exposure source</Label>
+                  <Label htmlFor="general-food-allergens-modal-exposure-source">Exposure source</Label>
                   <Select value={exposureSource} onValueChange={setExposureSource}>
-                    <SelectTrigger><SelectValue placeholder="How were you exposed?" /></SelectTrigger>
+                    <SelectTrigger id="general-food-allergens-modal-exposure-source"><SelectValue placeholder="How were you exposed?" /></SelectTrigger>
                     <SelectContent>
                       {EXPOSURE_SOURCES.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
                     </SelectContent>
                   </Select>
                 </div>
                 <div>
-                  <Label>Exposure route</Label>
+                  <Label htmlFor="general-food-allergens-modal-exposure-route">Exposure route</Label>
                   <Select value={exposureRoute} onValueChange={setExposureRoute}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger id="general-food-allergens-modal-exposure-route"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       {EXPOSURE_ROUTES.map(r => <SelectItem key={r.value} value={r.value}>{r.label}</SelectItem>)}
                     </SelectContent>
@@ -386,7 +386,7 @@ export function GeneralFoodAllergensModal({ isOpen, onClose, onSave, editingEntr
               </CollapsibleTrigger>
               <CollapsibleContent className="pt-3 space-y-3">
                 <Select value={reactionSeverity} onValueChange={(v) => setReactionSeverity(v as ReactionSeverity)}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectTrigger aria-label="Reaction severity"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     {SEVERITY_LEVELS.map(s => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}
                   </SelectContent>
@@ -460,8 +460,8 @@ export function GeneralFoodAllergensModal({ isOpen, onClose, onSave, editingEntr
                   </div>
                   {delayedReaction && (
                     <div className="ml-6">
-                      <Label>Hours from exposure to first symptom</Label>
-                      <Input
+                      <Label htmlFor="general-food-allergens-modal-hours-from-exposure-to-first-sy">Hours from exposure to first symptom</Label>
+                      <Input id="general-food-allergens-modal-hours-from-exposure-to-first-sy"
                         type="number"
                         min="0"
                         step="0.5"
@@ -485,12 +485,12 @@ export function GeneralFoodAllergensModal({ isOpen, onClose, onSave, editingEntr
               </CollapsibleTrigger>
               <CollapsibleContent className="pt-3 space-y-3">
                 <div>
-                  <Label>Time from exposure to first symptoms</Label>
-                  <Input value={reactionTime} onChange={(e) => setReactionTime(e.target.value)} placeholder="e.g., 15 minutes, 4 hours" />
+                  <Label htmlFor="general-food-allergens-modal-time-from-exposure-to-first-sym">Time from exposure to first symptoms</Label>
+                  <Input id="general-food-allergens-modal-time-from-exposure-to-first-sym" value={reactionTime} onChange={(e) => setReactionTime(e.target.value)} placeholder="e.g., 15 minutes, 4 hours" />
                 </div>
                 <div>
-                  <Label>Recovery time</Label>
-                  <Input value={recoveryTime} onChange={(e) => setRecoveryTime(e.target.value)} placeholder="e.g., 2 hours after Benadryl, 3 days for celiac flare" />
+                  <Label htmlFor="general-food-allergens-modal-recovery-time">Recovery time</Label>
+                  <Input id="general-food-allergens-modal-recovery-time" value={recoveryTime} onChange={(e) => setRecoveryTime(e.target.value)} placeholder="e.g., 2 hours after Benadryl, 3 days for celiac flare" />
                 </div>
               </CollapsibleContent>
             </Collapsible>
@@ -510,9 +510,9 @@ export function GeneralFoodAllergensModal({ isOpen, onClose, onSave, editingEntr
                 </div>
                 {epipenUsed && (
                   <div className="ml-6">
-                    <Label>Doses given</Label>
+                    <Label htmlFor="general-food-allergens-modal-doses-given">Doses given</Label>
                     <Select value={epipenDosesUsed} onValueChange={setEpipenDosesUsed}>
-                      <SelectTrigger className="max-w-xs"><SelectValue /></SelectTrigger>
+                      <SelectTrigger id="general-food-allergens-modal-doses-given" className="max-w-xs"><SelectValue /></SelectTrigger>
                       <SelectContent>
                         <SelectItem value="1">1 dose</SelectItem>
                         <SelectItem value="2">2 doses</SelectItem>
@@ -581,7 +581,7 @@ export function GeneralFoodAllergensModal({ isOpen, onClose, onSave, editingEntr
                 </Button>
               </CollapsibleTrigger>
               <CollapsibleContent className="pt-3">
-                <Textarea rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Additional details..." />
+                <Textarea aria-label="Notes, optional" rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Additional details..." />
               </CollapsibleContent>
             </Collapsible>
 

@@ -330,7 +330,7 @@ export function DysautonomiaAnalyticsDesktop({ entries }: DysautonomiaAnalyticsP
                 </Badge>
               </div>
 
-              <Progress
+              <Progress aria-label="Share of readings that met the POTS criteria"
                 value={analyticsData.heart_rate.pots_percentage}
                 className="h-2"
               />
@@ -384,7 +384,7 @@ export function DysautonomiaAnalyticsDesktop({ entries }: DysautonomiaAnalyticsP
                 </Badge>
               </div>
 
-              <Progress
+              <Progress aria-label="Share of readings that were orthostatic"
                 value={analyticsData.blood_pressure.orthostatic_percentage}
                 className="h-2"
               />
@@ -449,7 +449,7 @@ export function DysautonomiaAnalyticsDesktop({ entries }: DysautonomiaAnalyticsP
                 </Badge>
               </div>
 
-              <Progress
+              <Progress aria-label="Share of readings that dropped with position"
                 value={analyticsData.spo2.critical_percentage}
                 className="h-2"
               />
@@ -491,7 +491,7 @@ export function DysautonomiaAnalyticsDesktop({ entries }: DysautonomiaAnalyticsP
                     <span className="font-medium">{typeInfo.name}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Progress value={percentage} className="w-20 h-2" />
+                    <Progress aria-label={typeInfo.name} value={percentage} className="w-20 h-2" />
                     <Badge variant="outline">{count} ({percentage.toFixed(1)}%)</Badge>
                   </div>
                 </div>
@@ -584,7 +584,7 @@ export function DysautonomiaAnalyticsDesktop({ entries }: DysautonomiaAnalyticsP
                       <div className="text-xs text-muted-foreground">Used {usageCount} times</div>
                     </div>
                     <div className="flex items-center gap-2">
-                      <Progress value={(effectiveness / 5) * 100} className="w-16 h-2" />
+                      <Progress aria-label={`${intervention}, how well it worked`} value={(effectiveness / 5) * 100} className="w-16 h-2" />
                       <Badge variant={effectiveness >= 4 ? "default" : effectiveness >= 3 ? "secondary" : "outline"}>
                         {effectiveness.toFixed(1)}/5
                       </Badge>

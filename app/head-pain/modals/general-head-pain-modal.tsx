@@ -327,7 +327,7 @@ export function GeneralHeadPainModal({ isOpen, onClose, onSave, editingEntry, in
               </CollapsibleTrigger>
               <CollapsibleContent className="pt-3">
                 <Select value={episodeType} onValueChange={(v) => setEpisodeType(v as HeadPainEpisodeType)}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectTrigger aria-label="Episode type"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     {EPISODE_TYPES.map(t => <SelectItem key={t.id} value={t.id}>{t.icon} {t.name}</SelectItem>)}
                   </SelectContent>
@@ -390,8 +390,8 @@ export function GeneralHeadPainModal({ isOpen, onClose, onSave, editingEntry, in
                   </p>
                 </div>
                 <div>
-                  <Label>Suspected flare trigger</Label>
-                  <Input value={flareLikelyTrigger} onChange={(e) => setFlareLikelyTrigger(e.target.value)} placeholder="e.g., barometric drop, period, missed sleep" />
+                  <Label htmlFor="general-head-pain-modal-suspected-flare-trigger">Suspected flare trigger</Label>
+                  <Input id="general-head-pain-modal-suspected-flare-trigger" value={flareLikelyTrigger} onChange={(e) => setFlareLikelyTrigger(e.target.value)} placeholder="e.g., barometric drop, period, missed sleep" />
                 </div>
               </CollapsibleContent>
             </Collapsible>
@@ -484,12 +484,12 @@ export function GeneralHeadPainModal({ isOpen, onClose, onSave, editingEntry, in
                       ))}
                     </div>
                     <div>
-                      <Label>Aura duration (minutes)</Label>
-                      <Input type="number" min="0" value={auraDurationMinutes} onChange={(e) => setAuraDurationMinutes(e.target.value)} placeholder="e.g., 20" />
+                      <Label htmlFor="general-head-pain-modal-aura-duration-minutes">Aura duration (minutes)</Label>
+                      <Input id="general-head-pain-modal-aura-duration-minutes" type="number" min="0" value={auraDurationMinutes} onChange={(e) => setAuraDurationMinutes(e.target.value)} placeholder="e.g., 20" />
                     </div>
                     <div>
-                      <Label>Aura description</Label>
-                      <Textarea rows={2} value={auraDescription} onChange={(e) => setAuraDescription(e.target.value)} placeholder="What did the aura look/feel like?" />
+                      <Label htmlFor="general-head-pain-modal-aura-description">Aura description</Label>
+                      <Textarea id="general-head-pain-modal-aura-description" rows={2} value={auraDescription} onChange={(e) => setAuraDescription(e.target.value)} placeholder="What did the aura look/feel like?" />
                     </div>
                   </>
                 )}
@@ -534,8 +534,8 @@ export function GeneralHeadPainModal({ isOpen, onClose, onSave, editingEntry, in
                   ))}
                 </div>
                 <div>
-                  <Label>Weather (Optional)</Label>
-                  <Input value={weather} onChange={(e) => setWeather(e.target.value)} placeholder="e.g., barometric drop, hot/humid" />
+                  <Label htmlFor="general-head-pain-modal-weather-optional">Weather (Optional)</Label>
+                  <Input id="general-head-pain-modal-weather-optional" value={weather} onChange={(e) => setWeather(e.target.value)} placeholder="e.g., barometric drop, hot/humid" />
                 </div>
               </CollapsibleContent>
             </Collapsible>
@@ -597,12 +597,12 @@ export function GeneralHeadPainModal({ isOpen, onClose, onSave, editingEntry, in
               </CollapsibleTrigger>
               <CollapsibleContent className="pt-3 space-y-3">
                 <div>
-                  <Label>How long did the headache last?</Label>
-                  <Input value={duration} onChange={(e) => setDuration(e.target.value)} placeholder="e.g., 4 hours, 2 days, ongoing" />
+                  <Label htmlFor="general-head-pain-modal-how-long-did-the-headache-last">How long did the headache last?</Label>
+                  <Input id="general-head-pain-modal-how-long-did-the-headache-last" value={duration} onChange={(e) => setDuration(e.target.value)} placeholder="e.g., 4 hours, 2 days, ongoing" />
                 </div>
                 <div>
-                  <Label>Recovery time after pain ended</Label>
-                  <Input value={recoveryTime} onChange={(e) => setRecoveryTime(e.target.value)} placeholder="e.g., postdrome 24 hours" />
+                  <Label htmlFor="general-head-pain-modal-recovery-time-after-pain-ended">Recovery time after pain ended</Label>
+                  <Input id="general-head-pain-modal-recovery-time-after-pain-ended" value={recoveryTime} onChange={(e) => setRecoveryTime(e.target.value)} placeholder="e.g., postdrome 24 hours" />
                 </div>
                 <div>
                   <Label className="text-xs">Residual symptoms</Label>
@@ -628,14 +628,14 @@ export function GeneralHeadPainModal({ isOpen, onClose, onSave, editingEntry, in
               </CollapsibleTrigger>
               <CollapsibleContent className="pt-3 space-y-3">
                 <Select value={functionalImpact} onValueChange={(v) => setFunctionalImpact(v as FunctionalImpact)}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectTrigger aria-label="Functional impact"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     {FUNCTIONAL_IMPACT_OPTIONS.map(o => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
                   </SelectContent>
                 </Select>
                 <div>
-                  <Label>Work / activity impact (Optional)</Label>
-                  <Input value={workImpact} onChange={(e) => setWorkImpact(e.target.value)} placeholder="e.g., missed work, canceled plans, lay in dark room" />
+                  <Label htmlFor="general-head-pain-modal-work-activity-impact-optional">Work / activity impact (Optional)</Label>
+                  <Input id="general-head-pain-modal-work-activity-impact-optional" value={workImpact} onChange={(e) => setWorkImpact(e.target.value)} placeholder="e.g., missed work, canceled plans, lay in dark room" />
                 </div>
               </CollapsibleContent>
             </Collapsible>
@@ -681,7 +681,7 @@ export function GeneralHeadPainModal({ isOpen, onClose, onSave, editingEntry, in
                 </Button>
               </CollapsibleTrigger>
               <CollapsibleContent className="pt-3">
-                <Textarea rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Additional details..." />
+                <Textarea aria-label="Notes, optional" rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Additional details..." />
               </CollapsibleContent>
             </Collapsible>
 

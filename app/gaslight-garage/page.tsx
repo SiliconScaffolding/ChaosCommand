@@ -339,8 +339,8 @@ export default function GaslightGaragePage() {
             <CardContent className="space-y-4">
               {/* Title */}
               <div>
-                <Label className="text-foreground">What happened?</Label>
-                <Input
+                <Label htmlFor="gaslight-garage-what-happened" className="text-foreground">What happened?</Label>
+                <Input id="gaslight-garage-what-happened"
                   value={title}
                   onChange={e => setTitle(e.target.value)}
                   placeholder="e.g., 'Dr. Smith said labs were normal — they were not'"
@@ -351,11 +351,11 @@ export default function GaslightGaragePage() {
               {/* Date (backdatable!) */}
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label className="text-foreground flex items-center gap-1">
+                  <Label htmlFor="gaslight-garage-when-did-this-happen" className="text-foreground flex items-center gap-1">
                     <Calendar className="h-3 w-3" />
                     When did this happen?
                   </Label>
-                  <Input
+                  <Input id="gaslight-garage-when-did-this-happen"
                     type="date"
                     value={evidenceDate}
                     onChange={e => setEvidenceDate(e.target.value)}
@@ -363,8 +363,8 @@ export default function GaslightGaragePage() {
                   />
                 </div>
                 <div>
-                  <Label className="text-foreground">Provider (optional)</Label>
-                  <Input
+                  <Label htmlFor="gaslight-garage-provider-optional" className="text-foreground">Provider (optional)</Label>
+                  <Input id="gaslight-garage-provider-optional"
                     value={provider}
                     onChange={e => setProvider(e.target.value)}
                     placeholder="Dr. Dismissive"
@@ -397,8 +397,8 @@ export default function GaslightGaragePage() {
 
               {/* Description */}
               <div>
-                <Label className="text-foreground">The receipts (describe what happened)</Label>
-                <Textarea
+                <Label htmlFor="gaslight-garage-the-receipts-describe-what-happened" className="text-foreground">The receipts (describe what happened)</Label>
+                <Textarea id="gaslight-garage-the-receipts-describe-what-happened"
                   value={description}
                   onChange={e => setDescription(e.target.value)}
                   placeholder="What did they say? What actually happened? Why does this matter?"
@@ -437,7 +437,7 @@ export default function GaslightGaragePage() {
 
               {/* Image Upload */}
               <div>
-                <Label className="text-foreground">Upload evidence (photos, screenshots)</Label>
+                <Label htmlFor="gaslight-garage-upload-evidence-photos-screenshots" className="text-foreground">Upload evidence (photos, screenshots)</Label>
                 <Pressable
                   className="mt-1 border-2 border-dashed border-border rounded-lg p-6 text-center cursor-pointer hover:border-primary transition-colors"
                   onClick={() => fileInputRef.current?.click()}
@@ -450,7 +450,7 @@ export default function GaslightGaragePage() {
                     JPG, PNG, GIF, PDF — your receipts, your proof
                   </p>
                 </Pressable>
-                <input
+                <input id="gaslight-garage-upload-evidence-photos-screenshots"
                   ref={fileInputRef}
                   type="file"
                   multiple
@@ -514,7 +514,7 @@ export default function GaslightGaragePage() {
           <div className="flex gap-3 mb-4">
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
+              <Input aria-label="Search evidence"
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
                 placeholder="Search evidence..."

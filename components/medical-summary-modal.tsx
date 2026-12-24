@@ -502,25 +502,25 @@ export default function MedicalSummaryModal({
 
             {/* Add-entry row (hidden on print) */}
             <div className="no-print mt-3 grid grid-cols-1 sm:grid-cols-12 gap-2">
-              <Input
+              <Input aria-label="Relation, like mother"
                 className="sm:col-span-3"
                 placeholder="Relation (e.g. Mother)"
                 value={fhRelation}
                 onChange={(e) => setFhRelation(e.target.value)}
               />
-              <Input
+              <Input aria-label="Condition"
                 className="sm:col-span-4"
                 placeholder="Condition"
                 value={fhCondition}
                 onChange={(e) => setFhCondition(e.target.value)}
               />
-              <Input
+              <Input aria-label="Age of onset"
                 className="sm:col-span-2"
                 placeholder="Age of onset"
                 value={fhAge}
                 onChange={(e) => setFhAge(e.target.value)}
               />
-              <Input
+              <Input aria-label="Note, optional"
                 className="sm:col-span-3"
                 placeholder="Note (optional)"
                 value={fhNote}

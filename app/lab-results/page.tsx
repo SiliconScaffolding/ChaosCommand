@@ -391,7 +391,7 @@ export default function LabResultsPage() {
           <div className="flex gap-3 mb-4">
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--text-muted)]" />
-              <Input
+              <Input aria-label="Search tests"
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
                 placeholder="Search tests..."
@@ -451,7 +451,7 @@ export default function LabResultsPage() {
                                 className="flex items-center gap-1"
                                 onClick={(e) => e.stopPropagation()}
                               >
-                                <Input
+                                <Input aria-label="Report date"
                                   type="date"
                                   value={reportDateDraft}
                                   onChange={(e) => setReportDateDraft(e.target.value)}
@@ -590,14 +590,14 @@ export default function LabResultsPage() {
                                     return (
                                       <tr key={idx} className="border-t border-[var(--border-soft)] bg-info/10">
                                         <td className="py-1 pr-1">
-                                          <Input
+                                          <Input aria-label="Test name"
                                             value={editValues.test_name || ''}
                                             onChange={e => setEditValues(v => ({ ...v, test_name: e.target.value }))}
                                             className="h-7 text-xs"
                                           />
                                         </td>
                                         <td className="py-1 pr-1">
-                                          <Input
+                                          <Input aria-label="Result"
                                             type="number"
                                             step="any"
                                             value={editValues.value ?? ''}
@@ -606,7 +606,7 @@ export default function LabResultsPage() {
                                           />
                                         </td>
                                         <td className="py-1 pr-1">
-                                          <Input
+                                          <Input aria-label="Unit"
                                             value={editValues.unit || ''}
                                             onChange={e => setEditValues(v => ({ ...v, unit: e.target.value }))}
                                             className="h-7 text-xs w-20"
@@ -614,7 +614,7 @@ export default function LabResultsPage() {
                                         </td>
                                         <td className="py-1 pr-1">
                                           <div className="flex gap-1">
-                                            <Input
+                                            <Input aria-label="Normal range, low end"
                                               type="number"
                                               step="any"
                                               placeholder="Low"
@@ -622,7 +622,7 @@ export default function LabResultsPage() {
                                               onChange={e => setEditValues(v => ({ ...v, reference_low: e.target.value ? parseFloat(e.target.value) : null }))}
                                               className="h-7 text-xs w-16"
                                             />
-                                            <Input
+                                            <Input aria-label="Normal range, high end"
                                               type="number"
                                               step="any"
                                               placeholder="High"
@@ -633,7 +633,7 @@ export default function LabResultsPage() {
                                           </div>
                                         </td>
                                         <td className="py-1 pr-1">
-                                          <Input
+                                          <Input aria-label="Test date"
                                             type="date"
                                             value={editValues.date || report.date}
                                             onChange={e => setEditValues(v => ({ ...v, date: e.target.value }))}
@@ -641,7 +641,7 @@ export default function LabResultsPage() {
                                           />
                                         </td>
                                         <td className="py-1 pr-1">
-                                          <Input
+                                          <Input aria-label="Flag, like L for low or H for high"
                                             value={editValues.flag || ''}
                                             onChange={e => setEditValues(v => ({ ...v, flag: e.target.value }))}
                                             placeholder="L/H/LL"

@@ -205,9 +205,9 @@ export function GeneralThyroidModal({ isOpen, onClose, onSave, editingEntry }: T
           {(episodeType === 'symptoms' || episodeType === 'general') && (
             <div className="space-y-3">
               <div className="space-y-1">
-                <Label>Which direction does it feel like?</Label>
+                <Label htmlFor="general-thyroid-modal-which-direction-does-it-feel-like">Which direction does it feel like?</Label>
                 <Select value={direction} onValueChange={v => setDirection(v as ThyroidDirection)}>
-                  <SelectTrigger><SelectValue placeholder="Select direction" /></SelectTrigger>
+                  <SelectTrigger id="general-thyroid-modal-which-direction-does-it-feel-like"><SelectValue placeholder="Select direction" /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="hypo">Hypo (under-active — slow, cold, tired)</SelectItem>
                     <SelectItem value="hyper">Hyper (over-active — racing, hot, wired)</SelectItem>

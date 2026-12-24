@@ -317,7 +317,7 @@ export function MedicationCard({
               <span className="text-sm font-medium">Reminders</span>
             </div>
             
-            <Switch
+            <Switch aria-label={`Reminders for ${medication.brandName || medication.genericName || "this medication"}`}
               checked={medication.enableReminders || false}
               onCheckedChange={handleReminderToggle}
               disabled={isUpdatingReminders}

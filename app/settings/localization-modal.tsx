@@ -93,9 +93,9 @@ export function LocalizationModal({ isOpen, onClose }: LocalizationModalProps) {
         <div className="space-y-6 py-4">
           {/* Unit System */}
           <div>
-            <Label className="text-sm font-medium mb-2 block">Measurement System</Label>
+            <Label htmlFor="localization-modal-measurement-system" className="text-sm font-medium mb-2 block">Measurement System</Label>
             <Select value={unitSystem} onValueChange={handleUnitSystemChange}>
-              <SelectTrigger>
+              <SelectTrigger id="localization-modal-measurement-system">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -117,9 +117,9 @@ export function LocalizationModal({ isOpen, onClose }: LocalizationModalProps) {
 
           {/* Date Format */}
           <div>
-            <Label className="text-sm font-medium mb-2 block">Date Format</Label>
+            <Label htmlFor="localization-modal-date-format" className="text-sm font-medium mb-2 block">Date Format</Label>
             <Select value={dateFormat} onValueChange={handleDateFormatChange}>
-              <SelectTrigger>
+              <SelectTrigger id="localization-modal-date-format">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -154,7 +154,7 @@ export function LocalizationModal({ isOpen, onClose }: LocalizationModalProps) {
                   }
                 </div>
               </div>
-              <Switch
+              <Switch aria-label="Start weeks on Sunday"
                 checked={sundayStart}
                 onCheckedChange={handleSundayStartChange}
               />
@@ -163,9 +163,9 @@ export function LocalizationModal({ isOpen, onClose }: LocalizationModalProps) {
 
           {/* Temperature Unit Override */}
           <div>
-            <Label className="text-sm font-medium mb-2 block">Temperature Unit</Label>
+            <Label htmlFor="localization-modal-temperature-unit" className="text-sm font-medium mb-2 block">Temperature Unit</Label>
             <Select value={temperatureUnit} onValueChange={handleTemperatureUnitChange}>
-              <SelectTrigger>
+              <SelectTrigger id="localization-modal-temperature-unit">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

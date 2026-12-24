@@ -203,10 +203,10 @@ export function CrisisHistory({ refreshTrigger, onEdit, onDelete }: CrisisHistor
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             <HistoryRangePicker range={range} idPrefix="crisis" />
             <div>
-              <label className="text-sm font-medium mb-2 block">Search</label>
+              <label htmlFor="crisis-history-search" className="text-sm font-medium mb-2 block">Search</label>
               <div className="relative">
                 <Search className="h-4 w-4 absolute left-3 top-3 text-muted-foreground" />
-                <Input
+                <Input id="crisis-history-search"
                   placeholder="Search triggers, notes, coping..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
@@ -216,9 +216,9 @@ export function CrisisHistory({ refreshTrigger, onEdit, onDelete }: CrisisHistor
             </div>
             
             <div>
-              <label className="text-sm font-medium mb-2 block">Crisis Type</label>
+              <label htmlFor="crisis-history-crisis-type" className="text-sm font-medium mb-2 block">Crisis Type</label>
               <Select value={filterType} onValueChange={setFilterType}>
-                <SelectTrigger>
+                <SelectTrigger id="crisis-history-crisis-type">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -236,9 +236,9 @@ export function CrisisHistory({ refreshTrigger, onEdit, onDelete }: CrisisHistor
             </div>
 
             <div>
-              <label className="text-sm font-medium mb-2 block">Intensity</label>
+              <label htmlFor="crisis-history-intensity" className="text-sm font-medium mb-2 block">Intensity</label>
               <Select value={filterIntensity} onValueChange={setFilterIntensity}>
-                <SelectTrigger>
+                <SelectTrigger id="crisis-history-intensity">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

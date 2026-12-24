@@ -175,11 +175,11 @@ export function AsthmaAttackModal({ isOpen, onClose, onSave, editingEntry }: Res
             </CollapsibleTrigger>
             <CollapsibleContent className="pt-3">
               <div className="grid grid-cols-2 gap-3">
-                <div><Label>Peak Flow Reading (L/min)</Label><Input type="number" value={peakFlowReading} onChange={(e) => setPeakFlowReading(e.target.value)} placeholder="e.g., 350" /></div>
+                <div><Label htmlFor="asthma-attack-modal-peak-flow-reading-l-min">Peak Flow Reading (L/min)</Label><Input id="asthma-attack-modal-peak-flow-reading-l-min" type="number" value={peakFlowReading} onChange={(e) => setPeakFlowReading(e.target.value)} placeholder="e.g., 350" /></div>
                 <div>
-                  <Label>Peak Flow Zone</Label>
+                  <Label htmlFor="asthma-attack-modal-peak-flow-zone">Peak Flow Zone</Label>
                   <Select value={peakFlowZone} onValueChange={setPeakFlowZone}>
-                    <SelectTrigger><SelectValue placeholder="Select zone" /></SelectTrigger>
+                    <SelectTrigger id="asthma-attack-modal-peak-flow-zone"><SelectValue placeholder="Select zone" /></SelectTrigger>
                     <SelectContent>{PEAK_FLOW_ZONES.map(z => <SelectItem key={z.value} value={z.value} textValue={z.label}>{z.label}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
@@ -196,8 +196,8 @@ export function AsthmaAttackModal({ isOpen, onClose, onSave, editingEntry }: Res
             </CollapsibleTrigger>
             <CollapsibleContent className="pt-3">
               <div className="grid grid-cols-2 gap-3">
-                <div><Label>Lowest SpO2 (%)</Label><Input type="number" value={spo2Lowest} onChange={(e) => setSpo2Lowest(e.target.value)} placeholder="e.g., 91" /></div>
-                <div><Label>HR at event (bpm)</Label><Input type="number" value={hrAtEvent} onChange={(e) => setHrAtEvent(e.target.value)} placeholder="e.g., 120" /></div>
+                <div><Label htmlFor="asthma-attack-modal-lowest-spo2">Lowest SpO2 (%)</Label><Input id="asthma-attack-modal-lowest-spo2" type="number" value={spo2Lowest} onChange={(e) => setSpo2Lowest(e.target.value)} placeholder="e.g., 91" /></div>
+                <div><Label htmlFor="asthma-attack-modal-hr-at-event-bpm">HR at event (bpm)</Label><Input id="asthma-attack-modal-hr-at-event-bpm" type="number" value={hrAtEvent} onChange={(e) => setHrAtEvent(e.target.value)} placeholder="e.g., 120" /></div>
               </div>
             </CollapsibleContent>
           </Collapsible>
@@ -212,7 +212,7 @@ export function AsthmaAttackModal({ isOpen, onClose, onSave, editingEntry }: Res
             <CollapsibleContent className="pt-3">
               <div className="space-y-3">
                 <Select value={breathingPattern} onValueChange={setBreathingPattern}>
-                  <SelectTrigger><SelectValue placeholder="Select pattern" /></SelectTrigger>
+                  <SelectTrigger aria-label="Breathing pattern"><SelectValue placeholder="Select pattern" /></SelectTrigger>
                   <SelectContent>{BREATHING_PATTERNS.map(p => <SelectItem key={p.value} value={p.value} textValue={p.label}>{p.label}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
@@ -274,8 +274,8 @@ export function AsthmaAttackModal({ isOpen, onClose, onSave, editingEntry }: Res
                 {inhalerUsed && (
                   <div className="space-y-3 pl-6">
                     <div className="grid grid-cols-2 gap-3">
-                      <div><Label>Inhaler name</Label><Input value={inhalerName} onChange={(e) => setInhalerName(e.target.value)} placeholder="e.g., Albuterol" /></div>
-                      <div><Label>Number of doses</Label><Input type="number" value={inhalerDoses} onChange={(e) => setInhalerDoses(e.target.value)} placeholder="e.g., 2" /></div>
+                      <div><Label htmlFor="asthma-attack-modal-inhaler-name">Inhaler name</Label><Input id="asthma-attack-modal-inhaler-name" value={inhalerName} onChange={(e) => setInhalerName(e.target.value)} placeholder="e.g., Albuterol" /></div>
+                      <div><Label htmlFor="asthma-attack-modal-number-of-doses">Number of doses</Label><Input id="asthma-attack-modal-number-of-doses" type="number" value={inhalerDoses} onChange={(e) => setInhalerDoses(e.target.value)} placeholder="e.g., 2" /></div>
                     </div>
                     <div className="space-y-2">
                       <Label>How well did it work? {inhalerResponse}/5</Label>
@@ -341,7 +341,7 @@ export function AsthmaAttackModal({ isOpen, onClose, onSave, editingEntry }: Res
             </CollapsibleTrigger>
             <CollapsibleContent className="pt-3">
               <div className="grid grid-cols-2 gap-3">
-                <div><Label>Time to resolution (min)</Label><Input type="number" value={timeToResolutionMin} onChange={(e) => setTimeToResolutionMin(e.target.value)} placeholder="e.g., 30" /></div>
+                <div><Label htmlFor="asthma-attack-modal-time-to-resolution-min">Time to resolution (min)</Label><Input id="asthma-attack-modal-time-to-resolution-min" type="number" value={timeToResolutionMin} onChange={(e) => setTimeToResolutionMin(e.target.value)} placeholder="e.g., 30" /></div>
                 <div className="flex items-end pb-2"><div className="flex items-center space-x-2"><Checkbox id="er" checked={erVisitRequired} onCheckedChange={(v) => setErVisitRequired(!!v)} /><Label htmlFor="er">ER / EMS visit required</Label></div></div>
               </div>
             </CollapsibleContent>

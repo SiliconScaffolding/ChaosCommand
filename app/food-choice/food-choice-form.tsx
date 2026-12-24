@@ -211,7 +211,7 @@ export default function FoodChoiceForm({
           <div>
             <Label htmlFor="mealType">What kind of meal? (optional)</Label>
             <Select value={mealType} onValueChange={setMealType}>
-              <SelectTrigger>
+              <SelectTrigger id="mealType">
                 <SelectValue placeholder="Select meal type..." />
               </SelectTrigger>
               <SelectContent>
@@ -230,7 +230,7 @@ export default function FoodChoiceForm({
               <div>
                 <Label htmlFor="mood">How did eating feel? (optional)</Label>
                 <Select value={mood} onValueChange={setMood}>
-                  <SelectTrigger>
+                  <SelectTrigger id="mood">
                     <SelectValue placeholder="How was the eating experience?" />
                   </SelectTrigger>
                   <SelectContent>
@@ -250,7 +250,7 @@ export default function FoodChoiceForm({
                 <Label>What did you eat?</Label>
                 <div className="space-y-2">
                   <div className="flex gap-2">
-                    <Input
+                    <Input aria-label="Add a food you ate"
                       placeholder="Add a food..."
                       value={newFood}
                       onChange={(e) => setNewFood(e.target.value)}

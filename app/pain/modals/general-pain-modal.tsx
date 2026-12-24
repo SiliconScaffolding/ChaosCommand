@@ -338,7 +338,7 @@ export function GeneralPainModal({ isOpen, onClose, onSave, editingEntry, initia
               </CollapsibleTrigger>
               <CollapsibleContent className="pt-3">
                 <Select value={episodeType} onValueChange={(v) => setEpisodeType(v as PainEpisodeType)}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectTrigger aria-label="Episode type"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     {EPISODE_TYPES.map(t => <SelectItem key={t.id} value={t.id}>{t.icon} {t.name}</SelectItem>)}
                   </SelectContent>
@@ -431,8 +431,8 @@ export function GeneralPainModal({ isOpen, onClose, onSave, editingEntry, initia
                   <Label htmlFor="tear" className="text-sm leading-tight">🚨 Tearing or ripping quality</Label>
                 </div>
                 <div>
-                  <Label>What were you doing when it started?</Label>
-                  <Input value={activityAtOnset} onChange={(e) => setActivityAtOnset(e.target.value)} placeholder="e.g., lifting groceries, sleeping, sitting" />
+                  <Label htmlFor="general-pain-modal-what-were-you-doing-when-it-started">What were you doing when it started?</Label>
+                  <Input id="general-pain-modal-what-were-you-doing-when-it-started" value={activityAtOnset} onChange={(e) => setActivityAtOnset(e.target.value)} placeholder="e.g., lifting groceries, sleeping, sitting" />
                 </div>
               </CollapsibleContent>
             </Collapsible>
@@ -606,7 +606,7 @@ export function GeneralPainModal({ isOpen, onClose, onSave, editingEntry, initia
                 </Button>
               </CollapsibleTrigger>
               <CollapsibleContent className="pt-3">
-                <Input value={painDuration} onChange={(e) => setPainDuration(e.target.value)} placeholder="e.g., 2 hours, all day, ongoing" />
+                <Input aria-label="Pain duration, like 2 hours or all day" value={painDuration} onChange={(e) => setPainDuration(e.target.value)} placeholder="e.g., 2 hours, all day, ongoing" />
               </CollapsibleContent>
             </Collapsible>
 
@@ -621,12 +621,12 @@ export function GeneralPainModal({ isOpen, onClose, onSave, editingEntry, initia
                 </CollapsibleTrigger>
                 <CollapsibleContent className="pt-3 space-y-3">
                   <div>
-                    <Label>Days since surgery</Label>
-                    <Input type="number" min="0" value={daysPostSurgery} onChange={(e) => setDaysPostSurgery(e.target.value)} placeholder="e.g., 5" />
+                    <Label htmlFor="general-pain-modal-days-since-surgery">Days since surgery</Label>
+                    <Input id="general-pain-modal-days-since-surgery" type="number" min="0" value={daysPostSurgery} onChange={(e) => setDaysPostSurgery(e.target.value)} placeholder="e.g., 5" />
                   </div>
                   <div>
-                    <Label>Surgery type</Label>
-                    <Input value={surgeryType} onChange={(e) => setSurgeryType(e.target.value)} placeholder="e.g., laparoscopic gallbladder removal" />
+                    <Label htmlFor="general-pain-modal-surgery-type">Surgery type</Label>
+                    <Input id="general-pain-modal-surgery-type" value={surgeryType} onChange={(e) => setSurgeryType(e.target.value)} placeholder="e.g., laparoscopic gallbladder removal" />
                   </div>
                 </CollapsibleContent>
               </Collapsible>
@@ -654,8 +654,8 @@ export function GeneralPainModal({ isOpen, onClose, onSave, editingEntry, initia
                     <p className="text-xs text-muted-foreground mt-1">Lets analytics show flare delta from baseline.</p>
                   </div>
                   <div>
-                    <Label>Suspected flare trigger</Label>
-                    <Input value={flareLikelyTrigger} onChange={(e) => setFlareLikelyTrigger(e.target.value)} placeholder="e.g., overexertion yesterday, weather front, stress" />
+                    <Label htmlFor="general-pain-modal-suspected-flare-trigger">Suspected flare trigger</Label>
+                    <Input id="general-pain-modal-suspected-flare-trigger" value={flareLikelyTrigger} onChange={(e) => setFlareLikelyTrigger(e.target.value)} placeholder="e.g., overexertion yesterday, weather front, stress" />
                   </div>
                 </CollapsibleContent>
               </Collapsible>
@@ -708,7 +708,7 @@ export function GeneralPainModal({ isOpen, onClose, onSave, editingEntry, initia
                 </Button>
               </CollapsibleTrigger>
               <CollapsibleContent className="pt-3">
-                <Textarea rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Additional details..." />
+                <Textarea aria-label="Notes, optional" rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Additional details..." />
               </CollapsibleContent>
             </Collapsible>
 

@@ -289,7 +289,7 @@ export function ArrhythmiaEventModal({ isOpen, onClose, onSave, editingEntry }: 
             </CollapsibleTrigger>
             <CollapsibleContent className="pt-3">
               <Select value={rhythmType} onValueChange={setRhythmType}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger aria-label="Rhythm type"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {RHYTHM_TYPES.map(r => (
                     <SelectItem key={r.value} value={r.value} textValue={r.label}>
@@ -475,7 +475,7 @@ export function ArrhythmiaEventModal({ isOpen, onClose, onSave, editingEntry }: 
             </CollapsibleTrigger>
             <CollapsibleContent className="pt-3">
               <Select value={positionAtOnset} onValueChange={setPositionAtOnset}>
-                <SelectTrigger><SelectValue placeholder="Select position" /></SelectTrigger>
+                <SelectTrigger aria-label="Position when it started"><SelectValue placeholder="Select position" /></SelectTrigger>
                 <SelectContent>
                   {POSITION_OPTIONS.map(p => <SelectItem key={p.value} value={p.value}>{p.label}</SelectItem>)}
                 </SelectContent>
@@ -493,7 +493,7 @@ export function ArrhythmiaEventModal({ isOpen, onClose, onSave, editingEntry }: 
             </CollapsibleTrigger>
             <CollapsibleContent className="pt-3">
               <Select value={resolutionMethod} onValueChange={setResolutionMethod}>
-                <SelectTrigger><SelectValue placeholder="How did it break?" /></SelectTrigger>
+                <SelectTrigger aria-label="How did it resolve?"><SelectValue placeholder="How did it break?" /></SelectTrigger>
                 <SelectContent>
                   {RESOLUTION_METHODS.map(r => <SelectItem key={r.value} value={r.value}>{r.label}</SelectItem>)}
                 </SelectContent>
@@ -518,9 +518,9 @@ export function ArrhythmiaEventModal({ isOpen, onClose, onSave, editingEntry }: 
             </CollapsibleTrigger>
             <CollapsibleContent className="pt-3">
               <div className="flex gap-2">
-                <Input type="number" min="0" step="0.5" value={durationValue} onChange={(e) => setDurationValue(e.target.value)} placeholder="0.5" className="flex-1" />
+                <Input aria-label="Duration" type="number" min="0" step="0.5" value={durationValue} onChange={(e) => setDurationValue(e.target.value)} placeholder="0.5" className="flex-1" />
                 <Select value={durationUnit} onValueChange={setDurationUnit}>
-                  <SelectTrigger className="w-32"><SelectValue /></SelectTrigger>
+                  <SelectTrigger aria-label="Duration unit" className="w-32"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     {DURATION_UNITS.map(u => <SelectItem key={u.value} value={u.value}>{u.label}</SelectItem>)}
                   </SelectContent>
@@ -556,7 +556,7 @@ export function ArrhythmiaEventModal({ isOpen, onClose, onSave, editingEntry }: 
               </Button>
             </CollapsibleTrigger>
             <CollapsibleContent className="pt-3">
-              <Textarea id="notes" value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} placeholder="Additional details..." />
+              <Textarea aria-label="Notes, optional" id="notes" value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} placeholder="Additional details..." />
             </CollapsibleContent>
           </Collapsible>
 

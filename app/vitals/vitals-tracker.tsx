@@ -174,41 +174,41 @@ export default function VitalsTracker() {
             <div className="space-y-1">
               <Label className="flex items-center gap-1 text-xs"><HeartPulse className="h-3.5 w-3.5 text-rose-500" /> Blood pressure</Label>
               <div className="flex items-center gap-1">
-                <Input inputMode="numeric" placeholder="sys" value={form.systolic} onChange={update('systolic')} className="text-center" />
+                <Input aria-label="Blood pressure, top number (systolic)" inputMode="numeric" placeholder="sys" value={form.systolic} onChange={update('systolic')} className="text-center" />
                 <span className="text-muted-foreground">/</span>
-                <Input inputMode="numeric" placeholder="dia" value={form.diastolic} onChange={update('diastolic')} className="text-center" />
+                <Input aria-label="Blood pressure, bottom number (diastolic)" inputMode="numeric" placeholder="dia" value={form.diastolic} onChange={update('diastolic')} className="text-center" />
               </div>
             </div>
             <div className="space-y-1">
-              <Label className="flex items-center gap-1 text-xs"><HeartPulse className="h-3.5 w-3.5 text-rose-500" /> Heart rate <span className="text-muted-foreground">(bpm)</span></Label>
-              <Input inputMode="numeric" placeholder="—" value={form.heartRate} onChange={update('heartRate')} />
+              <Label htmlFor="vitals-tracker-heart-rate" className="flex items-center gap-1 text-xs"><HeartPulse className="h-3.5 w-3.5 text-rose-500" /> Heart rate <span className="text-muted-foreground">(bpm)</span></Label>
+              <Input id="vitals-tracker-heart-rate" inputMode="numeric" placeholder="—" value={form.heartRate} onChange={update('heartRate')} />
             </div>
             <div className="space-y-1">
-              <Label className="flex items-center gap-1 text-xs"><Droplet className="h-3.5 w-3.5 text-blue-500" /> SpO₂ <span className="text-muted-foreground">(%)</span></Label>
-              <Input inputMode="numeric" placeholder="—" value={form.spo2} onChange={update('spo2')} />
+              <Label htmlFor="vitals-tracker-spo" className="flex items-center gap-1 text-xs"><Droplet className="h-3.5 w-3.5 text-blue-500" /> SpO₂ <span className="text-muted-foreground">(%)</span></Label>
+              <Input id="vitals-tracker-spo" inputMode="numeric" placeholder="—" value={form.spo2} onChange={update('spo2')} />
             </div>
             <div className="space-y-1">
-              <Label className="flex items-center gap-1 text-xs"><Thermometer className="h-3.5 w-3.5 text-amber-500" /> Temp</Label>
+              <Label htmlFor="vitals-tracker-temp" className="flex items-center gap-1 text-xs"><Thermometer className="h-3.5 w-3.5 text-amber-500" /> Temp</Label>
               <div className="flex items-center gap-1">
-                <Input inputMode="decimal" placeholder="—" value={form.temperature} onChange={update('temperature')} />
+                <Input id="vitals-tracker-temp" inputMode="decimal" placeholder="—" value={form.temperature} onChange={update('temperature')} />
                 <Button type="button" variant="outline" size="sm" className="px-2 shrink-0" onClick={() => setTempUnit(u => u === 'F' ? 'C' : 'F')}>°{tempUnit}</Button>
               </div>
             </div>
             <div className="space-y-1">
-              <Label className="flex items-center gap-1 text-xs"><Wind className="h-3.5 w-3.5 text-teal-500" /> Resp rate <span className="text-muted-foreground">(/min)</span></Label>
-              <Input inputMode="numeric" placeholder="—" value={form.respRate} onChange={update('respRate')} />
+              <Label htmlFor="vitals-tracker-resp-rate" className="flex items-center gap-1 text-xs"><Wind className="h-3.5 w-3.5 text-teal-500" /> Resp rate <span className="text-muted-foreground">(/min)</span></Label>
+              <Input id="vitals-tracker-resp-rate" inputMode="numeric" placeholder="—" value={form.respRate} onChange={update('respRate')} />
             </div>
             <div className="space-y-1">
-              <Label className="flex items-center gap-1 text-xs"><Scale className="h-3.5 w-3.5 text-violet-500" /> Weight</Label>
+              <Label htmlFor="vitals-tracker-weight" className="flex items-center gap-1 text-xs"><Scale className="h-3.5 w-3.5 text-violet-500" /> Weight</Label>
               <div className="flex items-center gap-1">
-                <Input inputMode="decimal" placeholder="—" value={form.weight} onChange={update('weight')} />
+                <Input id="vitals-tracker-weight" inputMode="decimal" placeholder="—" value={form.weight} onChange={update('weight')} />
                 <Button type="button" variant="outline" size="sm" className="px-2 shrink-0" onClick={() => setWeightUnit(u => u === 'lb' ? 'kg' : 'lb')}>{weightUnit}</Button>
               </div>
             </div>
           </div>
           <div className="space-y-1">
-            <Label className="text-xs">Notes <span className="text-muted-foreground">(optional)</span></Label>
-            <Input placeholder="e.g. seated, after walking, post-meds…" value={form.notes} onChange={update('notes')} />
+            <Label htmlFor="vitals-tracker-notes" className="text-xs">Notes <span className="text-muted-foreground">(optional)</span></Label>
+            <Input id="vitals-tracker-notes" placeholder="e.g. seated, after walking, post-meds…" value={form.notes} onChange={update('notes')} />
           </div>
           <Button onClick={handleSave} className="w-full">Save reading</Button>
         </CardContent>

@@ -636,8 +636,8 @@ export function PrintExportModal({ isOpen, onClose }: PrintExportModalProps) {
               {audience === 'doctor' && (
                 <>
                   <div>
-                    <Label>Provider Name</Label>
-                    <Input
+                    <Label htmlFor="print-export-modal-provider-name">Provider Name</Label>
+                    <Input id="print-export-modal-provider-name"
                       value={providerName}
                       onChange={e => setProviderName(e.target.value)}
                       placeholder="Dr. Smith, Mayo Clinic Neurology, etc."
@@ -668,9 +668,9 @@ export function PrintExportModal({ isOpen, onClose }: PrintExportModalProps) {
                     )}
                   </div>
                   <div>
-                    <Label>Specialty (determines smart defaults)</Label>
+                    <Label htmlFor="print-export-modal-specialty-determines-smart-defaults">Specialty (determines smart defaults)</Label>
                     <Select value={specialty} onValueChange={setSpecialty}>
-                      <SelectTrigger className="mt-1">
+                      <SelectTrigger id="print-export-modal-specialty-determines-smart-defaults" className="mt-1">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -686,8 +686,8 @@ export function PrintExportModal({ isOpen, onClose }: PrintExportModalProps) {
               {/* Attorney-specific */}
               {audience === 'attorney' && (
                 <div>
-                  <Label>Attorney / Firm Name</Label>
-                  <Input
+                  <Label htmlFor="print-export-modal-attorney-firm-name">Attorney / Firm Name</Label>
+                  <Input id="print-export-modal-attorney-firm-name"
                     value={providerName}
                     onChange={e => setProviderName(e.target.value)}
                     placeholder="Smith & Associates, SSDI case file, etc."
@@ -708,9 +708,9 @@ export function PrintExportModal({ isOpen, onClose }: PrintExportModalProps) {
               <div>
                 <Label>Date Range</Label>
                 <div className="flex gap-2 mt-1">
-                  <Input type="date" value={dateRangeStart} onChange={e => setDateRangeStart(e.target.value)} />
+                  <Input aria-label="Start date" type="date" value={dateRangeStart} onChange={e => setDateRangeStart(e.target.value)} />
                   <span className="self-center text-muted-foreground">to</span>
-                  <Input type="date" value={dateRangeEnd} onChange={e => setDateRangeEnd(e.target.value)} />
+                  <Input aria-label="End date" type="date" value={dateRangeEnd} onChange={e => setDateRangeEnd(e.target.value)} />
                 </div>
               </div>
 
@@ -932,7 +932,7 @@ export function PrintExportModal({ isOpen, onClose }: PrintExportModalProps) {
                 </div>
                 {passwordProtect && (
                   <div className="space-y-1">
-                    <Input
+                    <Input aria-label="Password to open the PDF"
                       type="password"
                       placeholder="Set a password to open the PDF"
                       value={pdfPassword}

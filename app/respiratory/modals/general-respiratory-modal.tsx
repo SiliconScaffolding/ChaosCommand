@@ -168,7 +168,7 @@ export function GeneralRespiratoryModal({ isOpen, onClose, onSave, editingEntry 
             <CollapsibleContent className="pt-3">
               <div className="space-y-3">
                 <Select value={episodeType} onValueChange={(v) => setEpisodeType(v as RespiratoryEpisodeType)}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectTrigger aria-label="Event type"><SelectValue /></SelectTrigger>
                   <SelectContent>{EPISODE_TYPES.map(t => <SelectItem key={t.id} value={t.id} textValue={t.name}>{t.icon} {t.name}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
@@ -184,8 +184,8 @@ export function GeneralRespiratoryModal({ isOpen, onClose, onSave, editingEntry 
             </CollapsibleTrigger>
             <CollapsibleContent className="pt-3">
               <div className="grid grid-cols-2 gap-3">
-                <div><Label>Lowest SpO2 (%)</Label><Input type="number" value={spo2Lowest} onChange={(e) => setSpo2Lowest(e.target.value)} placeholder="e.g., 92" /></div>
-                <div><Label>HR at event (bpm)</Label><Input type="number" value={hrAtEvent} onChange={(e) => setHrAtEvent(e.target.value)} placeholder="e.g., 110" /></div>
+                <div><Label htmlFor="general-respiratory-modal-lowest-spo2">Lowest SpO2 (%)</Label><Input id="general-respiratory-modal-lowest-spo2" type="number" value={spo2Lowest} onChange={(e) => setSpo2Lowest(e.target.value)} placeholder="e.g., 92" /></div>
+                <div><Label htmlFor="general-respiratory-modal-hr-at-event-bpm">HR at event (bpm)</Label><Input id="general-respiratory-modal-hr-at-event-bpm" type="number" value={hrAtEvent} onChange={(e) => setHrAtEvent(e.target.value)} placeholder="e.g., 110" /></div>
               </div>
             </CollapsibleContent>
           </Collapsible>
@@ -200,7 +200,7 @@ export function GeneralRespiratoryModal({ isOpen, onClose, onSave, editingEntry 
             <CollapsibleContent className="pt-3">
               <div className="space-y-3">
                 <Select value={breathingPattern} onValueChange={setBreathingPattern}>
-                  <SelectTrigger><SelectValue placeholder="Select breathing pattern" /></SelectTrigger>
+                  <SelectTrigger aria-label="Breathing pattern"><SelectValue placeholder="Select breathing pattern" /></SelectTrigger>
                   <SelectContent>{BREATHING_PATTERNS.map(p => <SelectItem key={p.value} value={p.value} textValue={p.label}>{p.label}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
@@ -293,7 +293,7 @@ export function GeneralRespiratoryModal({ isOpen, onClose, onSave, editingEntry 
             </CollapsibleTrigger>
             <CollapsibleContent className="pt-3">
               <div className="grid grid-cols-2 gap-3">
-                <div><Label>Time to resolution (min)</Label><Input type="number" value={timeToResolutionMin} onChange={(e) => setTimeToResolutionMin(e.target.value)} placeholder="e.g., 30" /></div>
+                <div><Label htmlFor="general-respiratory-modal-time-to-resolution-min">Time to resolution (min)</Label><Input id="general-respiratory-modal-time-to-resolution-min" type="number" value={timeToResolutionMin} onChange={(e) => setTimeToResolutionMin(e.target.value)} placeholder="e.g., 30" /></div>
                 <div className="flex items-end pb-2"><div className="flex items-center space-x-2"><Checkbox id="er" checked={erVisitRequired} onCheckedChange={(v) => setErVisitRequired(!!v)} /><Label htmlFor="er">ER / EMS visit required</Label></div></div>
               </div>
             </CollapsibleContent>

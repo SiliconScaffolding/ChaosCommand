@@ -380,7 +380,7 @@ export function UserTagsManagerOLD({ className }: UserTagsManagerProps) {
                   
                   {editingTag?.id === tag.id ? (
                     <div className="flex-1 space-y-2">
-                      <Input
+                      <Input aria-label="Tag name"
                         value={editingTag?.tag_name || ''}
                         onChange={(e) => editingTag && setEditingTag({ ...editingTag, tag_name: e.target.value })}
                         className="text-sm"

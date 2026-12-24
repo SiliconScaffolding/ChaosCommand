@@ -263,7 +263,7 @@ export default function AppointmentPlanner({ onSave, existingPlan, preSelectedPr
           </div>
           
           <Select value={selectedProviderId} onValueChange={handleProviderSelect}>
-            <SelectTrigger>
+            <SelectTrigger aria-label="Provider">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -348,11 +348,11 @@ export default function AppointmentPlanner({ onSave, existingPlan, preSelectedPr
         {/* Last Visit Notes */}
         <Card className="p-6">
           <div className="space-y-4">
-            <Label className="text-lg font-semibold flex items-center gap-2">
+            <Label htmlFor="appointment-planner-notes-from-last-visit" className="text-lg font-semibold flex items-center gap-2">
               <FileText className="h-5 w-5" />
               Notes from Last Visit
             </Label>
-            <Textarea
+            <Textarea id="appointment-planner-notes-from-last-visit"
               value={formData.lastVisitNotes}
               onChange={(e) => handleInputChange('lastVisitNotes', e.target.value)}
               rows={4}
@@ -364,11 +364,11 @@ export default function AppointmentPlanner({ onSave, existingPlan, preSelectedPr
         {/* New Symptoms */}
         <Card className="p-6">
           <div className="space-y-4">
-            <Label className="text-lg font-semibold flex items-center gap-2">
+            <Label htmlFor="appointment-planner-new-symptoms-to-discuss" className="text-lg font-semibold flex items-center gap-2">
               <Target className="h-5 w-5" />
               New Symptoms to Discuss
             </Label>
-            <Textarea
+            <Textarea id="appointment-planner-new-symptoms-to-discuss"
               value={formData.newSymptoms}
               onChange={(e) => handleInputChange('newSymptoms', e.target.value)}
               rows={4}
@@ -380,11 +380,11 @@ export default function AppointmentPlanner({ onSave, existingPlan, preSelectedPr
         {/* Appointment Goals */}
         <Card className="p-6">
           <div className="space-y-4">
-            <Label className="text-lg font-semibold flex items-center gap-2">
+            <Label htmlFor="appointment-planner-goals-for-this-appointment" className="text-lg font-semibold flex items-center gap-2">
               <Target className="h-5 w-5" />
               Goals for This Appointment
             </Label>
-            <Textarea
+            <Textarea id="appointment-planner-goals-for-this-appointment"
               value={formData.appointmentGoals}
               onChange={(e) => handleInputChange('appointmentGoals', e.target.value)}
               rows={4}
@@ -396,11 +396,11 @@ export default function AppointmentPlanner({ onSave, existingPlan, preSelectedPr
         {/* Tests to Discuss */}
         <Card className="p-6">
           <div className="space-y-4">
-            <Label className="text-lg font-semibold flex items-center gap-2">
+            <Label htmlFor="appointment-planner-tests-i-d-like-to-discuss" className="text-lg font-semibold flex items-center gap-2">
               <TestTube className="h-5 w-5" />
               Tests I'd Like to Discuss
             </Label>
-            <Textarea
+            <Textarea id="appointment-planner-tests-i-d-like-to-discuss"
               value={formData.testsToDiscuss}
               onChange={(e) => handleInputChange('testsToDiscuss', e.target.value)}
               rows={4}
@@ -414,11 +414,11 @@ export default function AppointmentPlanner({ onSave, existingPlan, preSelectedPr
       <div className="grid gap-6 md:grid-cols-2">
         <Card className="p-6">
           <div className="space-y-4">
-            <Label className="text-lg font-semibold flex items-center gap-2">
+            <Label htmlFor="appointment-planner-medication-questions" className="text-lg font-semibold flex items-center gap-2">
               <Pill className="h-5 w-5" />
               Medication Questions
             </Label>
-            <Textarea
+            <Textarea id="appointment-planner-medication-questions"
               value={formData.medicationQuestions}
               onChange={(e) => handleInputChange('medicationQuestions', e.target.value)}
               rows={4}
@@ -429,11 +429,11 @@ export default function AppointmentPlanner({ onSave, existingPlan, preSelectedPr
 
         <Card className="p-6">
           <div className="space-y-4">
-            <Label className="text-lg font-semibold flex items-center gap-2">
+            <Label htmlFor="appointment-planner-other-questions-to-ask" className="text-lg font-semibold flex items-center gap-2">
               <FileText className="h-5 w-5" />
               Other Questions to Ask
             </Label>
-            <Textarea
+            <Textarea id="appointment-planner-other-questions-to-ask"
               value={formData.questionsToAsk}
               onChange={(e) => handleInputChange('questionsToAsk', e.target.value)}
               rows={4}

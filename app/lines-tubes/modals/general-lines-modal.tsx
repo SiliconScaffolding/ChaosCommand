@@ -220,7 +220,7 @@ export function GeneralLinesModal({ isOpen, onClose, onSave, editingEntry }: Lin
           <div className="space-y-2">
             <Label>Which device?</Label>
             <Select value={deviceType} onValueChange={v => setDeviceType(v as DeviceType)}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectTrigger aria-label="Which device?"><SelectValue /></SelectTrigger>
               <SelectContent>
                 {DEVICE_GROUPS.map(group => (
                   <SelectGroup key={group.label}>
@@ -232,7 +232,7 @@ export function GeneralLinesModal({ isOpen, onClose, onSave, editingEntry }: Lin
                 ))}
               </SelectContent>
             </Select>
-            <Input value={deviceLabel} onChange={e => setDeviceLabel(e.target.value)} placeholder='Optional label, e.g. "Right arm PICC"' />
+            <Input aria-label="Device label, optional" value={deviceLabel} onChange={e => setDeviceLabel(e.target.value)} placeholder='Optional label, e.g. "Right arm PICC"' />
             {(isFeeding || isCentral) && (
               <div className="space-y-1">
                 <Label htmlFor="days-placed" className="text-xs">Days since it was placed (optional)</Label>
@@ -296,7 +296,7 @@ export function GeneralLinesModal({ isOpen, onClose, onSave, editingEntry }: Lin
           {/* Site appearance */}
           {(["site-infection", "leakage", "skin-breakdown", "bleeding", "routine-check", "general", "pain"].includes(problemType)) && (
             <div className="space-y-2">
-              <Label>Site appearance</Label>
+              <Label htmlFor="general-lines-modal-site-appearance">Site appearance</Label>
               <div className="grid grid-cols-2 gap-1.5">
                 {([["redness", "Redness", redness, setRedness],
                    ["warmth", "Warmth", warmth, setWarmth],
@@ -311,7 +311,7 @@ export function GeneralLinesModal({ isOpen, onClose, onSave, editingEntry }: Lin
                 ))}
               </div>
               {drainagePresent && (
-                <Input value={drainageDescription} onChange={e => setDrainageDescription(e.target.value)} placeholder="Describe drainage (color, amount)" />
+                <Input id="general-lines-modal-site-appearance" value={drainageDescription} onChange={e => setDrainageDescription(e.target.value)} placeholder="Describe drainage (color, amount)" />
               )}
             </div>
           )}
@@ -342,9 +342,9 @@ export function GeneralLinesModal({ isOpen, onClose, onSave, editingEntry }: Lin
                   <Input id="output-ml" type="number" min="0" value={outputMl} onChange={e => setOutputMl(e.target.value)} placeholder="e.g. 200" />
                 </div>
                 <div className="space-y-1">
-                  <Label className="text-xs">Color</Label>
+                  <Label htmlFor="general-lines-modal-color" className="text-xs">Color</Label>
                   <Select value={outputColor} onValueChange={v => setOutputColor(v as OutputColor)}>
-                    <SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
+                    <SelectTrigger id="general-lines-modal-color"><SelectValue placeholder="Select" /></SelectTrigger>
                     <SelectContent>
                       {OUTPUT_COLORS.map(c => (
                         <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>

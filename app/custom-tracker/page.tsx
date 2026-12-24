@@ -255,7 +255,7 @@ export default function CustomTrackerPage() {
             <Label className="font-medium">{field.name} {field.required && <span className="text-red-500">*</span>}</Label>
             {field.description && <p className="text-xs text-muted-foreground">{field.description}</p>}
             <Select value={values[field.id] || ''} onValueChange={(v) => updateValue(field.id, v)}>
-              <SelectTrigger>
+              <SelectTrigger aria-label={field.name}>
                 <SelectValue placeholder={`Select ${field.name}...`} />
               </SelectTrigger>
               <SelectContent>
@@ -270,7 +270,7 @@ export default function CustomTrackerPage() {
       case 'checkbox':
         return (
           <div key={field.id} className="flex items-center gap-3 py-2">
-            <Checkbox
+            <Checkbox aria-label={field.name}
               checked={!!values[field.id]}
               onCheckedChange={(checked) => updateValue(field.id, checked)}
             />
@@ -312,7 +312,7 @@ export default function CustomTrackerPage() {
           <div key={field.id} className="space-y-2">
             <Label className="font-medium">{field.name} {field.required && <span className="text-red-500">*</span>}</Label>
             {field.description && <p className="text-xs text-muted-foreground">{field.description}</p>}
-            <Textarea
+            <Textarea aria-label={field.name}
               value={values[field.id] || ''}
               onChange={(e) => updateValue(field.id, e.target.value)}
               placeholder={`Enter ${field.name}...`}
@@ -325,7 +325,7 @@ export default function CustomTrackerPage() {
           <div key={field.id} className="space-y-2">
             <Label className="font-medium">{field.name} {field.required && <span className="text-red-500">*</span>}</Label>
             {field.description && <p className="text-xs text-muted-foreground">{field.description}</p>}
-            <Input
+            <Input aria-label={field.name}
               type="number"
               value={values[field.id] ?? ''}
               // Don't coerce a valid 0 to '' (|| drops zeros — clinically real values).
@@ -343,7 +343,7 @@ export default function CustomTrackerPage() {
             <Label className="font-medium">{field.name} {field.required && <span className="text-red-500">*</span>}</Label>
             {field.description && <p className="text-xs text-muted-foreground">{field.description}</p>}
             <div className="flex items-center gap-2">
-              <Input
+              <Input aria-label={field.name}
                 type="number"
                 value={values[field.id] ?? ''}
                 onChange={(e) => updateValue(field.id, e.target.value === '' ? '' : parseFloat(e.target.value))}
@@ -399,7 +399,7 @@ export default function CustomTrackerPage() {
           <div key={field.id} className="space-y-2">
             <Label className="font-medium">{field.name} {field.required && <span className="text-red-500">*</span>}</Label>
             {field.description && <p className="text-xs text-muted-foreground">{field.description}</p>}
-            <Input
+            <Input aria-label={field.name}
               type="date"
               value={values[field.id] || ''}
               onChange={(e) => updateValue(field.id, e.target.value)}
@@ -412,7 +412,7 @@ export default function CustomTrackerPage() {
           <div key={field.id} className="space-y-2">
             <Label className="font-medium">{field.name} {field.required && <span className="text-red-500">*</span>}</Label>
             {field.description && <p className="text-xs text-muted-foreground">{field.description}</p>}
-            <Input
+            <Input aria-label={field.name}
               type="time"
               value={values[field.id] || ''}
               onChange={(e) => updateValue(field.id, e.target.value)}
@@ -425,7 +425,7 @@ export default function CustomTrackerPage() {
           <div key={field.id} className="space-y-2">
             <Label className="font-medium">{field.name} {field.required && <span className="text-red-500">*</span>}</Label>
             {field.description && <p className="text-xs text-muted-foreground">{field.description}</p>}
-            <Input
+            <Input aria-label={`${field.name}, separated by commas`}
               value={values[field.id]?.join(', ') || ''}
               onChange={(e) => updateValue(field.id, e.target.value.split(',').map((s: string) => s.trim()).filter(Boolean))}
               placeholder="Enter tags separated by commas..."
@@ -437,7 +437,7 @@ export default function CustomTrackerPage() {
         return (
           <div key={field.id} className="space-y-2">
             <Label className="font-medium">{field.name}</Label>
-            <Input
+            <Input aria-label={field.name}
               value={values[field.id] || ''}
               onChange={(e) => updateValue(field.id, e.target.value)}
               placeholder={`Enter ${field.name}...`}

@@ -204,9 +204,9 @@ export default function VisualSettingsPanel() {
     <div className="space-y-3">
       <Section title="🎨 Appearance" defaultOpen>
       <div>
-        <Label className="text-sm font-medium mb-2 block">Theme</Label>
+        <Label htmlFor="visual-settings-panel-theme" className="text-sm font-medium mb-2 block">Theme</Label>
         <Select value={currentTheme} onValueChange={applyTheme}>
-          <SelectTrigger>
+          <SelectTrigger id="visual-settings-panel-theme">
             <SelectValue>
               {selectedTheme ? `${selectedTheme.motion === 'animated' ? '🌀' : '🪨'} ${selectedTheme.name}` : 'Choose theme'}
             </SelectValue>
@@ -263,7 +263,7 @@ export default function VisualSettingsPanel() {
                   : `Animation intensity: ${bounceIntensity}%`}
               </div>
             </div>
-            <Switch checked={animatedEffects} onCheckedChange={toggleAnimatedEffects} />
+            <Switch aria-label="Animated effects" checked={animatedEffects} onCheckedChange={toggleAnimatedEffects} />
           </div>
           <div className="flex items-center gap-3">
             <span className="text-xs text-muted-foreground">🎯</span>
@@ -350,9 +350,9 @@ export default function VisualSettingsPanel() {
       </div>
 
       <div>
-        <Label className="text-sm font-medium mb-2 block">Survival Familiars</Label>
+        <Label htmlFor="visual-settings-panel-survival-familiars" className="text-sm font-medium mb-2 block">Survival Familiars</Label>
         <Select value={familiarSet} onValueChange={(v) => applyFamiliarSet(v as 'all' | 'cheer' | 'sports-games')}>
-          <SelectTrigger>
+          <SelectTrigger id="visual-settings-panel-survival-familiars">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -369,9 +369,9 @@ export default function VisualSettingsPanel() {
 
       <Section title="🔤 Text & Fonts">
       <div>
-        <Label className="text-sm font-medium mb-2 block">Font Family</Label>
+        <Label htmlFor="visual-settings-panel-font-family" className="text-sm font-medium mb-2 block">Font Family</Label>
         <Select value={currentFont} onValueChange={applyFont}>
-          <SelectTrigger>
+          <SelectTrigger id="visual-settings-panel-font-family">
             <SelectValue>{selectedFont?.name ?? 'Choose font'}</SelectValue>
           </SelectTrigger>
           <SelectContent className="w-[var(--radix-select-trigger-width)] max-w-[var(--radix-select-trigger-width)]">

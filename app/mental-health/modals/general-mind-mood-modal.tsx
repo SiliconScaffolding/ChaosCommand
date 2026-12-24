@@ -242,7 +242,7 @@ export function GeneralMindMoodModal({ isOpen, onClose, onSave, editingEntry, in
               </CollapsibleTrigger>
               <CollapsibleContent className="pt-3">
                 <Select value={episodeType} onValueChange={(v) => setEpisodeType(v as MindMoodEpisodeType)}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectTrigger aria-label="Episode type"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     {EPISODE_TYPES.map(t => <SelectItem key={t.id} value={t.id}>{t.icon} {t.name}</SelectItem>)}
                   </SelectContent>
@@ -289,9 +289,9 @@ export function GeneralMindMoodModal({ isOpen, onClose, onSave, editingEntry, in
                 />
                   </div>
                   <div>
-                    <Label>Mood swing direction</Label>
+                    <Label htmlFor="general-mind-mood-modal-mood-swing-direction">Mood swing direction</Label>
                     <Select value={moodSwingDirection} onValueChange={setMoodSwingDirection}>
-                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectTrigger id="general-mind-mood-modal-mood-swing-direction"><SelectValue /></SelectTrigger>
                       <SelectContent>
                         {MOOD_SWING_DIRECTIONS.map(d => <SelectItem key={d.value} value={d.value}>{d.label}</SelectItem>)}
                       </SelectContent>
@@ -527,12 +527,12 @@ export function GeneralMindMoodModal({ isOpen, onClose, onSave, editingEntry, in
                 </Button>
               </CollapsibleTrigger>
               <CollapsibleContent className="pt-3 space-y-3">
-                <div><Label>Therapy notes</Label><Textarea rows={2} value={therapyNotes} onChange={(e) => setTherapyNotes(e.target.value)} placeholder="What came up in session today..." /></div>
+                <div><Label htmlFor="general-mind-mood-modal-therapy-notes">Therapy notes</Label><Textarea id="general-mind-mood-modal-therapy-notes" rows={2} value={therapyNotes} onChange={(e) => setTherapyNotes(e.target.value)} placeholder="What came up in session today..." /></div>
                 <div className="flex items-center space-x-2">
                   <Checkbox id="medtaken" checked={medicationTaken} onCheckedChange={(v) => setMedicationTaken(!!v)} />
                   <Label htmlFor="medtaken" className="text-sm">Took psych meds as prescribed</Label>
                 </div>
-                <div><Label>Med notes</Label><Textarea rows={2} value={medicationNotes} onChange={(e) => setMedicationNotes(e.target.value)} placeholder="Missed a dose? Side effects?" /></div>
+                <div><Label htmlFor="general-mind-mood-modal-med-notes">Med notes</Label><Textarea id="general-mind-mood-modal-med-notes" rows={2} value={medicationNotes} onChange={(e) => setMedicationNotes(e.target.value)} placeholder="Missed a dose? Side effects?" /></div>
               </CollapsibleContent>
             </Collapsible>
 
@@ -545,7 +545,7 @@ export function GeneralMindMoodModal({ isOpen, onClose, onSave, editingEntry, in
                 </Button>
               </CollapsibleTrigger>
               <CollapsibleContent className="pt-3">
-                <Textarea rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Anything else..." />
+                <Textarea aria-label="Notes, optional" rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Anything else..." />
               </CollapsibleContent>
             </Collapsible>
 

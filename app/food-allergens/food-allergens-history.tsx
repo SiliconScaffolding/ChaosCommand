@@ -76,9 +76,9 @@ export function FoodAllergensHistory({ entries, onEdit, onDelete, onAddNew }: Pr
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <HistoryRangePicker range={range} idPrefix="allergen" />
             <div>
-              <label className="text-xs font-medium text-muted-foreground mb-1 block">Reaction type</label>
+              <label htmlFor="food-allergens-history-reaction-type" className="text-xs font-medium text-muted-foreground mb-1 block">Reaction type</label>
               <Select value={typeFilter} onValueChange={(v) => setTypeFilter(v as any)}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger id="food-allergens-history-reaction-type"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All types</SelectItem>
                   {EPISODE_TYPES.map(t => <SelectItem key={t.id} value={t.id}>{t.icon} {t.name}</SelectItem>)}
@@ -86,8 +86,8 @@ export function FoodAllergensHistory({ entries, onEdit, onDelete, onAddNew }: Pr
               </Select>
             </div>
             <div>
-              <label className="text-xs font-medium text-muted-foreground mb-1 block">Filter by allergen</label>
-              <input
+              <label htmlFor="food-allergens-history-filter-by-allergen" className="text-xs font-medium text-muted-foreground mb-1 block">Filter by allergen</label>
+              <input id="food-allergens-history-filter-by-allergen"
                 type="text"
                 value={allergenFilter}
                 onChange={(e) => setAllergenFilter(e.target.value)}

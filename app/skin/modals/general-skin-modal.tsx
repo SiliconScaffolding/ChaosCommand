@@ -206,7 +206,7 @@ export function GeneralSkinModal({ isOpen, onClose, onSave, editingEntry, preset
             </CollapsibleTrigger>
             <CollapsibleContent className="pt-3">
               <Select value={episodeType} onValueChange={(v) => setEpisodeType(v as SkinEpisodeType)}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger aria-label="Event type"><SelectValue /></SelectTrigger>
                 <SelectContent>{EPISODE_TYPES.map(t => <SelectItem key={t.id} value={t.id} textValue={t.name}>{t.icon} {t.name}</SelectItem>)}</SelectContent>
               </Select>
             </CollapsibleContent>
@@ -254,15 +254,15 @@ export function GeneralSkinModal({ isOpen, onClose, onSave, editingEntry, preset
             <CollapsibleContent className="pt-3">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <Label>Spreading Pattern</Label>
+                  <Label htmlFor="general-skin-modal-spreading-pattern">Spreading Pattern</Label>
                   <Select value={spreadingPattern} onValueChange={setSpreadingPattern}>
-                    <SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
+                    <SelectTrigger id="general-skin-modal-spreading-pattern"><SelectValue placeholder="Select" /></SelectTrigger>
                     <SelectContent>{SPREADING_OPTIONS.map(s => <SelectItem key={s.value} value={s.value} textValue={s.label}>{s.label}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
                 <div>
-                  <Label>Size description</Label>
-                  <Input value={sizeDescription} onChange={(e) => setSizeDescription(e.target.value)} placeholder="e.g., quarter-sized, 5cm" />
+                  <Label htmlFor="general-skin-modal-size-description">Size description</Label>
+                  <Input id="general-skin-modal-size-description" value={sizeDescription} onChange={(e) => setSizeDescription(e.target.value)} placeholder="e.g., quarter-sized, 5cm" />
                 </div>
               </div>
             </CollapsibleContent>
@@ -436,7 +436,7 @@ export function GeneralSkinModal({ isOpen, onClose, onSave, editingEntry, preset
             </CollapsibleTrigger>
             <CollapsibleContent className="pt-3">
               <div className="grid grid-cols-2 gap-3">
-                <div><Label>Duration</Label><Input value={duration} onChange={(e) => setDuration(e.target.value)} placeholder="e.g., 2 hours, 3 days" /></div>
+                <div><Label htmlFor="general-skin-modal-duration">Duration</Label><Input id="general-skin-modal-duration" value={duration} onChange={(e) => setDuration(e.target.value)} placeholder="e.g., 2 hours, 3 days" /></div>
                 <div className="flex items-end pb-2"><div className="flex items-center space-x-2"><Checkbox id="er" checked={erVisitRequired} onCheckedChange={(v) => setErVisitRequired(!!v)} /><Label htmlFor="er">ER / EMS required</Label></div></div>
               </div>
             </CollapsibleContent>

@@ -121,9 +121,9 @@ export function LinesHistory({ onEdit, onDelete, refreshTrigger }: LinesHistoryP
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <HistoryRangePicker range={range} idPrefix="lines" />
             <div>
-              <label className="text-xs font-medium text-muted-foreground mb-1 block">Event type</label>
+              <label htmlFor="lines-history-event-type" className="text-xs font-medium text-muted-foreground mb-1 block">Event type</label>
               <Select value={typeFilter} onValueChange={(v) => setTypeFilter(v as any)}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger id="lines-history-event-type"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All types</SelectItem>
                   {PROBLEM_TYPES.map(t => <SelectItem key={t.id} value={t.id}>{t.icon} {t.name}</SelectItem>)}

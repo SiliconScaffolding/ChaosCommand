@@ -105,7 +105,7 @@ export function TagInput({
       {/* Input Field */}
       {!disabled && (!maxTags || value.length < maxTags) && (
         <div className="flex gap-2">
-          <Input
+          <Input aria-label={placeholder}
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
             onKeyDown={handleKeyDown}

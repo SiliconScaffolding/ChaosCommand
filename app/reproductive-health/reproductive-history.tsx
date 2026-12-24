@@ -99,7 +99,7 @@ export function ReproductiveHistory({ entries, onDelete, onEdit }: ReproductiveH
         <CardContent>
           <div className="flex items-center gap-2">
             <Search className="h-4 w-4 text-muted-foreground" />
-            <Input
+            <Input aria-label="Search entries"
               placeholder="Search entries by symptoms, mood, notes, tags..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}

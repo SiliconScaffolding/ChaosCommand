@@ -86,13 +86,13 @@ export default function PersonalizationPanel() {
       <div className="space-y-1.5">
         <Label>Pronouns</Label>
         <Select value={p.pronouns} onValueChange={v => update("pronouns", v as PronounChoice)}>
-          <SelectTrigger><SelectValue /></SelectTrigger>
+          <SelectTrigger aria-label="Pronouns"><SelectValue /></SelectTrigger>
           <SelectContent>
             {PRONOUN_OPTIONS.map(o => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
           </SelectContent>
         </Select>
         {p.pronouns === "custom" && (
-          <Input
+          <Input aria-label="Your own pronouns"
             value={p.pronounsCustom}
             onChange={e => update("pronounsCustom", e.target.value)}
             placeholder="e.g. ze/zir/zir"
@@ -141,13 +141,13 @@ export default function PersonalizationPanel() {
       <div className="space-y-1.5">
         <Label className="flex items-center gap-1.5"><Heart className="h-4 w-4 text-primary" /> What should we call you as a parent?</Label>
         <Select value={parentSelectValue} onValueChange={v => update("parentTerm", v)}>
-          <SelectTrigger><SelectValue /></SelectTrigger>
+          <SelectTrigger aria-label="What should we call you as a parent?"><SelectValue /></SelectTrigger>
           <SelectContent>
             {PARENT_TERM_OPTIONS.map(o => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
           </SelectContent>
         </Select>
         {parentIsCustom && (
-          <Input
+          <Input aria-label="Your own word for you as a parent"
             value={p.parentTerm === "custom" ? "" : p.parentTerm}
             onChange={e => update("parentTerm", e.target.value || "custom")}
             placeholder="e.g. Baba, Ima, Abba, Mapa…"
@@ -161,9 +161,9 @@ export default function PersonalizationPanel() {
 
       {/* Feeding term */}
       <div className="space-y-1.5">
-        <Label>Feeding language</Label>
+        <Label htmlFor="personalization-panel-feeding-language">Feeding language</Label>
         <Select value={p.feedingTerm} onValueChange={v => update("feedingTerm", v as FeedingTerm)}>
-          <SelectTrigger><SelectValue /></SelectTrigger>
+          <SelectTrigger id="personalization-panel-feeding-language"><SelectValue /></SelectTrigger>
           <SelectContent>
             {FEEDING_TERM_OPTIONS.map(o => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
           </SelectContent>

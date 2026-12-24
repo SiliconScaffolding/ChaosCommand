@@ -522,7 +522,7 @@ export default function DemographicsPage() {
               <div className="grid gap-3 md:grid-cols-2">
                 <div className="space-y-2">
                   <Label>Name</Label>
-                  <Input
+                  <Input aria-label="Name"
                     value={contact.name}
                     onChange={(e) => updateEmergencyContact(contact.id, 'name', e.target.value)}
                     placeholder="Contact name"
@@ -531,7 +531,7 @@ export default function DemographicsPage() {
                 
                 <div className="space-y-2">
                   <Label>Relationship</Label>
-                  <Input
+                  <Input aria-label="Relationship"
                     value={contact.relationship}
                     onChange={(e) => updateEmergencyContact(contact.id, 'relationship', e.target.value)}
                     placeholder="Spouse, Parent, Friend, etc."
@@ -540,7 +540,7 @@ export default function DemographicsPage() {
                 
                 <div className="space-y-2">
                   <Label>Phone Number</Label>
-                  <Input
+                  <Input aria-label="Phone Number"
                     type="tel"
                     value={contact.phone}
                     onChange={(e) => updateEmergencyContact(contact.id, 'phone', e.target.value)}
@@ -550,7 +550,7 @@ export default function DemographicsPage() {
                 
                 <div className="space-y-2">
                   <Label>Email (Optional)</Label>
-                  <Input
+                  <Input aria-label="Email (Optional)"
                     type="email"
                     value={contact.email || ''}
                     onChange={(e) => updateEmergencyContact(contact.id, 'email', e.target.value)}
@@ -610,7 +610,7 @@ export default function DemographicsPage() {
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <Badge variant="outline" className="text-xs">{idx === 0 ? 'Primary' : idx === 1 ? 'Secondary' : `Plan ${idx + 1}`}</Badge>
-                    <Input
+                    <Input aria-label="Insurance plan name"
                       value={plan.label || ''}
                       onChange={(e) => updateMedicalPlan(plan.id, 'label', e.target.value)}
                       placeholder="e.g., VA, SSDI, Private"
@@ -625,7 +625,7 @@ export default function DemographicsPage() {
                 <div className="grid gap-3 md:grid-cols-2">
                   <div className="space-y-1">
                     <Label className="text-xs">Insurance Company</Label>
-                    <Input
+                    <Input aria-label="Insurance Company"
                       value={plan.company || ''}
                       onChange={(e) => updateMedicalPlan(plan.id, 'company', e.target.value)}
                       placeholder="Blue Cross Blue Shield"
@@ -634,7 +634,7 @@ export default function DemographicsPage() {
                   <div className="space-y-1">
                     <Label className="text-xs">Insurance Phone</Label>
                     <div className="flex gap-2">
-                      <Input
+                      <Input aria-label="Insurance Phone"
                         type="tel"
                         value={plan.phone || ''}
                         onChange={(e) => updateMedicalPlan(plan.id, 'phone', e.target.value)}
@@ -650,7 +650,7 @@ export default function DemographicsPage() {
                   </div>
                   <div className="space-y-1">
                     <Label className="text-xs">Member Number</Label>
-                    <Input
+                    <Input aria-label="Member Number"
                       value={plan.memberNumber || ''}
                       onChange={(e) => updateMedicalPlan(plan.id, 'memberNumber', e.target.value)}
                       placeholder="ABC123456789"
@@ -658,7 +658,7 @@ export default function DemographicsPage() {
                   </div>
                   <div className="space-y-1">
                     <Label className="text-xs">Group Number</Label>
-                    <Input
+                    <Input aria-label="Group Number"
                       value={plan.groupNumber || ''}
                       onChange={(e) => updateMedicalPlan(plan.id, 'groupNumber', e.target.value)}
                       placeholder="GRP001234"

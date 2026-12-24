@@ -532,8 +532,8 @@ export default function HydrationTracker() {
                     </DialogHeader>
                     <div className="space-y-4">
                       <div className="space-y-2">
-                        <Label>Daily Goal (oz)</Label>
-                        <Input
+                        <Label htmlFor="hydration-daily-goal-oz">Daily Goal (oz)</Label>
+                        <Input id="hydration-daily-goal-oz"
                           type="number"
                           value={dailyGoal}
                           onChange={(e) => setDailyGoal(Number(e.target.value))}
@@ -543,8 +543,8 @@ export default function HydrationTracker() {
                         />
                       </div>
                       <div className="space-y-2">
-                        <Label>Reminder Interval (hours)</Label>
-                        <Input
+                        <Label htmlFor="hydration-reminder-interval-hours">Reminder Interval (hours)</Label>
+                        <Input id="hydration-reminder-interval-hours"
                           type="number"
                           value={reminderInterval}
                           onChange={(e) => setReminderInterval(Number(e.target.value))}
@@ -567,7 +567,7 @@ export default function HydrationTracker() {
                   <span>{Math.round(totalIntake)}oz</span>
                   <span>{dailyGoal}oz</span>
                 </div>
-                <Progress value={progressPercentage} className="h-3" />
+                <Progress aria-label="Progress to today's drink goal" value={progressPercentage} className="h-3" />
                 <div className="text-center">
                   {isGoalMet ? (
                     <Badge variant="default" className="bg-green-500">
@@ -742,7 +742,7 @@ export default function HydrationTracker() {
                     Hydration Analytics
                   </span>
                   <Select value={analyticsRange} onValueChange={setAnalyticsRange}>
-                    <SelectTrigger className="w-32">
+                    <SelectTrigger aria-label="Time range" className="w-32">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -822,7 +822,7 @@ export default function HydrationTracker() {
                                   <span className="font-medium">{drinkInfo.label.replace(/^.+ /, '')}</span>
                                   <span className="text-sm text-muted-foreground">{Math.round(amount)}oz ({percentage}%)</span>
                                 </div>
-                                <Progress value={percentage} className="h-2" />
+                                <Progress aria-label={drinkInfo.label.replace(/^.+ /, '')} value={percentage} className="h-2" />
                               </div>
                             </div>
                           );

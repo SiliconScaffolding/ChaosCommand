@@ -284,7 +284,7 @@ export function CrisisAnalytics({ refreshTrigger }: CrisisAnalyticsProps) {
               <div key={type} className="flex items-center justify-between">
                 <span className="capitalize">{type.replace('-', ' ')}</span>
                 <div className="flex items-center gap-2">
-                  <Progress 
+                  <Progress aria-label={type.replace('-', ' ')} 
                     value={(count as number / analytics.totalCrises) * 100} 
                     className="w-24" 
                   />

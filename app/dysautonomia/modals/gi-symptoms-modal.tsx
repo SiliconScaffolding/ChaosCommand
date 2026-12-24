@@ -288,7 +288,7 @@ export function GiSymptomsModal({ isOpen, onClose, onSave, editingEntry }: Episo
                 className="flex-1"
               />
               <Select value={durationUnit} onValueChange={setDurationUnit}>
-                <SelectTrigger className="w-32">
+                <SelectTrigger aria-label="Duration unit" className="w-32">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

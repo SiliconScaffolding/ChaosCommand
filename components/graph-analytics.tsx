@@ -97,7 +97,7 @@ export function GraphAnalytics() {
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex gap-2">
-            <Input
+            <Input aria-label="Symptom to search for"
               placeholder="Enter symptom (e.g., migraine, palpitations, nausea)"
               value={searchSymptom}
               onChange={(e) => setSearchSymptom(e.target.value)}

@@ -423,7 +423,7 @@ export default function FoodChoiceAnalyticsDesktop({ refreshTrigger }: FoodChoic
                         <span>{info.emoji} {info.label?.replace(info.emoji + ' ', '')}</span>
                         <span className="text-muted-foreground">{count} ({Math.round(percentage)}%)</span>
                       </div>
-                      <Progress value={percentage} className="h-2" />
+                      <Progress aria-label={info.label?.replace(info.emoji + ' ', '')} value={percentage} className="h-2" />
                     </div>
                   )
                 })}

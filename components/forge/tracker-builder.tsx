@@ -486,7 +486,7 @@ export default function TrackerBuilder({ editId }: { editId?: string }) {
                           {/* Field Name */}
                           <div>
                             <Label className="text-xs">Field Name</Label>
-                            <Input
+                            <Input aria-label="Field Name"
                               value={field.name}
                               onChange={(e) => updateField(field.id, { name: e.target.value })}
                               className="h-8 text-sm"
@@ -496,7 +496,7 @@ export default function TrackerBuilder({ editId }: { editId?: string }) {
                           {/* Required Toggle */}
                           <div className="flex items-center justify-between">
                             <Label className="text-xs">Required field</Label>
-                            <Switch
+                            <Switch aria-label="Required field"
                               checked={field.required}
                               onCheckedChange={(checked) => updateField(field.id, { required: checked })}
                             />
@@ -507,7 +507,7 @@ export default function TrackerBuilder({ editId }: { editId?: string }) {
                             <div className="grid grid-cols-2 gap-2">
                               <div>
                                 <Label className="text-xs">Min</Label>
-                                <Input
+                                <Input aria-label="Min"
                                   type="number"
                                   value={field.min ?? 1}
                                   onChange={(e) => updateField(field.id, { min: parseInt(e.target.value) || 0 })}
@@ -516,7 +516,7 @@ export default function TrackerBuilder({ editId }: { editId?: string }) {
                               </div>
                               <div>
                                 <Label className="text-xs">Max</Label>
-                                <Input
+                                <Input aria-label="Max"
                                   type="number"
                                   value={field.max ?? 10}
                                   onChange={(e) => updateField(field.id, { max: parseInt(e.target.value) || 10 })}
@@ -564,7 +564,7 @@ export default function TrackerBuilder({ editId }: { editId?: string }) {
                               <div className="space-y-1">
                                 {(field.options || []).map((option, idx) => (
                                   <div key={idx} className="flex items-center gap-2">
-                                    <Input
+                                    <Input aria-label={`Option ${idx + 1}`}
                                       value={option}
                                       onChange={(e) => {
                                         const newOptions = [...(field.options || [])];
@@ -591,7 +591,7 @@ export default function TrackerBuilder({ editId }: { editId?: string }) {
 
                               {/* Add new option */}
                               <div className="flex items-center gap-2">
-                                <Input
+                                <Input aria-label="Add a new option"
                                   placeholder="Add new option..."
                                   value={newOptionText}
                                   onChange={(e) => setNewOptionText(e.target.value)}
@@ -628,7 +628,7 @@ export default function TrackerBuilder({ editId }: { editId?: string }) {
                           {/* Description */}
                           <div>
                             <Label className="text-xs">Description (optional)</Label>
-                            <Input
+                            <Input aria-label="Description (optional)"
                               value={field.description || ''}
                               onChange={(e) => updateField(field.id, { description: e.target.value })}
                               placeholder="What does this field track?"

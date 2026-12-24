@@ -196,9 +196,9 @@ function BrainFogAnalytics({
       {/* Time Range Selector — standardized 7/30/90/180/365/all */}
       <Card>
         <CardContent className="pt-4">
-          <label className="text-xs font-medium text-muted-foreground mb-1 block">Time window</label>
+          <label htmlFor="brain-fog-time-window" className="text-xs font-medium text-muted-foreground mb-1 block">Time window</label>
           <Select value={timeRange.toString()} onValueChange={(v) => setTimeRange(parseInt(v))}>
-            <SelectTrigger className="max-w-xs"><SelectValue /></SelectTrigger>
+            <SelectTrigger id="brain-fog-time-window" className="max-w-xs"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="7">Last 7 days</SelectItem>
               <SelectItem value="30">Last 30 days</SelectItem>
@@ -921,9 +921,9 @@ export default function BrainFogTracker() {
 
               {/* Tags */}
               <div className="space-y-2">
-                <Label>Tags</Label>
+                <Label htmlFor="brain-fog-tags">Tags</Label>
                 <div className="flex gap-2">
-                  <Input
+                  <Input id="brain-fog-tags"
                     placeholder="Add a tag..."
                     value={tagInput}
                     onChange={(e) => setTagInput(e.target.value)}

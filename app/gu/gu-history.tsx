@@ -147,9 +147,9 @@ export function GUHistory({ onEdit, onDelete, refreshTrigger }: GUHistoryProps) 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <HistoryRangePicker range={range} idPrefix="gu" />
             <div>
-              <label className="text-xs font-medium text-muted-foreground mb-1 block">Episode type</label>
+              <label htmlFor="gu-history-episode-type" className="text-xs font-medium text-muted-foreground mb-1 block">Episode type</label>
               <Select value={typeFilter} onValueChange={(v) => setTypeFilter(v as any)}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger id="gu-history-episode-type"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All types</SelectItem>
                   {EPISODE_TYPES.map(t => (

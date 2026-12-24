@@ -193,7 +193,7 @@ export function CrisisForm({ initialData, onSave, onCancel }: CrisisFormProps) {
           <div>
             <Label htmlFor="crisisType">Type of Crisis</Label>
             <Select value={crisisType} onValueChange={setCrisisType} required>
-              <SelectTrigger>
+              <SelectTrigger id="crisisType">
                 <SelectValue placeholder="Select crisis type" />
               </SelectTrigger>
               <SelectContent>
@@ -267,9 +267,9 @@ export function CrisisForm({ initialData, onSave, onCancel }: CrisisFormProps) {
           </div>
 
           <div>
-            <Label>Warning signs you noticed</Label>
+            <Label htmlFor="crisis-form-warning-signs-you-noticed">Warning signs you noticed</Label>
             <div className="flex gap-2 mb-2">
-              <Input
+              <Input id="crisis-form-warning-signs-you-noticed"
                 value={newWarningSign}
                 onChange={(e) => setNewWarningSign(e.target.value)}
                 placeholder="Add warning sign..."
@@ -346,9 +346,9 @@ export function CrisisForm({ initialData, onSave, onCancel }: CrisisFormProps) {
           </div>
 
           <div>
-            <Label>Who did you reach out to for support?</Label>
+            <Label htmlFor="crisis-form-who-did-you-reach-out-to-for-support">Who did you reach out to for support?</Label>
             <div className="flex gap-2 mb-2">
-              <Input
+              <Input id="crisis-form-who-did-you-reach-out-to-for-support"
                 value={newSupportContact}
                 onChange={(e) => setNewSupportContact(e.target.value)}
                 placeholder="Friend, family, therapist..."
@@ -399,9 +399,9 @@ export function CrisisForm({ initialData, onSave, onCancel }: CrisisFormProps) {
         </CardHeader>
         <CardContent className="space-y-4">
           <div>
-            <Label>Coping strategies you used</Label>
+            <Label htmlFor="crisis-form-coping-strategies-you-used">Coping strategies you used</Label>
             <div className="flex gap-2 mb-2">
-              <Input
+              <Input id="crisis-form-coping-strategies-you-used"
                 value={newCopingStrategy}
                 onChange={(e) => setNewCopingStrategy(e.target.value)}
                 placeholder="Deep breathing, music, walking..."
@@ -482,9 +482,9 @@ export function CrisisForm({ initialData, onSave, onCancel }: CrisisFormProps) {
         </CardHeader>
         <CardContent className="space-y-4">
           <div>
-            <Label>Physical symptoms experienced</Label>
+            <Label htmlFor="crisis-form-physical-symptoms-experienced">Physical symptoms experienced</Label>
             <div className="flex gap-2 mb-2">
-              <Input
+              <Input id="crisis-form-physical-symptoms-experienced"
                 value={newPhysicalSymptom}
                 onChange={(e) => setNewPhysicalSymptom(e.target.value)}
                 placeholder="Headache, nausea, shaking..."
@@ -523,9 +523,9 @@ export function CrisisForm({ initialData, onSave, onCancel }: CrisisFormProps) {
           </div>
 
           <div>
-            <Label>Medications taken during crisis</Label>
+            <Label htmlFor="crisis-form-medications-taken-during-crisis">Medications taken during crisis</Label>
             <div className="flex gap-2 mb-2">
-              <Input
+              <Input id="crisis-form-medications-taken-during-crisis"
                 value={newMedication}
                 onChange={(e) => setNewMedication(e.target.value)}
                 placeholder="PRN medication, rescue meds..."
@@ -575,9 +575,9 @@ export function CrisisForm({ initialData, onSave, onCancel }: CrisisFormProps) {
           </div>
 
           <div>
-            <Label>Tags</Label>
+            <Label htmlFor="crisis-form-tags">Tags</Label>
             <div className="flex gap-2 mb-2">
-              <Input
+              <Input id="crisis-form-tags"
                 value={newTag}
                 onChange={(e) => setNewTag(e.target.value)}
                 placeholder="Add tag..."

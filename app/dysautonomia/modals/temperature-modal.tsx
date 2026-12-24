@@ -235,9 +235,9 @@ export function TemperatureModal({ isOpen, onClose, onSave, editingEntry }: Epis
         <div className="space-y-6">
           {/* Temperature Type */}
           <div className="space-y-3">
-            <Label>Temperature Issue Type</Label>
+            <Label htmlFor="temperature-modal-temperature-issue-type">Temperature Issue Type</Label>
             <Select value={temperatureType} onValueChange={setTemperatureType}>
-              <SelectTrigger>
+              <SelectTrigger id="temperature-modal-temperature-issue-type">
                 <SelectValue placeholder="Select temperature regulation issue" />
               </SelectTrigger>
               <SelectContent>
@@ -307,7 +307,7 @@ export function TemperatureModal({ isOpen, onClose, onSave, editingEntry }: Epis
                 className="flex-1"
               />
               <Select value={durationUnit} onValueChange={setDurationUnit}>
-                <SelectTrigger className="w-32">
+                <SelectTrigger aria-label="Duration unit" className="w-32">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

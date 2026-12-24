@@ -238,9 +238,9 @@ export function GeneralPostpartumModal({ isOpen, onClose, onSave, editingEntry, 
           {(section === 'recovery' || section === 'general') && (
             <div className="space-y-3">
               <div className="space-y-1">
-                <Label>Bleeding (lochia)</Label>
+                <Label htmlFor="general-postpartum-modal-bleeding-lochia">Bleeding (lochia)</Label>
                 <Select value={lochiaFlow} onValueChange={v => setLochiaFlow(v as LochiaFlow)}>
-                  <SelectTrigger><SelectValue placeholder="Flow level" /></SelectTrigger>
+                  <SelectTrigger id="general-postpartum-modal-bleeding-lochia"><SelectValue placeholder="Flow level" /></SelectTrigger>
                   <SelectContent>
                     {LOCHIA_FLOW.map(f => <SelectItem key={f.value} value={f.value}>{f.label}</SelectItem>)}
                   </SelectContent>
@@ -248,13 +248,13 @@ export function GeneralPostpartumModal({ isOpen, onClose, onSave, editingEntry, 
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <Label className="text-xs">Pads soaked per hour</Label>
-                  <Input type="number" min="0" step="0.5" value={padsSoakedPerHour} onChange={e => setPadsSoakedPerHour(e.target.value)} placeholder="e.g. 1" />
+                  <Label htmlFor="general-postpartum-modal-pads-soaked-per-hour" className="text-xs">Pads soaked per hour</Label>
+                  <Input id="general-postpartum-modal-pads-soaked-per-hour" type="number" min="0" step="0.5" value={padsSoakedPerHour} onChange={e => setPadsSoakedPerHour(e.target.value)} placeholder="e.g. 1" />
                 </div>
                 <div className="space-y-1">
-                  <Label className="text-xs">Uterus (fundus) feels</Label>
+                  <Label htmlFor="general-postpartum-modal-uterus-fundus-feels" className="text-xs">Uterus (fundus) feels</Label>
                   <Select value={fundusFirmness} onValueChange={v => setFundusFirmness(v as FundusFirmness)}>
-                    <SelectTrigger><SelectValue placeholder="Firm / boggy" /></SelectTrigger>
+                    <SelectTrigger id="general-postpartum-modal-uterus-fundus-feels"><SelectValue placeholder="Firm / boggy" /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="firm">Firm (good)</SelectItem>
                       <SelectItem value="boggy">Soft / boggy</SelectItem>
@@ -314,16 +314,16 @@ export function GeneralPostpartumModal({ isOpen, onClose, onSave, editingEntry, 
               <div className="space-y-1">
                 <Label>{feedWord.charAt(0).toUpperCase() + feedWord.slice(1)} method</Label>
                 <Select value={feedMethod} onValueChange={v => setFeedMethod(v as FeedMethod)}>
-                  <SelectTrigger><SelectValue placeholder="Method" /></SelectTrigger>
+                  <SelectTrigger aria-label="Feeding method"><SelectValue placeholder="Method" /></SelectTrigger>
                   <SelectContent>
                     {FEED_METHODS.map(m => <SelectItem key={m.value} value={m.value}>{m.label}</SelectItem>)}
                   </SelectContent>
                 </Select>
               </div>
               <div className="space-y-1">
-                <Label>Side started on</Label>
+                <Label htmlFor="general-postpartum-modal-side-started-on">Side started on</Label>
                 <Select value={feedSideStarted} onValueChange={v => setFeedSideStarted(v as FeedSide)}>
-                  <SelectTrigger><SelectValue placeholder="Left / right / both" /></SelectTrigger>
+                  <SelectTrigger id="general-postpartum-modal-side-started-on"><SelectValue placeholder="Left / right / both" /></SelectTrigger>
                   <SelectContent>
                     {FEED_SIDES.map(s => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}
                   </SelectContent>
@@ -331,22 +331,22 @@ export function GeneralPostpartumModal({ isOpen, onClose, onSave, editingEntry, 
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <Label className="text-xs">Left duration (min)</Label>
-                  <Input type="number" min="0" value={feedDurationLeftMin} onChange={e => setFeedDurationLeftMin(e.target.value)} />
+                  <Label htmlFor="general-postpartum-modal-left-duration-min" className="text-xs">Left duration (min)</Label>
+                  <Input id="general-postpartum-modal-left-duration-min" type="number" min="0" value={feedDurationLeftMin} onChange={e => setFeedDurationLeftMin(e.target.value)} />
                 </div>
                 <div className="space-y-1">
-                  <Label className="text-xs">Right duration (min)</Label>
-                  <Input type="number" min="0" value={feedDurationRightMin} onChange={e => setFeedDurationRightMin(e.target.value)} />
+                  <Label htmlFor="general-postpartum-modal-right-duration-min" className="text-xs">Right duration (min)</Label>
+                  <Input id="general-postpartum-modal-right-duration-min" type="number" min="0" value={feedDurationRightMin} onChange={e => setFeedDurationRightMin(e.target.value)} />
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <Label className="text-xs">Bottle (mL)</Label>
-                  <Input type="number" min="0" value={bottleAmountMl} onChange={e => setBottleAmountMl(e.target.value)} />
+                  <Label htmlFor="general-postpartum-modal-bottle-ml" className="text-xs">Bottle (mL)</Label>
+                  <Input id="general-postpartum-modal-bottle-ml" type="number" min="0" value={bottleAmountMl} onChange={e => setBottleAmountMl(e.target.value)} />
                 </div>
                 <div className="space-y-1">
-                  <Label className="text-xs">Pumped (mL)</Label>
-                  <Input type="number" min="0" value={pumpedAmountMl} onChange={e => setPumpedAmountMl(e.target.value)} />
+                  <Label htmlFor="general-postpartum-modal-pumped-ml" className="text-xs">Pumped (mL)</Label>
+                  <Input id="general-postpartum-modal-pumped-ml" type="number" min="0" value={pumpedAmountMl} onChange={e => setPumpedAmountMl(e.target.value)} />
                 </div>
               </div>
               <div className="flex items-center gap-2">
@@ -360,9 +360,9 @@ export function GeneralPostpartumModal({ isOpen, onClose, onSave, editingEntry, 
           {(section === 'infant' || section === 'general') && (
             <div className="space-y-3">
               <div className="space-y-1">
-                <Label>Diaper</Label>
+                <Label htmlFor="general-postpartum-modal-diaper">Diaper</Label>
                 <Select value={diaperType} onValueChange={v => setDiaperType(v as DiaperType)}>
-                  <SelectTrigger><SelectValue placeholder="Type" /></SelectTrigger>
+                  <SelectTrigger id="general-postpartum-modal-diaper"><SelectValue placeholder="Type" /></SelectTrigger>
                   <SelectContent>
                     {DIAPER_TYPES.map(d => <SelectItem key={d.value} value={d.value}>{d.label}</SelectItem>)}
                   </SelectContent>
@@ -370,22 +370,22 @@ export function GeneralPostpartumModal({ isOpen, onClose, onSave, editingEntry, 
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <Label className="text-xs">Wet diapers (24h)</Label>
-                  <Input type="number" min="0" value={wetDiapers24h} onChange={e => setWetDiapers24h(e.target.value)} placeholder="e.g. 8" />
+                  <Label htmlFor="general-postpartum-modal-wet-diapers-24h" className="text-xs">Wet diapers (24h)</Label>
+                  <Input id="general-postpartum-modal-wet-diapers-24h" type="number" min="0" value={wetDiapers24h} onChange={e => setWetDiapers24h(e.target.value)} placeholder="e.g. 8" />
                 </div>
                 <div className="space-y-1">
-                  <Label className="text-xs">Sleep (hours)</Label>
-                  <Input type="number" min="0" step="0.5" value={infantSleepHours} onChange={e => setInfantSleepHours(e.target.value)} />
+                  <Label htmlFor="general-postpartum-modal-sleep-hours" className="text-xs">Sleep (hours)</Label>
+                  <Input id="general-postpartum-modal-sleep-hours" type="number" min="0" step="0.5" value={infantSleepHours} onChange={e => setInfantSleepHours(e.target.value)} />
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <Label className="text-xs">Weight (g)</Label>
-                  <Input type="number" min="0" value={infantWeightG} onChange={e => setInfantWeightG(e.target.value)} />
+                  <Label htmlFor="general-postpartum-modal-weight-g" className="text-xs">Weight (g)</Label>
+                  <Input id="general-postpartum-modal-weight-g" type="number" min="0" value={infantWeightG} onChange={e => setInfantWeightG(e.target.value)} />
                 </div>
                 <div className="space-y-1">
-                  <Label className="text-xs">Temp (°F)</Label>
-                  <Input type="number" min="0" step="0.1" value={infantFeverTempF} onChange={e => setInfantFeverTempF(e.target.value)} placeholder="e.g. 98.6" />
+                  <Label htmlFor="general-postpartum-modal-temp-f" className="text-xs">Temp (°F)</Label>
+                  <Input id="general-postpartum-modal-temp-f" type="number" min="0" step="0.1" value={infantFeverTempF} onChange={e => setInfantFeverTempF(e.target.value)} placeholder="e.g. 98.6" />
                 </div>
               </div>
               <div className="flex items-center gap-2">

@@ -169,7 +169,7 @@ export function StartupWizard({ onComplete }: StartupWizardProps) {
         </CardHeader>
         <CardContent className="space-y-6">
           <div className="space-y-4">
-            <Progress value={progress} className="h-3" />
+            <Progress aria-label="Setting up" value={progress} className="h-3" />
             <div className="text-center text-sm text-muted-foreground">
               {progress < 100 ? `${Math.round(progress)}% Complete` : 'Setup Complete!'}
             </div>

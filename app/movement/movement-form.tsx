@@ -325,9 +325,9 @@ export function MovementForm({
 
         {/* Tags */}
         <div className="space-y-3">
-          <Label className="text-base font-semibold">Tags</Label>
+          <Label htmlFor="movement-form-tags" className="text-base font-semibold">Tags</Label>
           <div className="flex gap-2">
-            <Input
+            <Input id="movement-form-tags"
               value={tagInput}
               onChange={(e) => setTagInput(e.target.value)}
               placeholder="Add a tag..."

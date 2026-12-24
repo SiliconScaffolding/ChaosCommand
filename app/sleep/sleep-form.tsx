@@ -336,8 +336,8 @@ export function SleepForm({
             </CollapsibleTrigger>
             <CollapsibleContent className="pt-3 space-y-3">
               <div className="flex items-center justify-between">
-                <Label>Woke up multiple times?</Label>
-                <Switch
+                <Label htmlFor="sleep-form-woke-up-multiple-times">Woke up multiple times?</Label>
+                <Switch id="sleep-form-woke-up-multiple-times"
                   checked={wokeUpMultipleTimes}
                   onCheckedChange={setWokeUpMultipleTimes}
                 />
@@ -406,7 +406,7 @@ export function SleepForm({
                 ))}
               </div>
               {dreamType !== 'none' && (
-                <Textarea
+                <Textarea aria-label="Describe your dreams, optional"
                   placeholder="Describe your dreams (optional)..."
                   value={dreamNotes}
                   onChange={(e) => setDreamNotes(e.target.value)}
@@ -533,8 +533,8 @@ export function SleepForm({
             </CollapsibleTrigger>
             <CollapsibleContent className="pt-3 space-y-3">
               <div className="flex items-center justify-between">
-                <Label>Had a nap?</Label>
-                <Switch
+                <Label htmlFor="sleep-form-had-a-nap">Had a nap?</Label>
+                <Switch id="sleep-form-had-a-nap"
                   checked={hadNap}
                   onCheckedChange={setHadNap}
                 />
@@ -574,9 +574,9 @@ export function SleepForm({
 
           {/* Tags */}
           <div className="space-y-3">
-            <Label className="text-base font-semibold">Tags (optional)</Label>
+            <Label htmlFor="sleep-form-tags-optional" className="text-base font-semibold">Tags (optional)</Label>
             <div className="flex gap-2">
-              <Input
+              <Input id="sleep-form-tags-optional"
                 placeholder="Add a tag..."
                 value={tagInput}
                 onChange={(e) => setTagInput(e.target.value)}

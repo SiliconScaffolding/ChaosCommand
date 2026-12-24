@@ -601,7 +601,7 @@ export default function CopingRegulationPage() {
                   </div>
 
                   {!isBoxBreathing && estimatedDuration > 0 && (
-                    <Progress
+                    <Progress aria-label="Time through this exercise"
                       value={Math.min((elapsed / estimatedDuration) * 100, 100)}
                       className="w-full mb-4"
                     />
@@ -907,8 +907,8 @@ export default function CopingRegulationPage() {
             </CardHeader>
             <CardContent className="space-y-4">
               <div>
-                <label className="text-sm font-medium">Technique Name</label>
-                <Input
+                <label htmlFor="coping-regulation-technique-name" className="text-sm font-medium">Technique Name</label>
+                <Input id="coping-regulation-technique-name"
                   value={newTechnique.name}
                   onChange={(e) => setNewTechnique(prev => ({ ...prev, name: e.target.value }))}
                   placeholder="e.g., My Special Breathing Technique"
@@ -916,8 +916,8 @@ export default function CopingRegulationPage() {
               </div>
 
               <div>
-                <label className="text-sm font-medium">Description</label>
-                <Textarea
+                <label htmlFor="coping-regulation-description" className="text-sm font-medium">Description</label>
+                <Textarea id="coping-regulation-description"
                   value={newTechnique.description}
                   onChange={(e) => setNewTechnique(prev => ({ ...prev, description: e.target.value }))}
                   placeholder="Brief description of what this technique does"
@@ -928,7 +928,7 @@ export default function CopingRegulationPage() {
                 <label className="text-sm font-medium">Steps</label>
                 {newTechnique.steps.map((step, index) => (
                   <div key={index} className="flex gap-2 mb-2">
-                    <Input
+                    <Input aria-label="Steps"
                       value={step}
                       onChange={(e) => updateStep(index, e.target.value)}
                       placeholder={`Step ${index + 1}`}

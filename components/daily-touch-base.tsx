@@ -237,7 +237,7 @@ export default function DailyTouchBase() {
         </div>
       </div>
 
-      <textarea
+      <textarea aria-label="Notes, optional"
         value={notes}
         onChange={e => setNotes(e.target.value)}
         rows={2}

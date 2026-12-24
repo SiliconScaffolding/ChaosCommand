@@ -252,9 +252,9 @@ export function GeneralENTModal({ isOpen, onClose, onSave, editingEntry }: ENTMo
           {(episodeType === 'ear' || episodeType === 'general') && (
             <div className="space-y-3">
               <div className="space-y-1">
-                <Label>Which ear?</Label>
+                <Label htmlFor="general-ent-modal-which-ear">Which ear?</Label>
                 <Select value={earSide} onValueChange={v => setEarSide(v as EarSide)}>
-                  <SelectTrigger><SelectValue placeholder="Select side" /></SelectTrigger>
+                  <SelectTrigger id="general-ent-modal-which-ear"><SelectValue placeholder="Select side" /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="left">Left</SelectItem>
                     <SelectItem value="right">Right</SelectItem>
@@ -273,9 +273,9 @@ export function GeneralENTModal({ isOpen, onClose, onSave, editingEntry }: ENTMo
               </div>
               {earSymptoms.includes('drainage') && (
                 <div className="space-y-1">
-                  <Label className="text-xs">Drainage character</Label>
+                  <Label htmlFor="general-ent-modal-drainage-character" className="text-xs">Drainage character</Label>
                   <Select value={drainageCharacter} onValueChange={v => setDrainageCharacter(v as DrainageCharacter)}>
-                    <SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
+                    <SelectTrigger id="general-ent-modal-drainage-character"><SelectValue placeholder="Select" /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="clear">Clear</SelectItem>
                       <SelectItem value="cloudy">Cloudy</SelectItem>
@@ -338,9 +338,9 @@ export function GeneralENTModal({ isOpen, onClose, onSave, editingEntry }: ENTMo
           {/* VERTIGO */}
           {(episodeType === 'vertigo' || episodeType === 'general') && (
             <div className="space-y-2">
-              <Label>Vertigo / dizziness type</Label>
+              <Label htmlFor="general-ent-modal-vertigo-dizziness-type">Vertigo / dizziness type</Label>
               <Select value={vertigoType} onValueChange={v => setVertigoType(v as VertigoType)}>
-                <SelectTrigger><SelectValue placeholder="Select type" /></SelectTrigger>
+                <SelectTrigger id="general-ent-modal-vertigo-dizziness-type"><SelectValue placeholder="Select type" /></SelectTrigger>
                 <SelectContent>
                   {VERTIGO_TYPES.map(t => (
                     <SelectItem key={t.value} value={t.value}>

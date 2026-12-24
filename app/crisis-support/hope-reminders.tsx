@@ -267,9 +267,9 @@ export function HopeReminders() {
         {isAdding && (
           <CardContent className="space-y-4">
             <div>
-              <Label>Type of reminder</Label>
+              <Label htmlFor="hope-reminders-type-of-reminder">Type of reminder</Label>
               <Select value={newType} onValueChange={(value) => setNewType(value as HopeReminder['type'])}>
-                <SelectTrigger>
+                <SelectTrigger id="hope-reminders-type-of-reminder">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

@@ -131,7 +131,7 @@ export function GeneralNeuroModal({ isOpen, onClose, onSave, editingEntry, prese
             </CollapsibleTrigger>
             <CollapsibleContent className="pt-3">
               <Select value={episodeType} onValueChange={(v) => { const t = v as NeuroEpisodeType; setEpisodeType(t); if (!DUAL_LISTED.includes(t)) setCrossList(false) }}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger aria-label="Event type"><SelectValue /></SelectTrigger>
                 <SelectContent>{EPISODE_TYPES.map(t => <SelectItem key={t.id} value={t.id} textValue={t.name}>{t.icon} {t.name}</SelectItem>)}</SelectContent>
               </Select>
             </CollapsibleContent>
@@ -240,7 +240,7 @@ export function GeneralNeuroModal({ isOpen, onClose, onSave, editingEntry, prese
             </CollapsibleTrigger>
             <CollapsibleContent className="pt-3">
               <div className="grid grid-cols-2 gap-3">
-                <div><Label>Duration</Label><Input value={duration} onChange={(e) => setDuration(e.target.value)} placeholder="e.g., 20 min, 3 days, ongoing" /></div>
+                <div><Label htmlFor="general-neuro-modal-duration">Duration</Label><Input id="general-neuro-modal-duration" value={duration} onChange={(e) => setDuration(e.target.value)} placeholder="e.g., 20 min, 3 days, ongoing" /></div>
                 <div className="flex items-end pb-2"><div className="flex items-center space-x-2"><Checkbox id="er" checked={erVisitRequired} onCheckedChange={(v) => setErVisitRequired(!!v)} /><Label htmlFor="er">ER / EMS required</Label></div></div>
               </div>
             </CollapsibleContent>

@@ -172,8 +172,8 @@ export function AllergenForm({ isOpen, onClose, onSave, initialData, isEditing =
 
           {/* Allergen Name */}
           <div className="space-y-3">
-            <Label className="text-base font-medium">Specific Allergen</Label>
-            <Input
+            <Label htmlFor="allergen-form-specific-allergen" className="text-base font-medium">Specific Allergen</Label>
+            <Input id="allergen-form-specific-allergen"
               value={allergenName}
               onChange={(e) => setAllergenName(e.target.value)}
               placeholder="e.g., Oak pollen, Cat dander, Cigarette smoke..."
@@ -228,16 +228,16 @@ export function AllergenForm({ isOpen, onClose, onSave, initialData, isEditing =
           {/* Location & Duration */}
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-3">
-              <Label className="text-base font-medium">Location</Label>
-              <Input
+              <Label htmlFor="allergen-form-location" className="text-base font-medium">Location</Label>
+              <Input id="allergen-form-location"
                 value={allergenLocation}
                 onChange={(e) => setAllergenLocation(e.target.value)}
                 placeholder="Where did exposure occur?"
               />
             </div>
             <div className="space-y-3">
-              <Label className="text-base font-medium">Duration</Label>
-              <Input
+              <Label htmlFor="allergen-form-duration" className="text-base font-medium">Duration</Label>
+              <Input id="allergen-form-duration"
                 value={allergenDuration}
                 onChange={(e) => setAllergenDuration(e.target.value)}
                 placeholder="How long did symptoms last?"
@@ -247,8 +247,8 @@ export function AllergenForm({ isOpen, onClose, onSave, initialData, isEditing =
 
           {/* Treatment */}
           <div className="space-y-3">
-            <Label className="text-base font-medium">Treatment</Label>
-            <Input
+            <Label htmlFor="allergen-form-treatment" className="text-base font-medium">Treatment</Label>
+            <Input id="allergen-form-treatment"
               value={allergenTreatment}
               onChange={(e) => setAllergenTreatment(e.target.value)}
               placeholder="What helped? (medications, removal from area, etc.)"
@@ -257,8 +257,8 @@ export function AllergenForm({ isOpen, onClose, onSave, initialData, isEditing =
 
           {/* Notes */}
           <div className="space-y-3">
-            <Label className="text-base font-medium">Notes</Label>
-            <Textarea
+            <Label htmlFor="allergen-form-notes" className="text-base font-medium">Notes</Label>
+            <Textarea id="allergen-form-notes"
               value={allergenNotes}
               onChange={(e) => setAllergenNotes(e.target.value)}
               placeholder="Additional details about the reaction..."

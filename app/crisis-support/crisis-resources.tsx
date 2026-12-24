@@ -189,8 +189,8 @@ export function CrisisResources() {
         <CardContent>
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div>
-              <label className="text-sm font-medium mb-2 block">Search</label>
-              <Input
+              <label htmlFor="crisis-resources-search" className="text-sm font-medium mb-2 block">Search</label>
+              <Input id="crisis-resources-search"
                 placeholder="Search resources..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
@@ -198,9 +198,9 @@ export function CrisisResources() {
             </div>
             
             <div>
-              <label className="text-sm font-medium mb-2 block">Category</label>
+              <label htmlFor="crisis-resources-category" className="text-sm font-medium mb-2 block">Category</label>
               <Select value={filterCategory} onValueChange={setFilterCategory}>
-                <SelectTrigger>
+                <SelectTrigger id="crisis-resources-category">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -220,9 +220,9 @@ export function CrisisResources() {
             </div>
 
             <div>
-              <label className="text-sm font-medium mb-2 block">Type</label>
+              <label htmlFor="crisis-resources-type" className="text-sm font-medium mb-2 block">Type</label>
               <Select value={filterType} onValueChange={setFilterType}>
-                <SelectTrigger>
+                <SelectTrigger id="crisis-resources-type">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -237,9 +237,9 @@ export function CrisisResources() {
             </div>
 
             <div>
-              <label className="text-sm font-medium mb-2 block">Country</label>
+              <label htmlFor="crisis-resources-country" className="text-sm font-medium mb-2 block">Country</label>
               <Select value={filterCountry} onValueChange={setFilterCountry}>
-                <SelectTrigger>
+                <SelectTrigger id="crisis-resources-country">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

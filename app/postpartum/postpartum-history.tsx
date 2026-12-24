@@ -142,9 +142,9 @@ export function PostpartumHistory({ onEdit, onDelete, refreshTrigger }: Postpart
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <HistoryRangePicker range={range} idPrefix="postpartum" />
             <div>
-              <label className="text-xs font-medium text-muted-foreground mb-1 block">Section</label>
+              <label htmlFor="postpartum-history-section" className="text-xs font-medium text-muted-foreground mb-1 block">Section</label>
               <Select value={typeFilter} onValueChange={(v) => setTypeFilter(v as any)}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger id="postpartum-history-section"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All sections</SelectItem>
                   {SECTIONS.map(t => (

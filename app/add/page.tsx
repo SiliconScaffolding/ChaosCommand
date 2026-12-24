@@ -290,14 +290,14 @@ export default function AddToTimelinePage() {
               <CardContent className="space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <Label className="text-[var(--text-main)]">Type *</Label>
+                    <Label htmlFor="add-type" className="text-[var(--text-main)]">Type *</Label>
                     <Select
                       value={eventForm.type}
                       onValueChange={(v) =>
                         setEventForm((f) => ({ ...f, type: v as EventType }))
                       }
                     >
-                      <SelectTrigger className="mt-1">
+                      <SelectTrigger id="add-type" className="mt-1">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -312,8 +312,8 @@ export default function AddToTimelinePage() {
                     </Select>
                   </div>
                   <div>
-                    <Label className="text-[var(--text-main)]">Date *</Label>
-                    <Input
+                    <Label htmlFor="add-date" className="text-[var(--text-main)]">Date *</Label>
+                    <Input id="add-date"
                       type="date"
                       value={eventForm.date}
                       onChange={(e) =>
@@ -325,8 +325,8 @@ export default function AddToTimelinePage() {
                 </div>
 
                 <div>
-                  <Label className="text-[var(--text-main)]">Title *</Label>
-                  <Input
+                  <Label htmlFor="add-title" className="text-[var(--text-main)]">Title *</Label>
+                  <Input id="add-title"
                     value={eventForm.title}
                     onChange={(e) =>
                       setEventForm((f) => ({ ...f, title: e.target.value }))
@@ -338,8 +338,8 @@ export default function AddToTimelinePage() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <Label className="text-[var(--text-main)]">Provider</Label>
-                    <Input
+                    <Label htmlFor="add-provider" className="text-[var(--text-main)]">Provider</Label>
+                    <Input id="add-provider"
                       value={eventForm.provider}
                       onChange={(e) =>
                         setEventForm((f) => ({ ...f, provider: e.target.value }))
@@ -349,8 +349,8 @@ export default function AddToTimelinePage() {
                     />
                   </div>
                   <div>
-                    <Label className="text-[var(--text-main)]">Location</Label>
-                    <Input
+                    <Label htmlFor="add-location" className="text-[var(--text-main)]">Location</Label>
+                    <Input id="add-location"
                       value={eventForm.location}
                       onChange={(e) =>
                         setEventForm((f) => ({ ...f, location: e.target.value }))
@@ -363,7 +363,7 @@ export default function AddToTimelinePage() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <Label className="text-[var(--text-main)]">Status</Label>
+                    <Label htmlFor="add-status" className="text-[var(--text-main)]">Status</Label>
                     <Select
                       value={eventForm.status}
                       onValueChange={(v) =>
@@ -373,7 +373,7 @@ export default function AddToTimelinePage() {
                         }))
                       }
                     >
-                      <SelectTrigger className="mt-1">
+                      <SelectTrigger id="add-status" className="mt-1">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -386,7 +386,7 @@ export default function AddToTimelinePage() {
                     </Select>
                   </div>
                   <div>
-                    <Label className="text-[var(--text-main)]">Severity</Label>
+                    <Label htmlFor="add-severity" className="text-[var(--text-main)]">Severity</Label>
                     <Select
                       value={eventForm.severity || "none"}
                       onValueChange={(v) =>
@@ -399,7 +399,7 @@ export default function AddToTimelinePage() {
                         }))
                       }
                     >
-                      <SelectTrigger className="mt-1">
+                      <SelectTrigger id="add-severity" className="mt-1">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -414,8 +414,8 @@ export default function AddToTimelinePage() {
                 </div>
 
                 <div>
-                  <Label className="text-[var(--text-main)]">Description</Label>
-                  <Textarea
+                  <Label htmlFor="add-description" className="text-[var(--text-main)]">Description</Label>
+                  <Textarea id="add-description"
                     value={eventForm.description}
                     onChange={(e) =>
                       setEventForm((f) => ({ ...f, description: e.target.value }))
@@ -426,8 +426,8 @@ export default function AddToTimelinePage() {
                 </div>
 
                 <div>
-                  <Label className="text-[var(--text-main)]">Notes (private)</Label>
-                  <Textarea
+                  <Label htmlFor="add-notes-private" className="text-[var(--text-main)]">Notes (private)</Label>
+                  <Textarea id="add-notes-private"
                     value={eventForm.notes}
                     onChange={(e) =>
                       setEventForm((f) => ({ ...f, notes: e.target.value }))
@@ -467,8 +467,8 @@ export default function AddToTimelinePage() {
               <CardContent className="space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div className="sm:col-span-2">
-                    <Label className="text-[var(--text-main)]">Test Name *</Label>
-                    <Input
+                    <Label htmlFor="add-test-name" className="text-[var(--text-main)]">Test Name *</Label>
+                    <Input id="add-test-name"
                       value={labForm.test_name}
                       onChange={(e) =>
                         setLabForm((f) => ({ ...f, test_name: e.target.value }))
@@ -478,8 +478,8 @@ export default function AddToTimelinePage() {
                     />
                   </div>
                   <div>
-                    <Label className="text-[var(--text-main)]">Date *</Label>
-                    <Input
+                    <Label htmlFor="add-date-2" className="text-[var(--text-main)]">Date *</Label>
+                    <Input id="add-date-2"
                       type="date"
                       value={labForm.date}
                       onChange={(e) =>
@@ -492,8 +492,8 @@ export default function AddToTimelinePage() {
 
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                   <div>
-                    <Label className="text-[var(--text-main)]">Value</Label>
-                    <Input
+                    <Label htmlFor="add-value" className="text-[var(--text-main)]">Value</Label>
+                    <Input id="add-value"
                       type="number"
                       step="any"
                       value={labForm.value}
@@ -505,8 +505,8 @@ export default function AddToTimelinePage() {
                     />
                   </div>
                   <div>
-                    <Label className="text-[var(--text-main)]">Unit</Label>
-                    <Input
+                    <Label htmlFor="add-unit" className="text-[var(--text-main)]">Unit</Label>
+                    <Input id="add-unit"
                       value={labForm.unit}
                       onChange={(e) =>
                         setLabForm((f) => ({ ...f, unit: e.target.value }))
@@ -516,8 +516,8 @@ export default function AddToTimelinePage() {
                     />
                   </div>
                   <div>
-                    <Label className="text-[var(--text-main)]">Ref Low</Label>
-                    <Input
+                    <Label htmlFor="add-ref-low" className="text-[var(--text-main)]">Ref Low</Label>
+                    <Input id="add-ref-low"
                       type="number"
                       step="any"
                       value={labForm.reference_low}
@@ -532,8 +532,8 @@ export default function AddToTimelinePage() {
                     />
                   </div>
                   <div>
-                    <Label className="text-[var(--text-main)]">Ref High</Label>
-                    <Input
+                    <Label htmlFor="add-ref-high" className="text-[var(--text-main)]">Ref High</Label>
+                    <Input id="add-ref-high"
                       type="number"
                       step="any"
                       value={labForm.reference_high}
@@ -550,14 +550,14 @@ export default function AddToTimelinePage() {
                 </div>
 
                 <div>
-                  <Label className="text-[var(--text-main)]">Flag (optional)</Label>
+                  <Label htmlFor="add-flag-optional" className="text-[var(--text-main)]">Flag (optional)</Label>
                   <Select
                     value={labForm.flag || "none"}
                     onValueChange={(v) =>
                       setLabForm((f) => ({ ...f, flag: v === "none" ? "" : v }))
                     }
                   >
-                    <SelectTrigger className="mt-1">
+                    <SelectTrigger id="add-flag-optional" className="mt-1">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>

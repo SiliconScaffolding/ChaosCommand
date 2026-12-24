@@ -103,7 +103,7 @@ export function SubstanceAnalytics({ refreshTrigger }: { refreshTrigger: number 
     <div className="space-y-4">
       <Card><CardHeader className="pb-3"><div className="flex items-center justify-between"><CardTitle className="text-base">Time Window</CardTitle>
         <Select value={String(windowDays)} onValueChange={(v) => setWindowDays(parseInt(v))}>
-          <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
+          <SelectTrigger aria-label="Time window" className="w-40"><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectItem value="7">Last 7 days</SelectItem>
             <SelectItem value="30">Last 30 days</SelectItem>

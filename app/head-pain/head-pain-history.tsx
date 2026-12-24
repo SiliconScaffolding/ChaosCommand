@@ -81,9 +81,9 @@ export function HeadPainHistory({ entries, onEdit, onDelete, onAddNew }: Props) 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <HistoryRangePicker range={range} idPrefix="head-pain" />
             <div>
-              <label className="text-xs font-medium text-muted-foreground mb-1 block">Episode type</label>
+              <label htmlFor="head-pain-history-episode-type" className="text-xs font-medium text-muted-foreground mb-1 block">Episode type</label>
               <Select value={typeFilter} onValueChange={(v) => setTypeFilter(v as any)}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger id="head-pain-history-episode-type"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All types</SelectItem>
                   {EPISODE_TYPES.map(t => <SelectItem key={t.id} value={t.id}>{t.icon} {t.name}</SelectItem>)}

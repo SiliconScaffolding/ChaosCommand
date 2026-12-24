@@ -130,7 +130,7 @@ export function GeneralSubstanceModal({ isOpen, onClose, onSave, editingEntry, p
             </CollapsibleTrigger>
             <CollapsibleContent className="pt-3">
               <Select value={substanceType} onValueChange={(v) => setSubstanceType(v as SubstanceType)}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger aria-label="Type of substance"><SelectValue /></SelectTrigger>
                 <SelectContent>{SUBSTANCE_TYPES.map(t => <SelectItem key={t.id} value={t.id} textValue={t.name}>{t.icon} {t.name}</SelectItem>)}</SelectContent>
               </Select>
             </CollapsibleContent>
@@ -160,11 +160,11 @@ export function GeneralSubstanceModal({ isOpen, onClose, onSave, editingEntry, p
             </CollapsibleTrigger>
             <CollapsibleContent className="pt-3">
               <div className="grid grid-cols-2 gap-3">
-                <div><Label>Amount</Label><Input type="number" step="0.1" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="1" /></div>
+                <div><Label htmlFor="general-substance-modal-amount">Amount</Label><Input id="general-substance-modal-amount" type="number" step="0.1" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="1" /></div>
                 <div>
-                  <Label>Unit</Label>
+                  <Label htmlFor="general-substance-modal-unit">Unit</Label>
                   <Select value={unit} onValueChange={setUnit}>
-                    <SelectTrigger><SelectValue placeholder="Select unit" /></SelectTrigger>
+                    <SelectTrigger id="general-substance-modal-unit"><SelectValue placeholder="Select unit" /></SelectTrigger>
                     <SelectContent>{COMMON_UNITS.map(u => <SelectItem key={u.value} value={u.value} textValue={u.label}>{u.label}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
@@ -181,7 +181,7 @@ export function GeneralSubstanceModal({ isOpen, onClose, onSave, editingEntry, p
             </CollapsibleTrigger>
             <CollapsibleContent className="pt-3">
               <Select value={methodOfUse} onValueChange={setMethodOfUse}>
-                <SelectTrigger><SelectValue placeholder="Select method" /></SelectTrigger>
+                <SelectTrigger aria-label="Method of use"><SelectValue placeholder="Select method" /></SelectTrigger>
                 <SelectContent>{METHODS.map(m => <SelectItem key={m.value} value={m.value} textValue={m.label}>{m.label}</SelectItem>)}</SelectContent>
               </Select>
             </CollapsibleContent>
@@ -249,8 +249,8 @@ export function GeneralSubstanceModal({ isOpen, onClose, onSave, editingEntry, p
             </CollapsibleTrigger>
             <CollapsibleContent className="pt-3">
               <div className="grid grid-cols-2 gap-3">
-                <div><Label>Time to onset (min)</Label><Input type="number" value={timeToOnsetMin} onChange={(e) => setTimeToOnsetMin(e.target.value)} placeholder="e.g., 30" /></div>
-                <div><Label>Duration of effect (min)</Label><Input type="number" value={durationOfEffectMin} onChange={(e) => setDurationOfEffectMin(e.target.value)} placeholder="e.g., 240" /></div>
+                <div><Label htmlFor="general-substance-modal-time-to-onset-min">Time to onset (min)</Label><Input id="general-substance-modal-time-to-onset-min" type="number" value={timeToOnsetMin} onChange={(e) => setTimeToOnsetMin(e.target.value)} placeholder="e.g., 30" /></div>
+                <div><Label htmlFor="general-substance-modal-duration-of-effect-min">Duration of effect (min)</Label><Input id="general-substance-modal-duration-of-effect-min" type="number" value={durationOfEffectMin} onChange={(e) => setDurationOfEffectMin(e.target.value)} placeholder="e.g., 240" /></div>
               </div>
             </CollapsibleContent>
           </Collapsible>

@@ -359,7 +359,7 @@ export default function DysautonomiaFlaskAnalytics({ entries, currentDate, loadA
           Built-In Dysautonomia Analytics 🩺
         </h2>
         <Select value={dateRange} onValueChange={setDateRange}>
-          <SelectTrigger className="w-32">
+          <SelectTrigger aria-label="Time range" className="w-32">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

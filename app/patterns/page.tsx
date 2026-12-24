@@ -251,7 +251,7 @@ export default function PatternsPage() {
             <div className="flex items-center gap-4">
               <div className="flex items-center gap-2">
                 <span className="text-sm text-muted-foreground">Confidence:</span>
-                <Progress value={insight.confidence} className="w-20" />
+                <Progress aria-label="Confidence" value={insight.confidence} className="w-20" />
                 <span className="text-sm font-medium">{insight.confidence}%</span>
               </div>
             </div>

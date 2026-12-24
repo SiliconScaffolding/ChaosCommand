@@ -399,9 +399,9 @@ export function GeneralGUModal({ isOpen, onClose, onSave, editingEntry }: GUModa
           {/* ── OUTPUT / URINE APPEARANCE ── */}
           {(episodeType === 'output' || episodeType === 'voiding' || episodeType === 'general') && (
             <div className="space-y-2">
-              <Label>Urine appearance</Label>
+              <Label htmlFor="general-gu-modal-urine-appearance">Urine appearance</Label>
               <Select value={color ?? ''} onValueChange={v => setColor(v as GUEntry['color'] || undefined)}>
-                <SelectTrigger><SelectValue placeholder="Select color" /></SelectTrigger>
+                <SelectTrigger id="general-gu-modal-urine-appearance"><SelectValue placeholder="Select color" /></SelectTrigger>
                 <SelectContent>
                   {URINE_COLORS.map(c => (
                     <SelectItem key={c.value} value={c.value}>
@@ -430,9 +430,9 @@ export function GeneralGUModal({ isOpen, onClose, onSave, editingEntry }: GUModa
           {episodeType === 'incontinence' && (
             <div className="space-y-3">
               <div className="space-y-1">
-                <Label>Type of incontinence</Label>
+                <Label htmlFor="general-gu-modal-type-of-incontinence">Type of incontinence</Label>
                 <Select value={incontinenceType} onValueChange={v => setIncontinenceType(v as IncontinenceType)}>
-                  <SelectTrigger><SelectValue placeholder="Select type" /></SelectTrigger>
+                  <SelectTrigger id="general-gu-modal-type-of-incontinence"><SelectValue placeholder="Select type" /></SelectTrigger>
                   <SelectContent>
                     {INCONTINENCE_TYPES.map(t => (
                       <SelectItem key={t.value} value={t.value}>
@@ -521,7 +521,7 @@ export function GeneralGUModal({ isOpen, onClose, onSave, editingEntry }: GUModa
                     <Label htmlFor="antibiotic" className="cursor-pointer">Antibiotic started</Label>
                   </div>
                   {antibioticStarted && (
-                    <Input value={antibioticName} onChange={e => setAntibioticName(e.target.value)} placeholder="Antibiotic name (e.g. nitrofurantoin)" />
+                    <Input aria-label="Antibiotic name" value={antibioticName} onChange={e => setAntibioticName(e.target.value)} placeholder="Antibiotic name (e.g. nitrofurantoin)" />
                   )}
                   <div className="flex items-center gap-2">
                     <Checkbox id="recent-cath" checked={recentCatheterUse} onCheckedChange={v => setRecentCatheterUse(!!v)} />
@@ -550,7 +550,7 @@ export function GeneralGUModal({ isOpen, onClose, onSave, editingEntry }: GUModa
                 </div>
                 {dischargePresent && (
                   <Select value={dischargeCharacter ?? ''} onValueChange={v => setDischargeCharacter(v as GUEntry['dischargeCharacter'])}>
-                    <SelectTrigger><SelectValue placeholder="Discharge character" /></SelectTrigger>
+                    <SelectTrigger aria-label="Discharge character"><SelectValue placeholder="Discharge character" /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="clear">Clear</SelectItem>
                       <SelectItem value="white-milky">White/milky</SelectItem>

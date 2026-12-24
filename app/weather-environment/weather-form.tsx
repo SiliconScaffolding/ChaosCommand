@@ -178,8 +178,8 @@ export function WeatherForm({ isOpen, onClose, onSave, initialData, isEditing = 
 
           {/* Description */}
           <div className="space-y-3">
-            <Label className="text-base font-medium">Description</Label>
-            <Textarea
+            <Label htmlFor="weather-form-description" className="text-base font-medium">Description</Label>
+            <Textarea id="weather-form-description"
               value={weatherDescription}
               onChange={(e) => setWeatherDescription(e.target.value)}
               placeholder="How is the weather affecting you today? Any specific symptoms or feelings?"

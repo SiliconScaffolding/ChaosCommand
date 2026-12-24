@@ -204,7 +204,7 @@ export function AllergenForm({
           </div>
           
           <div className="flex gap-2">
-            <Input
+            <Input aria-label="Add a custom symptom"
               value={customSymptom}
               onChange={(e) => setCustomSymptom(e.target.value)}
               placeholder="Add custom symptom..."
@@ -270,9 +270,9 @@ export function AllergenForm({
           </div>
 
           <div className="space-y-2">
-            <Label>Cross-Reactivity</Label>
+            <Label htmlFor="allergen-form-cross-reactivity">Cross-Reactivity</Label>
             <div className="flex gap-2">
-              <Input
+              <Input id="allergen-form-cross-reactivity"
                 value={customCrossReactivity}
                 onChange={(e) => setCustomCrossReactivity(e.target.value)}
                 placeholder="Add foods that may cross-react..."

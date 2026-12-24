@@ -33,6 +33,8 @@ const Progress = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof ProgressPrimitive.Root>
 >(({ className, value, ...props }, ref) => (
   <ProgressPrimitive.Root
+    // how full it is, out loud: without this a screen reader only hears "progress bar, busy" (2026-12-24)
+    value={Number.isFinite(value) ? Math.round(Math.min(100, Math.max(0, value as number))) : undefined}
     ref={ref}
     className={cn(
       "relative h-4 w-full overflow-hidden rounded-full bg-secondary",

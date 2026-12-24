@@ -136,9 +136,9 @@ export default function RoutineBuilderDialog({ open, onClose, pin, routine, onSa
           {/* Copy from an existing routine (create mode only) */}
           {!routine && existing.length > 0 && (
             <div>
-              <Label className="text-xs">Copy trackers from (optional)</Label>
+              <Label htmlFor="routine-builder-dialog-copy-trackers-from-optional" className="text-xs">Copy trackers from (optional)</Label>
               <Select onValueChange={copyFrom}>
-                <SelectTrigger><SelectValue placeholder="Start blank, or clone an existing routine…" /></SelectTrigger>
+                <SelectTrigger id="routine-builder-dialog-copy-trackers-from-optional"><SelectValue placeholder="Start blank, or clone an existing routine…" /></SelectTrigger>
                 <SelectContent>
                   {existing.map(r => (
                     <SelectItem key={r.id} value={r.id}>{r.emoji} {r.name}</SelectItem>
@@ -176,9 +176,9 @@ export default function RoutineBuilderDialog({ open, onClose, pin, routine, onSa
           </div>
 
           <div>
-            <Label className="text-xs">Time of day</Label>
+            <Label htmlFor="routine-builder-dialog-time-of-day" className="text-xs">Time of day</Label>
             <Select value={timeWindow} onValueChange={(v) => setTimeWindow(v as RoutineTimeWindow)}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectTrigger id="routine-builder-dialog-time-of-day"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="morning">🌅 Morning (5am–noon)</SelectItem>
                 <SelectItem value="night">🌙 Night (5pm–2am)</SelectItem>

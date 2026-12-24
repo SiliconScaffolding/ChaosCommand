@@ -168,7 +168,7 @@ export function OvulationPredictionCard({
             </div>
             
             {prediction.daysUntilOvulation > 0 && (
-              <Progress 
+              <Progress aria-label="Progress toward ovulation" 
                 value={Math.max(0, 100 - (prediction.daysUntilOvulation * 10))} 
                 className="w-full"
               />

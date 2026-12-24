@@ -138,9 +138,9 @@ export function CardiacHistory({ onEdit, onDelete, refreshTrigger }: CardiacHist
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <HistoryRangePicker range={range} idPrefix="cardiac" />
             <div>
-              <label className="text-xs font-medium text-muted-foreground mb-1 block">Duration</label>
+              <label htmlFor="cardiac-history-duration" className="text-xs font-medium text-muted-foreground mb-1 block">Duration</label>
               <Select value={durationFilter} onValueChange={setDurationFilter}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger id="cardiac-history-duration"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {DURATION_FILTERS.map(f => <SelectItem key={f.value} value={f.value}>{f.label}</SelectItem>)}
                 </SelectContent>

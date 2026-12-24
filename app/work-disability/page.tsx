@@ -397,8 +397,8 @@ export default function WorkDisabilityPage() {
                 <CardContent className="pt-6 space-y-4">
                   {/* Date */}
                   <div>
-                    <Label className="text-[var(--text-main)]">Date</Label>
-                    <Input
+                    <Label htmlFor="work-disability-date" className="text-[var(--text-main)]">Date</Label>
+                    <Input id="work-disability-date"
                       type="date"
                       value={missedForm.date}
                       onChange={e => setMissedForm(f => ({ ...f, date: e.target.value }))}
@@ -429,8 +429,8 @@ export default function WorkDisabilityPage() {
 
                   {/* Reason */}
                   <div>
-                    <Label className="text-[var(--text-main)]">Why did you miss work?</Label>
-                    <Textarea
+                    <Label htmlFor="work-disability-why-did-you-miss-work" className="text-[var(--text-main)]">Why did you miss work?</Label>
+                    <Textarea id="work-disability-why-did-you-miss-work"
                       value={missedForm.reason}
                       onChange={e => setMissedForm(f => ({ ...f, reason: e.target.value }))}
                       placeholder="Flare day, couldn't get out of bed, migraine, etc."
@@ -482,8 +482,8 @@ export default function WorkDisabilityPage() {
                     </div>
                     {missedForm.duration === "partial" && (
                       <div>
-                        <Label className="text-[var(--text-main)]">Hours missed</Label>
-                        <Input
+                        <Label htmlFor="work-disability-hours-missed" className="text-[var(--text-main)]">Hours missed</Label>
+                        <Input id="work-disability-hours-missed"
                           type="number"
                           min="0"
                           max="24"
@@ -522,8 +522,8 @@ export default function WorkDisabilityPage() {
 
                   {/* Notes & Tags */}
                   <div>
-                    <Label className="text-[var(--text-main)]">Notes (optional)</Label>
-                    <Textarea
+                    <Label htmlFor="work-disability-notes-optional" className="text-[var(--text-main)]">Notes (optional)</Label>
+                    <Textarea id="work-disability-notes-optional"
                       value={missedForm.notes}
                       onChange={e => setMissedForm(f => ({ ...f, notes: e.target.value }))}
                       placeholder="Additional details..."
@@ -643,48 +643,48 @@ export default function WorkDisabilityPage() {
                 <CardContent className="pt-6 space-y-4">
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <Label className="text-[var(--text-main)]">Employer</Label>
-                      <Input value={employmentForm.employer}
+                      <Label htmlFor="work-disability-employer" className="text-[var(--text-main)]">Employer</Label>
+                      <Input id="work-disability-employer" value={employmentForm.employer}
                         onChange={e => setEmploymentForm(f => ({ ...f, employer: e.target.value }))}
                         placeholder="Company name" className="mt-1" />
                     </div>
                     <div>
-                      <Label className="text-[var(--text-main)]">Job Title</Label>
-                      <Input value={employmentForm.jobTitle}
+                      <Label htmlFor="work-disability-job-title" className="text-[var(--text-main)]">Job Title</Label>
+                      <Input id="work-disability-job-title" value={employmentForm.jobTitle}
                         onChange={e => setEmploymentForm(f => ({ ...f, jobTitle: e.target.value }))}
                         placeholder="Your role" className="mt-1" />
                     </div>
                   </div>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                     <div>
-                      <Label className="text-[var(--text-main)]">Start Date</Label>
-                      <Input type="date" value={employmentForm.dateStarted}
+                      <Label htmlFor="work-disability-start-date" className="text-[var(--text-main)]">Start Date</Label>
+                      <Input id="work-disability-start-date" type="date" value={employmentForm.dateStarted}
                         onChange={e => setEmploymentForm(f => ({ ...f, dateStarted: e.target.value }))}
                         className="mt-1" />
                     </div>
                     <div>
-                      <Label className="text-[var(--text-main)]">End Date</Label>
-                      <Input type="date" value={employmentForm.dateEnded}
+                      <Label htmlFor="work-disability-end-date" className="text-[var(--text-main)]">End Date</Label>
+                      <Input id="work-disability-end-date" type="date" value={employmentForm.dateEnded}
                         onChange={e => setEmploymentForm(f => ({ ...f, dateEnded: e.target.value }))}
                         placeholder="Leave blank if current" className="mt-1" />
                     </div>
                     <div>
-                      <Label className="text-[var(--text-main)]">HR Contact</Label>
-                      <Input value={employmentForm.hrContact}
+                      <Label htmlFor="work-disability-hr-contact" className="text-[var(--text-main)]">HR Contact</Label>
+                      <Input id="work-disability-hr-contact" value={employmentForm.hrContact}
                         onChange={e => setEmploymentForm(f => ({ ...f, hrContact: e.target.value }))}
                         placeholder="Name / phone" className="mt-1" />
                     </div>
                   </div>
                   <div>
-                    <Label className="text-[var(--text-main)]">Job Duties</Label>
-                    <Textarea value={employmentForm.jobDuties}
+                    <Label htmlFor="work-disability-job-duties" className="text-[var(--text-main)]">Job Duties</Label>
+                    <Textarea id="work-disability-job-duties" value={employmentForm.jobDuties}
                       onChange={e => setEmploymentForm(f => ({ ...f, jobDuties: e.target.value }))}
                       placeholder="What did you do? (SSDI cares about physical/mental demands)"
                       className="mt-1" />
                   </div>
                   <div>
-                    <Label className="text-[var(--text-main)]">Symptoms exacerbated by this job</Label>
-                    <Textarea value={employmentForm.symptomsExacerbated}
+                    <Label htmlFor="work-disability-symptoms-exacerbated-by-this-job" className="text-[var(--text-main)]">Symptoms exacerbated by this job</Label>
+                    <Textarea id="work-disability-symptoms-exacerbated-by-this-job" value={employmentForm.symptomsExacerbated}
                       onChange={e => setEmploymentForm(f => ({ ...f, symptomsExacerbated: e.target.value }))}
                       placeholder="Which symptoms got worse because of this work?"
                       className="mt-1" />
@@ -692,30 +692,30 @@ export default function WorkDisabilityPage() {
                   <div className="grid grid-cols-2 gap-4">
                     <div>
                       <Label className="text-[var(--text-main)]">Accommodations Requested</Label>
-                      <Input type="date" value={employmentForm.accommodationsRequested.date}
+                      <Input aria-label="Date accommodations were requested" type="date" value={employmentForm.accommodationsRequested.date}
                         onChange={e => setEmploymentForm(f => ({
                           ...f, accommodationsRequested: { ...f.accommodationsRequested, date: e.target.value }
                         }))} placeholder="When" className="mt-1 mb-1" />
-                      <Textarea value={employmentForm.accommodationsRequested.details}
+                      <Textarea aria-label="What did you ask for?" value={employmentForm.accommodationsRequested.details}
                         onChange={e => setEmploymentForm(f => ({
                           ...f, accommodationsRequested: { ...f.accommodationsRequested, details: e.target.value }
                         }))} placeholder="What did you ask for?" />
                     </div>
                     <div>
                       <Label className="text-[var(--text-main)]">Accommodations Received</Label>
-                      <Input type="date" value={employmentForm.accommodationsReceived.date}
+                      <Input aria-label="Date accommodations were received" type="date" value={employmentForm.accommodationsReceived.date}
                         onChange={e => setEmploymentForm(f => ({
                           ...f, accommodationsReceived: { ...f.accommodationsReceived, date: e.target.value }
                         }))} placeholder="When" className="mt-1 mb-1" />
-                      <Textarea value={employmentForm.accommodationsReceived.details}
+                      <Textarea aria-label="What did you actually get?" value={employmentForm.accommodationsReceived.details}
                         onChange={e => setEmploymentForm(f => ({
                           ...f, accommodationsReceived: { ...f.accommodationsReceived, details: e.target.value }
                         }))} placeholder="What did you actually get? (The gap matters)" />
                     </div>
                   </div>
                   <div>
-                    <Label className="text-[var(--text-main)]">Reflections</Label>
-                    <Textarea value={employmentForm.reflections}
+                    <Label htmlFor="work-disability-reflections" className="text-[var(--text-main)]">Reflections</Label>
+                    <Textarea id="work-disability-reflections" value={employmentForm.reflections}
                       onChange={e => setEmploymentForm(f => ({ ...f, reflections: e.target.value }))}
                       placeholder="Why did you leave? What made it impossible?" className="mt-1" />
                   </div>
@@ -838,66 +838,66 @@ export default function WorkDisabilityPage() {
                   </div>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                     <div>
-                      <Label className="text-[var(--text-main)]">Date Submitted</Label>
-                      <Input type="date" value={appForm.dateSubmitted}
+                      <Label htmlFor="work-disability-date-submitted" className="text-[var(--text-main)]">Date Submitted</Label>
+                      <Input id="work-disability-date-submitted" type="date" value={appForm.dateSubmitted}
                         onChange={e => setAppForm(f => ({ ...f, dateSubmitted: e.target.value }))}
                         className="mt-1" />
                     </div>
                     <div>
-                      <Label className="text-[var(--text-main)]">Case Number</Label>
-                      <Input value={appForm.caseNumber}
+                      <Label htmlFor="work-disability-case-number" className="text-[var(--text-main)]">Case Number</Label>
+                      <Input id="work-disability-case-number" value={appForm.caseNumber}
                         onChange={e => setAppForm(f => ({ ...f, caseNumber: e.target.value }))}
                         placeholder="If assigned" className="mt-1" />
                     </div>
                     <div>
-                      <Label className="text-[var(--text-main)] text-destructive">Appeal Deadline</Label>
-                      <Input type="date" value={appForm.appealDeadline}
+                      <Label htmlFor="work-disability-appeal-deadline" className="text-[var(--text-main)] text-destructive">Appeal Deadline</Label>
+                      <Input id="work-disability-appeal-deadline" type="date" value={appForm.appealDeadline}
                         onChange={e => setAppForm(f => ({ ...f, appealDeadline: e.target.value }))}
                         className="mt-1 border-destructive/20" />
                     </div>
                   </div>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                     <div>
-                      <Label className="text-[var(--text-main)]">Agency</Label>
-                      <Input value={appForm.agency}
+                      <Label htmlFor="work-disability-agency" className="text-[var(--text-main)]">Agency</Label>
+                      <Input id="work-disability-agency" value={appForm.agency}
                         onChange={e => setAppForm(f => ({ ...f, agency: e.target.value }))}
                         placeholder="e.g., Social Security Administration"
                         className="mt-1" />
                     </div>
                     <div>
-                      <Label className="text-[var(--text-main)]">Contact Person</Label>
-                      <Input value={appForm.contactPerson}
+                      <Label htmlFor="work-disability-contact-person" className="text-[var(--text-main)]">Contact Person</Label>
+                      <Input id="work-disability-contact-person" value={appForm.contactPerson}
                         onChange={e => setAppForm(f => ({ ...f, contactPerson: e.target.value }))}
                         placeholder="Your case worker" className="mt-1" />
                     </div>
                     <div>
-                      <Label className="text-[var(--text-main)]">Contact Phone</Label>
-                      <Input value={appForm.contactPhone}
+                      <Label htmlFor="work-disability-contact-phone" className="text-[var(--text-main)]">Contact Phone</Label>
+                      <Input id="work-disability-contact-phone" value={appForm.contactPhone}
                         onChange={e => setAppForm(f => ({ ...f, contactPhone: e.target.value }))}
                         className="mt-1" />
                     </div>
                   </div>
                   <div>
-                    <Label className="text-[var(--text-main)]">Documents Submitted</Label>
-                    <Textarea value={appForm.documents}
+                    <Label htmlFor="work-disability-documents-submitted" className="text-[var(--text-main)]">Documents Submitted</Label>
+                    <Textarea id="work-disability-documents-submitted" value={appForm.documents}
                       onChange={e => setAppForm(f => ({ ...f, documents: e.target.value }))}
                       placeholder="List what you've sent them — keep an inventory"
                       className="mt-1" />
                   </div>
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <Label className="text-[var(--text-main)]">Next Steps</Label>
-                      <Textarea value={appForm.nextSteps}
+                      <Label htmlFor="work-disability-next-steps" className="text-[var(--text-main)]">Next Steps</Label>
+                      <Textarea id="work-disability-next-steps" value={appForm.nextSteps}
                         onChange={e => setAppForm(f => ({ ...f, nextSteps: e.target.value }))}
                         placeholder="What needs to happen next?" className="mt-1" />
                     </div>
                     <div>
-                      <Label className="text-[var(--text-main)]">Next Appointment</Label>
-                      <Input type="date" value={appForm.nextAppointment}
+                      <Label htmlFor="work-disability-next-appointment" className="text-[var(--text-main)]">Next Appointment</Label>
+                      <Input id="work-disability-next-appointment" type="date" value={appForm.nextAppointment}
                         onChange={e => setAppForm(f => ({ ...f, nextAppointment: e.target.value }))}
                         className="mt-1" />
-                      <Label className="text-[var(--text-main)] mt-2">Notes</Label>
-                      <Textarea value={appForm.notes}
+                      <Label htmlFor="work-disability-notes" className="text-[var(--text-main)] mt-2">Notes</Label>
+                      <Textarea id="work-disability-notes" value={appForm.notes}
                         onChange={e => setAppForm(f => ({ ...f, notes: e.target.value }))}
                         placeholder="Anything else..." className="mt-1" />
                     </div>

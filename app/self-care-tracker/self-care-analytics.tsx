@@ -316,7 +316,7 @@ export function SelfCareAnalytics({ refreshTrigger }: SelfCareAnalyticsProps) {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{overallStats.avgEffectiveness === null ? '—' : `${overallStats.avgEffectiveness.toFixed(1)}/10`}</div>
-            <Progress value={(overallStats.avgEffectiveness ?? 0) * 10} className="mt-2" />
+            <Progress aria-label="Average effectiveness" value={(overallStats.avgEffectiveness ?? 0) * 10} className="mt-2" />
             {overallStats.unratedEffectiveness > 0 && (
               <p className="text-xs text-muted-foreground mt-1">{overallStats.unratedEffectiveness} not rated, left out</p>
             )}
@@ -390,7 +390,7 @@ export function SelfCareAnalytics({ refreshTrigger }: SelfCareAnalyticsProps) {
                       {stat.avgEffectiveness === null ? 'not rated' : `${fixed1(stat.avgEffectiveness)}/10 effective`}
                     </div>
                   </div>
-                  <Progress value={(stat.count / filteredEntries.length) * 100} className="h-2" />
+                  <Progress aria-label={`${categoryInfo?.label ?? 'This category'}, share of your entries`} value={(stat.count / filteredEntries.length) * 100} className="h-2" />
                   <div className="grid grid-cols-2 gap-4 text-xs text-muted-foreground">
                     <div>Energy: {signed1(stat.avgEnergyChange)}</div>
                     <div>Stress: {signed1(stat.avgStressChange, '-', '+')}</div>
@@ -461,7 +461,7 @@ export function SelfCareAnalytics({ refreshTrigger }: SelfCareAnalyticsProps) {
             <p className="text-xs text-muted-foreground">
               of the time you didn't feel guilty for self-care
             </p>
-            <Progress value={100 - overallStats.guiltyPercentage} className="mt-2" />
+            <Progress aria-label="Guilt-free self-care" value={100 - overallStats.guiltyPercentage} className="mt-2" />
           </CardContent>
         </Card>
 
@@ -476,7 +476,7 @@ export function SelfCareAnalytics({ refreshTrigger }: SelfCareAnalyticsProps) {
             <p className="text-xs text-muted-foreground">
               of your self-care was uninterrupted
             </p>
-            <Progress value={100 - overallStats.interruptedPercentage} className="mt-2" />
+            <Progress aria-label="Uninterrupted self-care" value={100 - overallStats.interruptedPercentage} className="mt-2" />
           </CardContent>
         </Card>
 
@@ -491,7 +491,7 @@ export function SelfCareAnalytics({ refreshTrigger }: SelfCareAnalyticsProps) {
             <p className="text-xs text-muted-foreground">
               of activities you'd do again
             </p>
-            <Progress value={overallStats.wouldDoAgainPercentage} className="mt-2" />
+            <Progress aria-label="Activities you'd do again" value={overallStats.wouldDoAgainPercentage} className="mt-2" />
           </CardContent>
         </Card>
       </div>

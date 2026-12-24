@@ -148,7 +148,7 @@ export default function TextParserComponent({
             )}
           </div>
           
-          <Textarea
+          <Textarea aria-label={placeholder}
             value={inputText}
             onChange={(e) => setInputText(e.target.value)}
             placeholder={placeholder}
@@ -210,14 +210,14 @@ export default function TextParserComponent({
                   {isEditing ? (
                     // Use textarea for long fields, input for short ones
                     ['organization', 'address'].includes(field) ? (
-                      <textarea
+                      <textarea aria-label={field.replace(/([A-Z])/g, ' $1').trim()}
                         value={data.value}
                         onChange={(e) => handleEditField(field, e.target.value)}
                         className="flex-1 px-2 py-2 text-sm border rounded resize-none min-h-[60px]"
                         rows={3}
                       />
                     ) : (
-                      <input
+                      <input aria-label={field.replace(/([A-Z])/g, ' $1').trim()}
                         type="text"
                         value={data.value}
                         onChange={(e) => handleEditField(field, e.target.value)}

@@ -335,7 +335,7 @@ export function MovementAnalyticsDesktop({ className }: AnalyticsProps) {
         <h2 className="text-2xl font-bold">Movement Analytics 💖</h2>
         <div className="flex gap-2">
           <Select value={timeRange} onValueChange={setTimeRange}>
-            <SelectTrigger className="w-32">
+            <SelectTrigger aria-label="Time range" className="w-32">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

@@ -106,7 +106,7 @@ export default function TrackerPreview({ tracker }: TrackerPreviewProps) {
         return (
           <div className="space-y-2">
             <Label>{field.name}</Label>
-            <select 
+            <select aria-label={field.name} 
               className="w-full p-2 border rounded-md"
               value={value}
               onChange={(e) => setPreviewData(prev => ({ ...prev, [field.id]: e.target.value }))}
@@ -162,7 +162,7 @@ export default function TrackerPreview({ tracker }: TrackerPreviewProps) {
         return (
           <div className="space-y-2">
             <Label>{field.name}</Label>
-            <Input
+            <Input aria-label={field.name}
               type="number"
               placeholder={`Enter ${field.name.toLowerCase()}`}
               value={value}
@@ -178,7 +178,7 @@ export default function TrackerPreview({ tracker }: TrackerPreviewProps) {
           <div className="space-y-2">
             <Label>{field.name}</Label>
             <div className="flex items-center gap-2">
-              <Input
+              <Input aria-label={field.name}
                 type="number"
                 placeholder={`Enter ${field.name.toLowerCase()}`}
                 value={value}
@@ -197,9 +197,9 @@ export default function TrackerPreview({ tracker }: TrackerPreviewProps) {
           <div className="space-y-2">
             <Label>{field.name}</Label>
             <div className="flex items-center gap-2">
-              <Input type="number" placeholder="0" min={0} className="w-20" disabled />
+              <Input aria-label={`${field.name}, hours`} type="number" placeholder="0" min={0} className="w-20" disabled />
               <span className="text-muted-foreground">h</span>
-              <Input type="number" placeholder="0" min={0} max={59} className="w-20" disabled />
+              <Input aria-label={`${field.name}, minutes`} type="number" placeholder="0" min={0} max={59} className="w-20" disabled />
               <span className="text-muted-foreground">m</span>
             </div>
           </div>
@@ -209,7 +209,7 @@ export default function TrackerPreview({ tracker }: TrackerPreviewProps) {
         return (
           <div className="space-y-2">
             <Label>{field.name}</Label>
-            <Textarea
+            <Textarea aria-label={field.name}
               placeholder={`Enter ${field.name.toLowerCase()}`}
               value={value}
               onChange={(e) => setPreviewData(prev => ({ ...prev, [field.id]: e.target.value }))}
@@ -240,7 +240,7 @@ export default function TrackerPreview({ tracker }: TrackerPreviewProps) {
         return (
           <div className="space-y-2">
             <Label>{field.name}</Label>
-            <Input
+            <Input aria-label={field.name}
               type="date"
               value={value}
               onChange={(e) => setPreviewData(prev => ({ ...prev, [field.id]: e.target.value }))}
@@ -252,7 +252,7 @@ export default function TrackerPreview({ tracker }: TrackerPreviewProps) {
         return (
           <div className="space-y-2">
             <Label>{field.name}</Label>
-            <Input
+            <Input aria-label={field.name}
               type="time"
               value={value}
               onChange={(e) => setPreviewData(prev => ({ ...prev, [field.id]: e.target.value }))}
@@ -264,7 +264,7 @@ export default function TrackerPreview({ tracker }: TrackerPreviewProps) {
         return (
           <div className="space-y-2">
             <Label>{field.name}</Label>
-            <Input
+            <Input aria-label={field.name}
               type="datetime-local"
               value={value}
               onChange={(e) => setPreviewData(prev => ({ ...prev, [field.id]: e.target.value }))}
@@ -276,7 +276,7 @@ export default function TrackerPreview({ tracker }: TrackerPreviewProps) {
         return (
           <div className="space-y-2">
             <Label>{field.name}</Label>
-            <Input
+            <Input aria-label={field.name}
               placeholder={`Enter ${field.name.toLowerCase()}`}
               value={value}
               onChange={(e) => setPreviewData(prev => ({ ...prev, [field.id]: e.target.value }))}

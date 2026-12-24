@@ -209,9 +209,9 @@ export function HydrationForm({
 
           {/* Drink Type */}
           <div className="space-y-3">
-            <Label className="text-base font-semibold">💧 What did you drink?</Label>
+            <Label htmlFor="hydration-form-what-did-you-drink" className="text-base font-semibold">💧 What did you drink?</Label>
             <Select value={drinkType} onValueChange={setDrinkType}>
-              <SelectTrigger>
+              <SelectTrigger id="hydration-form-what-did-you-drink">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -302,9 +302,9 @@ export function HydrationForm({
 
           {/* Tags */}
           <div className="space-y-3">
-            <Label className="text-base font-semibold">Tags (optional)</Label>
+            <Label htmlFor="hydration-form-tags-optional" className="text-base font-semibold">Tags (optional)</Label>
             <div className="flex gap-2">
-              <Input
+              <Input id="hydration-form-tags-optional"
                 placeholder="Add a tag..."
                 value={tagInput}
                 onChange={(e) => setTagInput(e.target.value)}

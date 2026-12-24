@@ -1472,7 +1472,7 @@ Or just paste your whole Google Keep note - we'll figure it out!`}
 
                 {/* Progress Bar */}
                 {file.status !== 'error' && (
-                  <Progress
+                  <Progress aria-label="Reading this document"
                     value={file.progress}
                     className="mb-2"
                   />
@@ -1617,7 +1617,7 @@ Or just paste your whole Google Keep note - we'll figure it out!`}
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-2">
                       {editingEventId === event.id ? (
-                        <input
+                        <input aria-label="Event title"
                           type="text"
                           value={event.title}
                           onChange={(e) => handleEditEvent(event.id, 'title', e.target.value)}
@@ -1644,7 +1644,7 @@ Or just paste your whole Google Keep note - we'll figure it out!`}
                       <div>
                         <span className="text-[var(--text-muted)]">Date:</span>
                         {editingEventId === event.id ? (
-                          <input
+                          <input aria-label="Event date"
                             type="date"
                             value={event.date}
                             onChange={(e) => handleEditEvent(event.id, 'date', e.target.value)}
@@ -1660,7 +1660,7 @@ Or just paste your whole Google Keep note - we'll figure it out!`}
                       <div>
                         <span className="text-[var(--text-muted)]">Type:</span>
                         {editingEventId === event.id ? (
-                          <select
+                          <select aria-label="Event type"
                             value={event.type}
                             onChange={(e) => handleEditEvent(event.id, 'type', e.target.value)}
                             className="ml-2 text-[var(--text-main)] bg-[var(--surface-2)] border border-primary rounded px-1"
@@ -1755,7 +1755,7 @@ Or just paste your whole Google Keep note - we'll figure it out!`}
                         </div>
 
                         {editingEventId === event.id ? (
-                          <textarea
+                          <textarea aria-label="Incidental findings, one per pair of lines: the finding, then why it matters"
                             value={event.incidentalFindings.map(f =>
                               `${f.finding}\n${f.whyItMatters} (${f.significance} significance)`
                             ).join('\n\n')}
@@ -1804,7 +1804,7 @@ Or just paste your whole Google Keep note - we'll figure it out!`}
                     )}
 
                     {editingEventId === event.id ? (
-                      <textarea
+                      <textarea aria-label="Event description"
                         value={event.description}
                         onChange={(e) => handleEditEvent(event.id, 'description', e.target.value)}
                         className="w-full text-sm text-[var(--text-main)] mb-2 bg-[var(--surface-2)] border border-primary rounded p-2 min-h-20"
@@ -1971,7 +1971,7 @@ Or just paste your whole Google Keep note - we'll figure it out!`}
                                   : 'border-dashed border-[var(--border-soft)] opacity-50'
                               }`}
                             >
-                              <input
+                              <input aria-label={`Include ${lab.test_name || 'this result'}`}
                                 type="checkbox"
                                 checked={lab._included}
                                 onChange={(e) =>
@@ -1983,7 +1983,7 @@ Or just paste your whole Google Keep note - we'll figure it out!`}
                                 }
                                 className="h-4 w-4 shrink-0"
                               />
-                              <input
+                              <input aria-label="Test name"
                                 type="text"
                                 value={lab.test_name}
                                 onChange={(e) =>
@@ -1996,7 +1996,7 @@ Or just paste your whole Google Keep note - we'll figure it out!`}
                                 className="font-medium text-[var(--text-main)] bg-transparent border border-transparent hover:border-[var(--border-soft)] focus:border-primary focus:bg-[var(--surface-2)] rounded px-1 py-0.5 flex-1 min-w-0"
                                 title="Edit test name"
                               />
-                              <input
+                              <input aria-label={`Result for ${lab.test_name || 'this result'}`}
                                 type="text"
                                 value={lab.value_text}
                                 onChange={(e) =>
@@ -2009,7 +2009,7 @@ Or just paste your whole Google Keep note - we'll figure it out!`}
                                 className="font-mono text-[var(--text-main)] bg-transparent border border-transparent hover:border-[var(--border-soft)] focus:border-primary focus:bg-[var(--surface-2)] rounded px-1 py-0.5 w-24 text-right"
                                 title="Edit value"
                               />
-                              <input
+                              <input aria-label={`Unit for ${lab.test_name || 'this result'}`}
                                 type="text"
                                 value={lab.unit}
                                 onChange={(e) =>

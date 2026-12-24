@@ -194,9 +194,9 @@ export function PainAnalytics({ entries }: Props) {
     <div className="space-y-4">
       <Card>
         <CardContent className="pt-4">
-          <label className="text-xs font-medium text-muted-foreground mb-1 block">Time window</label>
+          <label htmlFor="pain-analytics-time-window" className="text-xs font-medium text-muted-foreground mb-1 block">Time window</label>
           <Select value={timeWindow} onValueChange={(v) => setTimeWindow(v as TimeWindow)}>
-            <SelectTrigger className="max-w-xs"><SelectValue /></SelectTrigger>
+            <SelectTrigger id="pain-analytics-time-window" className="max-w-xs"><SelectValue /></SelectTrigger>
             <SelectContent>
               {TIME_WINDOWS.map(w => <SelectItem key={w.value} value={w.value}>{w.label}</SelectItem>)}
             </SelectContent>

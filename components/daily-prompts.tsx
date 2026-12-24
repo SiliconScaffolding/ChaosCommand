@@ -332,7 +332,7 @@ export default function DailyPrompts() {
 
         {isEditing && (
           <div className="space-y-3">
-            <Textarea
+            <Textarea aria-label="Your reflection, optional"
               placeholder="Take a moment to reflect... (optional)"
               value={response}
               onChange={(e) => setResponse(e.target.value)}

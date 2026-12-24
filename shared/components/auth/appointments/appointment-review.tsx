@@ -203,13 +203,13 @@ export default function AppointmentReview({ onSave, existingReview, preSelectedP
       {/* Provider Selection */}
       <Card className="p-6">
         <div className="space-y-4">
-          <Label className="text-lg font-semibold flex items-center gap-2">
+          <Label htmlFor="appointment-review-select-provider" className="text-lg font-semibold flex items-center gap-2">
             <User className="h-5 w-5" />
             Select Provider
           </Label>
           
           <Select value={selectedProviderId} onValueChange={handleProviderSelect}>
-            <SelectTrigger>
+            <SelectTrigger id="appointment-review-select-provider">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -240,12 +240,12 @@ export default function AppointmentReview({ onSave, existingReview, preSelectedP
       {/* Appointment Date */}
       <Card className="p-6">
         <div className="space-y-4">
-          <Label className="text-lg font-semibold flex items-center gap-2">
+          <Label htmlFor="appointment-review-appointment-date" className="text-lg font-semibold flex items-center gap-2">
             <Calendar className="h-5 w-5" />
             Appointment Date
           </Label>
           
-          <Input
+          <Input id="appointment-review-appointment-date"
             type="date"
             value={formData.appointmentDate}
             onChange={(e) => handleInputChange('appointmentDate', e.target.value)}
@@ -287,11 +287,11 @@ export default function AppointmentReview({ onSave, existingReview, preSelectedP
         {/* What Went Well */}
         <Card className="p-6">
           <div className="space-y-4">
-            <Label className="text-lg font-semibold flex items-center gap-2">
+            <Label htmlFor="appointment-review-what-went-well" className="text-lg font-semibold flex items-center gap-2">
               <ThumbsUp className="h-5 w-5 text-green-500" />
               What Went Well?
             </Label>
-            <Textarea
+            <Textarea id="appointment-review-what-went-well"
               value={formData.wentWell}
               onChange={(e) => handleInputChange('wentWell', e.target.value)}
               rows={4}
@@ -303,11 +303,11 @@ export default function AppointmentReview({ onSave, existingReview, preSelectedP
         {/* Could Have Improved */}
         <Card className="p-6">
           <div className="space-y-4">
-            <Label className="text-lg font-semibold flex items-center gap-2">
+            <Label htmlFor="appointment-review-what-could-have-improved" className="text-lg font-semibold flex items-center gap-2">
               <ThumbsDown className="h-5 w-5 text-orange-500" />
               What Could Have Improved?
             </Label>
-            <Textarea
+            <Textarea id="appointment-review-what-could-have-improved"
               value={formData.couldImprove}
               onChange={(e) => handleInputChange('couldImprove', e.target.value)}
               rows={4}
@@ -319,11 +319,11 @@ export default function AppointmentReview({ onSave, existingReview, preSelectedP
         {/* Tests or Referrals */}
         <Card className="p-6">
           <div className="space-y-4">
-            <Label className="text-lg font-semibold flex items-center gap-2">
+            <Label htmlFor="appointment-review-tests-or-referrals" className="text-lg font-semibold flex items-center gap-2">
               <TestTube className="h-5 w-5 text-blue-500" />
               Tests or Referrals
             </Label>
-            <Textarea
+            <Textarea id="appointment-review-tests-or-referrals"
               value={formData.testsOrReferrals}
               onChange={(e) => handleInputChange('testsOrReferrals', e.target.value)}
               rows={4}
@@ -335,11 +335,11 @@ export default function AppointmentReview({ onSave, existingReview, preSelectedP
         {/* Doctor's Attitude */}
         <Card className="p-6">
           <div className="space-y-4">
-            <Label className="text-lg font-semibold flex items-center gap-2">
+            <Label htmlFor="appointment-review-how-did-the-doctor-seem" className="text-lg font-semibold flex items-center gap-2">
               <Heart className="h-5 w-5 text-red-500" />
               How Did the Doctor Seem?
             </Label>
-            <Textarea
+            <Textarea id="appointment-review-how-did-the-doctor-seem"
               value={formData.doctorFeeling}
               onChange={(e) => handleInputChange('doctorFeeling', e.target.value)}
               rows={4}
@@ -353,11 +353,11 @@ export default function AppointmentReview({ onSave, existingReview, preSelectedP
       <div className="grid gap-6 md:grid-cols-2">
         <Card className="p-6">
           <div className="space-y-4">
-            <Label className="text-lg font-semibold flex items-center gap-2">
+            <Label htmlFor="appointment-review-diagnosis-medication-changes" className="text-lg font-semibold flex items-center gap-2">
               <Pill className="h-5 w-5 text-purple-500" />
               Diagnosis & Medication Changes
             </Label>
-            <Textarea
+            <Textarea id="appointment-review-diagnosis-medication-changes"
               value={formData.diagnosisMedChanges}
               onChange={(e) => handleInputChange('diagnosisMedChanges', e.target.value)}
               rows={4}
@@ -368,11 +368,11 @@ export default function AppointmentReview({ onSave, existingReview, preSelectedP
 
         <Card className="p-6">
           <div className="space-y-4">
-            <Label className="text-lg font-semibold flex items-center gap-2">
+            <Label htmlFor="appointment-review-follow-up-needed" className="text-lg font-semibold flex items-center gap-2">
               <Calendar className="h-5 w-5 text-indigo-500" />
               Follow-Up Needed
             </Label>
-            <Textarea
+            <Textarea id="appointment-review-follow-up-needed"
               value={formData.followUpNeeded}
               onChange={(e) => handleInputChange('followUpNeeded', e.target.value)}
               rows={4}

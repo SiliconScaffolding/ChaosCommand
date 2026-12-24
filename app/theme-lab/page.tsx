@@ -186,7 +186,7 @@ export default function ThemeLabPage() {
       {/* INPUTS */}
       <section className="space-y-3">
         <h2 className="text-xl font-bold">Inputs</h2>
-        <Input placeholder="Type something…" />
+        <Input aria-label="Sample text box" placeholder="Type something…" />
       </section>
 
       {/* CONTRAST METER */}

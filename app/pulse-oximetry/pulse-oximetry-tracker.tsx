@@ -273,16 +273,16 @@ export default function PulseOximetryTracker() {
             <>
               <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                 <div className="space-y-1">
-                  <Label className="flex items-center gap-1 text-xs"><Droplet className="h-3.5 w-3.5 text-blue-500" /> SpO₂ <span className="text-muted-foreground">(%)</span></Label>
-                  <Input inputMode="numeric" placeholder="—" value={form.spo2} onChange={update('spo2')} />
+                  <Label htmlFor="pulse-oximetry-tracker-spo" className="flex items-center gap-1 text-xs"><Droplet className="h-3.5 w-3.5 text-blue-500" /> SpO₂ <span className="text-muted-foreground">(%)</span></Label>
+                  <Input id="pulse-oximetry-tracker-spo" inputMode="numeric" placeholder="—" value={form.spo2} onChange={update('spo2')} />
                 </div>
                 <div className="space-y-1">
-                  <Label className="flex items-center gap-1 text-xs"><HeartPulse className="h-3.5 w-3.5 text-rose-500" /> Pulse <span className="text-muted-foreground">(/min)</span></Label>
-                  <Input inputMode="numeric" placeholder="—" value={form.pulse} onChange={update('pulse')} />
+                  <Label htmlFor="pulse-oximetry-tracker-pulse" className="flex items-center gap-1 text-xs"><HeartPulse className="h-3.5 w-3.5 text-rose-500" /> Pulse <span className="text-muted-foreground">(/min)</span></Label>
+                  <Input id="pulse-oximetry-tracker-pulse" inputMode="numeric" placeholder="—" value={form.pulse} onChange={update('pulse')} />
                 </div>
                 <div className="space-y-1">
-                  <Label className="flex items-center gap-1 text-xs"><Clock className="h-3.5 w-3.5 text-muted-foreground" /> Time <span className="text-muted-foreground">(optional)</span></Label>
-                  <Input type="time" value={form.readTime} onChange={update('readTime')} />
+                  <Label htmlFor="pulse-oximetry-tracker-time" className="flex items-center gap-1 text-xs"><Clock className="h-3.5 w-3.5 text-muted-foreground" /> Time <span className="text-muted-foreground">(optional)</span></Label>
+                  <Input id="pulse-oximetry-tracker-time" type="time" value={form.readTime} onChange={update('readTime')} />
                 </div>
               </div>
               <div className="space-y-1">
@@ -294,7 +294,7 @@ export default function PulseOximetryTracker() {
                 </div>
               </div>
               <div className="space-y-1">
-                <Label className="text-xs">Device <span className="text-muted-foreground">(optional)</span></Label>
+                <Label htmlFor="pulse-oximetry-tracker-device" className="text-xs">Device <span className="text-muted-foreground">(optional)</span></Label>
                 <div className="flex flex-wrap gap-2">
                   {DEVICES.map(d => (
                     <Button
@@ -307,7 +307,7 @@ export default function PulseOximetryTracker() {
                     >{d}</Button>
                   ))}
                 </div>
-                <Input placeholder="or type another device" value={form.device} onChange={update('device')} />
+                <Input id="pulse-oximetry-tracker-device" placeholder="or type another device" value={form.device} onChange={update('device')} />
                 <p className="text-xs text-muted-foreground">
                   Recorded alongside the reading so a clinician can weigh it. Nothing is ever
                   hidden or corrected because of the device it came from.
@@ -321,16 +321,16 @@ export default function PulseOximetryTracker() {
                 <Label className="flex items-center gap-1 text-xs mb-2"><Clock className="h-3.5 w-3.5 text-muted-foreground" /> Recording window</Label>
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                   <div className="space-y-1">
-                    <Label className="text-xs text-muted-foreground">Start</Label>
-                    <Input type="time" value={form.startTime} onChange={update('startTime')} />
+                    <Label htmlFor="pulse-oximetry-tracker-start" className="text-xs text-muted-foreground">Start</Label>
+                    <Input id="pulse-oximetry-tracker-start" type="time" value={form.startTime} onChange={update('startTime')} />
                   </div>
                   <div className="space-y-1">
-                    <Label className="text-xs text-muted-foreground">End</Label>
-                    <Input type="time" value={form.endTime} onChange={update('endTime')} />
+                    <Label htmlFor="pulse-oximetry-tracker-end" className="text-xs text-muted-foreground">End</Label>
+                    <Input id="pulse-oximetry-tracker-end" type="time" value={form.endTime} onChange={update('endTime')} />
                   </div>
                   <div className="space-y-1">
-                    <Label className="text-xs text-muted-foreground">O₂ Score</Label>
-                    <Input inputMode="decimal" placeholder="—" value={form.o2Score} onChange={update('o2Score')} />
+                    <Label htmlFor="pulse-oximetry-tracker-o-score" className="text-xs text-muted-foreground">O₂ Score</Label>
+                    <Input id="pulse-oximetry-tracker-o-score" inputMode="decimal" placeholder="—" value={form.o2Score} onChange={update('o2Score')} />
                   </div>
                 </div>
               </div>
@@ -340,20 +340,20 @@ export default function PulseOximetryTracker() {
                 <Label className="flex items-center gap-1 text-xs mb-2"><TrendingDown className="h-3.5 w-3.5 text-rose-500" /> Desaturation</Label>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                   <div className="space-y-1">
-                    <Label className="text-xs text-muted-foreground">Drops ≥4%</Label>
-                    <Input inputMode="numeric" placeholder="count" value={form.desat4Count} onChange={update('desat4Count')} />
+                    <Label htmlFor="pulse-oximetry-tracker-drops-4" className="text-xs text-muted-foreground">Drops ≥4%</Label>
+                    <Input id="pulse-oximetry-tracker-drops-4" inputMode="numeric" placeholder="count" value={form.desat4Count} onChange={update('desat4Count')} />
                   </div>
                   <div className="space-y-1">
-                    <Label className="text-xs text-muted-foreground">…per hour (ODI4)</Label>
-                    <Input inputMode="decimal" placeholder="/hr" value={form.desat4PerHour} onChange={update('desat4PerHour')} />
+                    <Label htmlFor="pulse-oximetry-tracker-per-hour-odi4" className="text-xs text-muted-foreground">…per hour (ODI4)</Label>
+                    <Input id="pulse-oximetry-tracker-per-hour-odi4" inputMode="decimal" placeholder="/hr" value={form.desat4PerHour} onChange={update('desat4PerHour')} />
                   </div>
                   <div className="space-y-1">
-                    <Label className="text-xs text-muted-foreground">Drops ≥3%</Label>
-                    <Input inputMode="numeric" placeholder="count" value={form.desat3Count} onChange={update('desat3Count')} />
+                    <Label htmlFor="pulse-oximetry-tracker-drops-3" className="text-xs text-muted-foreground">Drops ≥3%</Label>
+                    <Input id="pulse-oximetry-tracker-drops-3" inputMode="numeric" placeholder="count" value={form.desat3Count} onChange={update('desat3Count')} />
                   </div>
                   <div className="space-y-1">
-                    <Label className="text-xs text-muted-foreground">…per hour (ODI3)</Label>
-                    <Input inputMode="decimal" placeholder="/hr" value={form.desat3PerHour} onChange={update('desat3PerHour')} />
+                    <Label htmlFor="pulse-oximetry-tracker-per-hour-odi3" className="text-xs text-muted-foreground">…per hour (ODI3)</Label>
+                    <Input id="pulse-oximetry-tracker-per-hour-odi3" inputMode="decimal" placeholder="/hr" value={form.desat3PerHour} onChange={update('desat3PerHour')} />
                   </div>
                 </div>
               </div>
@@ -363,24 +363,24 @@ export default function PulseOximetryTracker() {
                 <Label className="flex items-center gap-1 text-xs mb-2"><Droplet className="h-3.5 w-3.5 text-blue-500" /> Oxygen level distribution <span className="text-muted-foreground">(% of session)</span></Label>
                 <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
                   <div className="space-y-1">
-                    <Label className="text-xs text-muted-foreground">Low %</Label>
-                    <Input inputMode="numeric" placeholder="min" value={form.spo2Min} onChange={update('spo2Min')} />
+                    <Label htmlFor="pulse-oximetry-tracker-low" className="text-xs text-muted-foreground">Low %</Label>
+                    <Input id="pulse-oximetry-tracker-low" inputMode="numeric" placeholder="min" value={form.spo2Min} onChange={update('spo2Min')} />
                   </div>
                   <div className="space-y-1">
-                    <Label className="text-xs text-muted-foreground">High %</Label>
-                    <Input inputMode="numeric" placeholder="max" value={form.spo2Max} onChange={update('spo2Max')} />
+                    <Label htmlFor="pulse-oximetry-tracker-high" className="text-xs text-muted-foreground">High %</Label>
+                    <Input id="pulse-oximetry-tracker-high" inputMode="numeric" placeholder="max" value={form.spo2Max} onChange={update('spo2Max')} />
                   </div>
                   <div className="space-y-1">
-                    <Label className="text-xs text-muted-foreground">95–100% (%)</Label>
-                    <Input inputMode="decimal" placeholder="%" value={form.spo2Pct95to100} onChange={update('spo2Pct95to100')} />
+                    <Label htmlFor="pulse-oximetry-tracker-95100" className="text-xs text-muted-foreground">95–100% (%)</Label>
+                    <Input id="pulse-oximetry-tracker-95100" inputMode="decimal" placeholder="%" value={form.spo2Pct95to100} onChange={update('spo2Pct95to100')} />
                   </div>
                   <div className="space-y-1">
-                    <Label className="text-xs text-muted-foreground">90–94% (%)</Label>
-                    <Input inputMode="decimal" placeholder="%" value={form.spo2Pct90to94} onChange={update('spo2Pct90to94')} />
+                    <Label htmlFor="pulse-oximetry-tracker-9094" className="text-xs text-muted-foreground">90–94% (%)</Label>
+                    <Input id="pulse-oximetry-tracker-9094" inputMode="decimal" placeholder="%" value={form.spo2Pct90to94} onChange={update('spo2Pct90to94')} />
                   </div>
                   <div className="space-y-1">
-                    <Label className="text-xs text-muted-foreground">&lt;90% (%)</Label>
-                    <Input inputMode="decimal" placeholder="%" value={form.spo2PctUnder90} onChange={update('spo2PctUnder90')} />
+                    <Label htmlFor="pulse-oximetry-tracker-90" className="text-xs text-muted-foreground">&lt;90% (%)</Label>
+                    <Input id="pulse-oximetry-tracker-90" inputMode="decimal" placeholder="%" value={form.spo2PctUnder90} onChange={update('spo2PctUnder90')} />
                   </div>
                 </div>
               </div>
@@ -390,24 +390,24 @@ export default function PulseOximetryTracker() {
                 <Label className="flex items-center gap-1 text-xs mb-2"><HeartPulse className="h-3.5 w-3.5 text-rose-500" /> Pulse rate distribution <span className="text-muted-foreground">(% of session)</span></Label>
                 <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
                   <div className="space-y-1">
-                    <Label className="text-xs text-muted-foreground">Low /min</Label>
-                    <Input inputMode="numeric" placeholder="min" value={form.pulseMin} onChange={update('pulseMin')} />
+                    <Label htmlFor="pulse-oximetry-tracker-low-min" className="text-xs text-muted-foreground">Low /min</Label>
+                    <Input id="pulse-oximetry-tracker-low-min" inputMode="numeric" placeholder="min" value={form.pulseMin} onChange={update('pulseMin')} />
                   </div>
                   <div className="space-y-1">
-                    <Label className="text-xs text-muted-foreground">High /min</Label>
-                    <Input inputMode="numeric" placeholder="max" value={form.pulseMax} onChange={update('pulseMax')} />
+                    <Label htmlFor="pulse-oximetry-tracker-high-min" className="text-xs text-muted-foreground">High /min</Label>
+                    <Input id="pulse-oximetry-tracker-high-min" inputMode="numeric" placeholder="max" value={form.pulseMax} onChange={update('pulseMax')} />
                   </div>
                   <div className="space-y-1">
-                    <Label className="text-xs text-muted-foreground">&gt;120 (%)</Label>
-                    <Input inputMode="decimal" placeholder="%" value={form.pulsePctOver120} onChange={update('pulsePctOver120')} />
+                    <Label htmlFor="pulse-oximetry-tracker-120" className="text-xs text-muted-foreground">&gt;120 (%)</Label>
+                    <Input id="pulse-oximetry-tracker-120" inputMode="decimal" placeholder="%" value={form.pulsePctOver120} onChange={update('pulsePctOver120')} />
                   </div>
                   <div className="space-y-1">
-                    <Label className="text-xs text-muted-foreground">50–120 (%)</Label>
-                    <Input inputMode="decimal" placeholder="%" value={form.pulsePct50to120} onChange={update('pulsePct50to120')} />
+                    <Label htmlFor="pulse-oximetry-tracker-50120" className="text-xs text-muted-foreground">50–120 (%)</Label>
+                    <Input id="pulse-oximetry-tracker-50120" inputMode="decimal" placeholder="%" value={form.pulsePct50to120} onChange={update('pulsePct50to120')} />
                   </div>
                   <div className="space-y-1">
-                    <Label className="text-xs text-muted-foreground">&lt;50 (%)</Label>
-                    <Input inputMode="decimal" placeholder="%" value={form.pulsePctUnder50} onChange={update('pulsePctUnder50')} />
+                    <Label htmlFor="pulse-oximetry-tracker-50" className="text-xs text-muted-foreground">&lt;50 (%)</Label>
+                    <Input id="pulse-oximetry-tracker-50" inputMode="decimal" placeholder="%" value={form.pulsePctUnder50} onChange={update('pulsePctUnder50')} />
                   </div>
                 </div>
               </div>
@@ -415,8 +415,8 @@ export default function PulseOximetryTracker() {
           )}
 
           <div className="space-y-1">
-            <Label className="text-xs">Notes <span className="text-muted-foreground">(optional)</span></Label>
-            <Input placeholder={mode === 'spot' ? 'e.g. after climbing stairs, on 2L O₂…' : 'e.g. seated awake, overnight, on 2L O₂…'} value={form.notes} onChange={update('notes')} />
+            <Label htmlFor="pulse-oximetry-tracker-notes" className="text-xs">Notes <span className="text-muted-foreground">(optional)</span></Label>
+            <Input id="pulse-oximetry-tracker-notes" placeholder={mode === 'spot' ? 'e.g. after climbing stairs, on 2L O₂…' : 'e.g. seated awake, overnight, on 2L O₂…'} value={form.notes} onChange={update('notes')} />
           </div>
           <Button onClick={handleSave} className="w-full">{mode === 'spot' ? 'Save reading' : 'Save session'}</Button>
         </CardContent>

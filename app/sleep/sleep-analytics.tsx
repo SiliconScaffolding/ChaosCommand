@@ -307,8 +307,8 @@ export function SleepAnalytics({ refreshTrigger }: SleepAnalyticsProps) {
 
       <Card>
         <CardContent className="pt-4">
-          <label className="text-xs font-medium text-muted-foreground mb-1 block">Time window</label>
-          <select
+          <label htmlFor="sleep-analytics-time-window" className="text-xs font-medium text-muted-foreground mb-1 block">Time window</label>
+          <select id="sleep-analytics-time-window"
             value={timeWindow}
             onChange={(e) => setTimeWindow(e.target.value)}
             className="w-full max-w-xs h-10 px-3 rounded-md border border-input bg-background text-sm"

@@ -209,9 +209,9 @@ export function GeneralAdrenalModal({ isOpen, onClose, onSave, editingEntry }: A
           {(episodeType === 'symptoms' || episodeType === 'general') && (
             <div className="space-y-3">
               <div className="space-y-1">
-                <Label>Direction</Label>
+                <Label htmlFor="general-adrenal-modal-direction">Direction</Label>
                 <Select value={direction} onValueChange={v => setDirection(v as AdrenalDirection)}>
-                  <SelectTrigger><SelectValue placeholder="Insufficiency, excess, or unsure?" /></SelectTrigger>
+                  <SelectTrigger id="general-adrenal-modal-direction"><SelectValue placeholder="Insufficiency, excess, or unsure?" /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="insufficiency">Insufficiency (too little cortisol)</SelectItem>
                     <SelectItem value="excess">Excess (too much cortisol)</SelectItem>

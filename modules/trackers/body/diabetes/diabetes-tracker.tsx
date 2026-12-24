@@ -332,7 +332,7 @@ export default function DiabetesTracker() {
                       <div>
                         <Label htmlFor="insulinType">Insulin Type</Label>
                         <Select value={formInsulinType} onValueChange={setFormInsulinType}>
-                          <SelectTrigger>
+                          <SelectTrigger id="insulinType">
                             <SelectValue placeholder="Select insulin type" />
                           </SelectTrigger>
                           <SelectContent>
@@ -373,7 +373,7 @@ export default function DiabetesTracker() {
                     <div>
                       <Label htmlFor="mood">Mood (Optional)</Label>
                       <Select value={formMood} onValueChange={setFormMood}>
-                        <SelectTrigger>
+                        <SelectTrigger id="mood">
                           <SelectValue placeholder="How are you feeling?" />
                         </SelectTrigger>
                         <SelectContent>
@@ -388,7 +388,7 @@ export default function DiabetesTracker() {
 
                     {/* Tags */}
                     <div>
-                      <Label>Tags</Label>
+                      <Label htmlFor="diabetes-tracker-tags">Tags</Label>
                       <div className="flex flex-wrap gap-2 mb-2">
                         {COMMON_TAGS.map(tag => (
                           <Button
@@ -406,7 +406,7 @@ export default function DiabetesTracker() {
 
                       {/* Custom tag input */}
                       <div className="flex gap-2">
-                        <Input
+                        <Input id="diabetes-tracker-tags"
                           placeholder="Add custom tag..."
                           value={customTag}
                           onChange={(e) => setCustomTag(e.target.value)}
