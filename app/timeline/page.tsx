@@ -144,7 +144,6 @@ export default function TimelinePage() {
         // from the timeline while still showing on the labs page (which uses
         // getAllCategoryData). Match the labs page so nothing falls through.
         const allUserData = await getAllCategoryData(CATEGORIES.USER);
-        console.log('🔍 ALL USER DATA:', allUserData);
 
         // 🐉 FIXED: Handle compound subcategories like 'medical-events-medical-XXXXX'
         // CHA-378: skip soft-deleted (tombstoned) records so a deleted event doesn't
@@ -155,8 +154,6 @@ export default function TimelinePage() {
             item.subcategory.startsWith(SUBCATEGORIES.MEDICAL_EVENTS + '-')
           )
         );
-        console.log('🔍 RAW EVENT DATA:', eventData);
-        console.log('🔍 EVENT DATA LENGTH:', eventData.length);
 
         // DEFENSIVE PARSE: content may be a JSON string OR an already-parsed
         // object, and one corrupt record must NOT crash the whole load. The old
@@ -312,13 +309,6 @@ export default function TimelinePage() {
     try {
       // Use compound subcategory with event ID for unique storage
       const subcategory = `${SUBCATEGORIES.MEDICAL_EVENTS}-${newEvent.id}`;
-
-      console.log('🏥 SAVING TO DATABASE:', {
-        date: formatDateForStorage(storedDay(newEvent.date)),
-        category: CATEGORIES.USER,
-        subcategory: subcategory,
-        event: newEvent
-      });
 
       // 🏖️ VACATION MODE: Save to Dexie (hybrid system commented out)
       await saveData(

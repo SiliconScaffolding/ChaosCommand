@@ -197,7 +197,7 @@ export default function LabResultsPage() {
         console.error('Failed to record timeline-promotion on report:', recordErr)
       }
 
-      console.log(`📋 Added ${results.length} lab results to timeline: ${report.filename}`)
+      console.log(`📋 Added ${results.length} lab results to timeline`)
       alert(`Added ${results.length} results to timeline!`)
     } catch (e) {
       console.error('Failed to add to timeline:', e)

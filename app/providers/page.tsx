@@ -129,25 +129,13 @@ export default function ProvidersPage() {
   };
 
   const handleParsedData = (parsedData: any) => {
-    console.log('🔍 DEBUGGING handleParsedData:');
-    console.log('Raw parsedData:', parsedData);
-    console.log('Fields in parsedData:', Object.keys(parsedData));
-    console.log('Address field present:', 'address' in parsedData);
-    if (parsedData.address) {
-      console.log('Address data:', parsedData.address);
-    }
-
-    // Map parsed data to form fields
+    // Map parsed data to form fields (never log provider PII or addresses).
     const mappedData: Partial<Provider> = {};
 
     Object.entries(parsedData).forEach(([field, data]: [string, any]) => {
-      console.log(`Mapping field: ${field} = ${data.value}`);
       // Map all fields - let TypeScript handle the rest
       (mappedData as any)[field] = data.value;
     });
-
-    console.log('Final mappedData:', mappedData);
-    console.log('Address in mappedData:', mappedData.address);
 
     setFormData(prev => ({
       ...prev,
@@ -820,7 +808,7 @@ export default function ProvidersPage() {
                                                 durationMinutes: 60,
                                                 reminderMinutesBefore: (appointment.reminderDays || 1) * 24 * 60,
                                               }}
-                                              filename={`appt-${(appointment.providerName ?? 'provider').replace(/\W+/g, '-').toLowerCase()}-${appointment.appointmentDate}.ics`}
+                                              filename={`appointment-${appointment.appointmentDate}.ics`}
                                             />
                                           <EditEntryButton
                                             what={`appointment with ${appointment.providerName}`} entry={{ date: appointment.appointmentDate, time: appointment.appointmentTime }}

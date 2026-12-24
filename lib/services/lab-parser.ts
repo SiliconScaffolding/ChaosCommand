@@ -645,6 +645,22 @@ export interface LabParserDiagnostics {
 }
 
 const DIAG_KEY = 'chaos-lab-parser-last-trace'
+// Keep the latest diagnostic trace strictly in memory so raw lab PDF text never
+// lands in unencrypted localStorage. Cleared on reload or logout.
+let lastDiagnosticsInMemory: LabParserDiagnostics | null = null
+
+function scrubLegacyLabDiag(): void {
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      window.localStorage.removeItem(DIAG_KEY)
+    }
+  } catch { /* ignore */ }
+}
+
+export function clearLastLabParserDiagnostics(): void {
+  lastDiagnosticsInMemory = null
+  scrubLegacyLabDiag()
+}
 
 function detectionVertical(text: string): { ok: boolean; reason: string } {
   const ok = /Test Date\s*\n[\s\S]*?\nTest Location/.test(text)
@@ -744,20 +760,16 @@ export function extractLabResults(
     }
   }
 
-  // Persist diagnostics for production debugging via the import-page viewer.
-  try {
-    if (typeof window !== 'undefined' && window.localStorage) {
-      const diag: LabParserDiagnostics = {
-        timestamp: new Date().toISOString(),
-        textLength: text.length,
-        textSample: text.slice(0, 3000),
-        attempts,
-        finalResultsCount: finalResults.length,
-        finalParser,
-      }
-      localStorage.setItem(DIAG_KEY, JSON.stringify(diag))
-    }
-  } catch { /* localStorage full or blocked — fail silent */ }
+  // Keep diagnostics strictly in memory (never localStorage) and scrub any legacy copy.
+  lastDiagnosticsInMemory = {
+    timestamp: new Date().toISOString(),
+    textLength: text.length,
+    textSample: text.slice(0, 3000),
+    attempts,
+    finalResultsCount: finalResults.length,
+    finalParser,
+  }
+  scrubLegacyLabDiag()
 
   console.log(`🧪 Lab parser: ${finalResults.length} results via ${finalParser}`)
   return applySanityChecks(sortLabResults(finalResults))
@@ -788,27 +800,22 @@ export async function extractLabResultsSmart(
     tokens.length > 0 ? extractLabResultsGeometry(tokens, nameExclusions) : [];
 
   if (geometryResults.length > 0) {
-    // Persist a diagnostic trace so the import page can show geometry won and
-    // how many rows it pulled (parity with the text-parser trace below).
-    try {
-      if (typeof window !== 'undefined' && window.localStorage) {
-        const diag: LabParserDiagnostics = {
-          timestamp: new Date().toISOString(),
-          textLength: text.length,
-          textSample: text.slice(0, 3000),
-          attempts: [{
-            parser: 'result-range', // closest existing enum; label clarifies
-            detectionPassed: true,
-            detectionReason: `Geometry grid extractor: ${geometryResults.length} rows from ${tokens.length} page(s)`,
-            resultsFound: geometryResults.length,
-            sampleResults: geometryResults.slice(0, 3).map(r => `${r.testName}: ${r.valueText} ${r.unit}`),
-          }],
-          finalResultsCount: geometryResults.length,
-          finalParser: 'result-range',
-        };
-        localStorage.setItem(DIAG_KEY, JSON.stringify(diag));
-      }
-    } catch { /* localStorage full or blocked — fail silent */ }
+    // Keep diagnostic trace strictly in memory (never localStorage) and scrub any legacy copy.
+    lastDiagnosticsInMemory = {
+      timestamp: new Date().toISOString(),
+      textLength: text.length,
+      textSample: text.slice(0, 3000),
+      attempts: [{
+        parser: 'result-range', // closest existing enum; label clarifies
+        detectionPassed: true,
+        detectionReason: `Geometry grid extractor: ${geometryResults.length} rows from ${tokens.length} page(s)`,
+        resultsFound: geometryResults.length,
+        sampleResults: geometryResults.slice(0, 3).map(r => `${r.testName}: ${r.valueText} ${r.unit}`),
+      }],
+      finalResultsCount: geometryResults.length,
+      finalParser: 'result-range',
+    };
+    scrubLegacyLabDiag();
 
     console.log(`🧪 Lab parser: ${geometryResults.length} results via geometry`);
     return applySanityChecks(sortLabResults(geometryResults));
@@ -818,16 +825,10 @@ export async function extractLabResultsSmart(
   return extractLabResults(text, demographics);
 }
 
-/** Read the most recent parser diagnostic trace, if any. */
+/** Read the most recent parser diagnostic trace (in-memory only), scrubbing any legacy localStorage copy. */
 export function getLastLabParserDiagnostics(): LabParserDiagnostics | null {
-  try {
-    if (typeof window === 'undefined' || !window.localStorage) return null
-    const raw = localStorage.getItem(DIAG_KEY)
-    if (!raw) return null
-    return JSON.parse(raw) as LabParserDiagnostics
-  } catch {
-    return null
-  }
+  scrubLegacyLabDiag()
+  return lastDiagnosticsInMemory
 }
 
 function sortLabResults(results: LabResult[]): LabResult[] {
