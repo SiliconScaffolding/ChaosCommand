@@ -241,4 +241,7 @@
   align-items: stretch;
 }
 
-
+/* Headings that focus is parked on (lib/utils/focus-home.ts) are read aloud, not outlined. */
+[data-focus-home]:focus {
+  outline: none;
+}

@@ -122,7 +122,7 @@ export default function PinLogin({ onPinEntered }: PinLoginProps) {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-transparent p-4">
+    <main className="min-h-screen flex items-center justify-center bg-transparent p-4">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
           <CardTitle className="text-2xl font-bold">🔐 Command Center</CardTitle>
@@ -135,6 +135,9 @@ export default function PinLogin({ onPinEntered }: PinLoginProps) {
             <div className="space-y-2">
               <Input
                 type="password"
+                aria-label="PIN"
+                aria-invalid={!!error}
+                aria-describedby={error ? 'pin-error' : undefined}
                 placeholder="Enter your PIN"
                 value={pin}
                 onChange={handlePinChange}
@@ -142,9 +145,12 @@ export default function PinLogin({ onPinEntered }: PinLoginProps) {
                 autoFocus
                 maxLength={20}
               />
-              {error && (
-                <p className="text-sm text-red-500 text-center">{error}</p>
-              )}
+              {/* Always here, even when empty, so a screen reader hears it the moment it fills. */}
+              <div role="alert" id="pin-error">
+                {error && !showMigration && (
+                  <p className="text-sm text-red-500 text-center">{error}</p>
+                )}
+              </div>
             </div>
             
             <Button type="submit" className="w-full" size="lg" disabled={busy}>
@@ -187,13 +193,14 @@ export default function PinLogin({ onPinEntered }: PinLoginProps) {
                 <p className="text-sm font-medium">This is my real data — move it to a new PIN:</p>
                 <Input
                   type="password"
+                  aria-label="New PIN, 4 or more characters"
                   placeholder="Choose a new PIN (4+ characters)"
                   value={migratePin}
                   onChange={(e) => { setMigratePin(e.target.value); if (error) setError('') }}
                   className="text-center tracking-widest"
                   maxLength={20}
                 />
-                {error && <p className="text-sm text-red-500">{error}</p>}
+                {error && <p role="alert" className="text-sm text-red-500">{error}</p>}
                 <Button onClick={handleMigrate} className="w-full" disabled={busy || migratePin.trim().length < 4}>
                   {busy ? 'Moving your data…' : '📦 Move my data to this new PIN'}
                 </Button>
@@ -225,6 +232,6 @@ export default function PinLogin({ onPinEntered }: PinLoginProps) {
           </Card>
         </div>
       )}
-    </div>
+    </main>
   )
 }

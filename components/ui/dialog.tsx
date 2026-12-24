@@ -52,14 +52,36 @@ const DialogOverlay = React.forwardRef<
 ))
 DialogOverlay.displayName = DialogPrimitive.Overlay.displayName
 
+/** Notes what had focus at the moment the dialog opened. It has to look while the dialog is
+ *  still being drawn: a field with autoFocus takes over the instant it appears. */
+function RememberWhere({ into }: { into: React.MutableRefObject<HTMLElement | null> }) {
+  React.useState(() => {
+    const now = document.activeElement
+    into.current = now instanceof HTMLElement && now !== document.body ? now : null
+  })
+  return null
+}
+
 const DialogContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>
->(({ className, children, ...props }, ref) => (
+>(({ className, children, onCloseAutoFocus, ...props }, ref) => {
+  // 🧭 Remember what you were on when this opened, and put you back there when it closes.
+  // The library only does that for dialogs opened by their own built-in trigger, and most
+  // of ours aren't, so people using a keyboard or screen reader landed at the top of the
+  // page every time. (If that spot is gone by then, FocusKeeper finds the next best one.)
+  const cameFrom = React.useRef<HTMLElement | null>(null)
+  return (
   <DialogPortal>
     <DialogOverlay />
     <DialogPrimitive.Content
       ref={ref}
+      onCloseAutoFocus={(event) => {
+        onCloseAutoFocus?.(event)
+        if (event.defaultPrevented || !cameFrom.current?.isConnected) return
+        event.preventDefault()
+        cameFrom.current.focus({ preventScroll: true })
+      }}
       className={cn(
         // MOBILE KEYBOARD FIX. iOS does not resize the layout viewport when the
         // keyboard opens, and `vh` resolves to the LARGE viewport regardless. A
@@ -74,6 +96,7 @@ const DialogContent = React.forwardRef<
       )}
       {...props}
     >
+      <RememberWhere into={cameFrom} />
       {children}
       <DialogPrimitive.Close className="absolute right-3 top-3 rounded-md p-1.5 opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground min-h-[44px] min-w-[44px] flex items-center justify-center">
         <X className="h-5 w-5" />
@@ -81,7 +104,8 @@ const DialogContent = React.forwardRef<
       </DialogPrimitive.Close>
     </DialogPrimitive.Content>
   </DialogPortal>
-))
+  )
+})
 DialogContent.displayName = DialogPrimitive.Content.displayName
 
 const DialogHeader = ({

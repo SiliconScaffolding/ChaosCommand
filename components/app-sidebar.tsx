@@ -23,7 +23,8 @@
  */
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
+import { usePathname } from "next/navigation"
 import { X, Menu } from "lucide-react"
 import Link from "next/link"
 import { homeImageData } from "@/lib/home-image"
@@ -31,6 +32,7 @@ import { openDisclaimer } from "@/components/medical-disclaimer-bar"
 import { openPwaSecurity } from "@/components/pwa-security-disclosure"
 import { isWebContext } from "@/lib/pwa-mode"
 import { getPref } from "@/lib/prefs"
+import { MENU_ID, dialogIsOpen, focusIsLost } from "@/lib/utils/focus-home"
 import { SIDEBAR_NAV_ITEMS, SIDEBAR_HIDDEN_KEY, SIDEBAR_NAV_CHANGED_EVENT } from "@/lib/sidebar-nav"
 
 
@@ -165,6 +167,28 @@ export default function AppSidebar() {
     return `/${pageId}`
   }
 
+  const pathname = usePathname()
+  const isHere = (href: string) => (pathname || '').replace(/\/+$/, '') === href
+
+  // 📱 Phone menu: opening it puts you in it, Escape closes it, and closing it puts you
+  // back on the button that opened it.
+  const openButton = useRef<HTMLButtonElement>(null)
+  const closeButton = useRef<HTMLButtonElement>(null)
+  const menuWasOpen = useRef<boolean | undefined>(undefined)
+  useEffect(() => {
+    const before = menuWasOpen.current
+    menuWasOpen.current = showSidebar
+    if (!isMobile || before === undefined || before === showSidebar) return
+    if (showSidebar) closeButton.current?.focus({ preventScroll: true })
+    else if (focusIsLost()) openButton.current?.focus({ preventScroll: true })
+  }, [showSidebar, isMobile])
+  useEffect(() => {
+    if (!isMobile || !showSidebar) return
+    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape' && !dialogIsOpen()) setShowSidebar(false) }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [isMobile, showSidebar])
+
   const getHomeHref = (): string => {
     return '/'
   }
@@ -179,6 +203,10 @@ export default function AppSidebar() {
       {/* Mobile menu button */}
       {isMobile && !showSidebar && (
         <button
+          id={MENU_ID}
+          ref={openButton}
+          aria-label="Open menu"
+          aria-expanded={false}
           onClick={() => setShowSidebar(true)}
           // top-4 is 16px; the safe top inset on notched/Dynamic Island iPhones is
           // 47-59px. This is the ONLY way to open navigation on mobile, so it
@@ -193,6 +221,8 @@ export default function AppSidebar() {
       {/* Desktop menu button - for when sidebar gets hidden */}
       {!isMobile && !showSidebar && (
         <button
+          id={MENU_ID}
+          aria-label="Show sidebar"
           onClick={() => setShowSidebar(true)}
           className="fixed top-4 right-4 z-50 p-3 rounded-lg bg-card border shadow-lg hover:bg-accent transition-colors"
           title="Show sidebar"
@@ -211,7 +241,11 @@ export default function AppSidebar() {
 
       {/* Sidebar */}
       {showSidebar && (
+        // role instead of a <nav> tag: three themes repaint every <nav> on the page
         <div
+          id={MENU_ID}
+          role="navigation"
+          aria-label="Main"
           className={`flex flex-col p-2 bg-card border-l-2 border-orange-400 flex-shrink-0 overflow-y-auto overflow-x-hidden ${
             isMobile
               ? 'fixed top-0 right-0 h-full z-50 shadow-2xl w-[180px]'
@@ -223,6 +257,7 @@ export default function AppSidebar() {
             <div className="flex justify-between items-center mb-3">
               <span className="text-sm font-bold">🌪️ Menu</span>
               <button
+                ref={closeButton}
                 aria-label="Close menu"
                 onClick={() => setShowSidebar(false)}
                 className="p-1 rounded hover:bg-accent transition-colors"
@@ -258,10 +293,10 @@ export default function AppSidebar() {
                 key={item.id}
                 href={getHref(item.targetPageId)}
                 className={`w-full rounded font-medium py-1.5 px-1 text-center text-xs hover:opacity-80 mb-1 block border border-border ${item.buttonClass}`}
-                title={item.text}
+                aria-current={isHere(getHref(item.targetPageId)) ? 'page' : undefined}
                 onClick={() => isMobile && setShowSidebar(false)}
               >
-                {item.emoji && <span style={{ marginRight: '4px' }}>{item.emoji}</span>}
+                {item.emoji && <span aria-hidden style={{ marginRight: '4px' }}>{item.emoji}</span>}
                 {item.text}
               </Link>
             ))}
@@ -269,29 +304,29 @@ export default function AppSidebar() {
 
           {/* Separator */}
           <div className="my-2 flex items-center justify-center gap-1 text-xs">
-            <span>🐙</span>
+            <span aria-hidden>🐙</span>
             <div className="flex-1 border-t border-current" />
-            <span>💜</span>
+            <span aria-hidden>💜</span>
           </div>
 
           {/* Customize — unified hub for visual + visibility toggles */}
           <Link
             href={getHref('customize')}
             className="mt-2 rounded text-xs font-medium transition-all py-1.5 px-1 hover:opacity-80 block text-center sidebar-btn-custom"
-            title="Customize"
+            aria-current={isHere('/customize') ? 'page' : undefined}
             onClick={() => isMobile && setShowSidebar(false)}
           >
-            🎛️ Customize
+            <span aria-hidden>🎛️</span> Customize
           </Link>
 
           {/* Settings */}
           <Link
             href={getHref('settings')}
             className="mt-2 rounded text-xs font-medium transition-all py-1.5 px-1 hover:opacity-80 block text-center sidebar-btn-6"
-            title="Settings"
+            aria-current={isHere('/settings') ? 'page' : undefined}
             onClick={() => isMobile && setShowSidebar(false)}
           >
-            ⚙️ Settings
+            <span aria-hidden>⚙️</span> Settings
           </Link>
 
           {/* Medical disclaimer — opens the "not medical care" dialog (also auto-shows once on first launch) */}
@@ -300,7 +335,7 @@ export default function AppSidebar() {
             className="mt-2 w-full rounded text-[11px] text-muted-foreground transition-all py-1 px-1 hover:text-foreground block text-center"
             title="Medical disclaimer"
           >
-            ⚕️ Disclaimer
+            <span aria-hidden>⚕️</span> Disclaimer
           </button>
 
           {/* Web/PWA data-safety notice — re-opens the browser-sandbox disclosure.
@@ -313,7 +348,7 @@ export default function AppSidebar() {
               className="w-full rounded text-[11px] text-muted-foreground transition-all py-1 px-1 hover:text-foreground block text-center"
               title="Data & browser safety (web version)"
             >
-              🔒 Data &amp; browser safety
+              <span aria-hidden>🔒</span> Data &amp; browser safety
             </button>
           )}
 
@@ -325,7 +360,7 @@ export default function AppSidebar() {
             title="Logout — quick exit"
             onClick={() => isMobile && setShowSidebar(false)}
           >
-            🚪 Logout
+            <span aria-hidden>🚪</span> Logout
           </Link>
         </div>
       )}

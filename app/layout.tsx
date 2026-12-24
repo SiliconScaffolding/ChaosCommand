@@ -41,6 +41,8 @@ import ThemeLoader from "@/components/theme-loader"
 import { GoblinModeProvider } from "@/lib/goblin-mode-context"
 import { ConfirmHost } from "@/components/ui/confirm-host"
 import AppSidebar from "@/components/app-sidebar"
+import FocusKeeper from "@/components/focus-keeper"
+import SkipLinks from "@/components/skip-links"
 import { Toaster } from "@/components/ui/toaster"
 import { AppWrapper } from "@/components/app-wrapper"
 import RoutineFlowBar from "@/components/routines/routine-flow-bar"
@@ -167,11 +169,15 @@ export default function RootLayout({
         <ThemeLoader />
         <AppWrapper>
           <GoblinModeProvider>
+            <SkipLinks />
             <div className="flex h-[100dvh]">
               <div className="flex-1 overflow-y-auto overflow-x-hidden overscroll-contain">
                 <DemoBanner />
                 <StaleInstallBanner />
-                {children}
+                {/* id is MAIN_ID in lib/utils/focus-home.ts */}
+                <main id="main-content">
+                  {children}
+                </main>
                 {/* Footer */}
                 <footer className="mt-8 py-4 text-center text-xs text-muted-foreground border-t border-border/50">
                   <p className="font-medium">
@@ -193,6 +199,7 @@ export default function RootLayout({
             <Suspense fallback={null}>
               <RoutineFlowBar />
             </Suspense>
+            <FocusKeeper />
             <Toaster />
             <MedicalDisclaimerBar />
             <PwaSecurityDisclosure />

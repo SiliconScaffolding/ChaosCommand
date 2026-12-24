@@ -31,7 +31,7 @@ import { cn } from "@/lib/utils"
 const Slider = React.forwardRef<
   React.ElementRef<typeof SliderPrimitive.Root>,
   React.ComponentPropsWithoutRef<typeof SliderPrimitive.Root>
->(({ className, ...props }, ref) => (
+>(({ className, 'aria-label': ariaLabel, 'aria-labelledby': ariaLabelledby, 'aria-valuetext': ariaValuetext, ...props }, ref) => (
   <SliderPrimitive.Root
     ref={ref}
     className={cn(
@@ -45,7 +45,13 @@ const Slider = React.forwardRef<
     </SliderPrimitive.Track>
     {/* Thumb keeps its 20px look but grabs at 44px (::after overlay). These sliders
         set pain and symptom severity — a 20px thumb is genuinely hard to catch with tremor. */}
-    <SliderPrimitive.Thumb className="slider-thumb relative block h-5 w-5 rounded-full border-2 border-primary bg-background ring-offset-background transition-colors after:absolute after:left-1/2 after:top-1/2 after:h-11 after:w-11 after:-translate-x-1/2 after:-translate-y-1/2 after:rounded-full after:content-[''] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50" />
+    {/* The name goes on the thumb: that's the part that gets focus, so that's the part that
+        has to say what it is. On the outer box nobody ever heard it. */}
+    <SliderPrimitive.Thumb
+      aria-label={ariaLabel}
+      aria-labelledby={ariaLabelledby}
+      aria-valuetext={ariaValuetext}
+      className="slider-thumb relative block h-5 w-5 rounded-full border-2 border-primary bg-background ring-offset-background transition-colors after:absolute after:left-1/2 after:top-1/2 after:h-11 after:w-11 after:-translate-x-1/2 after:-translate-y-1/2 after:rounded-full after:content-[''] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50" />
   </SliderPrimitive.Root>
 ))
 Slider.displayName = SliderPrimitive.Root.displayName

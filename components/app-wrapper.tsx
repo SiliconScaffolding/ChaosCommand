@@ -7,14 +7,13 @@
  */
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useRef, useState, useEffect } from 'react'
 import { getPref } from '@/lib/prefs'
 import { getNamespaceId } from '@/lib/database/session-crypto'
 import { profileKeyId } from '@/lib/profile-key'
 import { useDatabase } from '@/lib/database/hooks/use-database'
 import { UserProvider, useUser } from '@/lib/contexts/user-context'
 import { loadEmergencySettings } from '@/lib/emergency/emergency-info'
-import { Toaster } from '@/components/ui/toaster'
 import PinLogin from '@/components/pin-login'
 import KonamiEasterEgg from '@/components/konami-easter-egg'
 import ReminderTicker from '@/components/reminder-ticker'
@@ -65,16 +64,34 @@ function NewUserWelcome({ onDismiss }: { onDismiss: () => void }) {
     router.push('/')
   }
 
+  // 🔊 Every PIN opens its own space, on purpose: a whole family can share one device. So a
+  // mistyped PIN opens a brand-new, empty one, and the only clue was a line of text on the
+  // screen. Focus lands on that message, so it gets read out before anything else happens.
+  const message = useRef<HTMLDivElement>(null)
+  useEffect(() => { message.current?.focus({ preventScroll: true }) }, [])
+
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-purple-50 to-pink-50 dark:from-purple-950 dark:to-pink-950 p-4">
+    <main className="min-h-screen flex items-center justify-center bg-gradient-to-br from-purple-50 to-pink-50 dark:from-purple-950 dark:to-pink-950 p-4">
       <Card className="w-full max-w-lg">
-        <CardHeader className="text-center">
-          <CardTitle className="text-2xl font-bold">
+        <CardHeader
+          className="text-center"
+          ref={message}
+          tabIndex={-1}
+          data-focus-home="true"
+          role="group"
+          aria-labelledby="first-time-title"
+          aria-describedby="first-time-message first-time-typo"
+        >
+          <CardTitle id="first-time-title" className="text-2xl font-bold">
             Welcome to Chaos Command
           </CardTitle>
-          <CardDescription className="text-base mt-2">
+          <CardDescription id="first-time-message" className="text-base mt-2">
             Looks like this is your first time here with this PIN.
           </CardDescription>
+          <span id="first-time-typo" className="sr-only">
+            If you already have records here, the PIN was typed differently this time. Your
+            records are safe. Press Skip, then Logout, and enter your PIN again.
+          </span>
         </CardHeader>
         <CardContent className="space-y-4">
           <p className="text-sm text-muted-foreground text-center">
@@ -106,7 +123,7 @@ function NewUserWelcome({ onDismiss }: { onDismiss: () => void }) {
           </p>
         </CardContent>
       </Card>
-    </div>
+    </main>
   )
 }
 
@@ -390,7 +407,8 @@ function AppContent({ children }: AppWrapperProps) {
       <MedicationReminderSync />
       <DesktopReminderFirer />
       <KonamiEasterEgg />
-      <Toaster />
+      {/* The one <Toaster /> lives in app/layout.tsx. A second one here made screen
+          readers say every message twice. */}
     </>
   )
 }
