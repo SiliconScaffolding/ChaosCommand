@@ -10,6 +10,7 @@ import {
   isDisabilityRow, isEmploymentRow, isMissedWorkRow, isMultiRescue, isSyncope, meanOrNull, medScheduleParts, movementEnergy, sensorFacts,
   neededEmergencyCare, usedEpinephrine, withoutTags,
 } from './report-facts'
+import { dosesByName } from '../medications/adherence'
 
 let failed = 0
 function check(name: string, got: unknown, want: unknown) {
@@ -78,6 +79,11 @@ check('the same sensor arriving twice counts once', [day.readings, day.sources],
 check('every reading lands in exactly one band', [day.below54, day.from54to69, day.inRange, day.from181to250, day.above250], [20, 10, 40, 10, 20])
 check('"Low" is kept as Low, never called a 40', [day.saidLow, day.saidHigh, day.lowest, day.highest], [1, 1, 53, 260])
 check('no sensor, no section', [sensorFacts([]), sensorFacts([{ date: '2026-12-01', content: { sources: {} } }])], [null, null])
+
+console.log('\n💊 one line per medicine')
+const med = (id: string, name: string, takenDays: number, expectedDays: number) => ({ id, name, takenDays, expectedDays, missedDates: [], rate: 0 })
+check('morning, evening and re-added are one medicine', dosesByName([med('a@8', 'Examplol (8:00 AM)', 27, 30), med('a@8pm', 'Examplol (8:00 PM)', 28, 30), med('b', 'examplol', 1, 1), med('c', 'Otheril', 5, 6)]),
+  [{ name: 'Examplol', taken: 56, expected: 61 }, { name: 'Otheril', taken: 5, expected: 6 }])
 
 console.log('\n💼 💊 finding the records')
 check('missed work, one row each', [isMissedWorkRow('missed-work-missed-1-a'), isEmploymentRow('employment-history-emp-1'), isDisabilityRow('disability-application-app-1')], [true, true, true])

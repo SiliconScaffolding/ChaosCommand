@@ -130,6 +130,8 @@ export function labRows(all: LabInput[], start: string, end: string): LabRow[] {
   const byTest = new Map<string, LabInput[]>()
   for (const r of all) {
     if (!r?.test_name || !r.date) continue
+    // "00) Sodium Chloride" is a line from an ER's medicine orders that the reader took for a lab
+    if (/^\s*\d+\s*\)/.test(r.test_name)) continue
     const key = labKey(r.test_name)
     if (!key) continue
     byTest.set(key, [...(byTest.get(key) || []), r])

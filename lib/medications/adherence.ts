@@ -54,6 +54,22 @@ export interface MedAdherenceSummary {
   rate: number // 0..1 over logged days where this med was expected
 }
 
+/**
+ * One line per medicine for the printout. A twice-a-day medicine is two rows in the app (one per time),
+ * and one that was deleted and added again has a new id, so a real person's page listed the same
+ * medicine four times. Same name = same medicine here, counted in doses.
+ */
+export function dosesByName(perMed: MedAdherenceSummary[]): { name: string; taken: number; expected: number }[] {
+  const byName = new Map<string, { name: string; taken: number; expected: number }>()
+  for (const m of perMed) {
+    const name = m.name.replace(/\s*\([^()]*\d[^()]*(?:am|pm)?\)\s*$/i, '').trim() || m.name
+    const row = byName.get(name.toLowerCase()) || { name, taken: 0, expected: 0 }
+    row.taken += m.takenDays; row.expected += m.expectedDays
+    byName.set(name.toLowerCase(), row)
+  }
+  return [...byName.values()].sort((a, b) => a.name.localeCompare(b.name))
+}
+
 /** Roll a set of adherence records up into per-med stats. Only counts days the
  *  med was actually EXPECTED (so adding a med later doesn't retroactively ding
  *  it), and only days the user actually logged (a never-opened day is unknown,

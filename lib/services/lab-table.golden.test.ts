@@ -47,5 +47,7 @@ check('partners print together, the rest after', rows.map(r => r.name), ['TSH', 
 check('a slide that started before the report still shows', rows[1].earlier, '11 (2026-08-01), 12 (2026-01-01). Fell each time since 2026-01-01.')
 check('and it says where it landed', rows[1].where, 'at the very bottom of the range')
 
+check('an IV bag from an ER report is not a lab', labRows([lab('2026-11-01', '00) Sodium Chloride', 0.9, 4, null), lab('2026-11-01', '25-OH Vitamin D', 40, 30, 100)], '2026-10-01', '2026-12-31').map(r => r.name), ['25-OH Vitamin D'])
+
 console.log(failed ? `\n❌ ${failed} failed` : '\n✅ lab-table: all good')
 process.exit(failed ? 1 : 0)
