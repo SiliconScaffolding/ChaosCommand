@@ -183,13 +183,16 @@ export function SensoryHistory({ refreshTrigger, onEdit, onDelete }: SensoryHist
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-4 text-sm">
+                  <div className="flex items-center gap-4 text-sm flex-wrap">
                     {entry.entryType === 'overload' && (
                       <div className="flex items-center gap-1">
                         <span className="font-medium">Overload Level:</span>
                         <Badge variant="outline">{ratingText(entry.overloadLevel)}</Badge>
                       </div>
                     )}
+                    {entry.shutdownAfter === true && <Badge variant="outline">🔇 Shut down afterward</Badge>}
+                    {entry.overloadDuration && <span>Lasted {entry.overloadDuration}</span>}
+                    {entry.recoveryTime && <span>Recovery {entry.recoveryTime}</span>}
                     {entry.location && (
                       <div className="flex items-center gap-1">
                         <MapPin className="h-4 w-4" />

@@ -39,7 +39,9 @@ export interface SensoryEntry {
   overloadDuration: string // how long it lasted
   recoveryStrategies: string[] // what helped
   recoveryTime: string // how long to feel better
-  shutdownAfter: boolean // did you shut down after?
+  /** true = shut down afterward; undefined = not marked. There was no checkbox before
+   *  2026-12-24, so older entries all say false: that was the form, not an answer. */
+  shutdownAfter?: boolean
   
   // Sensory Preferences & Comfort
   sensoryNeeds: string[] // what sensory input you needed
@@ -51,8 +53,10 @@ export interface SensoryEntry {
   location: string // where this happened
   socialContext: string // alone, with people, etc.
   timeOfDay: string // morning, afternoon, evening
-  energyLevel: number // 1-10 how tired/energized you were
-  stressLevel: number // 1-10 overall stress
+  /** Never asked on screen. Before 2026-12-24 the form saved a hidden 5 for both on every
+   *  entry; those 5s are the form talking, not the person. No longer saved. */
+  energyLevel?: number
+  stressLevel?: number
   
   // Triggers & Patterns
   sensoryTriggers: string[] // specific sensory triggers
