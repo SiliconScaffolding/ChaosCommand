@@ -359,7 +359,7 @@ export default function WorkDisabilityPage() {
               className={`flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-md text-sm font-medium transition-all ${
                 activeTab === tab.id
                   ? 'bg-primary text-primary-foreground ring-2 ring-primary ring-offset-1 font-bold'
-                  : 'text-foreground/70 hover:text-foreground hover:bg-card'
+                  : 'text-foreground/80 hover:text-foreground hover:bg-card'
               }`}
               aria-pressed={activeTab === tab.id} data-look="own"
             >

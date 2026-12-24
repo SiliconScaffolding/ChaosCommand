@@ -23,6 +23,16 @@ const ASSET_CACHE = `${CACHE_VERSION}-assets`
 // Minimal shell — enough to boot offline. Kept small on purpose.
 const SHELL_URLS = ['/', '/manifest.json', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png']
 
+// 📶 One dropped request used to take the whole page down with it: a missing piece of the app means a blank
+// "Application error" screen (about 1 load in 150 on a perfect connection, 2026-12-24). So ask again, twice,
+// before giving up.
+async function fetchPatiently(request) {
+  for (const wait of [300, 1200]) {
+    try { return await fetch(request) } catch { await new Promise((ok) => setTimeout(ok, wait)) }
+  }
+  return fetch(request)
+}
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(SHELL_CACHE).then((cache) =>
@@ -56,7 +66,7 @@ self.addEventListener('fetch', (event) => {
       caches.open(ASSET_CACHE).then(async (cache) => {
         const hit = await cache.match(request)
         if (hit) return hit
-        const res = await fetch(request)
+        const res = await fetchPatiently(request)
         if (res.ok) cache.put(request, res.clone())
         return res
       })

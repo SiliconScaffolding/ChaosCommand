@@ -101,8 +101,8 @@ export default function SubstanceTracker() {
         <CardContent className="pt-4 pb-4 text-sm text-muted-foreground">
           <p className="font-medium mb-2">📌 What belongs here?</p>
           <ul className="space-y-1 ml-4 list-disc">
-            <li><strong>Caffeine</strong> (coffee, tea, soda, energy drinks) → log in <Link href="/hydration" className="text-purple-600 underline">Hydration</Link> with the beverage type</li>
-            <li><strong>Prescribed medications taken as directed</strong> → log in <Link href="/medications" className="text-purple-600 underline">Medications</Link> (under Manage)</li>
+            <li><strong>Caffeine</strong> (coffee, tea, soda, energy drinks) → log in <Link href="/hydration" className="text-primary underline">Hydration</Link> with the beverage type</li>
+            <li><strong>Prescribed medications taken as directed</strong> → log in <Link href="/medications" className="text-primary underline">Medications</Link> (under Manage)</li>
             <li><strong>Off-label medication use</strong> (extra dose, different route, someone else's prescription) → use this tracker, "Recreational / Off-Label"</li>
             <li><strong>Alcohol, cannabis, tobacco, recreational</strong> → use this tracker</li>
           </ul>

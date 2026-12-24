@@ -61,7 +61,7 @@ export function PwaSecurityText() {
           <span className="font-semibold">Your data can be evicted.</span> A browser can delete a site's
           stored data when it's low on space or if you don't open the app for a while. So{' '}
           <span className="font-semibold">export often</span> — the Backup reminder is there for exactly this,
-          and your export is also how you'll move everything to the native app the day it ships.
+          and your export is also how you'll move everything to the app on your computer or phone if you ever want to.
         </li>
         <li>
           <span className="font-semibold">It's a shared environment.</span> A dedicated app is isolated; a

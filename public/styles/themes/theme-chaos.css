@@ -29,10 +29,10 @@ body.theme-chaos {
   /* semantic status tokens (info/success/warning) — see 056 */
   --info: 211 85% 33%;
   --info-foreground: 0 0% 100%;
-  --success: 145 68% 25%;
+  --success: 145 68% 22%;
   --success-foreground: 0 0% 100%;
-  --warning: 26 95% 35%;
-  --warning-foreground: 0 0% 10%;
+  --warning: 26 95% 28%;
+  --warning-foreground: 0 0% 100%;
   --border: 28 58% 42%;             /* #a96a2c wood-brown border */
   --input: 28 52% 50%;              /* wood-brown — was #dcd0b8 (40 40% 80%), invisible on tan
                                        (~1.2:1). Outline buttons/inputs border with --input, so

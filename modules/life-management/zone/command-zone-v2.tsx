@@ -664,7 +664,7 @@ export default function CommandZone() {
                   shadingClass = 'bg-[var(--surface-1)]'
                   extraClass = 'ring-2 ring-accent'
                 } else if (isPast) {
-                  extraClass = 'opacity-75'
+                  extraClass = 'opacity-90'
                 }
               } else if (shadingMode === 'zebra') {
                 shadingClass = idx % 2 === 0 ? 'bg-[var(--surface-2)]' : ''
