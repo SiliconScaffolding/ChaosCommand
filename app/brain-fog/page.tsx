@@ -51,6 +51,7 @@ import { EntryDateTimePicker } from '@/components/entry-datetime-picker'
 import Link from "next/link";
 import { confirmAsync } from "@/components/ui/confirm-host"
 import { summarizeRatings, statText, ratedOfText, ratingText } from '@/lib/services/rating'
+import { OTHER, withExtras, withTypedOther } from './brain-fog-answers'
 
 interface BrainFogEntry {
   id: string
@@ -62,6 +63,9 @@ interface BrainFogEntry {
   treatments: string[]
   notes: string
   tags: string[]
+  /** "Medication" ticked as a trigger / treatment: which one (since 2026-12-24) */
+  triggerMedication?: string
+  treatmentMedication?: string
   createdAt: string
   updatedAt: string
 }
@@ -341,6 +345,12 @@ export default function BrainFogTracker() {
   const [notes, setNotes] = useState("")
   const [tags, setTags] = useState<string[]>([])
   const [tagInput, setTagInput] = useState("")
+  // 🙃 "Something else" in your own words, and which medicine (brain-fog-answers.ts)
+  const [otherSymptom, setOtherSymptom] = useState("")
+  const [otherTrigger, setOtherTrigger] = useState("")
+  const [otherTreatment, setOtherTreatment] = useState("")
+  const [triggerMedication, setTriggerMedication] = useState("")
+  const [treatmentMedication, setTreatmentMedication] = useState("")
 
   // UI state
   const [entries, setEntries] = useState<BrainFogEntry[]>([])
@@ -429,10 +439,11 @@ export default function BrainFogTracker() {
   }
 
   const handleSave = async () => {
-    if (!severity || symptoms.length === 0) {
+    const finalSymptoms = withTypedOther(symptoms, otherSymptom)
+    if (!severity || finalSymptoms.length === 0) {
       toast({
         title: "Missing Information",
-        description: "Please select severity and at least one symptom.",
+        description: "Please pick a brain fog level and at least one symptom (or type your own under Something else).",
         variant: "destructive"
       })
       return
@@ -442,10 +453,12 @@ export default function BrainFogTracker() {
       id: editingEntry?.id || Date.now().toString(),
       date: selectedDate,
       time,
-      symptoms,
+      symptoms: finalSymptoms,
       severity,
-      triggers,
-      treatments,
+      triggers: withTypedOther(triggers, otherTrigger),
+      treatments: withTypedOther(treatments, otherTreatment),
+      triggerMedication: triggers.includes('Medication') && triggerMedication.trim() ? triggerMedication.trim() : undefined,
+      treatmentMedication: treatments.includes('Medication') && treatmentMedication.trim() ? treatmentMedication.trim() : undefined,
       notes,
       tags,
       createdAt: editingEntry?.createdAt || new Date().toISOString(),
@@ -485,6 +498,19 @@ export default function BrainFogTracker() {
 
       await saveData(selectedDate, CATEGORIES.TRACKER, 'brain-fog', { entries: existingEntries })
 
+      // ✏️ Moved to another date while editing? Take it out of the old day, or it exists twice.
+      if (editingEntry && editingEntry.date && editingEntry.date !== selectedDate) {
+        const oldRecords = await getCategoryData(editingEntry.date, CATEGORIES.TRACKER)
+        const oldRecord = oldRecords.find(record => record.subcategory === 'brain-fog')
+        let oldEntries = oldRecord?.content?.entries
+        if (typeof oldEntries === 'string') { try { oldEntries = JSON.parse(oldEntries) } catch { oldEntries = [] } }
+        if (Array.isArray(oldEntries)) {
+          const kept = oldEntries.filter((e: BrainFogEntry) => e.id !== editingEntry.id)
+          if (kept.length === 0) await deleteData(editingEntry.date, CATEGORIES.TRACKER, 'brain-fog')
+          else await saveData(editingEntry.date, CATEGORIES.TRACKER, 'brain-fog', { entries: kept })
+        }
+      }
+
       const confettiLevel = getPref('chaos-confetti-level') || 'medium'
       if (confettiLevel !== 'none' && isCelebrationEnabled('brain-fog', userPin ?? '')) {
         celebrate()
@@ -519,10 +545,15 @@ export default function BrainFogTracker() {
     setNotes("")
     setTags([])
     setTagInput("")
+    setOtherSymptom(""); setOtherTrigger(""); setOtherTreatment("")
+    setTriggerMedication(""); setTreatmentMedication("")
   }
 
   const handleEdit = (entry: BrainFogEntry) => {
     setEditingEntry(entry)
+    // The entry's OWN date. Without this, editing an older entry saved a copy onto whatever
+    // day the picker was showing (usually today) and left the original behind.
+    if (entry.date) setSelectedDate(entry.date)
     setTime(entry.time)
     setSymptoms(entry.symptoms)
     setSeverity(entry.severity)
@@ -530,6 +561,9 @@ export default function BrainFogTracker() {
     setTreatments(entry.treatments)
     setNotes(entry.notes)
     setTags(entry.tags)
+    setOtherSymptom(""); setOtherTrigger(""); setOtherTreatment("")
+    setTriggerMedication(entry.triggerMedication || "")
+    setTreatmentMedication(entry.treatmentMedication || "")
     setIsAddDialogOpen(true)
   }
 
@@ -751,7 +785,7 @@ export default function BrainFogTracker() {
                           <div className="flex flex-wrap gap-2">
                             {entry.triggers.map((trigger) => (
                               <Badge key={trigger} variant="secondary">
-                                {trigger}
+                                {trigger === 'Medication' && entry.triggerMedication ? `Medication: ${entry.triggerMedication}` : trigger}
                               </Badge>
                             ))}
                           </div>
@@ -764,7 +798,7 @@ export default function BrainFogTracker() {
                           <div className="flex flex-wrap gap-2">
                             {entry.treatments.map((treatment) => (
                               <Badge key={treatment} variant="outline">
-                                {treatment}
+                                {treatment === 'Medication' && entry.treatmentMedication ? `Medication: ${entry.treatmentMedication}` : treatment}
                               </Badge>
                             ))}
                           </div>
@@ -830,7 +864,7 @@ export default function BrainFogTracker() {
               {/* Severity */}
               <div className="space-y-3">
                 <Label>Brain Fog Level (1-10)</Label>
-                <div className="grid grid-cols-5 md:grid-cols-10 gap-2">
+                <div className="grid grid-cols-[repeat(auto-fill,minmax(4.5rem,1fr))] gap-2">
                   {SEVERITY_LEVELS.map((level) => (
                     <Button
                       key={level.value}
@@ -853,7 +887,7 @@ export default function BrainFogTracker() {
               {/* Symptoms */}
               <div className="space-y-3">
                 <Label>Cognitive Symptoms</Label>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                <div className="grid grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] gap-2">
                   {BRAIN_FOG_SYMPTOMS.map((symptom) => (
                     <Button
                       key={symptom.value}
@@ -868,14 +902,23 @@ export default function BrainFogTracker() {
                       </div>
                     </Button>
                   ))}
+                  {symptoms.filter(s => !BRAIN_FOG_SYMPTOMS.some(b => b.value === s)).map((custom) => (
+                    <Button key={custom} variant="default" aria-pressed className="h-auto p-3 justify-start text-left" onClick={() => toggleSymptom(custom)}>
+                      <span className="text-sm">{custom}</span>
+                    </Button>
+                  ))}
+                </div>
+                <div>
+                  <Label htmlFor="brain-fog-other-symptom">Something else</Label>
+                  <Input id="brain-fog-other-symptom" placeholder="Your own words" value={otherSymptom} onChange={(e) => setOtherSymptom(e.target.value)} />
                 </div>
               </div>
 
               {/* Triggers */}
               <div className="space-y-3">
                 <Label>Possible Triggers</Label>
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
-                  {COMMON_TRIGGERS.map((trigger) => (
+                <div className="grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-2">
+                  {withExtras(COMMON_TRIGGERS, triggers).map((trigger) => (
                     <Button
                       key={trigger}
                       variant={triggers.includes(trigger) ? "default" : "outline"}
@@ -887,13 +930,25 @@ export default function BrainFogTracker() {
                     </Button>
                   ))}
                 </div>
+                {triggers.includes('Medication') && (
+                  <div>
+                    <Label htmlFor="brain-fog-trigger-medication">Which medicine might have caused it?</Label>
+                    <Input id="brain-fog-trigger-medication" placeholder="Name, if you know" value={triggerMedication} onChange={(e) => setTriggerMedication(e.target.value)} />
+                  </div>
+                )}
+                {triggers.includes(OTHER) && (
+                  <div>
+                    <Label htmlFor="brain-fog-other-trigger">What else?</Label>
+                    <Input id="brain-fog-other-trigger" placeholder="Your own words" value={otherTrigger} onChange={(e) => setOtherTrigger(e.target.value)} />
+                  </div>
+                )}
               </div>
 
               {/* Treatments */}
               <div className="space-y-3">
                 <Label>Treatments Used</Label>
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
-                  {COMMON_TREATMENTS.map((treatment) => (
+                <div className="grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-2">
+                  {withExtras(COMMON_TREATMENTS, treatments).map((treatment) => (
                     <Button
                       key={treatment}
                       variant={treatments.includes(treatment) ? "default" : "outline"}
@@ -905,6 +960,18 @@ export default function BrainFogTracker() {
                     </Button>
                   ))}
                 </div>
+                {treatments.includes('Medication') && (
+                  <div>
+                    <Label htmlFor="brain-fog-treatment-medication">Which medicine?</Label>
+                    <Input id="brain-fog-treatment-medication" placeholder="Name, and dose if you like" value={treatmentMedication} onChange={(e) => setTreatmentMedication(e.target.value)} />
+                  </div>
+                )}
+                {treatments.includes(OTHER) && (
+                  <div>
+                    <Label htmlFor="brain-fog-other-treatment">What else helped?</Label>
+                    <Input id="brain-fog-other-treatment" placeholder="Your own words" value={otherTreatment} onChange={(e) => setOtherTreatment(e.target.value)} />
+                  </div>
+                )}
               </div>
 
               {/* Notes */}

@@ -57,6 +57,8 @@ export default function SensoryTracker() {
   const [activeTab, setActiveTab] = useState("track")
   const [refreshTrigger, setRefreshTrigger] = useState(0)
   const [isFormOpen, setIsFormOpen] = useState(false)
+  // Which card was tapped, so the Toolkit card opens the Toolkit form (it used to open Overload)
+  const [startType, setStartType] = useState<'overload' | 'toolkit'>('overload')
 
   // Handle saving sensory entries
   const handleSave = async (entryData: Omit<SensoryEntry, 'id' | 'createdAt' | 'updatedAt'>) => {
@@ -75,6 +77,11 @@ export default function SensoryTracker() {
         JSON.stringify(sensoryEntry),
         entryData.tags
       )
+
+      // ✏️ Moved to a different date while editing? Remove the old row, or the entry exists twice.
+      if (editingEntry && editingEntry.date !== entryData.date) {
+        await deleteData(editingEntry.date, CATEGORIES.TRACKER, `sensory-${editingEntry.id}`)
+      }
 
       // Reset editing state and refresh
       setEditingEntry(null)
@@ -171,7 +178,7 @@ export default function SensoryTracker() {
                 <Card className="relative border-2 border-red-200 hover:border-red-300 transition-colors cursor-pointer group">
                   <CardHeader className="text-center pb-4">
                     <div className="mx-auto mb-2 text-5xl group-hover:scale-110 transition-transform">🌪️</div>
-                    <CardTitle className="text-lg"><CardTitleButton onClick={() => setIsFormOpen(true)}>Sensory Overload</CardTitleButton></CardTitle>
+                    <CardTitle className="text-lg"><CardTitleButton onClick={() => { setStartType('overload'); setIsFormOpen(true) }}>Sensory Overload</CardTitleButton></CardTitle>
                     <p className="text-sm text-muted-foreground">
                       Track overwhelming sensory experiences, triggers, and recovery
                     </p>
@@ -182,7 +189,7 @@ export default function SensoryTracker() {
                 <Card className="relative border-2 border-purple-200 hover:border-purple-300 transition-colors cursor-pointer group">
                   <CardHeader className="text-center pb-4">
                     <div className="mx-auto mb-2 text-5xl group-hover:scale-110 transition-transform">🧰</div>
-                    <CardTitle className="text-lg"><CardTitleButton onClick={() => setIsFormOpen(true)}>Sensory Toolkit</CardTitleButton></CardTitle>
+                    <CardTitle className="text-lg"><CardTitleButton onClick={() => { setStartType('toolkit'); setIsFormOpen(true) }}>Sensory Toolkit</CardTitleButton></CardTitle>
                     <p className="text-sm text-muted-foreground">
                       Document your tools, preferences & safe spaces
                     </p>
@@ -192,6 +199,7 @@ export default function SensoryTracker() {
             ) : (
               <SensoryForm
                 initialData={editingEntry}
+                initialEntryType={startType}
                 onSave={handleSave}
                 onCancel={() => {
                   setIsFormOpen(false)

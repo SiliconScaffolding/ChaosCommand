@@ -21,6 +21,7 @@ import { useHistoryRange, HistoryRangePicker, HistoryDayChart, entryDay } from '
 import { AnxietyEntry, AnxietyEpisodeType } from './anxiety-types'
 import { EPISODE_TYPES, getEpisodeTypeInfo, getEpisodeTypeColor } from './anxiety-constants'
 import { summarizeRatings, statText, ratedOfText, ratingText } from '@/lib/services/rating'
+import { copingWithoutPrn, prnSummary, tookAnxietyPrn } from './anxiety-prn'
 
 interface Props {
   entries: AnxietyEntry[]
@@ -117,6 +118,13 @@ export function AnxietyHistory({ entries, onEdit, onDelete, onAddNew }: Props) {
                         {entry.selfHarmUrges && <Badge variant="destructive">SH urges</Badge>}
                         {entry.crisisContactMade && <Badge variant="outline" className="bg-info/10 text-info border-info/30">{entry.crisisContactType || 'contacted'}</Badge>}
                         {entry.shutdownAfter && <Badge variant="outline">Shutdown after</Badge>}
+                        {/* 🚑 saved since v2, shown nowhere until 2026-12-24 (Mind audit) */}
+                        {entry.emergencyServicesCalled && <Badge variant="destructive">Emergency services called</Badge>}
+                        {entry.erVisitRequired && <Badge variant="destructive">ER visit</Badge>}
+                        {entry.hospitalizationConsidered && <Badge variant="outline">Considered hospital</Badge>}
+                        {entry.intrusiveThoughtsHarm && <Badge variant="outline">Intrusive harm thoughts (not intent)</Badge>}
+                        {entry.feelingHopeless && <Badge variant="outline">Hopeless</Badge>}
+                        {tookAnxietyPrn(entry) && <Badge variant="outline">💊 PRN</Badge>}
                       </div>
                       <div className="flex gap-1">
                         <EditEntryButton what="anxiety entry" entry={entry} variant="ghost" size="sm" onClick={() => onEdit(entry)}><Edit className="h-4 w-4" /></EditEntryButton>
@@ -138,8 +146,23 @@ export function AnxietyHistory({ entries, onEdit, onDelete, onAddNew }: Props) {
                     {entry.triggers && entry.triggers.length > 0 && (
                       <div className="text-sm mb-1"><span className="font-medium">Triggers:</span> {entry.triggers.join(', ')}</div>
                     )}
-                    {entry.copingStrategies && entry.copingStrategies.length > 0 && (
-                      <div className="text-sm mb-1"><span className="font-medium">Coping:</span> {entry.copingStrategies.join(', ')}</div>
+                    {tookAnxietyPrn(entry) && (
+                      <div className="text-sm mb-1"><span className="font-medium">💊 As-needed medicine:</span> {prnSummary(entry)}</div>
+                    )}
+                    {copingWithoutPrn(entry.copingStrategies).length > 0 && (
+                      <div className="text-sm mb-1"><span className="font-medium">Coping:</span> {copingWithoutPrn(entry.copingStrategies).join(', ')}</div>
+                    )}
+                    {typeof entry.peakIntensity === 'number' && (
+                      <div className="text-sm mb-1"><span className="font-medium">Peak intensity:</span> {entry.peakIntensity}/10</div>
+                    )}
+                    {(entry.onsetSpeed || entry.socialContext || entry.recoveryTime) && (
+                      <div className="text-sm mb-1">{[entry.onsetSpeed && `Onset: ${entry.onsetSpeed}`, entry.socialContext && `With: ${entry.socialContext}`, entry.recoveryTime && `Recovery: ${entry.recoveryTime}`].filter(Boolean).join(' • ')}</div>
+                    )}
+                    {entry.afterEffects && entry.afterEffects.length > 0 && (
+                      <div className="text-sm mb-1"><span className="font-medium">Afterward:</span> {entry.afterEffects.join(', ')}</div>
+                    )}
+                    {entry.compulsionsPerformed && entry.compulsionsPerformed.length > 0 && (
+                      <div className="text-sm mb-1"><span className="font-medium">Compulsions:</span> {entry.compulsionsPerformed.join(', ')}{typeof entry.resistanceLevel === 'number' ? ` (resisted ${entry.resistanceLevel}/10)` : ''}</div>
                     )}
                     {entry.intrusionTheme && (
                       <div className="text-sm mb-1"><span className="font-medium">Intrusion theme:</span> {entry.intrusionTheme}</div>

@@ -39,10 +39,12 @@ export interface SelfCareEntry {
   stressLevelBefore?: number // 1-10 stress before
   
   // Experience
-  enjoyment: number // 1-10 how much you enjoyed it
-  difficulty: number // 1-10 how hard it was to do
-  interrupted: boolean // were you interrupted?
-  feltGuilty: boolean // did you feel guilty for taking time?
+  /** Never asked on screen. Before 2026-12-24 a hidden 5 was saved on every entry: the form, not the person. */
+  enjoyment?: number
+  difficulty?: number
+  /** true or nothing: an unticked box is "not marked", not "no" */
+  interrupted?: boolean
+  feltGuilty?: boolean
   
   // Results & Impact
   energyAfter?: number // 1-10 energy level after
@@ -56,19 +58,22 @@ export interface SelfCareEntry {
   /** THREE STATES since 2026-08-02 (components/ui/severity-input.tsx):
    *    undefined -> not reported   0 -> answered: absent   1-10 -> this much */
   effectiveness?: number // 1-10 how effective this was
-  wouldDoAgain: boolean // would you do this again?
+  /** true or nothing. Before 2026-12-24 this box started TICKED, so old entries' true may be the form. */
+  wouldDoAgain?: boolean
   whatWorked: string[] // what aspects worked well
   whatDidnt: string[] // what could be better
   insights: string // personal insights gained
   
   // Environment & Support
   location: string // where you did this
-  alone: boolean // were you alone?
+  /** Never asked on screen; a hidden `true` was saved before 2026-12-24. No longer saved. */
+  alone?: boolean
   supportReceived: string[] // who/what supported you
   barriers: string[] // what made it hard
   
   // Planning & Future
-  plannedVsSpontaneous: 'planned' | 'spontaneous'
+  /** Never asked on screen; a hidden 'spontaneous' was saved before 2026-12-24. No longer saved. */
+  plannedVsSpontaneous?: 'planned' | 'spontaneous'
   timeOfDay: string
   seasonalFactors: string[] // weather, season impacts
   nextSteps: string[] // what you want to try next

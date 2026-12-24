@@ -36,6 +36,7 @@ import { analyticsConfigFor } from '@/lib/tracker-analytics-config'
 import { TrackerAnalyticsPanel } from '@/components/analytics/tracker-analytics-panel'
 import { useEmergencyInfo } from '@/lib/emergency/use-emergency-info'
 import { reachCrisisLine, crisisTextOption } from '@/lib/emergency/emergency-text'
+import { prnStats } from './anxiety-prn'
 
 const CONFIG = analyticsConfigFor('anxiety')
 
@@ -81,6 +82,9 @@ export function AnxietyAnalytics({ entries }: Props) {
     const reachedOut = filtered.filter(e => e.crisisContactMade).length
     return { si, sh, reachedOut, any: si + sh + reachedOut > 0 }
   }, [filtered])
+
+  // 💊 As-needed medicine (anxiety-prn.ts). Old "PRN medication" coping ticks count too.
+  const prn = useMemo(() => prnStats(filtered), [filtered])
 
   return (
     <div className="space-y-4">
@@ -151,6 +155,22 @@ export function AnxietyAnalytics({ entries }: Props) {
                   <strong>{reachCrisisLine(emergency)}</strong>{crisisTextOption(emergency) ? <>, or <strong>{crisisTextOption(emergency)}</strong></> : null}. Logging it counted.
                   So did reaching out.
                 </p>
+              </CardContent>
+            </Card>
+          )}
+
+          {prn.count > 0 && (
+            <Card>
+              <CardHeader className="pb-3">
+                <CardTitle className="text-base">💊 As-needed medicine</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-1 text-sm">
+                <p>Taken in {prn.count} of {filtered.length} {filtered.length === 1 ? 'episode' : 'episodes'}.</p>
+                {/* "Helped" is out of the times somebody said, never out of all of them */}
+                <p>{prn.answered > 0 ? `Helped ${prn.helped} of the ${prn.answered} times you said how it went.` : 'How well it worked: not recorded yet.'}</p>
+                {prn.typicalMinutesIn !== null && <p>Usually taken about {prn.typicalMinutesIn} min in.</p>}
+                {prn.typicalMinutesToEffect !== null && <p>Usually worked in about {prn.typicalMinutesToEffect} min.</p>}
+                {prn.byMed.length > 0 && <p className="text-muted-foreground">{prn.byMed.map(([m, n]) => `${m} (${n}×)`).join(', ')}</p>}
               </CardContent>
             </Card>
           )}

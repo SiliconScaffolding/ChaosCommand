@@ -40,7 +40,8 @@ export interface MentalHealthEntry {
   episodeType?: MindMoodEpisodeType
   
   // Mood & Emotional State
-  mood: string // emoji-based mood selection
+  /** Blank (undefined) = not recorded. Before 2026-12-24 the form saved 'okay' unasked; see mind-mood-answers.ts */
+  mood?: string // emoji-based mood selection
   /* THREE STATES since 2026-08-02 (components/ui/severity-input.tsx):
    *   undefined -> not reported   0 -> answered: absent   1-10 -> this much.
    * These were REQUIRED numbers with the form parked at 5, so every general
@@ -65,7 +66,9 @@ export interface MentalHealthEntry {
   
   // Therapy & Treatment
   therapyNotes: string
-  medicationTaken: boolean
+  /** true = took as prescribed, false = didn't, undefined = not answered. Before the
+   *  blankMeansNotRecorded marker, false only meant "box not ticked". */
+  medicationTaken?: boolean
   medicationNotes: string
   
   // === v2 ADDITIONS ===
@@ -78,6 +81,11 @@ export interface MentalHealthEntry {
   regulationDifficulty?: number  // 0-10 — how hard was it to manage emotions
   meltdownPrecursorsPresent?: boolean
   meltdownOccurred?: boolean
+
+  /** 🏷️ Set on every entry saved since 2026-12-24: blank fields here were never asked/answered,
+   *  and mood/swing/meds were NOT pre-filled. Older entries may carry the old defaults
+   *  (mood 'okay', swing 'stable', medicationTaken false). See mind-mood-answers.ts. */
+  blankMeansNotRecorded?: boolean
 
   // General
   notes: string

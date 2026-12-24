@@ -55,15 +55,20 @@ import {
 
 interface SensoryFormProps {
   initialData?: SensoryEntry | null
+  /** Which card was tapped: the Toolkit card used to open the Overload form. */
+  initialEntryType?: 'overload' | 'toolkit'
   onSave: (data: Omit<SensoryEntry, 'id' | 'createdAt' | 'updatedAt'>) => void
   onCancel: () => void
 }
 
-export function SensoryForm({ initialData, onSave, onCancel }: SensoryFormProps) {
+/** The usual list, plus anything this entry already has in its own words, so editing never hides them. */
+const withExtras = (list: readonly string[], chosen: string[]) => [...list, ...chosen.filter(c => !list.includes(c))]
+
+export function SensoryForm({ initialData, initialEntryType, onSave, onCancel }: SensoryFormProps) {
   // Basic info
   const [date, setDate] = useState(format(new Date(), 'yyyy-MM-dd'))
   const [time, setTime] = useState(format(new Date(), 'HH:mm'))
-  const [entryType, setEntryType] = useState<'overload' | 'toolkit'>('overload')
+  const [entryType, setEntryType] = useState<'overload' | 'toolkit'>(initialEntryType || 'overload')
   
   // Overload specific
   const [overloadLevel, setOverloadLevel] = useState<number | undefined>(undefined)
@@ -85,8 +90,7 @@ export function SensoryForm({ initialData, onSave, onCancel }: SensoryFormProps)
   const [location, setLocation] = useState('')
   const [socialContext, setSocialContext] = useState('')
   const [timeOfDay, setTimeOfDay] = useState('')
-  const [energyLevel, setEnergyLevel] = useState([5])
-  const [stressLevel, setStressLevel] = useState([5])
+  // (energyLevel / stressLevel used to live here as hidden 5s that got saved on every entry. Gone.)
   
   // Sensory tools
   const [sensoryTools, setSensoryTools] = useState<string[]>([])
@@ -101,6 +105,34 @@ export function SensoryForm({ initialData, onSave, onCancel }: SensoryFormProps)
   const [otherSymptom, setOtherSymptom] = useState('')
   const [otherRecovery, setOtherRecovery] = useState('')
   const [otherTool, setOtherTool] = useState('')
+
+  // ✏️ Editing: actually load the entry. Until 2026-12-24 the form ignored initialData, so
+  // "Edit" opened a blank form and saving wrote a blank copy on today's date.
+  useEffect(() => {
+    if (!initialData) return
+    const e = initialData
+    setDate(e.date || format(new Date(), 'yyyy-MM-dd'))
+    setTime(e.time || format(new Date(), 'HH:mm'))
+    setEntryType(e.entryType === 'toolkit' ? 'toolkit' : 'overload')
+    setOverloadLevel(e.overloadLevel ?? undefined)
+    setOverloadType(e.overloadType || [])
+    setOverloadTriggers(e.overloadTriggers || e.sensoryTriggers || [])
+    setOverloadSymptoms(e.overloadSymptoms || [])
+    setOverloadDuration(e.overloadDuration || '')
+    setRecoveryStrategies(e.recoveryStrategies || e.copingStrategies || [])
+    setRecoveryTime(e.recoveryTime || '')
+    setShutdownAfter(e.shutdownAfter === true)
+    setSensoryNeeds(e.sensoryNeeds || [])
+    setComfortItems(e.comfortItems || [])
+    setEnvironmentPrefs(e.environmentPrefs || [])
+    setAvoidanceNeeds(e.avoidanceNeeds || [])
+    setLocation(e.location || '')
+    setSocialContext(e.socialContext || '')
+    setTimeOfDay(e.timeOfDay || '')
+    setSensoryTools(e.sensoryTools || [])
+    setNotes(e.notes || '')
+    setTags(e.tags || [])
+  }, [initialData])
 
   // Collapsible section states - start collapsed
   const [openSections, setOpenSections] = useState<Record<string, boolean>>({
@@ -163,7 +195,7 @@ export function SensoryForm({ initialData, onSave, onCancel }: SensoryFormProps)
       overloadDuration,
       recoveryStrategies: finalRecovery,
       recoveryTime,
-      shutdownAfter,
+      shutdownAfter: (entryType === 'overload' && shutdownAfter) || undefined,
       sensoryNeeds,
       comfortItems,
       environmentPrefs,
@@ -171,8 +203,6 @@ export function SensoryForm({ initialData, onSave, onCancel }: SensoryFormProps)
       location,
       socialContext,
       timeOfDay,
-      energyLevel: energyLevel[0],
-      stressLevel: stressLevel[0],
       sensoryTriggers: finalTriggers,
       environmentalFactors: [],
       emotionalState: [],
@@ -304,7 +334,7 @@ export function SensoryForm({ initialData, onSave, onCancel }: SensoryFormProps)
             </CollapsibleTrigger>
             <CollapsibleContent className="pt-3">
               <div className="grid grid-cols-2 md:grid-cols-3 gap-2 p-3 border rounded-lg bg-muted/30">
-                {OVERLOAD_TRIGGERS.map((trigger) => (
+                {withExtras(OVERLOAD_TRIGGERS, overloadTriggers).map((trigger) => (
                   <div key={trigger} className="flex items-center space-x-2">
                     <Checkbox
                       id={`trigger-${trigger}`}
@@ -353,7 +383,7 @@ export function SensoryForm({ initialData, onSave, onCancel }: SensoryFormProps)
             </CollapsibleTrigger>
             <CollapsibleContent className="pt-3">
               <div className="grid grid-cols-2 md:grid-cols-3 gap-2 p-3 border rounded-lg bg-muted/30">
-                {OVERLOAD_SYMPTOMS.map((symptom) => (
+                {withExtras(OVERLOAD_SYMPTOMS, overloadSymptoms).map((symptom) => (
                   <div key={symptom} className="flex items-center space-x-2">
                     <Checkbox
                       id={`symptom-${symptom}`}
@@ -402,7 +432,7 @@ export function SensoryForm({ initialData, onSave, onCancel }: SensoryFormProps)
             </CollapsibleTrigger>
             <CollapsibleContent className="pt-3">
               <div className="grid grid-cols-2 md:grid-cols-3 gap-2 p-3 border rounded-lg bg-muted/30">
-                {RECOVERY_STRATEGIES.map((strategy) => (
+                {withExtras(RECOVERY_STRATEGIES, recoveryStrategies).map((strategy) => (
                   <div key={strategy} className="flex items-center space-x-2">
                     <Checkbox
                       id={`recovery-${strategy}`}
@@ -435,6 +465,28 @@ export function SensoryForm({ initialData, onSave, onCancel }: SensoryFormProps)
           </Collapsible>
         )}
 
+        {/* 🔇 Shut down afterward: a real question at last (PDFs used to say "Shutdown after 0" because there was no box) */}
+        {entryType === 'overload' && (
+          <div className="flex items-start space-x-2">
+            <Checkbox id="sensory-shutdown-after" checked={shutdownAfter} onCheckedChange={(v) => setShutdownAfter(!!v)} />
+            <Label htmlFor="sensory-shutdown-after" className="text-sm leading-tight">I shut down afterward</Label>
+          </div>
+        )}
+
+        {/* ⏱️ Saved on every entry since forever, but never asked. Free text, blank = not recorded. */}
+        {entryType === 'overload' && (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <Label htmlFor="sensory-overload-duration">How long did the overload last?</Label>
+              <Input id="sensory-overload-duration" value={overloadDuration} onChange={(e) => setOverloadDuration(e.target.value)} placeholder="e.g., 20 min, all afternoon" />
+            </div>
+            <div>
+              <Label htmlFor="sensory-recovery-time">How long to recover?</Label>
+              <Input id="sensory-recovery-time" value={recoveryTime} onChange={(e) => setRecoveryTime(e.target.value)} placeholder="e.g., an hour, rest of the day" />
+            </div>
+          </div>
+        )}
+
         {/* Sensory Tools - Collapsible (show for both overload and toolkit) */}
         {(entryType === 'overload' || entryType === 'toolkit') && (
           <Collapsible open={openSections.tools} onOpenChange={() => toggleSection('tools')}>
@@ -462,6 +514,13 @@ export function SensoryForm({ initialData, onSave, onCancel }: SensoryFormProps)
                       <span>{tool.emoji}</span>
                       {tool.label}
                     </Label>
+                  </div>
+                ))}
+                {/* tools this entry already has in its own words */}
+                {sensoryTools.filter(v => !SENSORY_TOOLS.some(t => t.value === v)).map((custom) => (
+                  <div key={custom} className="flex items-center space-x-2">
+                    <Checkbox id={`tool-custom-${custom}`} checked onCheckedChange={() => toggleArrayItem(sensoryTools, custom, setSensoryTools)} />
+                    <Label htmlFor={`tool-custom-${custom}`} className="text-sm cursor-pointer">{custom}</Label>
                   </div>
                 ))}
                 <div className="col-span-full mt-2 pt-2 border-t">
