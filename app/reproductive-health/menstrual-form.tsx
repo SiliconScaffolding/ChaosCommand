@@ -99,6 +99,7 @@ export function MenstrualForm({ formData, updateFormData, onSave, isLoading }: M
               <Button
                 key={level.value}
                 variant={formData.flow === level.value ? "default" : "outline"}
+                aria-pressed={formData.flow === level.value}
                 size="sm"
                 onClick={() => updateFormData('flow', level.value)}
                 className="flex items-center gap-2"

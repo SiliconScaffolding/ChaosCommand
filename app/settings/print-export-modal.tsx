@@ -597,6 +597,7 @@ export function PrintExportModal({ isOpen, onClose }: PrintExportModalProps) {
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                   <Button
                     variant={audience === 'doctor' ? 'default' : 'outline'}
+                    aria-pressed={audience === 'doctor'}
                     onClick={() => setAudience('doctor')}
                     className="flex flex-col h-auto py-3 gap-1"
                   >
@@ -605,6 +606,7 @@ export function PrintExportModal({ isOpen, onClose }: PrintExportModalProps) {
                   </Button>
                   <Button
                     variant={audience === 'attorney' ? 'default' : 'outline'}
+                    aria-pressed={audience === 'attorney'}
                     onClick={() => setAudience('attorney')}
                     className="flex flex-col h-auto py-3 gap-1"
                   >
@@ -613,6 +615,7 @@ export function PrintExportModal({ isOpen, onClose }: PrintExportModalProps) {
                   </Button>
                   <Button
                     variant={audience === 'personal' ? 'default' : 'outline'}
+                    aria-pressed={audience === 'personal'}
                     onClick={() => setAudience('personal')}
                     className="flex flex-col h-auto py-3 gap-1"
                   >
@@ -736,6 +739,7 @@ export function PrintExportModal({ isOpen, onClose }: PrintExportModalProps) {
                               <Button
                                 key={tracker.id}
                                 variant={selectedTrackers.includes(tracker.id) ? 'default' : 'outline'}
+                                aria-pressed={selectedTrackers.includes(tracker.id)}
                                 size="sm"
                                 className="justify-start h-auto py-1.5 text-xs whitespace-normal text-left leading-tight"
                                 onClick={() => toggleTracker(tracker.id)}
@@ -829,31 +833,31 @@ export function PrintExportModal({ isOpen, onClose }: PrintExportModalProps) {
 
               <div className="space-y-3 p-3 border rounded-lg">
                 <div className="flex items-center justify-between">
-                  <Label>Include Patterns & Correlations</Label>
-                  <Switch checked={includePatterns} onCheckedChange={setIncludePatterns} />
+                  <Label htmlFor="report-includePatterns">Include Patterns & Correlations</Label>
+                  <Switch id="report-includePatterns" checked={includePatterns} onCheckedChange={setIncludePatterns} />
                 </div>
                 <div className="flex items-center justify-between">
                   <div>
-                    <Label>Include Journal Entries</Label>
+                    <Label htmlFor="report-includeJournal">Include Journal Entries</Label>
                     <p className="text-xs text-muted-foreground">Contains personal thoughts — review carefully</p>
                   </div>
-                  <Switch checked={includeJournal} onCheckedChange={setIncludeJournal} />
+                  <Switch id="report-includeJournal" checked={includeJournal} onCheckedChange={setIncludeJournal} />
                 </div>
                 <div className="flex items-center justify-between">
-                  <Label>Include Lab Results</Label>
-                  <Switch checked={includeLabs} onCheckedChange={setIncludeLabs} />
+                  <Label htmlFor="report-includeLabs">Include Lab Results</Label>
+                  <Switch id="report-includeLabs" checked={includeLabs} onCheckedChange={setIncludeLabs} />
                 </div>
                 <div className="flex items-center justify-between">
-                  <Label>Include Timeline Events</Label>
-                  <Switch checked={includeTimeline} onCheckedChange={setIncludeTimeline} />
+                  <Label htmlFor="report-includeTimeline">Include Timeline Events</Label>
+                  <Switch id="report-includeTimeline" checked={includeTimeline} onCheckedChange={setIncludeTimeline} />
                 </div>
                 {(audience === 'attorney' || audience === 'personal') && (
                   <div className="flex items-center justify-between">
                     <div>
-                      <Label>Include Work & Disability</Label>
+                      <Label htmlFor="report-includeWorkDisability">Include Work & Disability</Label>
                       <p className="text-xs text-muted-foreground">Missed work days, employment history, applications</p>
                     </div>
-                    <Switch checked={includeWorkDisability} onCheckedChange={setIncludeWorkDisability} />
+                    <Switch id="report-includeWorkDisability" checked={includeWorkDisability} onCheckedChange={setIncludeWorkDisability} />
                   </div>
                 )}
               </div>
@@ -922,9 +926,9 @@ export function PrintExportModal({ isOpen, onClose }: PrintExportModalProps) {
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <Lock className="h-4 w-4" />
-                    <Label>Password-protect this PDF</Label>
+                    <Label htmlFor="report-passwordProtect">Password-protect this PDF</Label>
                   </div>
-                  <Switch checked={passwordProtect} onCheckedChange={setPasswordProtect} />
+                  <Switch id="report-passwordProtect" checked={passwordProtect} onCheckedChange={setPasswordProtect} />
                 </div>
                 {passwordProtect && (
                   <div className="space-y-1">

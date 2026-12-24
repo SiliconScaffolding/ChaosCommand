@@ -217,6 +217,7 @@ export function SelfCareForm({ initialData, selectedCategory, onSave, onCancel }
               <Button
                 key={cat.value}
                 variant={category === cat.value ? "default" : "outline"}
+                aria-pressed={category === cat.value}
                 size="sm"
                 onClick={() => setCategory(cat.value)}
                 className="h-auto p-3 flex flex-col items-center gap-1"
@@ -236,6 +237,7 @@ export function SelfCareForm({ initialData, selectedCategory, onSave, onCancel }
               <Button
                 key={act.value}
                 variant={activity === act.value ? "default" : "outline"}
+                aria-pressed={activity === act.value}
                 size="sm"
                 onClick={() => setActivity(act.value)}
                 className="h-auto p-3 justify-start"

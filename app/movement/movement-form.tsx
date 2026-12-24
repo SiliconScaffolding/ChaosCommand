@@ -194,6 +194,7 @@ export function MovementForm({
               <Button
                 key={movementType.value}
                 variant={type === movementType.value ? "default" : "outline"}
+                aria-pressed={type === movementType.value}
                 onClick={() => setType(movementType.value)}
                 className="h-auto p-4 flex flex-col items-center gap-2"
               >
@@ -213,6 +214,8 @@ export function MovementForm({
             </div>
           </div>
           <Slider
+            aria-label="Duration in minutes"
+            aria-valuetext={duration || 'Not specified'}
             value={[getDurationMinutes(duration)]}
             onValueChange={(value) => {
               const minutes = value[0]
@@ -241,6 +244,7 @@ export function MovementForm({
               <Button
                 key={level.value}
                 variant={intensity === level.value ? "default" : "outline"}
+                aria-pressed={intensity === level.value}
                 onClick={() => setIntensity(level.value)}
                 className="h-auto p-3 flex flex-col items-center gap-2 text-center"
               >
@@ -286,6 +290,7 @@ export function MovementForm({
               <Button
                 key={feeling}
                 variant={bodyFeel.includes(feeling) ? "default" : "outline"}
+                aria-pressed={bodyFeel.includes(feeling)}
                 onClick={() => toggleBodyFeel(feeling)}
                 className="h-auto p-2 text-xs"
               >

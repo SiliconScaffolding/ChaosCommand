@@ -128,6 +128,7 @@ export function WeatherForm({ isOpen, onClose, onSave, initialData, isEditing = 
                     key={type}
                     type="button"
                     variant={isSelected ? "default" : "outline"}
+                    aria-pressed={isSelected}
                     onClick={() => {
                       if (isSelected) {
                         setWeatherTypes(weatherTypes.filter(t => t !== type))

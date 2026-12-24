@@ -162,6 +162,8 @@ export default function TrackerBuilder({ editId }: { editId?: string }) {
     setTracker(prev => ({ ...prev, ...updates }));
   };
 
+  const [spoken, setSpoken] = useState(''); // read aloud, not shown
+
   const addField = (field: TrackerField) => {
     const newField = {
       ...field,
@@ -170,12 +172,14 @@ export default function TrackerBuilder({ editId }: { editId?: string }) {
     updateTracker({
       fields: [...(tracker.fields || []), newField]
     });
+    setSpoken(`${field.name} added. ${(tracker.fields?.length || 0) + 1} fields so far.`);
   };
 
   const removeField = (fieldId: string) => {
     updateTracker({
       fields: tracker.fields?.filter(f => f.id !== fieldId) || []
     });
+    setSpoken('Field removed.');
   };
 
   const updateField = (fieldId: string, updates: Partial<TrackerField>) => {
@@ -411,6 +415,7 @@ export default function TrackerBuilder({ editId }: { editId?: string }) {
                 </CardDescription>
               </CardHeader>
               <CardContent>
+                <span role="status" className="sr-only">{spoken}</span>
                 <FieldSelector onAddField={addField} />
               </CardContent>
             </Card>

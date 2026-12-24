@@ -187,7 +187,8 @@ export function GeneralThyroidModal({ isOpen, onClose, onSave, editingEntry }: T
             <div className="grid grid-cols-2 gap-2">
               {EPISODE_TYPES.map(type => (
                 <button key={type.id} type="button" onClick={() => setEpisodeType(type.id)}
-                  className={`p-3 rounded-lg border text-left text-sm transition-colors ${episodeType === type.id ? 'border-primary bg-primary/10 text-primary' : 'border-border hover:bg-muted/50'}`}>
+                  className={`p-3 rounded-lg border text-left text-sm transition-colors ${episodeType === type.id ? 'border-primary bg-primary/10 text-primary' : 'border-border hover:bg-muted/50'}`}
+                  aria-pressed={episodeType === type.id} data-look="own">
                   <div className="font-medium">{type.icon} {type.name}</div>
                   <div className="text-xs text-muted-foreground mt-0.5">{type.description}</div>
                 </button>

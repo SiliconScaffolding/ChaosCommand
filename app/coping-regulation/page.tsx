@@ -646,6 +646,7 @@ export default function CopingRegulationPage() {
                               Seconds per step: {secondsPerStep}s
                             </label>
                             <Slider
+                              aria-label="Seconds per step"
                               value={[secondsPerStep]}
                               onValueChange={([val]) => setSecondsPerStep(val)}
                               min={2}

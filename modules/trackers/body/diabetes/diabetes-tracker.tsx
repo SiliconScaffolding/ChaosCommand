@@ -394,6 +394,7 @@ export default function DiabetesTracker() {
                             key={tag}
                             type="button"
                             variant={formTags.includes(tag) ? "default" : "outline"}
+                            aria-pressed={formTags.includes(tag)}
                             size="sm"
                             onClick={() => formTags.includes(tag) ? removeTag(tag) : addTag(tag)}
                           >

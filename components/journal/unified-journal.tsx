@@ -294,6 +294,7 @@ export default function UnifiedJournal() {
             <Button
               key={tab.id}
               variant={activeTab === tab.id ? 'default' : 'ghost'}
+              aria-pressed={activeTab === tab.id}
               size="sm"
               onClick={() => setActiveTab(tab.id)}
               className="flex items-center gap-2 text-sm"

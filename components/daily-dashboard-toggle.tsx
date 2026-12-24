@@ -99,6 +99,7 @@ export default function DailyDashboardToggle({
           <TooltipTrigger asChild>
             <Button
               variant={isEnabled ? "default" : "outline"}
+              aria-pressed={isEnabled}
               size="sm"
               onClick={toggleWidget}
               disabled={isLoading}
@@ -161,6 +162,7 @@ export default function DailyDashboardToggle({
         <TooltipTrigger asChild>
           <Button
             variant={isEnabled ? "default" : "ghost"}
+            aria-pressed={isEnabled}
             size="sm"
             onClick={toggleWidget}
             disabled={isLoading}

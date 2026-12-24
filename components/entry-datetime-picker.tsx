@@ -24,6 +24,7 @@ export function EntryDateTimePicker({ date, time, onChange, helpText }: EntryDat
       <div className="grid grid-cols-2 gap-3">
         <div>
           <Input
+            aria-label="Date it happened"
             type="date"
             value={date}
             onChange={(e) => onChange(e.target.value, time)}
@@ -32,6 +33,7 @@ export function EntryDateTimePicker({ date, time, onChange, helpText }: EntryDat
         </div>
         <div>
           <Input
+            aria-label="Time it happened"
             type="time"
             value={time}
             onChange={(e) => onChange(date, e.target.value)}

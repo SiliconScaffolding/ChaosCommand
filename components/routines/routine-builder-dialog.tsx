@@ -167,7 +167,8 @@ export default function RoutineBuilderDialog({ open, onClose, pin, routine, onSa
               {EMOJI_CHOICES.map(e => (
                 <button key={e} type="button" onClick={() => setEmoji(e)}
                   aria-label={`Use ${e}`}
-                  className={`text-xl rounded-md p-1.5 leading-none hover:bg-muted ${emoji === e ? "ring-2 ring-primary bg-muted" : ""}`}>
+                  className={`text-xl rounded-md p-1.5 leading-none hover:bg-muted ${emoji === e ? "ring-2 ring-primary bg-muted" : ""}`}
+                  aria-pressed={emoji === e} data-look="own">
                   {e}
                 </button>
               ))}

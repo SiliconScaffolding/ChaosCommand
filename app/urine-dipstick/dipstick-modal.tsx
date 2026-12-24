@@ -161,7 +161,7 @@ export function DipstickModal({ isOpen, onClose, onSave, editingEntry }: Props) 
               <Label htmlFor="dipstick-hydration">💧 Hydration note (Optional)</Label>
               <div className="flex flex-wrap gap-2">
                 {HYDRATION_QUICK_NOTES.map(n => (
-                  <Button key={n} type="button" size="sm" variant={hydrationNote === n ? 'default' : 'outline'} onClick={() => setHydrationNote(hydrationNote === n ? '' : n)}>
+                  <Button key={n} type="button" size="sm" variant={hydrationNote === n ? 'default' : 'outline'} aria-pressed={hydrationNote === n} onClick={() => setHydrationNote(hydrationNote === n ? '' : n)}>
                     {n}
                   </Button>
                 ))}

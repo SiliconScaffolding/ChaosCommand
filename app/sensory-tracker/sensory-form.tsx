@@ -237,6 +237,7 @@ export function SensoryForm({ initialData, onSave, onCancel }: SensoryFormProps)
               <Button
                 key={type.value}
                 variant={entryType === type.value ? "default" : "outline"}
+                aria-pressed={entryType === type.value}
                 onClick={() => setEntryType(type.value as any)}
                 className="h-auto p-4 flex flex-col items-center gap-2"
               >

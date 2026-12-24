@@ -267,6 +267,7 @@ export default function VisualSettingsPanel() {
           <div className="flex items-center gap-3">
             <span className="text-xs text-muted-foreground">🎯</span>
             <Slider
+              aria-label="Animation intensity, percent"
               value={[bounceIntensity]}
               onValueChange={([val]) => applyBounceIntensity(val)}
               min={0}
@@ -304,6 +305,7 @@ export default function VisualSettingsPanel() {
               <Button
                 key={opt.value}
                 variant={confettiLevel === opt.value ? 'default' : 'outline'}
+                aria-pressed={confettiLevel === opt.value}
                 size="sm"
                 className="h-auto py-2 flex flex-col"
                 onClick={() => {
@@ -327,6 +329,7 @@ export default function VisualSettingsPanel() {
                 <Button
                   key={opt.value}
                   variant={celebrationStyle === opt.value ? 'default' : 'outline'}
+                  aria-pressed={celebrationStyle === opt.value}
                   size="sm"
                   className="h-auto py-2 flex flex-col"
                   disabled={confettiLevel === 'none'}
@@ -395,6 +398,7 @@ export default function VisualSettingsPanel() {
           <div className="flex items-center gap-3">
             <span className="text-xs text-muted-foreground" aria-hidden>A</span>
             <Slider
+              aria-label="Text size, percent"
               value={[textScale]}
               onValueChange={([val]) => applyTextScale(val)}
               min={85}

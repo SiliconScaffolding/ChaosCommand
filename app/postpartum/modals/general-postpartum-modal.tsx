@@ -216,7 +216,8 @@ export function GeneralPostpartumModal({ isOpen, onClose, onSave, editingEntry, 
             <div className="grid grid-cols-2 gap-2">
               {SECTIONS.map(s => (
                 <button key={s.id} type="button" onClick={() => setSection(s.id)}
-                  className={`p-3 rounded-lg border text-left text-sm transition-colors ${section === s.id ? 'border-primary bg-primary/10 text-primary' : 'border-border hover:bg-muted/50'}`}>
+                  className={`p-3 rounded-lg border text-left text-sm transition-colors ${section === s.id ? 'border-primary bg-primary/10 text-primary' : 'border-border hover:bg-muted/50'}`}
+                  aria-pressed={section === s.id} data-look="own">
                   <div className="font-medium">{s.icon} {s.name}</div>
                   <div className="text-xs text-muted-foreground mt-0.5">{s.description}</div>
                 </button>

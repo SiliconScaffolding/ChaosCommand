@@ -835,6 +835,7 @@ export default function BrainFogTracker() {
                     <Button
                       key={level.value}
                       variant={severity === level.value ? "default" : "outline"}
+                      aria-pressed={severity === level.value}
                       className={`min-h-12 flex flex-col items-center justify-center text-xs ${
                         severity === level.value ? "ring-2 ring-primary" : ""
                       }`}
@@ -857,6 +858,7 @@ export default function BrainFogTracker() {
                     <Button
                       key={symptom.value}
                       variant={symptoms.includes(symptom.value) ? "default" : "outline"}
+                      aria-pressed={symptoms.includes(symptom.value)}
                       className="h-auto p-3 justify-start text-left"
                       onClick={() => toggleSymptom(symptom.value)}
                     >
@@ -877,6 +879,7 @@ export default function BrainFogTracker() {
                     <Button
                       key={trigger}
                       variant={triggers.includes(trigger) ? "default" : "outline"}
+                      aria-pressed={triggers.includes(trigger)}
                       className="h-auto p-2 text-xs"
                       onClick={() => toggleTrigger(trigger)}
                     >
@@ -894,6 +897,7 @@ export default function BrainFogTracker() {
                     <Button
                       key={treatment}
                       variant={treatments.includes(treatment) ? "default" : "outline"}
+                      aria-pressed={treatments.includes(treatment)}
                       className="h-auto p-2 text-xs"
                       onClick={() => toggleTreatment(treatment)}
                     >

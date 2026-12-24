@@ -925,6 +925,7 @@ export default function TimelinePage() {
           <div className="flex gap-2">
             <Button
               variant={viewMode === 'list' ? 'default' : 'outline'}
+              aria-pressed={viewMode === 'list'}
               onClick={() => setViewMode('list')}
               size="sm"
             >
@@ -933,6 +934,7 @@ export default function TimelinePage() {
             </Button>
             <Button
               variant={viewMode === 'timeline' ? 'default' : 'outline'}
+              aria-pressed={viewMode === 'timeline'}
               onClick={() => setViewMode('timeline')}
               size="sm"
             >

@@ -313,6 +313,7 @@ export function UserTagsManagerOLD({ className }: UserTagsManagerProps) {
                         className={`w-8 h-8 rounded-full border-2 ${
                           newTagColor === color ? 'border-foreground' : 'border-transparent'
                         }`}
+                        aria-pressed={newTagColor === color} data-look="own"
                         style={{ backgroundColor: color }}
                         aria-label={`Select color ${color}`}
                       />

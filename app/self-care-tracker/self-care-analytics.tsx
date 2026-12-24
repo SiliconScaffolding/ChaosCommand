@@ -287,6 +287,7 @@ export function SelfCareAnalytics({ refreshTrigger }: SelfCareAnalyticsProps) {
                 ? 'bg-primary text-primary-foreground'
                 : 'bg-secondary text-secondary-foreground hover:bg-secondary/80'
             }`}
+            aria-pressed={timeRange === range} data-look="own"
           >
             {range === 'week' ? 'Last 7 days' : range === 'month' ? 'Last 30 days' : 'All time'}
           </button>

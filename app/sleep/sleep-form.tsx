@@ -230,6 +230,7 @@ export function SleepForm({
               Hours Slept: {hoursSlept[0]} hours
             </Label>
             <Slider
+              aria-label="Hours Slept"
               value={hoursSlept}
               onValueChange={setHoursSlept}
               max={14}
@@ -252,6 +253,7 @@ export function SleepForm({
                 <Button
                   key={option.value}
                   variant={quality === option.value ? "default" : "outline"}
+                  aria-pressed={quality === option.value}
                   onClick={() => setQuality(option.value)}
                   className="h-auto p-4 flex flex-col items-center gap-2"
                 >
@@ -306,6 +308,7 @@ export function SleepForm({
                   <Button
                     key={option.value}
                     variant={wakeFeeling === option.value ? "default" : "outline"}
+                    aria-pressed={wakeFeeling === option.value}
                     onClick={() => setWakeFeeling(option.value)}
                     className="h-auto p-3 flex flex-col items-center gap-1"
                     size="sm"
@@ -344,6 +347,7 @@ export function SleepForm({
                 <div className="space-y-2">
                   <Label>Times woken: {timesWoken[0]}</Label>
                   <Slider
+                    aria-label="Times woken"
                     value={timesWoken}
                     onValueChange={setTimesWoken}
                     min={1}
@@ -359,6 +363,7 @@ export function SleepForm({
                   <Button
                     key={option.value}
                     variant={disruptions.includes(option.value) ? "default" : "outline"}
+                    aria-pressed={disruptions.includes(option.value)}
                     onClick={() => toggleArrayItem(disruptions, option.value, setDisruptions)}
                     className="h-auto p-2 flex items-center gap-2 justify-start"
                     size="sm"
@@ -390,6 +395,7 @@ export function SleepForm({
                   <Button
                     key={option.value}
                     variant={dreamType === option.value ? "default" : "outline"}
+                    aria-pressed={dreamType === option.value}
                     onClick={() => setDreamType(option.value)}
                     className="h-auto p-2 flex items-center gap-2 justify-start"
                     size="sm"
@@ -429,6 +435,7 @@ export function SleepForm({
                   <Button
                     key={option.value}
                     variant={preSleepFactors.includes(option.value) ? "default" : "outline"}
+                    aria-pressed={preSleepFactors.includes(option.value)}
                     onClick={() => {
                       if (preSleepFactors.includes(option.value)) {
                         setPreSleepFactors(preSleepFactors.filter(f => f !== option.value))
@@ -466,6 +473,7 @@ export function SleepForm({
                   <Button
                     key={option.value}
                     variant={sleepAids.includes(option.value) ? "default" : "outline"}
+                    aria-pressed={sleepAids.includes(option.value)}
                     onClick={() => toggleArrayItem(sleepAids, option.value, setSleepAids)}
                     className="h-auto p-2 flex items-center gap-2 justify-start"
                     size="sm"
@@ -497,6 +505,7 @@ export function SleepForm({
                   <Button
                     key={option.value}
                     variant={environmentIssues.includes(option.value) ? "default" : "outline"}
+                    aria-pressed={environmentIssues.includes(option.value)}
                     onClick={() => toggleArrayItem(environmentIssues, option.value, setEnvironmentIssues)}
                     className="h-auto p-2 flex items-center gap-2 justify-start"
                     size="sm"
@@ -534,6 +543,7 @@ export function SleepForm({
                 <div className="space-y-2">
                   <Label>Nap duration: {napDuration[0]} minutes</Label>
                   <Slider
+                    aria-label="Nap duration in minutes"
                     value={napDuration}
                     onValueChange={setNapDuration}
                     min={5}

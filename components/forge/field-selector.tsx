@@ -240,6 +240,7 @@ export default function FieldSelector({ onAddField }: FieldSelectorProps) {
               <Button
                 key={category}
                 variant={selectedCategory === category ? 'default' : 'outline'}
+                aria-pressed={selectedCategory === category}
                 size="sm"
                 onClick={() => setSelectedCategory(category as keyof typeof MEDICAL_TERMS)}
                 className="flex items-center gap-1"
@@ -261,6 +262,7 @@ export default function FieldSelector({ onAddField }: FieldSelectorProps) {
                 <Button
                   key={type}
                   variant={medicalFieldType === type ? 'default' : 'outline'}
+                  aria-pressed={medicalFieldType === type}
                   size="sm"
                   onClick={() => setMedicalFieldType(type)}
                   className="h-7 text-xs px-2"
@@ -284,6 +286,7 @@ export default function FieldSelector({ onAddField }: FieldSelectorProps) {
                 </div>
                 <Button
                   size="sm"
+                  aria-label={`Add as ${FIELD_TYPES[medicalFieldType].name}: ${term}`}
                   onClick={() => addMedicalField(term)}
                   className="flex items-center gap-1"
                 >
@@ -314,6 +317,7 @@ export default function FieldSelector({ onAddField }: FieldSelectorProps) {
                 <Button
                   key={type}
                   variant={selectedFieldType === type ? 'default' : 'outline'}
+                  aria-pressed={selectedFieldType === type}
                   size="sm"
                   onClick={() => setSelectedFieldType(type as keyof typeof FIELD_TYPES)}
                   className="flex items-center gap-2 h-auto p-3 flex-col justify-start"

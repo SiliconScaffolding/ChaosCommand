@@ -254,11 +254,11 @@ export default function PulseOximetryTracker() {
 
       {/* Mode toggle */}
       <div className="grid grid-cols-2 gap-2">
-        <Button variant={mode === 'spot' ? 'default' : 'outline'} onClick={() => setMode('spot')} className="h-auto py-3 flex-col gap-1">
+        <Button variant={mode === 'spot' ? 'default' : 'outline'} aria-pressed={mode === 'spot'} onClick={() => setMode('spot')} className="h-auto py-3 flex-col gap-1">
           <span className="flex items-center gap-1.5 font-medium"><Watch className="h-4 w-4" /> Quick reading</span>
           <span className="text-xs font-normal opacity-80">Watch / ring / fingertip</span>
         </Button>
-        <Button variant={mode === 'session' ? 'default' : 'outline'} onClick={() => setMode('session')} className="h-auto py-3 flex-col gap-1">
+        <Button variant={mode === 'session' ? 'default' : 'outline'} aria-pressed={mode === 'session'} onClick={() => setMode('session')} className="h-auto py-3 flex-col gap-1">
           <span className="flex items-center gap-1.5 font-medium"><FileText className="h-4 w-4" /> Session report</span>
           <span className="text-xs font-normal opacity-80">Recording pulse-ox</span>
         </Button>
@@ -289,7 +289,7 @@ export default function PulseOximetryTracker() {
                 <Label className="text-xs">Context</Label>
                 <div className="flex gap-2">
                   {CONTEXTS.map(c => (
-                    <Button key={c} type="button" variant={context === c ? 'default' : 'outline'} size="sm" className="capitalize" onClick={() => setContext(c)}>{c}</Button>
+                    <Button key={c} type="button" variant={context === c ? 'default' : 'outline'} aria-pressed={context === c} size="sm" className="capitalize" onClick={() => setContext(c)}>{c}</Button>
                   ))}
                 </div>
               </div>
@@ -301,6 +301,7 @@ export default function PulseOximetryTracker() {
                       key={d}
                       type="button"
                       variant={form.device === d ? 'default' : 'outline'}
+                      aria-pressed={form.device === d}
                       size="sm"
                       onClick={() => setForm(f => ({ ...f, device: f.device === d ? '' : d }))}
                     >{d}</Button>

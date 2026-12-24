@@ -269,6 +269,7 @@ export function TagsModal({ isOpen, onClose }: TagsModalProps) {
                           className={`w-6 h-6 rounded-full border-2 ${
                             selectedColor === color.value ? 'border-foreground' : 'border-transparent'
                           }`}
+                          aria-pressed={selectedColor === color.value} data-look="own"
                           // Use `background` shorthand (not `backgroundColor`) so that
                           // chaos-themes.css rules like `body.theme-ace button { background:
                           // linear-gradient(...) }` don't paint a gradient on top of the

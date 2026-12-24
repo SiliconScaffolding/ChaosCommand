@@ -386,6 +386,7 @@ export default function GaslightGaragePage() {
                           ? 'bg-primary text-foreground border-primary font-medium'
                           : 'bg-card text-muted-foreground border-border hover:border-primary'
                       }`}
+                      aria-pressed={category === cat.value} data-look="own"
                       style={category === cat.value ? { textShadow: '0 1px 2px rgba(0,0,0,0.2)' } : {}}
                     >
                       {cat.icon} {cat.label}
@@ -418,6 +419,7 @@ export default function GaslightGaragePage() {
                           ? qt.color + ' font-medium'
                           : 'bg-card text-foreground border-border hover:bg-muted'
                       }`}
+                      aria-pressed={tags.includes(qt.tag)} data-look="own"
                     >
                       {qt.label}
                     </button>
@@ -538,6 +540,7 @@ export default function GaslightGaragePage() {
                         ? 'bg-primary text-foreground border-primary font-medium'
                         : 'bg-card text-muted-foreground border-border'
                     }`}
+                    aria-pressed={filterTag === tag} data-look="own"
                   >
                     {tag}
                   </button>

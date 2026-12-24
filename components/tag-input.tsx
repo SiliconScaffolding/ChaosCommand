@@ -47,6 +47,7 @@ export function TagInput({
   disabled = false
 }: TagInputProps) {
   const [inputValue, setInputValue] = useState("")
+  const [spoken, setSpoken] = useState("") // read aloud, not shown
 
   // Simple tag management functions
   const addTag = (tagName: string) => {
@@ -58,10 +59,12 @@ export function TagInput({
 
     onChange([...value, trimmedTag])
     setInputValue("")
+    setSpoken(`${trimmedTag} added`)
   }
 
   const removeTag = (tagToRemove: string) => {
     onChange(value.filter(tag => tag !== tagToRemove))
+    setSpoken(`${tagToRemove} removed`)
   }
 
   const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
@@ -78,6 +81,7 @@ export function TagInput({
 
   return (
     <div className={`space-y-2 ${className}`}>
+      <span role="status" className="sr-only">{spoken}</span>
       {/* Current Tags */}
       {value && value.length > 0 && (
         <div className="flex flex-wrap gap-2">
@@ -109,6 +113,7 @@ export function TagInput({
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
             onKeyDown={handleKeyDown}
+            aria-label="Add a tag"
             placeholder={placeholder}
             className="flex-1"
           />

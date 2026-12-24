@@ -87,6 +87,7 @@ export default function TrackerPreview({ tracker }: TrackerPreviewProps) {
               <Badge variant="outline">{value || field.min || 1}</Badge>
             </div>
             <Slider
+              aria-label={field.name}
               value={[value || field.min || 1]}
               onValueChange={(vals) => setPreviewData(prev => ({ ...prev, [field.id]: vals[0] }))}
               min={field.min || 1}

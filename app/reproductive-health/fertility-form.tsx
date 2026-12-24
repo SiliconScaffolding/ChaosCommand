@@ -159,6 +159,7 @@ export function FertilityForm({ formData, updateFormData, onSave, isLoading }: F
                     <Button
                       key={option.value}
                       variant={formData.ferning === option.value ? "default" : "outline"}
+                      aria-pressed={formData.ferning === option.value}
                       size="sm"
                       onClick={() => updateFormData('ferning', option.value)}
                       className="flex items-center gap-2"
@@ -177,6 +178,7 @@ export function FertilityForm({ formData, updateFormData, onSave, isLoading }: F
                     <Button
                       key={level.value}
                       variant={formData.opk === level.value ? "default" : "outline"}
+                      aria-pressed={formData.opk === level.value}
                       size="sm"
                       onClick={() => updateFormData('opk', level.value)}
                       className={`${level.color} hover:opacity-80`}
@@ -186,6 +188,7 @@ export function FertilityForm({ formData, updateFormData, onSave, isLoading }: F
                   ))}
                   <Button
                     variant={formData.opk === null ? "default" : "outline"}
+                    aria-pressed={formData.opk === null}
                     size="sm"
                     onClick={() => updateFormData('opk', null)}
                   >

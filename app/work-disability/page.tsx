@@ -361,6 +361,7 @@ export default function WorkDisabilityPage() {
                   ? 'bg-primary text-primary-foreground ring-2 ring-primary ring-offset-1 font-bold'
                   : 'text-foreground/70 hover:text-foreground hover:bg-card'
               }`}
+              aria-pressed={activeTab === tab.id} data-look="own"
             >
               {tab.icon}
               <span className="hidden sm:inline">{tab.label}</span>
@@ -418,6 +419,7 @@ export default function WorkDisabilityPage() {
                               ? 'bg-primary text-[var(--text-main)] border-primary font-medium'
                               : 'bg-[var(--bg-card)] text-[var(--text-main)] border-[var(--border-soft)]'
                           }`}
+                          aria-pressed={missedForm.workType === wt.value} data-look="own"
                         >
                           {wt.icon} {wt.label}
                         </button>
@@ -449,6 +451,7 @@ export default function WorkDisabilityPage() {
                               ? il.color + ' font-medium'
                               : 'bg-[var(--bg-card)] text-[var(--text-main)] border-[var(--border-soft)]'
                           }`}
+                          aria-pressed={missedForm.impactLevel === il.value} data-look="own"
                         >
                           {il.label}
                         </button>
@@ -470,6 +473,7 @@ export default function WorkDisabilityPage() {
                                 ? 'bg-primary text-[var(--text-main)] border-primary font-medium'
                                 : 'bg-[var(--bg-card)] text-[var(--text-main)] border-[var(--border-soft)]'
                             }`}
+                            aria-pressed={missedForm.duration === d} data-look="own"
                                                       >
                             {d === "full" ? "Full Day" : "Partial Day"}
                           </button>
@@ -810,6 +814,7 @@ export default function WorkDisabilityPage() {
                                 ? 'bg-primary text-[var(--text-main)] border-primary font-medium'
                                 : 'bg-[var(--bg-card)] text-[var(--text-main)] border-[var(--border-soft)]'
                             }`}
+                            aria-pressed={appForm.applicationType === t} data-look="own"
                                                       >{t}</button>
                         ))}
                       </div>
@@ -825,6 +830,7 @@ export default function WorkDisabilityPage() {
                                 ? (STATUS_COLORS[s] || '') + ' font-medium'
                                 : 'bg-[var(--bg-card)] text-[var(--text-main)] border-[var(--border-soft)]'
                             }`}
+                            aria-pressed={appForm.status === s} data-look="own"
                           >{s}</button>
                         ))}
                       </div>

@@ -370,6 +370,7 @@ export default function PatternsPage() {
                 <div className="flex items-center gap-2 mb-4">
                   <Button
                     variant={showHighPriorityOnly ? 'default' : 'outline'}
+                    aria-pressed={showHighPriorityOnly}
                     size="sm"
                     onClick={() => setShowHighPriorityOnly(!showHighPriorityOnly)}
                   >

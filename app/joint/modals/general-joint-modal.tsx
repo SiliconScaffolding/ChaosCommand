@@ -268,7 +268,7 @@ export function GeneralJointModal({ isOpen, onClose, onSave, editingEntry, prese
             <CollapsibleContent className="pt-3">
               <div className="space-y-2">
                 <Label>Range of Motion: {romImpactedPercent[0]}% of normal</Label>
-                <Slider value={romImpactedPercent} onValueChange={setRomImpactedPercent} max={100} min={0} step={5} />
+                <Slider aria-label="Range of motion, percent of normal" value={romImpactedPercent} onValueChange={setRomImpactedPercent} max={100} min={0} step={5} />
                 <p className="text-xs text-muted-foreground">100% = full normal ROM, 0% = completely locked / unable to move</p>
               </div>
             </CollapsibleContent>

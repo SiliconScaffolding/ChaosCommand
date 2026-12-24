@@ -362,6 +362,7 @@ export default function FoodChoiceForm({
                     <Button
                       key={group.value}
                       variant={selectedFoodGroups.includes(group.value) ? "default" : "outline"}
+                      aria-pressed={selectedFoodGroups.includes(group.value)}
                       size="sm"
                       onClick={() => toggleFoodGroup(group.value)}
                       className="text-sm"

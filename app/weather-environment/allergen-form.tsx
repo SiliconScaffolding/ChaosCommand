@@ -160,6 +160,7 @@ export function AllergenForm({ isOpen, onClose, onSave, initialData, isEditing =
                   key={type}
                   type="button"
                   variant={allergenType === type ? "default" : "outline"}
+                  aria-pressed={allergenType === type}
                   onClick={() => setAllergenType(type)}
                   className="justify-start text-sm"
                 >
@@ -188,6 +189,7 @@ export function AllergenForm({ isOpen, onClose, onSave, initialData, isEditing =
                   key={severity}
                   type="button"
                   variant={allergenSeverity === severity ? "default" : "outline"}
+                  aria-pressed={allergenSeverity === severity}
                   onClick={() => setAllergenSeverity(severity)}
                   className="justify-start text-sm"
                   style={{

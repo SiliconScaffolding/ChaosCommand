@@ -400,6 +400,7 @@ export default function LabResultsPage() {
             </div>
             <Button
               variant={filterAbnormal ? "default" : "outline"}
+              aria-pressed={filterAbnormal}
               onClick={() => setFilterAbnormal(!filterAbnormal)}
               className={filterAbnormal
                 ? "bg-destructive/10 text-destructive border-destructive/30 hover:bg-destructive/20"

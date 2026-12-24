@@ -214,6 +214,7 @@ export default function CustomTrackerPage() {
             <div className="flex items-center gap-4">
               <span className="text-sm text-muted-foreground">{field.min ?? 0}</span>
               <Slider
+                aria-label={field.name}
                 value={[values[field.id] ?? field.min ?? 0]}
                 onValueChange={([v]) => updateValue(field.id, v)}
                 min={field.min ?? 0}

@@ -254,6 +254,7 @@ export function GeneralLinesModal({ isOpen, onClose, onSave, editingEntry }: Lin
                   className={`p-3 rounded-lg border text-left text-sm transition-colors ${
                     problemType === type.id ? "border-primary bg-primary/10 text-primary" : "border-border hover:bg-muted/50"
                   }`}
+                  aria-pressed={problemType === type.id} data-look="own"
                 >
                   <div className="font-medium">{type.icon} {type.name}</div>
                   <div className="text-xs text-muted-foreground mt-0.5">{type.description}</div>

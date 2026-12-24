@@ -697,6 +697,7 @@ export default function UpperDigestiveTracker() {
                       key={symptom.value}
                       type="button"
                       variant={symptoms.includes(symptom.value) ? "default" : "outline"}
+                      aria-pressed={symptoms.includes(symptom.value)}
                       className="justify-start h-auto p-3"
                       onClick={() => toggleArrayItem(symptoms, setSymptoms, symptom.value)}
                     >
@@ -739,6 +740,7 @@ export default function UpperDigestiveTracker() {
                       key={trigger}
                       type="button"
                       variant={triggers.includes(trigger) ? "default" : "outline"}
+                      aria-pressed={triggers.includes(trigger)}
                       size="sm"
                       onClick={() => toggleArrayItem(triggers, setTriggers, trigger)}
                     >
@@ -757,6 +759,7 @@ export default function UpperDigestiveTracker() {
                       key={treatment}
                       type="button"
                       variant={treatments.includes(treatment) ? "default" : "outline"}
+                      aria-pressed={treatments.includes(treatment)}
                       size="sm"
                       onClick={() => toggleArrayItem(treatments, setTreatments, treatment)}
                     >

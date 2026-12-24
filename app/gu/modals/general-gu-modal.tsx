@@ -284,6 +284,7 @@ export function GeneralGUModal({ isOpen, onClose, onSave, editingEntry }: GUModa
                       ? 'border-primary bg-primary/10 text-primary'
                       : 'border-border hover:bg-muted/50'
                   }`}
+                  aria-pressed={episodeType === type.id} data-look="own"
                 >
                   <div className="font-medium">{type.icon} {type.name}</div>
                   <div className="text-xs text-muted-foreground mt-0.5">{type.description}</div>

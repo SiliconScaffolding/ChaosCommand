@@ -255,6 +255,7 @@ export function HydrationForm({
               Amount: {amount[0]}oz
             </Label>
             <Slider
+              aria-label="Amount in ounces"
               value={amount}
               onValueChange={setAmount}
               max={48}

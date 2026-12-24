@@ -368,6 +368,7 @@ export default function ProvidersPage() {
               <span className="text-sm text-muted-foreground">Filter by tag:</span>
               <Button
                 variant={selectedTagFilter === '' ? 'default' : 'outline'}
+                aria-pressed={selectedTagFilter === ''}
                 size="sm"
                 onClick={() => setSelectedTagFilter('')}
               >
@@ -379,6 +380,7 @@ export default function ProvidersPage() {
                   <Button
                     key={tag}
                     variant={selectedTagFilter === tag ? 'default' : 'outline'}
+                    aria-pressed={selectedTagFilter === tag}
                     size="sm"
                     onClick={() => setSelectedTagFilter(tag)}
                   >
@@ -413,6 +415,7 @@ export default function ProvidersPage() {
                 <div className="flex gap-2">
                   <Button
                     variant={inputMethod === 'manual' ? 'default' : 'outline'}
+                    aria-pressed={inputMethod === 'manual'}
                     size="sm"
                     onClick={() => setInputMethod('manual')}
                     className="gap-2"
@@ -422,6 +425,7 @@ export default function ProvidersPage() {
                   </Button>
                   <Button
                     variant={inputMethod === 'paste' ? 'default' : 'outline'}
+                    aria-pressed={inputMethod === 'paste'}
                     size="sm"
                     onClick={() => setShowParseDialog(true)}
                     className="gap-2"

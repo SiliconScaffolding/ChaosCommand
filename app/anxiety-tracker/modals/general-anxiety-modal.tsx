@@ -253,7 +253,7 @@ export function GeneralAnxietyModal({ isOpen, onClose, onSave, editingEntry, ini
 
           <div className="space-y-6">
             {redFlags.length > 0 && (
-              <div className="border-2 border-destructive bg-destructive text-destructive-foreground rounded-lg p-4 space-y-3">
+              <div role="alert" className="border-2 border-destructive bg-destructive text-destructive-foreground rounded-lg p-4 space-y-3">
                 <div className="flex items-start gap-2">
                   <LifeBuoy className="h-5 w-5 text-destructive-foreground flex-shrink-0 mt-0.5" />
                   <div className="font-bold text-destructive-foreground">💜 Crisis support is available</div>

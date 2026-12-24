@@ -306,6 +306,7 @@ export function CopingToolkit() {
               <Button
                 onClick={() => handleStrategyComplete(selectedStrategyData.id)}
                 variant={completedStrategies.includes(selectedStrategyData.id) ? "default" : "outline"}
+                aria-pressed={completedStrategies.includes(selectedStrategyData.id)}
                 className="flex-1"
               >
                 <CheckCircle className="h-4 w-4 mr-2" />
