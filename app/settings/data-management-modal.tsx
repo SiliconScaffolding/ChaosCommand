@@ -211,7 +211,7 @@ export function DataManagementModal({ isOpen, onClose }: DataManagementModalProp
     <Dialog open={isOpen} onOpenChange={(open) => { if (!open) onClose() }}>
       {/* A stray click outside doesn't close it, same as before: there may be a password typed. */}
       <DialogContent
-        className="block bg-card rounded-lg max-w-2xl max-h-[80dvh] overflow-y-auto p-6"
+        className="block bg-background rounded-lg max-w-2xl max-h-[80dvh] overflow-y-auto p-6"
         aria-describedby={undefined}
         onInteractOutside={(event) => event.preventDefault()}
       >

@@ -245,3 +245,17 @@
 [data-focus-home]:focus {
   outline: none;
 }
+
+/* 🛑 A WINDOW NEVER MOVES.
+   Themes make cards and buttons hop when the mouse touches them. That's fun on a page and unsafe on a
+   pop-up window: sudden motion can set off a seizure. So whatever a theme says, a window stays where it
+   opened, and the things inside it stay put too. The selector is long on purpose, to outrank every
+   theme's own !important. Tested by lib/services/still-windows.golden.test.ts. */
+html body:not(#x):not(#y) :is([role="dialog"], [role="alertdialog"]),
+html body:not(#x):not(#y) :is([role="dialog"], [role="alertdialog"]):hover {
+  transform: none !important;
+  transition-property: opacity !important;
+}
+html body:not(#x):not(#y) :is([role="dialog"], [role="alertdialog"]) :is([class*="card"], button, a, input, select, textarea, .btn):is(:hover, :focus, :active) {
+  transform: none !important;
+}
