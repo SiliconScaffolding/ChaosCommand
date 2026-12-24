@@ -29,12 +29,23 @@
 
 import { getDB, getCurrentTimestamp } from '@/lib/database/dexie-db'
 import { hasSessionKey, getNamespaceId } from '@/lib/database/session-crypto'
-import { getPref } from '@/lib/prefs'
+import { getPref, setPref } from '@/lib/prefs'
 import { isDemoSandbox } from '@/lib/pwa-mode'
 import { format, parseISO, isValid } from 'date-fns'
 import { checkEntryShape } from '@/lib/services/mcp-entry-shape'
 import { checkAgainstGuide, GUIDES } from '@/lib/services/mcp-field-guide'
 import { applyEntryEdit, NOT_EDITABLE_SUBCATEGORIES } from '@/lib/services/mcp-entry-edit'
+import {
+  canonicalizeTrackerRow,
+  matchesSubcategoryFilter,
+  findRowPerEntrySpec,
+  isDiabetesTarget,
+  isAdherenceTarget,
+  parseRowEntryContent,
+  parseDiabetesRowContent,
+  buildDiabetesEntry,
+  mergeAdherenceDose,
+} from '@/lib/services/mcp-tracker-shapes'
 
 export interface McpRequest {
   id: number
@@ -154,24 +165,39 @@ export async function answerMcpRequest(
     // 🗂️ what's in here at all
     case 'chaos_list_trackers': {
       const rows = (await database.daily_data.toArray()).filter(r => !isTombstoned(r))
-      const groups = new Map<string, { category: string; subcategory: string; days: number; first_date: string; last_date: string; keeps_entry_list: boolean }>()
+      const groups = new Map<string, { category: string; subcategory: string; days: number; first_date: string; last_date: string; keeps_entry_list: boolean; _dates: Set<string> }>()
       for (const r of rows) {
-        const key = `${r.category}/${r.subcategory}`
-        const hasList = entriesOfForTracker(r.content, r.category, r.subcategory) !== null
+        const canon = canonicalizeTrackerRow(r.category, r.subcategory)
+        const key = `${canon.category}/${canon.subcategory}`
+        const hasList =
+          canon.rowPerEntryAddable ||
+          canon.specialAddable ||
+          entriesOfForTracker(r.content, r.category, r.subcategory) !== null
         const g = groups.get(key)
         if (!g) {
-          groups.set(key, { category: r.category, subcategory: r.subcategory, days: 1, first_date: r.date, last_date: r.date, keeps_entry_list: hasList })
+          groups.set(key, {
+            category: canon.category,
+            subcategory: canon.subcategory,
+            days: 1,
+            first_date: r.date,
+            last_date: r.date,
+            keeps_entry_list: hasList,
+            _dates: new Set([r.date]),
+          })
         } else {
-          g.days += 1
+          g._dates.add(r.date)
+          g.days = g._dates.size
           if (r.date < g.first_date) g.first_date = r.date
           if (r.date > g.last_date) g.last_date = r.date
           if (hasList) g.keeps_entry_list = true
         }
       }
-      const trackers = [...groups.values()].sort((a, b) => b.last_date.localeCompare(a.last_date))
+      const trackers = [...groups.values()]
+        .map(({ _dates: _ignored, ...rest }) => rest)
+        .sort((a, b) => b.last_date.localeCompare(a.last_date))
       return {
         tracker_count: trackers.length,
-        note: 'chaos_add_entry works on trackers where keeps_entry_list is true. field_guides says which fields those trackers understand, including ones no older entry has yet.',
+        note: 'chaos_add_entry works on trackers where keeps_entry_list is true (plus any tracker listed in field_guides, even before its first entry). field_guides says which fields each tracker understands.',
         trackers,
         field_guides: GUIDES,
       }
@@ -187,7 +213,7 @@ export async function answerMcpRequest(
       let rows = await database.daily_data.where('date').between(start_date, end_date, true, true).toArray()
       rows = rows.filter(r => !isTombstoned(r))
       if (category) rows = rows.filter(r => r.category === category)
-      if (subcategory) rows = rows.filter(r => r.subcategory === subcategory)
+      if (subcategory) rows = rows.filter(r => matchesSubcategoryFilter(r.category, r.subcategory, subcategory))
       rows.sort((a, b) => a.date.localeCompare(b.date))
       const truncated = rows.length > MAX_RECORDS
       return {
@@ -218,6 +244,211 @@ export async function answerMcpRequest(
       if (!entry || typeof entry !== 'object' || Array.isArray(entry)) throw new Error('entry must be an object.')
 
       return serialized(async () => {
+        if (category === 'tracker' && subcategory === 'diabetes') {
+          throw new Error('Diabetes readings live under category "health", subcategory "diabetes". Retry with category: "health", subcategory: "diabetes".')
+        }
+        if (category === 'tracker' && subcategory === 'missed-work') {
+          throw new Error('Missed work entries live under category "user", subcategory "missed-work". Retry with category: "user", subcategory: "missed-work".')
+        }
+
+        // 1️⃣ One-row-per-entry trackers (hydration, sleep, movement, sensory, lines-tubes, gu, ent, thyroid, adrenal, postpartum, selfcare, user/missed-work)
+        const rowSpec = findRowPerEntrySpec(category, subcategory)
+        if (rowSpec) {
+          const allCatRows = (await database.daily_data.where('category').equals(rowSpec.category).toArray())
+            .filter(r => r.subcategory.startsWith(`${rowSpec.prefix}-`) && !isTombstoned(r))
+          const existingEntries = allCatRows
+            .map(r => parseRowEntryContent(r.content))
+            .filter((e): e is Record<string, any> => e !== null)
+
+          const shapeProblems = [
+            ...checkEntryShape(entry as Record<string, any>, existingEntries),
+            ...checkAgainstGuide(rowSpec.subcategory, entry as Record<string, any>),
+          ]
+          if (shapeProblems.length > 0) {
+            throw new Error(`Nothing was added to "${subcategory}". ${shapeProblems.join(' ')}`)
+          }
+
+          const now = getCurrentTimestamp()
+          const nowTime = format(new Date(), 'HH:mm')
+          const { id: _ignoredId, source: _ignoredSource, ...fields } = entry as Record<string, any>
+          const createdOk = typeof fields.createdAt === 'string' && isValid(parseISO(fields.createdAt))
+          const entryId = `${rowSpec.prefix}-ai-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
+          const saved: Record<string, any> = {
+            ...fields,
+            id: entryId,
+            date,
+            ...(rowSpec.needsTimestamp && !fields.timestamp ? { timestamp: now } : {}),
+            ...(rowSpec.needsTime && !fields.time ? { time: nowTime } : {}),
+            createdAt: createdOk ? fields.createdAt : now,
+            updatedAt: now,
+            source: 'ai-mcp',
+          }
+          const tags = Array.isArray(fields.tags) ? fields.tags.filter((t: unknown) => typeof t === 'string') : []
+
+          // 🔒 Last look before writing: same profile, still unlocked?
+          if (!hasSessionKey() || getNamespaceId() !== ns) {
+            throw new Error('Chaos Command locked while saving, so nothing was written. Ask the user to unlock, then read the day before trying again.')
+          }
+
+          await database.daily_data.add({
+            date,
+            category: rowSpec.category,
+            subcategory: `${rowSpec.prefix}-${entryId}`,
+            content: rowSpec.stringify ? JSON.stringify(saved) : saved,
+            tags,
+            metadata: { created_at: now, updated_at: now, user_id: 'default-user', version: 1 },
+          })
+
+          if (typeof window !== 'undefined') {
+            window.dispatchEvent(new CustomEvent(MCP_DATA_CHANGED_EVENT, { detail: { date, category: rowSpec.category, subcategory: rowSpec.subcategory } }))
+          }
+          onWrite?.({ date, subcategory: rowSpec.subcategory })
+          return { saved: true, date, category: rowSpec.category, subcategory: rowSpec.subcategory, entry: saved }
+        }
+
+        // 2️⃣ Diabetes (`health/diabetes`, bare array per day)
+        if (isDiabetesTarget(category, subcategory)) {
+          const guideProblems = checkAgainstGuide('diabetes', entry as Record<string, any>)
+          if (guideProblems.length > 0) {
+            throw new Error(`Nothing was added to "health/diabetes". ${guideProblems.join(' ')}`)
+          }
+          const dayRows = (await database.daily_data.where('date').equals(date).toArray())
+            .filter(r => r.category === 'health' && r.subcategory === 'diabetes' && !isTombstoned(r))
+          const existingMap = new Map<string, Record<string, any>>()
+          for (const row of dayRows) {
+            for (const item of parseDiabetesRowContent(row.content)) {
+              const key = typeof item.id === 'string' && item.id ? item.id : `${existingMap.size}`
+              existingMap.set(key, item)
+            }
+          }
+          const now = getCurrentTimestamp()
+          const nowTime = format(new Date(), 'HH:mm')
+          const entryId = `diabetes-ai-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
+          const saved = buildDiabetesEntry(date, entry as Record<string, any>, now, nowTime, entryId)
+          const nextEntries = [...existingMap.values(), saved]
+
+          // 🔒 Last look before writing: same profile, still unlocked?
+          if (!hasSessionKey() || getNamespaceId() !== ns) {
+            throw new Error('Chaos Command locked while saving, so nothing was written. Ask the user to unlock, then read the day before trying again.')
+          }
+
+          const [keep, ...extra] = dayRows
+          if (keep && keep.id != null) {
+            await database.daily_data.update(keep.id, {
+              content: nextEntries,
+              metadata: {
+                ...(keep.metadata || {}),
+                created_at: keep.metadata?.created_at || now,
+                updated_at: now,
+                user_id: keep.metadata?.user_id || 'default',
+                version: (keep.metadata?.version || 1) + 1,
+              },
+            })
+            if (extra.length > 0) {
+              await database.daily_data.bulkDelete(extra.map(r => r.id!).filter((id): id is number => id != null))
+            }
+          } else {
+            await database.daily_data.add({
+              date,
+              category: 'health',
+              subcategory: 'diabetes',
+              content: nextEntries,
+              tags: [],
+              metadata: { created_at: now, updated_at: now, user_id: 'default', version: 1 },
+            })
+          }
+
+          if (typeof window !== 'undefined') {
+            window.dispatchEvent(new CustomEvent(MCP_DATA_CHANGED_EVENT, { detail: { date, category: 'health', subcategory: 'diabetes' } }))
+          }
+          onWrite?.({ date, subcategory: 'diabetes' })
+          return { saved: true, date, category: 'health', subcategory: 'diabetes', entry: saved, entries_that_day: nextEntries.length }
+        }
+
+        // 3️⃣ Medication adherence dose (`tracker/medication-adherence`, merges into `{ date, expected, taken }`)
+        if (isAdherenceTarget(category, subcategory)) {
+          const rawEntry = entry as Record<string, any>
+          const guideProblems = checkAgainstGuide('medication-adherence', rawEntry)
+          if (typeof rawEntry.medicationName !== 'string' || !rawEntry.medicationName.trim()) {
+            guideProblems.unshift('"medicationName" is required (the name of the medication taken).')
+          }
+          if (guideProblems.length > 0) {
+            throw new Error(`Nothing was added to "medication-adherence". ${guideProblems.join(' ')}`)
+          }
+
+          // Match against the user's medication list if present so the dose links to the real med id.
+          const medQuery = rawEntry.medicationName.trim().toLowerCase()
+          const allMedRows = (await database.daily_data.toArray())
+            .filter(r => r.subcategory?.startsWith('medications-') && !isTombstoned(r))
+          let matchedMed: { id: string; name: string; dose?: string; time?: string } | undefined
+          for (const mr of allMedRows) {
+            const parsed = parseRowEntryContent(mr.content)
+            if (!parsed || parsed.active === false) continue
+            const brand = typeof parsed.brandName === 'string' ? parsed.brandName.trim() : ''
+            const generic = typeof parsed.genericName === 'string' ? parsed.genericName.trim() : ''
+            if (brand.toLowerCase() === medQuery || generic.toLowerCase() === medQuery) {
+              matchedMed = {
+                id: parsed.id || mr.subcategory.replace(/^medications-/, ''),
+                name: brand || generic,
+                dose: typeof parsed.dose === 'string' ? parsed.dose : undefined,
+                time: Array.isArray(parsed.reminderTimes) && parsed.reminderTimes.length > 0
+                  ? parsed.reminderTimes[0]
+                  : (typeof parsed.time === 'string' ? parsed.time : undefined),
+              }
+              break
+            }
+          }
+
+          const existingRow = (await database.daily_data.where('date').equals(date).toArray())
+            .find(r => r.category === 'tracker' && r.subcategory === 'medication-adherence' && !isTombstoned(r))
+          const now = getCurrentTimestamp()
+          const merged = mergeAdherenceDose(existingRow?.content, date, rawEntry, now, matchedMed)
+
+          // 🔒 Last look before writing: same profile, still unlocked?
+          if (!hasSessionKey() || getNamespaceId() !== ns) {
+            throw new Error('Chaos Command locked while saving, so nothing was written. Ask the user to unlock, then read the day before trying again.')
+          }
+
+          if (existingRow && existingRow.id != null) {
+            await database.daily_data.update(existingRow.id, {
+              content: merged.content,
+              metadata: {
+                ...(existingRow.metadata || {}),
+                created_at: existingRow.metadata?.created_at || now,
+                updated_at: now,
+                user_id: existingRow.metadata?.user_id || 'default-user',
+                version: (existingRow.metadata?.version || 1) + 1,
+              },
+            })
+          } else {
+            await database.daily_data.add({
+              date,
+              category: 'tracker',
+              subcategory: 'medication-adherence',
+              content: merged.content,
+              tags: [],
+              metadata: { created_at: now, updated_at: now, user_id: 'default-user', version: 1 },
+            })
+          }
+
+          // Mirror to Today's Medications local pref so the checklist reflects it immediately.
+          try { setPref(`med-taken-${date}`, JSON.stringify(merged.content.taken)) } catch { /* non-fatal */ }
+
+          if (typeof window !== 'undefined') {
+            window.dispatchEvent(new CustomEvent(MCP_DATA_CHANGED_EVENT, { detail: { date, category: 'tracker', subcategory: 'medication-adherence' } }))
+          }
+          onWrite?.({ date, subcategory: 'medication-adherence' })
+          return {
+            saved: true,
+            date,
+            category: 'tracker',
+            subcategory: 'medication-adherence',
+            dose_key: merged.doseKey,
+            medication: merged.displayName,
+            taken_at: merged.takenAt,
+          }
+        }
+
         // Only trackers that already keep an entries list somewhere. Stops typos and
         // stops the AI inventing a shape that no page in the app knows how to read.
         const sameTracker = (await database.daily_data.where('category').equals(category).toArray())
