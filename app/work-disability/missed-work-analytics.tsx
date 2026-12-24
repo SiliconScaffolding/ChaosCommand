@@ -71,7 +71,9 @@ export function MissedWorkAnalytics({ missedDays }: { missedDays: MissedDay[] })
   const stats = useMemo(() => {
     const total = missedDays.length
     const fullDays = missedDays.filter(d => d.duration === 'full').length
-    const partialHours = missedDays.filter(d => d.duration === 'partial').reduce((s, d) => s + (d.hoursMissed || 0), 0)
+    const partialDays = missedDays.filter(d => d.duration === 'partial')
+    const partialUnrecorded = partialDays.filter(d => d.hoursMissed == null || d.hoursMissed <= 0).length
+    const partialHours = partialDays.reduce((s, d) => s + (d.hoursMissed && d.hoursMissed > 0 ? d.hoursMissed : 0), 0)
     const hoursLost = Math.round(fullDays * HOURS_PER_FULL_DAY + partialHours)
     const unable = missedDays.filter(d => d.couldNotDoAnythingElse).length
 
@@ -111,7 +113,7 @@ export function MissedWorkAnalytics({ missedDays }: { missedDays: MissedDay[] })
     const missedDaysWithSymptoms = [...missedDates].filter(d => sevByDate[d] !== undefined).length
 
     return {
-      total, fullDays, partialHours, hoursLost, unable,
+      total, fullDays, partialHours, partialUnrecorded, hoursLost, unable,
       impactCounts, workTypeCounts, tagCounts, monthly, last3, prior3,
       avgSevMissed: mean(missedSevs),
       avgSevOther: mean(otherSevs),
@@ -135,6 +137,11 @@ export function MissedWorkAnalytics({ missedDays }: { missedDays: MissedDay[] })
         <Card><CardContent className="py-3 text-center">
           <div className="text-2xl font-bold">{stats.hoursLost}</div>
           <div className="text-xs text-muted-foreground">Est. hours lost</div>
+          {stats.partialUnrecorded > 0 && (
+            <div className="text-[11px] text-muted-foreground mt-0.5">
+              + {stats.partialUnrecorded} partial {stats.partialUnrecorded === 1 ? 'day' : 'days'} w/o hours
+            </div>
+          )}
         </CardContent></Card>
         <Card><CardContent className="py-3 text-center">
           <div className="text-2xl font-bold text-destructive">{stats.unable}</div>

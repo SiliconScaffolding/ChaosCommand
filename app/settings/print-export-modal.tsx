@@ -26,6 +26,7 @@ import { generateMedicalReport } from "@/lib/pdf-report-generator"
 import { isDisabilityRow, isEmploymentRow, isMissedWorkRow, withoutTags } from "@/lib/services/report-facts"
 import { unpackTrackerEntries } from "@/lib/services/tracker-entries"
 import { loadDiabetesRange } from "@/modules/trackers/body/diabetes/diabetes-days"
+import { MY_VARIANTS_SUBCATEGORY } from "@/lib/genetics/variant-types"
 import { normalizePainScale, PAIN_SCALE_SUBCATEGORY } from "@/lib/services/pain-scale"
 import { KeyboardAvoidingWrapper } from '@/components/ui/keyboard-avoiding-wrapper'
 import { saveExportFile } from "@/lib/export-file"
@@ -229,6 +230,8 @@ export function PrintExportModal({ isOpen, onClose }: PrintExportModalProps) {
   const [includeLabs, setIncludeLabs] = useState(true)
   const [includeTimeline, setIncludeTimeline] = useState(true)
   const [includeWorkDisability, setIncludeWorkDisability] = useState(false)
+  // 🧬 Off every single time, for every audience. In the US, life and disability insurers may still use it.
+  const [includeGenetics, setIncludeGenetics] = useState(false)
   const [passwordProtect, setPasswordProtect] = useState(false)
   const [pdfPassword, setPdfPassword] = useState('')
   const [dateRangeStart, setDateRangeStart] = useState('')
@@ -262,13 +265,16 @@ export function PrintExportModal({ isOpen, onClose }: PrintExportModalProps) {
 
   // When audience changes, update defaults
   useEffect(() => {
+    setIncludeGenetics(false)
     if (audience === 'attorney') {
       setIncludeWorkDisability(true)
       setIncludeJournal(false)
       setIncludePatterns(true)
       setIncludeLabs(true)
       setIncludeTimeline(true)
-      setSelectedTrackers(TRACKER_OPTIONS.map(t => t.id))
+      // Mental health, crisis and substance entries are the claimant's call, made on purpose (see
+      // SENSITIVE_TRACKERS). This line used to tick all of them anyway.
+      setSelectedTrackers(ALL_SAFE_TRACKERS)
     } else if (audience === 'personal') {
       setIncludeWorkDisability(false)
       setIncludeJournal(true)
@@ -510,6 +516,12 @@ export function PrintExportModal({ isOpen, onClose }: PrintExportModalProps) {
           content: r.content,
         })),
         sensorGlucose,
+        geneticVariants: includeGenetics
+          ? (allUserDataFull || [])
+            .filter((r: any) => notDeleted(r) && String(r.subcategory || '').startsWith(`${MY_VARIANTS_SUBCATEGORY}-`))
+            .flatMap((r: any) => unpackTrackerEntries(r.content))
+            .filter((v: any) => v.scope !== 'family')
+          : [],
         labResults: labRecords.map(r => ({
           date: r.date,
           content: typeof r.content === 'string' ? JSON.parse(r.content) : r.content,
@@ -861,6 +873,15 @@ export function PrintExportModal({ isOpen, onClose }: PrintExportModalProps) {
                   <Label htmlFor="report-includeTimeline">Include Timeline Events</Label>
                   <Switch id="report-includeTimeline" checked={includeTimeline} onCheckedChange={setIncludeTimeline} />
                 </div>
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <Label htmlFor="report-includeGenetics">Include My Known Variants</Label>
+                    <p id="report-genetics-note" className="text-xs text-muted-foreground">
+                      Your own genetics only, never your family&apos;s. In the US, life, disability and long-term care insurers can still use genetic results, so this starts off every time.
+                    </p>
+                  </div>
+                  <Switch id="report-includeGenetics" aria-describedby="report-genetics-note" checked={includeGenetics} onCheckedChange={setIncludeGenetics} />
+                </div>
                 {(audience === 'attorney' || audience === 'personal') && (
                   <div className="flex items-center justify-between">
                     <div>
@@ -919,6 +940,7 @@ export function PrintExportModal({ isOpen, onClose }: PrintExportModalProps) {
                       includeJournal && 'Journal',
                       includeLabs && 'Labs',
                       includeTimeline && 'Timeline',
+                      includeGenetics && 'My Known Variants',
                       includeWorkDisability && 'Work & Disability',
                     ].filter(Boolean).join(', ') || 'Tracker data only'}
                   </p>

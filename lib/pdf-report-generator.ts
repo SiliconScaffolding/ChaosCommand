@@ -27,6 +27,10 @@ import {
   describeFields, EXTRA_SECTIONS, glucoseFacts, hasBloodInUrine, isAnaphylaxis, isCaudaEquinaPattern, isMultiRescue,
   isSyncope, meanOrNull, medScheduleParts, sensorFacts, movementEnergy, neededEmergencyCare, usedEpinephrine,
 } from '@/lib/services/report-facts'
+import {
+  CLASSIFICATION_OPTIONS, CLASSIFIED_BY_OPTIONS, formatEvidenceSummary, INHERITANCE_OPTIONS, labelFor, ZYGOSITY_OPTIONS,
+  type GeneticVariantEntry,
+} from '@/lib/genetics/variant-types'
 import { parseAdherence, summarizeAdherence, type AdherenceRecord } from '@/lib/medications/adherence'
 import { formatDateForStorage } from '@/lib/utils/local-day'
 // Seizure episode-type canon (single source of truth) so the report collapses
@@ -339,6 +343,8 @@ interface ReportData {
   /** Glucose sensor days (health / glucose-sensor). Kept apart from trackerData on purpose: thousands
    *  of automatic readings must not be counted as things the person logged. */
   sensorGlucose?: { date: string; content: any }[]
+  /** 🧬 The person's OWN known variants, only when they switched it on for this report. Never family. */
+  geneticVariants?: GeneticVariantEntry[]
   labResults?: any[]
   journalEntries?: any[]
   timelineEvents?: any[]
@@ -2712,6 +2718,25 @@ export function generateMedicalReport(data: ReportData): Blob {
       if (aidsNotRecorded) parts.push(`not recorded on ${aidsNotRecorded} night${aidsNotRecorded !== 1 ? 's' : ''}`)
       w.body(`Sleep aids — ${parts.join('; ')}.`)
     }
+  }
+
+  // === 🧬 KNOWN GENETIC VARIANTS (only when switched on) ===
+  // Reports what is known and HOW it is known. No ranking of clinical over research sequencing.
+  const variants = data.geneticVariants || []
+  if (variants.length) {
+    w.sectionHeader('Known Genetic Variants')
+    w.table(['Gene', 'Change', 'Copies', 'Classification', 'How it is known'], variants.map(v => {
+      const by = CLASSIFIED_BY_OPTIONS.find(o => o.value === v.classifiedBy)?.short
+      const who = [by, v.classificationDate].filter(Boolean).join(', ')
+      const mode = v.inheritanceMode && v.inheritanceMode !== 'unknown' ? ` (${INHERITANCE_OPTIONS.find(o => o.value === v.inheritanceMode)?.short})` : ''
+      return [
+        `${v.gene}${mode}`, v.variantText || '',
+        v.zygosity && v.zygosity !== 'unknown' ? labelFor(ZYGOSITY_OPTIONS, v.zygosity) : '',
+        v.classification ? `${CLASSIFICATION_OPTIONS.find(o => o.value === v.classification)?.short || ''}${who ? ` (${who})` : ''}` : '',
+        [formatEvidenceSummary(v), v.sourceOrPlatform].filter(Boolean).join('. '),
+      ]
+    }), [70, 100, 80, 100, 170])
+    w.note('Listed by the patient. Classifications change over time, so the date and source are shown where recorded.')
   }
 
   // === LAB RESULTS ===

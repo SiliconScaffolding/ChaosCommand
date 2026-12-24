@@ -36,6 +36,7 @@ export const PAGE_TITLES: Record<string, string> = {
   '/food-choice': 'Food Choice',
   '/forge': 'Forge',
   '/gaslight-garage': 'Gaslight Garage',
+  '/genetics': 'Known Genetic Variants',
   '/gu': 'Urinary',
   '/head-pain': 'Head Pain',
   '/help': 'Help & Guide',

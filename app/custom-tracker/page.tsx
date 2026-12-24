@@ -149,11 +149,21 @@ export default function CustomTrackerPage() {
           }))) return
         }
       }
+      const cleanedValues: Record<string, any> = {}
+      const numericIds = new Set(
+        tracker.fields
+          .filter(f => ['number', 'percentage', 'scale', 'severity', 'duration'].includes(f.type))
+          .map(f => f.id)
+      )
+      for (const [k, v] of Object.entries(values)) {
+        if (numericIds.has(k) && (v === '' || v === null || v === undefined)) continue
+        cleanedValues[k] = v
+      }
       await saveData(
         date,
         tracker.category || 'custom',
         `custom-${tracker.id}`,
-        { trackerId: tracker.id, trackerName: tracker.name, values, savedAt: new Date().toISOString() },
+        { trackerId: tracker.id, trackerName: tracker.name, values: cleanedValues, savedAt: new Date().toISOString() },
         [`custom-tracker`, tracker.name.toLowerCase()]
       )
       setSaved(true)
@@ -329,7 +339,8 @@ export default function CustomTrackerPage() {
               type="number"
               value={values[field.id] ?? ''}
               // Don't coerce a valid 0 to '' (|| drops zeros — clinically real values).
-              onChange={(e) => updateValue(field.id, e.target.value === '' ? '' : parseFloat(e.target.value))}
+              // Store undefined when cleared so blank inputs never chart or average as 0.
+              onChange={(e) => updateValue(field.id, e.target.value === '' ? undefined : parseFloat(e.target.value))}
               placeholder={`Enter ${field.name}...`}
               min={field.min}
               max={field.max}
@@ -346,7 +357,7 @@ export default function CustomTrackerPage() {
               <Input aria-label={field.name}
                 type="number"
                 value={values[field.id] ?? ''}
-                onChange={(e) => updateValue(field.id, e.target.value === '' ? '' : parseFloat(e.target.value))}
+                onChange={(e) => updateValue(field.id, e.target.value === '' ? undefined : parseFloat(e.target.value))}
                 placeholder={`Enter ${field.name}...`}
                 min={field.min ?? 0}
                 max={field.max ?? 100}
