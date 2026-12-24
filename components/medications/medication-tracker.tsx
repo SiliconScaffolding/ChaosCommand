@@ -38,6 +38,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { useConfirmDialog } from '@/components/ui/confirm-dialog';
+import { useToast } from '@/hooks/use-toast';
 import { useMedicationTracker } from '@/lib/hooks/use-medication-tracker';
 import { useGoblinMode } from '@/lib/goblin-mode-context';
 import { MedicationList } from './medication-list';
@@ -100,6 +101,10 @@ export function MedicationTracker() {
       } else {
         await addMedication(data);
       }
+      toast({
+        title: editingMedication ? 'Medication updated' : 'Medication added',
+        description: `${data.brandName || data.genericName || 'It'} is saved.`,
+      });
 
       // Reminder scheduling is OWNED by MedicationReminderSync via
       // syncMedicationReminders (OS calendar alarm on mobile, in-app ticker on
@@ -123,12 +128,14 @@ export function MedicationTracker() {
     setEditingMedication(null);
   };
 
+  const { toast } = useToast();
   const { confirm, confirmDialog } = useConfirmDialog();
 
   const handleDelete = async (id: string) => {
     if (await confirm({ title: 'Delete medication?', description: 'This action cannot be undone.', confirmText: 'Delete', destructive: true })) {
       try {
         await deleteMedication(id);
+        toast({ title: 'Medication deleted' });
       } catch (err) {
         // Error is handled by the hook and displayed in the UI
         console.error('Delete error:', err);
