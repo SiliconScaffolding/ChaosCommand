@@ -26,7 +26,9 @@ import { useState, useEffect, useMemo } from "react"
 import { getPref } from "@/lib/prefs"
 import AppCanvas from "@/components/app-canvas"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { RemoveChip } from '@/components/ui/pressable'
 import { Button } from "@/components/ui/button"
+import { EditEntryButton, DeleteEntryButton } from '@/components/ui/entry-actions'
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -707,21 +709,23 @@ export default function BrainFogTracker() {
                           </div>
                         </div>
                         <div className="flex items-center gap-2">
-                          <Button
+                          <EditEntryButton
+                            what="brain fog entry" entry={entry}
                             variant="ghost"
                             size="sm"
                             onClick={() => handleEdit(entry)}
                           >
                             <Edit className="h-4 w-4" />
-                          </Button>
-                          <Button
+                          </EditEntryButton>
+                          <DeleteEntryButton
+                            what="brain fog entry" entry={entry} asksItself
                             variant="ghost"
                             size="sm"
                             onClick={() => handleDelete(entry)}
                             className="text-destructive hover:text-destructive"
                           >
                             <Trash2 className="h-4 w-4" />
-                          </Button>
+                          </DeleteEntryButton>
                         </div>
                       </div>
 
@@ -928,14 +932,14 @@ export default function BrainFogTracker() {
                 {tags.length > 0 && (
                   <div className="flex flex-wrap gap-2 mt-2">
                     {tags.map((tag) => (
-                      <Badge
+                      <RemoveChip name={tag}
                         key={tag}
                         variant="secondary"
                         className="cursor-pointer"
                         onClick={() => removeTag(tag)}
                       >
                         {tag} ×
-                      </Badge>
+                      </RemoveChip>
                     ))}
                   </div>
                 )}

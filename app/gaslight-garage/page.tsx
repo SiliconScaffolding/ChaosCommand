@@ -9,7 +9,9 @@
 import { useState, useEffect, useRef, useCallback } from "react"
 import AppCanvas from "@/components/app-canvas"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { CardTitleButton, Pressable } from '@/components/ui/pressable'
 import { Button } from "@/components/ui/button"
+import { DeleteEntryButton } from '@/components/ui/entry-actions'
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
@@ -434,7 +436,7 @@ export default function GaslightGaragePage() {
               {/* Image Upload */}
               <div>
                 <Label className="text-foreground">Upload evidence (photos, screenshots)</Label>
-                <div
+                <Pressable
                   className="mt-1 border-2 border-dashed border-border rounded-lg p-6 text-center cursor-pointer hover:border-primary transition-colors"
                   onClick={() => fileInputRef.current?.click()}
                 >
@@ -445,7 +447,7 @@ export default function GaslightGaragePage() {
                   <p className="text-xs text-muted-foreground mt-1">
                     JPG, PNG, GIF, PDF — your receipts, your proof
                   </p>
-                </div>
+                </Pressable>
                 <input
                   ref={fileInputRef}
                   type="file"
@@ -466,6 +468,7 @@ export default function GaslightGaragePage() {
                           className="h-24 w-24 object-cover rounded-lg border border-border"
                         />
                         <button
+                          aria-label={`Remove evidence picture ${idx + 1}`}
                           onClick={() => removeImage(idx)}
                           // There is no hover on touch: opacity-0 until group-hover made
                           // this permanently invisible on phones/tablets, so an uploaded
@@ -572,16 +575,22 @@ export default function GaslightGaragePage() {
                   <CardContent className="py-4">
                     {/* Header row */}
                     <div
-                      className="flex items-start justify-between cursor-pointer"
-                      onClick={() => {
-                        setExpandedEntry(isExpanded ? null : entry.id)
-                        if (!isExpanded) loadEntryImages(entry)
-                      }}
+                      className="relative flex items-start justify-between cursor-pointer"
                     >
                       <div className="flex-1">
                         <div className="flex items-center gap-2 mb-1">
                           <span>{catInfo?.icon || "📁"}</span>
-                          <h3 className="font-semibold text-foreground">{entry.title}</h3>
+                          <h3 className="font-semibold text-foreground">
+                            <CardTitleButton
+                              aria-expanded={isExpanded}
+                              onClick={() => {
+                                setExpandedEntry(isExpanded ? null : entry.id)
+                                if (!isExpanded) loadEntryImages(entry)
+                              }}
+                            >
+                              {entry.title}
+                            </CardTitleButton>
+                          </h3>
                           {entry.imageKeys.length > 0 && (
                             <Badge variant="outline" className="text-xs">
                               <ImageIcon className="h-3 w-3 mr-1" />
@@ -625,10 +634,11 @@ export default function GaslightGaragePage() {
                         )}
                       </div>
                       <div className="flex items-center gap-2">
-                        <Button
+                        <DeleteEntryButton
+                          what="evidence" entry={entry} asksItself
                           variant="ghost"
                           size="sm"
-                          className="text-muted-foreground hover:text-red-600"
+                          className="relative z-10 text-muted-foreground hover:text-red-600"
                           onClick={async (e) => {
                             e.stopPropagation()
                             if (await confirmAsync({ title: 'Delete this evidence?', description: 'This cannot be undone.', confirmText: 'Delete', destructive: true })) {
@@ -637,7 +647,7 @@ export default function GaslightGaragePage() {
                           }}
                         >
                           <Trash2 className="h-4 w-4" />
-                        </Button>
+                        </DeleteEntryButton>
                         {isExpanded ? (
                           <ChevronUp className="h-5 w-5 text-muted-foreground" />
                         ) : (

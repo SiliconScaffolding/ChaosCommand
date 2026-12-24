@@ -41,6 +41,7 @@ import { confirmAsync } from '@/components/ui/confirm-host';
 import AppCanvas from '@/components/app-canvas';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { EditEntryButton, DeleteEntryButton } from '@/components/ui/entry-actions';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
@@ -247,22 +248,24 @@ export default function AppointmentsPage() {
                           </div>
                         </div>
                         <div className="flex gap-1 flex-shrink-0">
-                          <Button
+                          <EditEntryButton
+                            what={`appointment with ${plan.providerName}`} entry={{ date: plan.appointmentDate, time: plan.appointmentTime }}
                             variant="ghost"
                             size="sm"
                             onClick={() => handleEditPlan(plan)}
                             className="text-blue-600 hover:text-blue-700"
                           >
                             <Edit3 className="h-4 w-4" />
-                          </Button>
-                          <Button
+                          </EditEntryButton>
+                          <DeleteEntryButton
+                            what={`appointment with ${plan.providerName}`} entry={{ date: plan.appointmentDate, time: plan.appointmentTime }} asksItself
                             variant="ghost"
                             size="sm"
                             onClick={() => handleDeletePlan(plan)}
                             className="text-red-600 hover:text-red-700"
                           >
                             <Trash2 className="h-4 w-4" />
-                          </Button>
+                          </DeleteEntryButton>
                         </div>
                       </div>
 
@@ -318,14 +321,15 @@ export default function AppointmentsPage() {
                           </div>
                         </div>
                         <div className="flex gap-1 flex-shrink-0">
-                          <Button
+                          <DeleteEntryButton
+                            what={`appointment with ${plan.providerName}`} entry={{ date: plan.appointmentDate, time: plan.appointmentTime }} asksItself
                             variant="ghost"
                             size="sm"
                             onClick={() => handleDeletePlan(plan)}
                             className="text-red-600 hover:text-red-700"
                           >
                             <Trash2 className="h-4 w-4" />
-                          </Button>
+                          </DeleteEntryButton>
                         </div>
                       </div>
                     </div>
@@ -377,22 +381,24 @@ export default function AppointmentsPage() {
                           )}
                         </div>
                         <div className="flex gap-1 flex-shrink-0">
-                          <Button
+                          <EditEntryButton
+                            what={`review of ${review.providerName}`} entry={{ date: review.appointmentDate }}
                             variant="ghost"
                             size="sm"
                             onClick={() => handleEditReview(review)}
                             className="text-blue-600 hover:text-blue-700"
                           >
                             <Edit3 className="h-4 w-4" />
-                          </Button>
-                          <Button
+                          </EditEntryButton>
+                          <DeleteEntryButton
+                            what={`review of ${review.providerName}`} entry={{ date: review.appointmentDate }} asksItself
                             variant="ghost"
                             size="sm"
                             onClick={() => handleDeleteReview(review)}
                             className="text-red-600 hover:text-red-700"
                           >
                             <Trash2 className="h-4 w-4" />
-                          </Button>
+                          </DeleteEntryButton>
                         </div>
                       </div>
 

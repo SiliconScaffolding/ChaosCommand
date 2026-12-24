@@ -26,6 +26,7 @@
 import React, { useState } from 'react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
+import { EditEntryButton, DeleteEntryButton } from '@/components/ui/entry-actions'
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
@@ -142,23 +143,25 @@ export function ReproductiveHistory({ entries, onDelete, onEdit }: ReproductiveH
                     {format(parseISO(entry.date), 'EEEE, MMMM d, yyyy')}
                   </CardTitle>
                   <div className="flex items-center gap-2">
-                    <Button
+                    <EditEntryButton
+                      what="reproductive health entry" entry={entry}
                       variant="ghost"
                       size="sm"
                       onClick={() => onEdit(entry)}
                       className="h-8 w-8 p-0"
                     >
                       <Edit className="h-4 w-4" />
-                    </Button>
+                    </EditEntryButton>
                     <Dialog open={deleteConfirm === entry.date} onOpenChange={(open) => setDeleteConfirm(open ? entry.date : null)}>
                       <DialogTrigger asChild>
-                        <Button
+                        <DeleteEntryButton
+                          what="reproductive health entry" entry={entry} asksItself
                           variant="ghost"
                           size="sm"
                           className="h-8 w-8 p-0 text-destructive hover:text-destructive"
                         >
                           <Trash2 className="h-4 w-4" />
-                        </Button>
+                        </DeleteEntryButton>
                       </DialogTrigger>
                       <DialogContent>
                         <DialogHeader>

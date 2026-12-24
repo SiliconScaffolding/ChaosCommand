@@ -27,6 +27,7 @@ import { useState, useEffect } from "react"
 import { format } from "date-fns"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
+import { DeleteEntryButton } from '@/components/ui/entry-actions'
 import { Badge } from "@/components/ui/badge"
 import { Edit, Trash2, Utensils, BarChart3 } from "lucide-react"
 import { useDailyData, CATEGORIES } from "@/lib/database"
@@ -179,13 +180,14 @@ export default function FoodChoiceHistory() {
                 <h3 className="font-semibold text-lg">
                   {format(new Date(date + 'T12:00:00'), 'EEEE, MMM d, yyyy')}
                 </h3>
-                <Button
+                <DeleteEntryButton
+                  what="all food entries" entry={{ date }} asksItself
                   variant="outline"
                   size="sm"
                   onClick={() => handleDeleteEntry(date)}
                 >
                   <Trash2 className="h-4 w-4" />
-                </Button>
+                </DeleteEntryButton>
               </div>
 
               {/* Simple Entries */}

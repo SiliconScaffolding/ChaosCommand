@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useMemo } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
+import { EditEntryButton, DeleteEntryButton } from '@/components/ui/entry-actions'
 import { Badge } from '@/components/ui/badge'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Bone, Edit, Trash2, Calendar } from 'lucide-react'
@@ -99,8 +100,8 @@ export function JointHistory({ onEdit, onDelete, refreshTrigger }: { onEdit: (e:
                         {entry.erVisitRequired && <Badge variant="destructive">ER</Badge>}
                       </div>
                       <div className="flex gap-1">
-                        <Button size="sm" variant="ghost" onClick={() => onEdit(entry)}><Edit className="h-3 w-3" /></Button>
-                        <Button size="sm" variant="ghost" onClick={() => onDelete(entry)}><Trash2 className="h-3 w-3" /></Button>
+                        <EditEntryButton what="joint entry" entry={entry} size="sm" variant="ghost" onClick={() => onEdit(entry)}><Edit className="h-3 w-3" /></EditEntryButton>
+                        <DeleteEntryButton what="joint entry" entry={entry} size="sm" variant="ghost" onClick={() => onDelete(entry)}><Trash2 className="h-3 w-3" /></DeleteEntryButton>
                       </div>
                     </div>
                     <div className="text-xs text-muted-foreground mb-1">

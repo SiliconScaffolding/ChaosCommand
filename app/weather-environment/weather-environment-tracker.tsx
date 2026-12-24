@@ -27,6 +27,7 @@ import React, { useState, useEffect } from 'react'
 import { getPref } from "@/lib/prefs"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
+import { EditEntryButton, DeleteEntryButton } from '@/components/ui/entry-actions'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Calendar } from "@/components/ui/calendar"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
@@ -610,7 +611,7 @@ export default function WeatherEnvironmentTracker({ selectedDate = new Date() }:
       <Card>
         <CardContent className="pt-6">
           <div className="flex flex-wrap items-center justify-center gap-2">
-            <Button variant="outline" size="sm" onClick={goToPreviousDay} className="shrink-0">
+            <Button aria-label="Previous day" variant="outline" size="sm" onClick={goToPreviousDay} className="shrink-0">
               <ChevronLeft className="h-4 w-4" />
             </Button>
 
@@ -637,7 +638,7 @@ export default function WeatherEnvironmentTracker({ selectedDate = new Date() }:
               </Button>
             </div>
 
-            <Button variant="outline" size="sm" onClick={goToNextDay} className="shrink-0">
+            <Button aria-label="Next day" variant="outline" size="sm" onClick={goToNextDay} className="shrink-0">
               <ChevronRight className="h-4 w-4" />
             </Button>
           </div>
@@ -688,22 +689,24 @@ export default function WeatherEnvironmentTracker({ selectedDate = new Date() }:
                               ))}
                             </div>
                             <div className="flex gap-1">
-                              <Button
+                              <EditEntryButton
+                                what="weather entry" entry={entry}
                                 size="sm"
                                 variant="ghost"
                                 onClick={() => openEditWeatherDialog(entry)}
                                 className="h-6 w-6 p-0"
                               >
                                 <Edit className="h-3 w-3" />
-                              </Button>
-                              <Button
+                              </EditEntryButton>
+                              <DeleteEntryButton
+                                what="weather entry" entry={entry}
                                 size="sm"
                                 variant="ghost"
                                 onClick={() => handleDeleteWeatherEntry(entry)}
                                 className="h-6 w-6 p-0 text-red-500 hover:text-red-700"
                               >
                                 <Trash2 className="h-3 w-3" />
-                              </Button>
+                              </DeleteEntryButton>
                             </div>
                           </div>
                           <p className="text-sm">Impact: <strong>{impactDisplay(entry.impact)}</strong></p>
@@ -775,22 +778,24 @@ export default function WeatherEnvironmentTracker({ selectedDate = new Date() }:
                               </span>
                             </div>
                             <div className="flex gap-1">
-                              <Button
+                              <EditEntryButton
+                                what="allergen entry" entry={entry}
                                 size="sm"
                                 variant="ghost"
                                 onClick={() => openEditAllergenDialog(entry)}
                                 className="h-6 w-6 p-0"
                               >
                                 <Edit className="h-3 w-3" />
-                              </Button>
-                              <Button
+                              </EditEntryButton>
+                              <DeleteEntryButton
+                                what="allergen entry" entry={entry}
                                 size="sm"
                                 variant="ghost"
                                 onClick={() => handleDeleteAllergenEntry(entry)}
                                 className="h-6 w-6 p-0 text-red-500 hover:text-red-700"
                               >
                                 <Trash2 className="h-3 w-3" />
-                              </Button>
+                              </DeleteEntryButton>
                             </div>
                           </div>
                           <p className="text-sm font-medium">{entry.allergenName}</p>

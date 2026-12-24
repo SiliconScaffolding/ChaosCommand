@@ -28,6 +28,7 @@ import { getPref } from "@/lib/prefs"
 import AppCanvas from "@/components/app-canvas"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
+import { EditEntryButton, DeleteEntryButton } from '@/components/ui/entry-actions'
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -517,7 +518,7 @@ export default function HydrationTracker() {
                 </span>
                 <Dialog open={showGoalDialog} onOpenChange={setShowGoalDialog}>
                   <DialogTrigger asChild>
-                    <Button variant="ghost" size="sm">
+                    <Button aria-label="Set daily goal" variant="ghost" size="sm">
                       <Settings className="h-4 w-4" />
                     </Button>
                   </DialogTrigger>
@@ -687,20 +688,22 @@ export default function HydrationTracker() {
                                 </div>
                               </div>
                               <div className="flex gap-2">
-                                <Button
+                                <EditEntryButton
+                                  what="hydration entry" entry={entry}
                                   variant="ghost"
                                   size="sm"
                                   onClick={() => handleEdit(entry)}
                                 >
                                   <Edit className="h-4 w-4" />
-                                </Button>
-                                <Button
+                                </EditEntryButton>
+                                <DeleteEntryButton
+                                  what="hydration entry" entry={entry}
                                   variant="ghost"
                                   size="sm"
                                   onClick={() => handleDelete(entry)}
                                 >
                                   <Trash2 className="h-4 w-4" />
-                                </Button>
+                                </DeleteEntryButton>
                               </div>
                             </div>
 

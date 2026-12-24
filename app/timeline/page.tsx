@@ -30,7 +30,9 @@ import { latestLiveBySubcategory } from '@/lib/database/dedupe';
 // import type { MedicalEvent as SQLiteMedicalEvent, Provider as SQLiteProvider } from '@/lib/database/sqlite-db';
 import AppCanvas from '@/components/app-canvas';
 import { Card, CardContent } from '@/components/ui/card';
+import { pressWithKeys } from '@/components/ui/pressable';
 import { Button } from '@/components/ui/button';
+import { EditEntryButton, DeleteEntryButton } from '@/components/ui/entry-actions';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -1115,7 +1117,12 @@ export default function TimelinePage() {
                                 ? 'bg-primary border-primary'
                                 : 'border-[var(--border-soft)]'
                             }`}
-                            aria-label={selectedIds.has(event.id) ? 'Selected' : 'Not selected'}
+                            // the card around it does the ticking; this makes it reachable and says so
+                            role="checkbox"
+                            tabIndex={0}
+                            onKeyDown={pressWithKeys}
+                            aria-checked={selectedIds.has(event.id)}
+                            aria-label={`Select ${event.title}`}
                           >
                             {selectedIds.has(event.id) && (
                               <svg viewBox="0 0 16 16" className="h-4 w-4 text-white" fill="none" stroke="currentColor" strokeWidth="3">
@@ -1135,21 +1142,23 @@ export default function TimelinePage() {
                                 <LinkIcon className="h-4 w-4" />
                               </Button>
                             )}
-                            <Button
+                            <EditEntryButton
+                              what={event.title} entry={{ date: event.date }}
                               variant="ghost"
                               size="sm"
                               onClick={(e) => { e.stopPropagation(); handleEditEvent(event) }}
                             >
                               <Edit3 className="h-4 w-4" />
-                            </Button>
-                            <Button
+                            </EditEntryButton>
+                            <DeleteEntryButton
+                              what={event.title} entry={{ date: event.date }} asksItself
                               variant="ghost"
                               size="sm"
                               onClick={(e) => { e.stopPropagation(); handleDeleteEvent(event) }}
                               className="text-destructive hover:text-destructive"
                             >
                               <Trash2 className="h-4 w-4" />
-                            </Button>
+                            </DeleteEntryButton>
                           </>
                         )}
                       </div>

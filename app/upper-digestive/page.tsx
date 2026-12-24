@@ -27,7 +27,9 @@ import { useHistoryRange, HistoryRangePicker, HistoryDayChart, entryDay } from "
 import { getPref } from "@/lib/prefs"
 import AppCanvas from "@/components/app-canvas"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { RemoveChip } from '@/components/ui/pressable'
 import { Button } from "@/components/ui/button"
+import { EditEntryButton, DeleteEntryButton } from '@/components/ui/entry-actions'
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -473,20 +475,22 @@ export default function UpperDigestiveTracker() {
                           )}
                         </div>
                         <div className="flex gap-2">
-                          <Button
+                          <EditEntryButton
+                            what="upper digestive entry" entry={entry}
                             variant="ghost"
                             size="sm"
                             onClick={() => handleEdit(entry)}
                           >
                             <Edit className="h-4 w-4" />
-                          </Button>
-                          <Button
+                          </EditEntryButton>
+                          <DeleteEntryButton
+                            what="upper digestive entry" entry={entry} asksItself
                             variant="ghost"
                             size="sm"
                             onClick={() => handleDelete(entry)}
                           >
                             <Trash2 className="h-4 w-4" />
-                          </Button>
+                          </DeleteEntryButton>
                         </div>
                       </div>
                     </CardContent>
@@ -548,20 +552,22 @@ export default function UpperDigestiveTracker() {
                               )}
                             </div>
                             <div className="flex gap-2">
-                              <Button
+                              <EditEntryButton
+                                what="upper digestive entry" entry={entry}
                                 variant="ghost"
                                 size="sm"
                                 onClick={() => handleEdit(entry)}
                               >
                                 <Edit className="h-4 w-4" />
-                              </Button>
-                              <Button
+                              </EditEntryButton>
+                              <DeleteEntryButton
+                                what="upper digestive entry" entry={entry} asksItself
                                 variant="ghost"
                                 size="sm"
                                 onClick={() => handleDelete(entry)}
                               >
                                 <Trash2 className="h-4 w-4" />
-                              </Button>
+                              </DeleteEntryButton>
                             </div>
                           </div>
 
@@ -777,9 +783,9 @@ export default function UpperDigestiveTracker() {
                 <Label>Tags</Label>
                 <div className="flex flex-wrap gap-2 mt-2">
                   {tags.map((tag) => (
-                    <Badge key={tag} variant="secondary" className="cursor-pointer" onClick={() => removeTag(tag)}>
+                    <RemoveChip name={tag} key={tag} variant="secondary" className="cursor-pointer" onClick={() => removeTag(tag)}>
                       {tag} ×
-                    </Badge>
+                    </RemoveChip>
                   ))}
                 </div>
                 <div className="flex gap-2 mt-2">

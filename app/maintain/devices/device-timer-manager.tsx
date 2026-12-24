@@ -21,6 +21,7 @@
 import { useState } from 'react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
+import { EditEntryButton, DeleteEntryButton } from '@/components/ui/entry-actions'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -685,8 +686,8 @@ export function DeviceTimerManager({ timers, onTimersChange, currentUserId }: De
                               <Clock className="h-3 w-3 mr-1" /> Restart
                             </Button>
                           )}
-                          <Button size="sm" variant="outline" onClick={() => editTimer(timer)}><Edit className="h-3 w-3" /></Button>
-                          <Button size="sm" variant="destructive" onClick={() => stopTimer(timer.id)}><Trash2 className="h-3 w-3" /></Button>
+                          <EditEntryButton what={timer.name} size="sm" variant="outline" onClick={() => editTimer(timer)}><Edit className="h-3 w-3" /></EditEntryButton>
+                          <DeleteEntryButton what={timer.name} size="sm" variant="destructive" onClick={() => stopTimer(timer.id)}><Trash2 className="h-3 w-3" /></DeleteEntryButton>
                         </div>
                       </div>
                     </div>

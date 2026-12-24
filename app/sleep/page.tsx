@@ -12,6 +12,7 @@ import { getPref } from "@/lib/prefs"
 import AppCanvas from "@/components/app-canvas"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
+import { EditEntryButton, DeleteEntryButton } from '@/components/ui/entry-actions'
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -354,20 +355,22 @@ export default function SleepTracker() {
                                 </div>
                               </div>
                               <div className="flex gap-2">
-                                <Button
+                                <EditEntryButton
+                                  what="sleep entry" entry={entry}
                                   variant="ghost"
                                   size="sm"
                                   onClick={() => handleEdit(entry)}
                                 >
                                   <Edit className="h-4 w-4" />
-                                </Button>
-                                <Button
+                                </EditEntryButton>
+                                <DeleteEntryButton
+                                  what="sleep entry" entry={entry}
                                   variant="ghost"
                                   size="sm"
                                   onClick={() => handleDelete(entry)}
                                 >
                                   <Trash2 className="h-4 w-4" />
-                                </Button>
+                                </DeleteEntryButton>
                               </div>
                             </div>
 

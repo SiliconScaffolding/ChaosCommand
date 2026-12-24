@@ -31,6 +31,7 @@
 import React, { useState, useEffect } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
+import { EditEntryButton, DeleteEntryButton } from '@/components/ui/entry-actions'
 import { Badge } from '@/components/ui/badge'
 import { Heart, Edit, Trash2, Calendar } from 'lucide-react'
 import { format } from 'date-fns'
@@ -238,20 +239,22 @@ export function DysautonomiaHistory({ onEdit, onDelete, refreshTrigger }: Dysaut
                             )}
                           </div>
                           <div className="flex gap-1">
-                            <Button
+                            <EditEntryButton
+                              what="dysautonomia entry" entry={entry}
                               variant="outline"
                               size="sm"
                               onClick={() => onEdit(entry)}
                             >
                               <Edit className="h-3 w-3" />
-                            </Button>
-                            <Button
+                            </EditEntryButton>
+                            <DeleteEntryButton
+                              what="dysautonomia entry" entry={entry}
                               variant="outline"
                               size="sm"
                               onClick={() => onDelete(entry)}
                             >
                               <Trash2 className="h-3 w-3" />
-                            </Button>
+                            </DeleteEntryButton>
                           </div>
                         </div>
 

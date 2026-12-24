@@ -15,7 +15,9 @@
 import { useState, useEffect, useCallback } from "react"
 import AppCanvas from "@/components/app-canvas"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { CardTitleButton } from '@/components/ui/pressable'
 import { Button } from "@/components/ui/button"
+import { DeleteEntryButton } from '@/components/ui/entry-actions'
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -431,13 +433,16 @@ export default function LabResultsPage() {
                 <Card key={report.id} className="border-[var(--border-soft)] bg-[var(--bg-card)]">
                   <CardContent className="py-4">
                     <div
-                      className="flex items-center justify-between cursor-pointer"
-                      onClick={() => setExpandedReport(isExpanded ? null : report.id)}
+                      className="relative flex items-center justify-between cursor-pointer"
                     >
                       <div className="flex items-center gap-3">
                         <FileText className="h-5 w-5 text-[var(--text-muted)]" />
                         <div>
-                          <h3 className="font-semibold text-[var(--text-main)]">{report.filename}</h3>
+                          <h3 className="font-semibold text-[var(--text-main)]">
+                            <CardTitleButton aria-expanded={isExpanded} onClick={() => setExpandedReport(isExpanded ? null : report.id)}>
+                              {report.filename}
+                            </CardTitleButton>
+                          </h3>
                           <div className="flex items-center gap-2 text-sm text-[var(--text-muted)] flex-wrap">
                             <Calendar className="h-3 w-3" />
                             {editingReportDate === report.id ? (
@@ -452,6 +457,7 @@ export default function LabResultsPage() {
                                   className="h-7 text-xs w-36"
                                 />
                                 <Button
+                                  aria-label="Save report date"
                                   variant="ghost"
                                   size="sm"
                                   className="h-7 w-7 p-0 text-green-600"
@@ -461,6 +467,7 @@ export default function LabResultsPage() {
                                   <Save className="h-3.5 w-3.5" />
                                 </Button>
                                 <Button
+                                  aria-label="Cancel date change"
                                   variant="ghost"
                                   size="sm"
                                   className="h-7 w-7 p-0 text-[var(--text-muted)]"
@@ -474,6 +481,7 @@ export default function LabResultsPage() {
                               <>
                                 <span>{report.date}</span>
                                 <Button
+                                  aria-label={`Edit date of ${report.filename}`}
                                   variant="ghost"
                                   size="sm"
                                   className="h-6 w-6 p-0 text-[var(--text-muted)] hover:text-[var(--text-main)]"
@@ -537,7 +545,8 @@ export default function LabResultsPage() {
                             <AlertTriangle className="h-4 w-4" />
                           </Button>
                         )}
-                        <Button
+                        <DeleteEntryButton
+                          what={`lab report ${report.filename}`} entry={{ date: report.date }} asksItself
                           variant="ghost"
                           size="sm"
                           className="text-destructive hover:text-destructive hover:bg-destructive/5 h-9 w-9 p-0"
@@ -548,7 +557,7 @@ export default function LabResultsPage() {
                           title="Delete this lab report"
                         >
                           <Trash2 className="h-4 w-4" />
-                        </Button>
+                        </DeleteEntryButton>
                         {isExpanded ? <ChevronUp className="h-5 w-5" /> : <ChevronDown className="h-5 w-5" />}
                       </div>
                     </div>
@@ -641,11 +650,11 @@ export default function LabResultsPage() {
                                         <td className="py-1"></td>
                                         <td className="py-1">
                                           <div className="flex gap-1">
-                                            <Button variant="ghost" size="sm" className="h-6 w-6 p-0 min-h-[44px] min-w-[44px] text-green-600"
+                                            <Button aria-label="Save this test" variant="ghost" size="sm" className="h-6 w-6 p-0 min-h-[44px] min-w-[44px] text-green-600"
                                               onClick={() => saveEdit(report)} title="Save">
                                               <Save className="h-3 w-3" />
                                             </Button>
-                                            <Button variant="ghost" size="sm" className="h-6 w-6 p-0 min-h-[44px] min-w-[44px] text-muted-foreground"
+                                            <Button aria-label="Cancel edit" variant="ghost" size="sm" className="h-6 w-6 p-0 min-h-[44px] min-w-[44px] text-muted-foreground"
                                               onClick={() => { setEditingTest(null); setEditValues({}) }} title="Cancel">
                                               <X className="h-3 w-3" />
                                             </Button>
@@ -706,11 +715,11 @@ export default function LabResultsPage() {
                                       </td>
                                       <td className="py-2">
                                         <div className="flex gap-1">
-                                          <Button variant="ghost" size="sm" className="h-6 w-6 p-0 min-h-[44px] min-w-[44px] text-primary"
+                                          <Button aria-label={`Edit ${result.test_name}`} variant="ghost" size="sm" className="h-6 w-6 p-0 min-h-[44px] min-w-[44px] text-primary"
                                             onClick={() => startEdit(report.id, idx, result)} title="Edit">
                                             <Edit3 className="h-3 w-3" />
                                           </Button>
-                                          <Button variant="ghost" size="sm" className="h-6 w-6 p-0 min-h-[44px] min-w-[44px] text-destructive"
+                                          <Button aria-label={`Delete ${result.test_name}`} variant="ghost" size="sm" className="h-6 w-6 p-0 min-h-[44px] min-w-[44px] text-destructive"
                                             onClick={() => deleteTest(report, idx)} title="Delete test">
                                             <X className="h-3 w-3" />
                                           </Button>

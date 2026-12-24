@@ -26,6 +26,7 @@
 import React, { useState, useEffect } from 'react'
 import { useHistoryRange, HistoryRangePicker, HistoryDayChart, entryDay } from '@/components/history/history-range'
 import { Button } from '@/components/ui/button'
+import { EditEntryButton, DeleteEntryButton } from '@/components/ui/entry-actions'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
@@ -324,12 +325,12 @@ export function SelfCareHistory({ refreshTrigger, onEdit, onDelete }: SelfCareHi
                       </div>
                     </div>
                     <div className="flex flex-col gap-1 shrink-0">
-                      <Button variant="ghost" size="sm" onClick={() => onEdit(entry)}>
+                      <EditEntryButton what="self-care entry" entry={entry} variant="ghost" size="sm" onClick={() => onEdit(entry)}>
                         <Edit className="h-4 w-4" />
-                      </Button>
-                      <Button variant="ghost" size="sm" onClick={() => onDelete(entry)}>
+                      </EditEntryButton>
+                      <DeleteEntryButton what="self-care entry" entry={entry} variant="ghost" size="sm" onClick={() => onDelete(entry)}>
                         <Trash2 className="h-4 w-4" />
-                      </Button>
+                      </DeleteEntryButton>
                     </div>
                   </div>
                 </CardHeader>

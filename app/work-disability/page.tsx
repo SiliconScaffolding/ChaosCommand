@@ -11,7 +11,9 @@
 import { useState, useEffect, useCallback } from "react"
 import AppCanvas from "@/components/app-canvas"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { CardTitleButton } from '@/components/ui/pressable'
 import { Button } from "@/components/ui/button"
+import { EditEntryButton, DeleteEntryButton } from '@/components/ui/entry-actions'
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
@@ -491,18 +493,17 @@ export default function WorkDisabilityPage() {
                   </div>
 
                   {/* Could Not Do Anything Else */}
-                  <div
+                  <label
                     className={`flex items-center gap-3 p-3 rounded-lg border cursor-pointer transition-all ${
                       missedForm.couldNotDoAnythingElse
                         ? 'bg-destructive/10 border-destructive/40'
                         : 'bg-[var(--bg-card)] border-[var(--border-soft)]'
                     }`}
-                    onClick={() => setMissedForm(f => ({ ...f, couldNotDoAnythingElse: !f.couldNotDoAnythingElse }))}
                   >
                     <input
                       type="checkbox"
                       checked={missedForm.couldNotDoAnythingElse}
-                      onChange={() => {}}
+                      onChange={() => setMissedForm(f => ({ ...f, couldNotDoAnythingElse: !f.couldNotDoAnythingElse }))}
                       className="rounded"
                     />
                     <div>
@@ -513,7 +514,7 @@ export default function WorkDisabilityPage() {
                         Check if you were unable to perform any activities
                       </div>
                     </div>
-                  </div>
+                  </label>
 
                   {/* Notes & Tags */}
                   <div>
@@ -581,22 +582,24 @@ export default function WorkDisabilityPage() {
                           )}
                         </div>
                         <div className="flex gap-1">
-                          <Button
+                          <EditEntryButton
+                            what="missed work day" entry={day}
                             variant="ghost"
                             size="sm"
                             className="h-7 w-7 p-0 text-[var(--text-muted)] hover:text-blue-500"
                             onClick={() => editMissedDay(day)}
                           >
                             <Edit3 className="h-3.5 w-3.5" />
-                          </Button>
-                          <Button
+                          </EditEntryButton>
+                          <DeleteEntryButton
+                            what="missed work day" entry={day} asksItself
                             variant="ghost"
                             size="sm"
                             className="h-7 w-7 p-0 text-[var(--text-muted)] hover:text-destructive"
                             onClick={() => deleteMissedDay(day)}
                           >
                             <Trash2 className="h-3.5 w-3.5" />
-                          </Button>
+                          </DeleteEntryButton>
                         </div>
                       </div>
                       <p className="text-sm text-[var(--text-muted)] mt-1">{day.reason}</p>
@@ -741,14 +744,14 @@ export default function WorkDisabilityPage() {
                           {emp.active ? "Current" : "Past"}
                         </Badge>
                         <div className="flex gap-1">
-                          <Button variant="ghost" size="sm" className="h-7 w-7 p-0 text-[var(--text-muted)] hover:text-blue-500"
+                          <EditEntryButton what={`job at ${emp.employer}`} variant="ghost" size="sm" className="h-7 w-7 p-0 text-[var(--text-muted)] hover:text-blue-500"
                             onClick={() => editEmployment(emp)}>
                             <Edit3 className="h-3.5 w-3.5" />
-                          </Button>
-                          <Button variant="ghost" size="sm" className="h-7 w-7 p-0 text-[var(--text-muted)] hover:text-destructive"
+                          </EditEntryButton>
+                          <DeleteEntryButton what={`job at ${emp.employer}`} asksItself variant="ghost" size="sm" className="h-7 w-7 p-0 text-[var(--text-muted)] hover:text-destructive"
                             onClick={() => deleteEmployment(emp)}>
                             <Trash2 className="h-3.5 w-3.5" />
-                          </Button>
+                          </DeleteEntryButton>
                         </div>
                       </div>
                     </div>
@@ -928,14 +931,14 @@ export default function WorkDisabilityPage() {
                           </Badge>
                         )}
                         <div className="flex gap-1">
-                          <Button variant="ghost" size="sm" className="h-7 w-7 p-0 text-[var(--text-muted)] hover:text-blue-500"
+                          <EditEntryButton what={`${app.applicationType} application`} variant="ghost" size="sm" className="h-7 w-7 p-0 text-[var(--text-muted)] hover:text-blue-500"
                             onClick={() => editApplication(app)}>
                             <Edit3 className="h-3.5 w-3.5" />
-                          </Button>
-                          <Button variant="ghost" size="sm" className="h-7 w-7 p-0 text-[var(--text-muted)] hover:text-destructive"
+                          </EditEntryButton>
+                          <DeleteEntryButton what={`${app.applicationType} application`} asksItself variant="ghost" size="sm" className="h-7 w-7 p-0 text-[var(--text-muted)] hover:text-destructive"
                             onClick={() => deleteApplication(app)}>
                             <Trash2 className="h-3.5 w-3.5" />
-                          </Button>
+                          </DeleteEntryButton>
                         </div>
                       </div>
                     </div>
@@ -986,9 +989,9 @@ export default function WorkDisabilityPage() {
 
             {/* Step 1 */}
             <Card className="border-[var(--border-soft)] bg-[var(--bg-card)]">
-              <CardHeader className="cursor-pointer" onClick={() => setExpandedItem(expandedItem === 'step1' ? null : 'step1')}>
+              <CardHeader className="relative cursor-pointer">
                 <CardTitle className="text-[var(--text-main)] flex items-center justify-between">
-                  <span>Step 1: Get Petty. No, Pettier. Still Pettier.</span>
+                  <CardTitleButton aria-expanded={expandedItem === 'step1'} onClick={() => setExpandedItem(expandedItem === 'step1' ? null : 'step1')}>Step 1: Get Petty. No, Pettier. Still Pettier.</CardTitleButton>
                   {expandedItem === 'step1' ? <ChevronUp className="h-5 w-5" /> : <ChevronDown className="h-5 w-5" />}
                 </CardTitle>
               </CardHeader>
@@ -1011,9 +1014,9 @@ export default function WorkDisabilityPage() {
 
             {/* Step 2 */}
             <Card className="border-[var(--border-soft)] bg-[var(--bg-card)]">
-              <CardHeader className="cursor-pointer" onClick={() => setExpandedItem(expandedItem === 'step2' ? null : 'step2')}>
+              <CardHeader className="relative cursor-pointer">
                 <CardTitle className="text-[var(--text-main)] flex items-center justify-between">
-                  <span>Step 2: Make a Thorough, Realistic Accommodation List</span>
+                  <CardTitleButton aria-expanded={expandedItem === 'step2'} onClick={() => setExpandedItem(expandedItem === 'step2' ? null : 'step2')}>Step 2: Make a Thorough, Realistic Accommodation List</CardTitleButton>
                   {expandedItem === 'step2' ? <ChevronUp className="h-5 w-5" /> : <ChevronDown className="h-5 w-5" />}
                 </CardTitle>
               </CardHeader>
@@ -1047,9 +1050,9 @@ export default function WorkDisabilityPage() {
 
             {/* Step 3 */}
             <Card className="border-[var(--border-soft)] bg-[var(--bg-card)]">
-              <CardHeader className="cursor-pointer" onClick={() => setExpandedItem(expandedItem === 'step3' ? null : 'step3')}>
+              <CardHeader className="relative cursor-pointer">
                 <CardTitle className="text-[var(--text-main)] flex items-center justify-between">
-                  <span>Step 3: Fill Out Their Paperwork Like You're Having a Bad Day</span>
+                  <CardTitleButton aria-expanded={expandedItem === 'step3'} onClick={() => setExpandedItem(expandedItem === 'step3' ? null : 'step3')}>Step 3: Fill Out Their Paperwork Like You're Having a Bad Day</CardTitleButton>
                   {expandedItem === 'step3' ? <ChevronUp className="h-5 w-5" /> : <ChevronDown className="h-5 w-5" />}
                 </CardTitle>
               </CardHeader>
@@ -1082,9 +1085,9 @@ export default function WorkDisabilityPage() {
 
             {/* Step 4 */}
             <Card className="border-[var(--border-soft)] bg-[var(--bg-card)]">
-              <CardHeader className="cursor-pointer" onClick={() => setExpandedItem(expandedItem === 'step4' ? null : 'step4')}>
+              <CardHeader className="relative cursor-pointer">
                 <CardTitle className="text-[var(--text-main)] flex items-center justify-between">
-                  <span>Step 4: Ask Your Doctors for Functional Limitations</span>
+                  <CardTitleButton aria-expanded={expandedItem === 'step4'} onClick={() => setExpandedItem(expandedItem === 'step4' ? null : 'step4')}>Step 4: Ask Your Doctors for Functional Limitations</CardTitleButton>
                   {expandedItem === 'step4' ? <ChevronUp className="h-5 w-5" /> : <ChevronDown className="h-5 w-5" />}
                 </CardTitle>
               </CardHeader>
@@ -1112,9 +1115,9 @@ export default function WorkDisabilityPage() {
 
             {/* Step 5 */}
             <Card className="border-[var(--border-soft)] bg-[var(--bg-card)]">
-              <CardHeader className="cursor-pointer" onClick={() => setExpandedItem(expandedItem === 'step5' ? null : 'step5')}>
+              <CardHeader className="relative cursor-pointer">
                 <CardTitle className="text-[var(--text-main)] flex items-center justify-between">
-                  <span>Step 5: They Will Tell You to Sort Socks</span>
+                  <CardTitleButton aria-expanded={expandedItem === 'step5'} onClick={() => setExpandedItem(expandedItem === 'step5' ? null : 'step5')}>Step 5: They Will Tell You to Sort Socks</CardTitleButton>
                   {expandedItem === 'step5' ? <ChevronUp className="h-5 w-5" /> : <ChevronDown className="h-5 w-5" />}
                 </CardTitle>
               </CardHeader>
@@ -1151,9 +1154,9 @@ export default function WorkDisabilityPage() {
 
             {/* Step 6 - Diagnosis Strategy */}
             <Card className="border-[var(--border-soft)] bg-[var(--bg-card)]">
-              <CardHeader className="cursor-pointer" onClick={() => setExpandedItem(expandedItem === 'step6' ? null : 'step6')}>
+              <CardHeader className="relative cursor-pointer">
                 <CardTitle className="text-[var(--text-main)] flex items-center justify-between">
-                  <span>Step 6: Pick Your Diagnostic Battles (Your Spoons Are Limited)</span>
+                  <CardTitleButton aria-expanded={expandedItem === 'step6'} onClick={() => setExpandedItem(expandedItem === 'step6' ? null : 'step6')}>Step 6: Pick Your Diagnostic Battles (Your Spoons Are Limited)</CardTitleButton>
                   {expandedItem === 'step6' ? <ChevronUp className="h-5 w-5" /> : <ChevronDown className="h-5 w-5" />}
                 </CardTitle>
               </CardHeader>
@@ -1205,9 +1208,9 @@ export default function WorkDisabilityPage() {
 
             {/* Step 7 - AI as Advocate */}
             <Card className="border-[var(--border-soft)] bg-[var(--bg-card)]">
-              <CardHeader className="cursor-pointer" onClick={() => setExpandedItem(expandedItem === 'step7' ? null : 'step7')}>
+              <CardHeader className="relative cursor-pointer">
                 <CardTitle className="text-[var(--text-main)] flex items-center justify-between">
-                  <span>Step 7: Your AI Knows the Law Better Than You Do (Use That)</span>
+                  <CardTitleButton aria-expanded={expandedItem === 'step7'} onClick={() => setExpandedItem(expandedItem === 'step7' ? null : 'step7')}>Step 7: Your AI Knows the Law Better Than You Do (Use That)</CardTitleButton>
                   {expandedItem === 'step7' ? <ChevronUp className="h-5 w-5" /> : <ChevronDown className="h-5 w-5" />}
                 </CardTitle>
               </CardHeader>

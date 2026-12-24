@@ -12,6 +12,7 @@ import React, { useState, useEffect, useMemo } from 'react'
 import { getPref } from '@/lib/prefs'
 import AppCanvas from '@/components/app-canvas'
 import { Button } from '@/components/ui/button'
+import { EditEntryButton, DeleteEntryButton } from '@/components/ui/entry-actions'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Badge } from '@/components/ui/badge'
@@ -401,8 +402,8 @@ export default function BathroomPage() {
                               {entry.erVisitRequired && <Badge variant="destructive"><AlertTriangle className="h-3 w-3 mr-1" />ER</Badge>}
                             </div>
                             <div className="flex gap-1">
-                              <Button variant="ghost" size="sm" onClick={() => handleEditEntry(entry)}><Edit className="h-4 w-4" /></Button>
-                              <Button variant="ghost" size="sm" onClick={() => handleDeleteEntry(entry)}><Trash2 className="h-4 w-4" /></Button>
+                              <EditEntryButton what="bathroom entry" entry={entry} variant="ghost" size="sm" onClick={() => handleEditEntry(entry)}><Edit className="h-4 w-4" /></EditEntryButton>
+                              <DeleteEntryButton what="bathroom entry" entry={entry} variant="ghost" size="sm" onClick={() => handleDeleteEntry(entry)}><Trash2 className="h-4 w-4" /></DeleteEntryButton>
                             </div>
                           </div>
                           <div className="text-sm text-muted-foreground mb-2">

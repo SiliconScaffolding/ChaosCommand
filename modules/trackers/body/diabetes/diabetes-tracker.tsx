@@ -31,7 +31,9 @@
 import { useState, useEffect } from 'react'
 import { getPref } from '@/lib/prefs'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { RemoveChip } from '@/components/ui/pressable'
 import { Button } from '@/components/ui/button'
+import { EditEntryButton, DeleteEntryButton } from '@/components/ui/entry-actions'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
@@ -415,14 +417,14 @@ export default function DiabetesTracker() {
                       {formTags.length > 0 && (
                         <div className="flex flex-wrap gap-1 mt-2">
                           {formTags.map(tag => (
-                            <Badge
+                            <RemoveChip name={tag}
                               key={tag}
                               variant="secondary"
                               className="cursor-pointer"
                               onClick={() => removeTag(tag)}
                             >
                               {tag === 'nope' ? '🍰 NOPE' : tag} ×
-                            </Badge>
+                            </RemoveChip>
                           ))}
                         </div>
                       )}
@@ -510,20 +512,22 @@ export default function DiabetesTracker() {
                         </div>
 
                         <div className="flex gap-2">
-                          <Button
+                          <EditEntryButton
+                            what="glucose entry" entry={entry}
                             size="sm"
                             variant="outline"
                             onClick={() => startEdit(entry)}
                           >
                             <Edit className="h-3 w-3" />
-                          </Button>
-                          <Button
+                          </EditEntryButton>
+                          <DeleteEntryButton
+                            what="glucose entry" entry={entry} asksItself
                             size="sm"
                             variant="destructive"
                             onClick={() => handleDelete(entry.id)}
                           >
                             <Trash2 className="h-3 w-3" />
-                          </Button>
+                          </DeleteEntryButton>
                         </div>
                       </div>
                     </CardContent>

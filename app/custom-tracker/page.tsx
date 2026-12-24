@@ -5,7 +5,9 @@ import { useHistoryRange, HistoryRangePicker, HistoryDayChart, entryDay } from '
 import { useSearchParams, useRouter } from 'next/navigation';
 import AppCanvas from '@/components/app-canvas'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { ToggleChip } from '@/components/ui/pressable'
 import { Button } from '@/components/ui/button'
+import { EditEntryButton, DeleteEntryButton } from '@/components/ui/entry-actions'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
@@ -268,9 +270,9 @@ export default function CustomTrackerPage() {
               {(field.options || []).map((opt) => {
                 const selected = (values[field.id] || []).includes(opt)
                 return (
-                  <Badge
+                  <ToggleChip
                     key={opt}
-                    variant={selected ? "default" : "outline"}
+                    pressed={selected}
                     className="cursor-pointer"
                     onClick={() => {
                       const current = values[field.id] || []
@@ -278,7 +280,7 @@ export default function CustomTrackerPage() {
                     }}
                   >
                     {opt}
-                  </Badge>
+                  </ToggleChip>
                 )
               })}
             </div>
@@ -621,23 +623,23 @@ export default function CustomTrackerPage() {
                     <div className="flex items-center justify-between">
                       <CardTitle className="text-base">{entry.date}</CardTitle>
                       <div className="flex gap-1">
-                        <Button
+                        <EditEntryButton
+                          what={`${tracker.name} entry`} entry={entry}
                           variant="ghost"
                           size="sm"
                           onClick={() => handleEdit(entry)}
-                          title="Edit this entry"
                         >
                           <Pencil className="h-4 w-4" />
-                        </Button>
-                        <Button
+                        </EditEntryButton>
+                        <DeleteEntryButton
+                          what={`${tracker.name} entry`} entry={entry}
                           variant="ghost"
                           size="sm"
                           onClick={() => handleDelete(entry)}
-                          title="Delete this entry"
                           className="text-destructive hover:text-destructive"
                         >
                           <Trash2 className="h-4 w-4" />
-                        </Button>
+                        </DeleteEntryButton>
                       </div>
                     </div>
                     {entry.content.savedAt && (

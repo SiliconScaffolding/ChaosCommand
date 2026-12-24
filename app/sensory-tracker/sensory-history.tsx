@@ -26,6 +26,7 @@
 import React, { useState, useEffect } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
+import { EditEntryButton, DeleteEntryButton } from '@/components/ui/entry-actions'
 import { Badge } from '@/components/ui/badge'
 import { Edit, Trash2, Calendar, MapPin } from 'lucide-react'
 import { useDailyData, CATEGORIES } from '@/lib/database'
@@ -199,20 +200,22 @@ export function SensoryHistory({ refreshTrigger, onEdit, onDelete }: SensoryHist
                 </div>
 
                 <div className="flex gap-2">
-                  <Button
+                  <EditEntryButton
+                    what="sensory entry" entry={entry}
                     variant="ghost"
                     size="sm"
                     onClick={() => onEdit(entry)}
                   >
                     <Edit className="h-4 w-4" />
-                  </Button>
-                  <Button
+                  </EditEntryButton>
+                  <DeleteEntryButton
+                    what="sensory entry" entry={entry}
                     variant="ghost"
                     size="sm"
                     onClick={() => onDelete(entry)}
                   >
                     <Trash2 className="h-4 w-4" />
-                  </Button>
+                  </DeleteEntryButton>
                 </div>
               </div>
             </CardHeader>

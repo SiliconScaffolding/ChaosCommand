@@ -43,6 +43,7 @@ import { KeyboardAvoidingWrapper } from '@/components/ui/keyboard-avoiding-wrapp
 import AppCanvas from '@/components/app-canvas';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { EditEntryButton, DeleteEntryButton } from '@/components/ui/entry-actions';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -476,6 +477,7 @@ export default function ProvidersPage() {
                       />
                       {formData.phone && (
                         <Button
+                          aria-label="Call this number"
                           size="sm"
                           variant="outline"
                           onClick={() => openExternal(`tel:${formData.phone}`)}
@@ -628,6 +630,7 @@ export default function ProvidersPage() {
                     </div>
                     <div className="flex gap-1 flex-shrink-0">
                       <Button
+                        aria-label={`Medical timeline for ${provider.name}`}
                         variant="ghost"
                         size="sm"
                         onClick={() => router.push(`/timeline?provider=${provider.id}`)}
@@ -636,22 +639,24 @@ export default function ProvidersPage() {
                       >
                         <Clock className="h-4 w-4" />
                       </Button>
-                      <Button
+                      <EditEntryButton
+                        what={provider.name}
                         variant="ghost"
                         size="sm"
                         onClick={() => handleEditProvider(provider)}
                         className="text-blue-600 hover:text-blue-700"
                       >
                         <Edit3 className="h-4 w-4" />
-                      </Button>
-                      <Button
+                      </EditEntryButton>
+                      <DeleteEntryButton
+                        what={provider.name} asksItself
                         variant="ghost"
                         size="sm"
                         onClick={() => handleDeleteProvider(provider)}
                         className="text-red-600 hover:text-red-700"
                       >
                         <Trash2 className="h-4 w-4" />
-                      </Button>
+                      </DeleteEntryButton>
                     </div>
                   </div>
 
@@ -813,22 +818,24 @@ export default function ProvidersPage() {
                                               }}
                                               filename={`appt-${(appointment.providerName ?? 'provider').replace(/\W+/g, '-').toLowerCase()}-${appointment.appointmentDate}.ics`}
                                             />
-                                          <Button
+                                          <EditEntryButton
+                                            what={`appointment with ${appointment.providerName}`} entry={{ date: appointment.appointmentDate, time: appointment.appointmentTime }}
                                             variant="ghost"
                                             size="sm"
                                             className="h-6 w-6 p-0 text-blue-600 hover:text-blue-700"
                                             onClick={() => handleEditAppointment(appointment)}
                                           >
                                             <Edit3 className="h-3 w-3" />
-                                          </Button>
-                                          <Button
+                                          </EditEntryButton>
+                                          <DeleteEntryButton
+                                            what={`appointment with ${appointment.providerName}`} entry={{ date: appointment.appointmentDate, time: appointment.appointmentTime }} asksItself
                                             variant="ghost"
                                             size="sm"
                                             className="h-6 w-6 p-0 text-red-600 hover:text-red-700"
                                             onClick={() => handleDeleteAppointment(appointment.id)}
                                           >
                                             <Trash2 className="h-3 w-3" />
-                                          </Button>
+                                          </DeleteEntryButton>
                                         </div>
                                       </div>
                                       {appointment.appointmentGoals && (
@@ -860,22 +867,24 @@ export default function ProvidersPage() {
                                               </span>
                                             </div>
                                             <div className="flex gap-1">
-                                              <Button
+                                              <EditEntryButton
+                                                what={`review of ${review.providerName}`} entry={{ date: review.appointmentDate }}
                                                 variant="ghost"
                                                 size="sm"
                                                 className="h-6 w-6 p-0 text-blue-600 hover:text-blue-700"
                                                 onClick={() => handleEditReview(review)}
                                               >
                                                 <Edit3 className="h-3 w-3" />
-                                              </Button>
-                                              <Button
+                                              </EditEntryButton>
+                                              <DeleteEntryButton
+                                                what={`review of ${review.providerName}`} entry={{ date: review.appointmentDate }} asksItself
                                                 variant="ghost"
                                                 size="sm"
                                                 className="h-6 w-6 p-0 text-red-600 hover:text-red-700"
                                                 onClick={() => handleDeleteReview(review.id)}
                                               >
                                                 <Trash2 className="h-3 w-3" />
-                                              </Button>
+                                              </DeleteEntryButton>
                                             </div>
                                           </div>
                                           {review.wentWell && (

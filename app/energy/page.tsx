@@ -21,6 +21,7 @@ import { getPref } from "@/lib/prefs"
 import AppCanvas from "@/components/app-canvas"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
+import { DeleteEntryButton } from '@/components/ui/entry-actions'
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -550,13 +551,14 @@ export default function EnergyPacingTracker() {
                                   </p>
                                 </div>
                               </div>
-                              <Button
+                              <DeleteEntryButton
+                                what={activity.activityName} entry={{ date: selectedDate, timestamp: activity.timestamp }}
                                 variant="ghost"
                                 size="sm"
                                 onClick={() => deleteActivity(activity.id)}
                               >
                                 <Trash2 className="h-4 w-4" />
-                              </Button>
+                              </DeleteEntryButton>
                             </div>
                           )
                         })}
@@ -790,6 +792,7 @@ export default function EnergyPacingTracker() {
                   />
                   <div className="flex items-center gap-2">
                     <Button
+                      aria-label="One spoon less"
                       variant="outline"
                       size="sm"
                       onClick={() => setCustomActivityCost(Math.max(1, customActivityCost - 1))}
@@ -798,6 +801,7 @@ export default function EnergyPacingTracker() {
                     </Button>
                     <span className="w-8 text-center font-bold">{customActivityCost}</span>
                     <Button
+                      aria-label="One spoon more"
                       variant="outline"
                       size="sm"
                       onClick={() => setCustomActivityCost(Math.min(5, customActivityCost + 1))}

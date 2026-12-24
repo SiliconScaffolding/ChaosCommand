@@ -26,6 +26,7 @@
 import React, { useState, useEffect } from 'react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
+import { EditEntryButton, DeleteEntryButton } from '@/components/ui/entry-actions'
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
@@ -334,27 +335,32 @@ export function AllergenManagement() {
                       <Button
                         variant="ghost"
                         size="sm"
+                        aria-label={`${allergen.name} is active`}
+                        aria-pressed={allergen.isActive}
+                        data-look="own"
                         onClick={() => toggleAllergenStatus(allergen.id!)}
                         className="h-8 w-8 p-0"
                       >
                         {allergen.isActive ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
                       </Button>
-                      <Button
+                      <EditEntryButton
+                        what={`allergen ${allergen.name}`}
                         variant="ghost"
                         size="sm"
                         onClick={() => openEditDialog(allergen)}
                         className="h-8 w-8 p-0"
                       >
                         <Edit className="h-4 w-4" />
-                      </Button>
-                      <Button
+                      </EditEntryButton>
+                      <DeleteEntryButton
+                        what={`allergen ${allergen.name}`}
                         variant="ghost"
                         size="sm"
                         onClick={() => handleDeleteAllergen(allergen.id!)}
                         className="h-8 w-8 p-0 text-destructive hover:text-destructive"
                       >
                         <Trash2 className="h-4 w-4" />
-                      </Button>
+                      </DeleteEntryButton>
                     </div>
                   </div>
                 </CardHeader>

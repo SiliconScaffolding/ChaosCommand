@@ -26,6 +26,7 @@
 import { useState, useEffect, useCallback } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
+import { EditEntryButton, DeleteEntryButton } from '@/components/ui/entry-actions'
 import { Badge } from "@/components/ui/badge"
 import { Heart, Edit, Trash2, Calendar } from "lucide-react"
 import { MovementEntry } from './movement-types'
@@ -227,20 +228,22 @@ export function MovementHistory({
                         </div>
                       </div>
                       <div className="flex flex-col gap-1 shrink-0">
-                        <Button
+                        <EditEntryButton
+                          what="movement entry" entry={entry}
                           variant="ghost"
                           size="sm"
                           onClick={() => onEdit(entry)}
                         >
                           <Edit className="h-4 w-4" />
-                        </Button>
-                        <Button
+                        </EditEntryButton>
+                        <DeleteEntryButton
+                          what="movement entry" entry={entry}
                           variant="ghost"
                           size="sm"
                           onClick={() => onDelete(entry)}
                         >
                           <Trash2 className="h-4 w-4" />
-                        </Button>
+                        </DeleteEntryButton>
                       </div>
                     </div>
 
