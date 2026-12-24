@@ -72,8 +72,7 @@ export function SelfCareForm({ initialData, selectedCategory, onSave, onCancel }
   const [stressLevelBefore, setStressLevelBefore] = useState<number | undefined>(undefined)
   
   // Experience
-  const [enjoyment, setEnjoyment] = useState([5])
-  const [difficulty, setDifficulty] = useState([5])
+  // (hidden enjoyment 5 / difficulty 5 used to live here and get saved on every entry. Gone.)
   const [interrupted, setInterrupted] = useState(false)
   const [feltGuilty, setFeltGuilty] = useState(false)
   
@@ -87,14 +86,13 @@ export function SelfCareForm({ initialData, selectedCategory, onSave, onCancel }
   
   // Effectiveness & Learning
   const [effectiveness, setEffectiveness] = useState<number | undefined>(undefined)
-  const [wouldDoAgain, setWouldDoAgain] = useState(true)
+  const [wouldDoAgain, setWouldDoAgain] = useState(false) // started TICKED until 2026-12-24
   const [whatWorked, setWhatWorked] = useState<string[]>([])
   const [insights, setInsights] = useState('')
   
   // Environment & Support
   const [location, setLocation] = useState('')
-  const [alone, setAlone] = useState(true)
-  const [plannedVsSpontaneous, setPlannedVsSpontaneous] = useState<'planned' | 'spontaneous'>('spontaneous')
+  // (hidden alone=true / 'spontaneous' used to be saved on every entry; never asked. Gone.)
   const [timeOfDay, setTimeOfDay] = useState('')
   
   // General
@@ -102,10 +100,42 @@ export function SelfCareForm({ initialData, selectedCategory, onSave, onCancel }
   const [tags, setTags] = useState<string[]>([])
   const [tagInput, setTagInput] = useState('')
 
-  // Reset activity when category changes
+  // Picking a different category clears the activity. (This used to be an effect on `category`,
+  // which also wiped the activity of an entry being opened for editing.)
+  const chooseCategory = (c: string) => { if (c !== category) setActivity(''); setCategory(c) }
+
+  // ✏️ Editing: actually load the entry. Until 2026-12-24 the form ignored initialData, so
+  // "Edit" opened a blank form dated today, and saving wrote a blank copy next to the original.
   useEffect(() => {
-    setActivity('')
-  }, [category])
+    if (!initialData) return
+    const e = initialData
+    setDate(e.date || format(new Date(), 'yyyy-MM-dd'))
+    setTime(e.time || format(new Date(), 'HH:mm'))
+    setCategory(e.category || 'physical')
+    setActivity(e.activity || '')
+    setCustomActivity(e.customActivity || '')
+    setDuration(e.duration || '')
+    setMotivation(e.motivation || [])
+    setEnergyBefore(e.energyBefore ?? undefined)
+    setMoodBefore(e.moodBefore || [])
+    setStressLevelBefore(e.stressLevelBefore ?? undefined)
+    setInterrupted(e.interrupted === true)
+    setFeltGuilty(e.feltGuilty === true)
+    setEnergyAfter(e.energyAfter ?? undefined)
+    setMoodAfter(e.moodAfter || [])
+    setStressLevelAfter(e.stressLevelAfter ?? undefined)
+    setPhysicalImpact(e.physicalImpact || [])
+    setMentalImpact(e.mentalImpact || [])
+    setEmotionalImpact(e.emotionalImpact || [])
+    setEffectiveness(e.effectiveness ?? undefined)
+    setWouldDoAgain(e.wouldDoAgain === true)
+    setWhatWorked(e.whatWorked || [])
+    setInsights(e.insights || '')
+    setLocation(e.location || '')
+    setTimeOfDay(e.timeOfDay || '')
+    setNotes(e.notes || '')
+    setTags(e.tags || [])
+  }, [initialData])
 
   // Get activities for selected category
   const categoryActivities = SELF_CARE_ACTIVITIES.filter(act => act.category === category)
@@ -144,10 +174,9 @@ export function SelfCareForm({ initialData, selectedCategory, onSave, onCancel }
       energyBefore: energyBefore,
       moodBefore,
       stressLevelBefore: stressLevelBefore,
-      enjoyment: enjoyment[0],
-      difficulty: difficulty[0],
-      interrupted,
-      feltGuilty,
+      // ✅ true or nothing: an unticked box is "not marked", never a confident "no"
+      interrupted: interrupted || undefined,
+      feltGuilty: feltGuilty || undefined,
       energyAfter: energyAfter,
       moodAfter,
       stressLevelAfter: stressLevelAfter,
@@ -155,15 +184,13 @@ export function SelfCareForm({ initialData, selectedCategory, onSave, onCancel }
       mentalImpact,
       emotionalImpact,
       effectiveness: effectiveness,
-      wouldDoAgain,
+      wouldDoAgain: wouldDoAgain || undefined,
       whatWorked,
       whatDidnt: [], // TODO: Add field
       insights,
       location,
-      alone,
       supportReceived: [], // TODO: Add field
       barriers: [], // TODO: Add field
-      plannedVsSpontaneous,
       timeOfDay,
       seasonalFactors: [], // TODO: Add field
       nextSteps: [], // TODO: Add field
@@ -219,7 +246,7 @@ export function SelfCareForm({ initialData, selectedCategory, onSave, onCancel }
                 variant={category === cat.value ? "default" : "outline"}
                 aria-pressed={category === cat.value}
                 size="sm"
-                onClick={() => setCategory(cat.value)}
+                onClick={() => chooseCategory(cat.value)}
                 className="h-auto p-3 flex flex-col items-center gap-1"
               >
                 <span className="text-lg">{cat.emoji}</span>
@@ -285,7 +312,6 @@ export function SelfCareForm({ initialData, selectedCategory, onSave, onCancel }
             <h3 className="font-medium text-lg">Before Self-Care</h3>
             
             <div>
-              <Label>Energy Level: {energyBefore}/10</Label>
               <SeverityInput
                   value={energyBefore}
                   kind="benefit"
@@ -298,14 +324,12 @@ export function SelfCareForm({ initialData, selectedCategory, onSave, onCancel }
             </div>
 
             <div>
-              <Label>Stress Level: {stressLevelBefore}/10</Label>
               <SeverityInput
                   value={stressLevelBefore}
                   onChange={setStressLevelBefore}
                   max={10}
                   title="Stress before"
                   voiceSlot="self-care-tracker:stressLevelBefore"
-                  allowNone={false}
                 />
             </div>
           </div>
@@ -314,7 +338,6 @@ export function SelfCareForm({ initialData, selectedCategory, onSave, onCancel }
             <h3 className="font-medium text-lg">After Self-Care</h3>
             
             <div>
-              <Label>Energy Level: {energyAfter}/10</Label>
               <SeverityInput
                   value={energyAfter}
                   kind="benefit"
@@ -327,14 +350,12 @@ export function SelfCareForm({ initialData, selectedCategory, onSave, onCancel }
             </div>
 
             <div>
-              <Label>Stress Level: {stressLevelAfter}/10</Label>
               <SeverityInput
                   value={stressLevelAfter}
                   onChange={setStressLevelAfter}
                   max={10}
                   title="Stress after"
                   voiceSlot="self-care-tracker:stressLevelAfter"
-                  allowNone={false}
                 />
             </div>
           </div>
@@ -342,7 +363,7 @@ export function SelfCareForm({ initialData, selectedCategory, onSave, onCancel }
 
         {/* Effectiveness */}
         <div>
-          <Label>How effective was this self-care? {effectiveness}/10</Label>
+          <p className="text-sm font-medium">How effective was this self-care?</p>
           <SeverityInput
                   value={effectiveness}
                   kind="benefit"

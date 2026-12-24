@@ -78,6 +78,11 @@ export default function SelfCareTracker() {
         entryData.tags
       )
 
+      // ✏️ Moved to a different date while editing? Remove the old row, or the entry exists twice.
+      if (editingEntry && editingEntry.date !== entryData.date) {
+        await deleteData(editingEntry.date, CATEGORIES.TRACKER, `selfcare-${editingEntry.id}`)
+      }
+
       // Reset editing state and refresh
       setEditingEntry(null)
       setIsFormOpen(false)
