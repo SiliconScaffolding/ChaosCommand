@@ -35,8 +35,11 @@ export type WeatherImpact = "Not at all" | "A little" | "Yes" | "A LOT"
 export type AllergenType = "Pollen" | "Dust" | "Mold" | "Pet Dander" | "Smoke" | "Chemical" | "Fragrance" | "Other"
 export type AllergenSeverity = "Mild" | "Moderate" | "Severe" | "Extreme"
 
+import type { WeatherSnapshot } from '@/lib/weather/open-meteo'
+
 // Weather Entry Interface
 export interface WeatherData {
+  id?: string
   weatherTypes: WeatherType[] // Changed to array for multiple selections
   // 1–10 scale. number = new entries; WeatherImpact string = legacy (auto-mapped
   // via impactToNumber). undefined = NOT RECORDED (user never set it) — distinct
@@ -45,6 +48,8 @@ export interface WeatherData {
   description: string
   tags: string[]
   timestamp: string
+  // Optional auto-filled or MCP-supplied meteorological readings + 24h changes (CHA-857)
+  metrics?: WeatherSnapshot
   // Backward compatibility fields
   weatherType?: WeatherType // Old single selection field
   date?: string // For history display

@@ -75,7 +75,7 @@ const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
  * AI add. Each one here is a real page that reads `content.entries`. Add a tracker only
  * when its page exists.
  */
-export const ENTRY_LIST_TRACKERS_WITHOUT_DATA_YET = ['urine-dipstick'] as const
+export const ENTRY_LIST_TRACKERS_WITHOUT_DATA_YET = ['urine-dipstick', 'weather'] as const
 const MAX_RECORDS = 400
 
 function isTombstoned(row: any): boolean {
@@ -90,6 +90,21 @@ function entriesOf(content: any): any[] | null {
     try { list = JSON.parse(list) } catch { return null }
   }
   return Array.isArray(list) ? list : null
+}
+
+/** Weather used to save a bare array `[entry, ...]` before CHA-857 standardized it to `{ entries }`.
+ *  Accept that legacy shape ONLY for `tracker/weather` so existing days stay appendable via MCP. */
+function entriesOfForTracker(content: any, category: string, subcategory: string): any[] | null {
+  const std = entriesOf(content)
+  if (std !== null) return std
+  if (category === 'tracker' && subcategory === 'weather' && content) {
+    let raw = content
+    if (typeof raw === 'string') {
+      try { raw = JSON.parse(raw) } catch { return null }
+    }
+    if (Array.isArray(raw)) return raw
+  }
+  return null
 }
 
 /** Is this profile unlocked AND opted in? Throws the message the AI should relay. */
@@ -141,7 +156,7 @@ export async function answerMcpRequest(
       const groups = new Map<string, { category: string; subcategory: string; days: number; first_date: string; last_date: string; keeps_entry_list: boolean }>()
       for (const r of rows) {
         const key = `${r.category}/${r.subcategory}`
-        const hasList = entriesOf(r.content) !== null
+        const hasList = entriesOfForTracker(r.content, r.category, r.subcategory) !== null
         const g = groups.get(key)
         if (!g) {
           groups.set(key, { category: r.category, subcategory: r.subcategory, days: 1, first_date: r.date, last_date: r.date, keeps_entry_list: hasList })
@@ -219,7 +234,7 @@ export async function answerMcpRequest(
         // a number, or an explicit null ("not recorded"); otherwise nothing is saved.
         const shapeProblems = checkEntryShape(
           entry as Record<string, any>,
-          sameTracker.flatMap(r => entriesOf(r.content) || []),
+          sameTracker.flatMap(r => entriesOfForTracker(r.content, category, subcategory) || []),
         )
         if (shapeProblems.length > 0) {
           throw new Error(`Nothing was added to "${subcategory}". ${shapeProblems.join(' ')}`)
@@ -227,7 +242,7 @@ export async function answerMcpRequest(
 
         const rowsThatDay = sameTracker.filter(r => r.date === date)
         const live = rowsThatDay[0] // live rows only (tombstones filtered above)
-        const existingList = live ? entriesOf(live.content) : []
+        const existingList = live ? entriesOfForTracker(live.content, category, subcategory) : []
         if (live && existingList === null) {
           throw new Error(
             `On ${date}, "${subcategory}" holds something other than an entries list, so nothing was added. ` +
@@ -254,8 +269,12 @@ export async function answerMcpRequest(
         }
 
         if (live) {
+          const baseContent =
+            live.content && typeof live.content === 'object' && !Array.isArray(live.content)
+              ? live.content
+              : {}
           await database.daily_data.update(live.id!, {
-            content: { ...live.content, entries },
+            content: { ...baseContent, entries },
             metadata: {
               ...(live.metadata || {}),
               created_at: live.metadata?.created_at || now,

@@ -329,6 +329,16 @@ export default function AppSidebar() {
             <span aria-hidden>⚙️</span> Settings
           </Link>
 
+          {/* Help & User Guide */}
+          <Link
+            href={getHref('help')}
+            className="mt-1 rounded text-xs font-medium transition-all py-1.5 px-1 hover:opacity-80 block text-center sidebar-btn-guide"
+            aria-current={isHere('/help') ? 'page' : undefined}
+            onClick={() => isMobile && setShowSidebar(false)}
+          >
+            <span aria-hidden>❓</span> Help
+          </Link>
+
           {/* Medical disclaimer — opens the "not medical care" dialog (also auto-shows once on first launch) */}
           <button
             onClick={() => { openDisclaimer(); isMobile && setShowSidebar(false) }}
