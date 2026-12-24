@@ -44,9 +44,16 @@ import {
   getRedFlagWarnings,
   getInterimMeasures,
 } from '../anxiety-constants'
+import { EMPTY_PRN_FORM, PRN_RESPONSES, copingWithoutPrn, prnFieldsForSave, prnFormFromEntry, type PrnForm, type PrnResponse } from '../anxiety-prn'
 import { TagInput } from '@/components/tag-input'
 import { KeyboardAvoidingWrapper } from '@/components/ui/keyboard-avoiding-wrapper'
 import { EntryDateTimePicker, todayISO, nowTime, dateTimeToISO, isoToDateTime } from '@/components/entry-datetime-picker'
+
+/** The usual list, plus anything this entry already has in its own words, so editing never hides them. */
+const withExtras = (list: readonly string[], chosen: string[]) => [...list, ...chosen.filter(c => !list.includes(c))]
+
+/** "4/10", or "not rated" (never "undefined/10") */
+const rated = (n: number | undefined) => (typeof n === 'number' ? `${n}/10` : 'not rated')
 
 export function GeneralAnxietyModal({ isOpen, onClose, onSave, editingEntry, initialEpisodeType }: AnxietyModalProps) {
   // 🆘 crisis line + emergency number for where the user is
@@ -71,6 +78,15 @@ export function GeneralAnxietyModal({ isOpen, onClose, onSave, editingEntry, ini
 
   const [copingStrategies, setCopingStrategies] = useState<string[]>([])
   const [recoveryTime, setRecoveryTime] = useState('')
+
+  // 💊 As-needed medicine (anxiety-prn.ts): its own open section, not a coping checkbox
+  const [prn, setPrn] = useState<PrnForm>({ ...EMPTY_PRN_FORM })
+  const setPrnField = <K extends keyof PrnForm>(k: K, v: PrnForm[K]) => setPrn(p => ({ ...p, [k]: v }))
+
+  // 🙃 "Something else" for each list, so nobody has to pick a wrong answer
+  const [otherPhysical, setOtherPhysical] = useState('')
+  const [otherMental, setOtherMental] = useState('')
+  const [otherTrigger, setOtherTrigger] = useState('')
 
   // 🚨 988 / crisis fields
   const [suicidalIdeation, setSuicidalIdeation] = useState(false)
@@ -124,7 +140,8 @@ export function GeneralAnxietyModal({ isOpen, onClose, onSave, editingEntry, ini
       setDuration(editingEntry.duration || '')
       setPeakIntensity(editingEntry.peakIntensity ?? undefined)
       setOnsetSpeed(editingEntry.onsetSpeed || '')
-      setCopingStrategies(editingEntry.copingStrategies || [])
+      setCopingStrategies(copingWithoutPrn(editingEntry.copingStrategies))
+      setPrn(prnFormFromEntry(editingEntry))
       setRecoveryTime(editingEntry.recoveryTime || '')
       setSuicidalIdeation(editingEntry.suicidalIdeation || false)
       setSelfHarmUrges(editingEntry.selfHarmUrges || false)
@@ -157,6 +174,8 @@ export function GeneralAnxietyModal({ isOpen, onClose, onSave, editingEntry, ini
     setTriggers([]); setLocation(''); setSocialContext('')
     setDuration(''); setPeakIntensity(undefined); setOnsetSpeed('')
     setCopingStrategies([]); setRecoveryTime('')
+    setPrn({ ...EMPTY_PRN_FORM })
+    setOtherPhysical(''); setOtherMental(''); setOtherTrigger('')
     setSuicidalIdeation(false); setSelfHarmUrges(false)
     setIntrusiveThoughtsHarm(false); setFeelingHopeless(false)
     setCrisisContactMade(false); setCrisisContactType('')
@@ -170,7 +189,12 @@ export function GeneralAnxietyModal({ isOpen, onClose, onSave, editingEntry, ini
   const toggleArr = (arr: string[], setter: (v: string[]) => void) => (item: string) =>
     setter(arr.includes(item) ? arr.filter(x => x !== item) : [...arr, item])
 
+  // Ticked items + whatever was typed in "Something else" (comma-separated is fine)
+  const withOther = (list: string[], typed: string) =>
+    [...new Set([...list, ...typed.split(',').map(s => s.trim()).filter(Boolean)])]
+
   const handleSave = () => {
+    const prnFields = prnFieldsForSave(prn, copingStrategies)
     const entryData: Omit<AnxietyEntry, 'id'> = {
       timestamp: dateTimeToISO(entryDate, entryTime),
       date: entryDate,
@@ -179,15 +203,15 @@ export function GeneralAnxietyModal({ isOpen, onClose, onSave, editingEntry, ini
       anxietyLevel: anxietyLevel,
       panicLevel: panicLevel,
       anxietyType: episodeType,  // legacy field
-      physicalSymptoms,
-      mentalSymptoms,
-      triggers,
+      physicalSymptoms: withOther(physicalSymptoms, otherPhysical),
+      mentalSymptoms: withOther(mentalSymptoms, otherMental),
+      triggers: withOther(triggers, otherTrigger),
       location: location.trim(),
       socialContext: socialContext.trim(),
       duration: duration || '',
       peakIntensity: peakIntensity,
       onsetSpeed: onsetSpeed || '',
-      copingStrategies,
+      ...prnFields,
       copingEffectiveness: {},
       recoveryTime: recoveryTime || '',
       panicSymptoms: [],
@@ -310,13 +334,12 @@ export function GeneralAnxietyModal({ isOpen, onClose, onSave, editingEntry, ini
             <Collapsible open={openSections.levels} onOpenChange={() => toggleSection('levels')}>
               <CollapsibleTrigger asChild>
                 <Button variant="outline" className="w-full justify-between h-auto py-3">
-                  <span className="font-medium">Anxiety: {anxietyLevel}/10  •  Panic: {panicLevel}/10</span>
+                  <span className="font-medium">Anxiety: {rated(anxietyLevel)}  •  Panic: {rated(panicLevel)}</span>
                   {openSections.levels ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
                 </Button>
               </CollapsibleTrigger>
               <CollapsibleContent className="pt-3 space-y-4">
                 <div>
-                  <Label>Anxiety level: {anxietyLevel}/10</Label>
                   <SeverityInput
                   value={anxietyLevel}
                   onChange={setAnxietyLevel}
@@ -326,7 +349,6 @@ export function GeneralAnxietyModal({ isOpen, onClose, onSave, editingEntry, ini
                 />
                 </div>
                 <div>
-                  <Label>Panic level: {panicLevel}/10 (0 = no panic, 10 = full meltdown)</Label>
                   <SeverityInput
                   value={panicLevel}
                   onChange={setPanicLevel}
@@ -334,19 +356,60 @@ export function GeneralAnxietyModal({ isOpen, onClose, onSave, editingEntry, ini
                   title="Panic"
                   voiceSlot="anxiety-tracker:panicLevel"
                 />
+                  <p className="text-xs text-muted-foreground mt-1">0 = no panic, 10 = full meltdown</p>
                 </div>
                 <div>
-                  <Label>Peak intensity reached: {peakIntensity}/10</Label>
                   <SeverityInput
                   value={peakIntensity}
                   onChange={setPeakIntensity}
                   max={10}
-                  title="Peak intensity"
+                  title="Peak intensity reached"
                   voiceSlot="anxiety-tracker:peakIntensity"
                 />
                 </div>
               </CollapsibleContent>
             </Collapsible>
+
+            {/* 💊 As-needed medicine: out in the open, because taking one is not an emergency (anxiety-prn.ts) */}
+            <div className="rounded-md border p-3 space-y-3" role="group" aria-labelledby="anxiety-prn-heading">
+              <h3 id="anxiety-prn-heading" className="text-sm font-medium">💊 As-needed (PRN) medicine</h3>
+              <div className="flex items-start space-x-2">
+                <Checkbox id="anxiety-prn-took" checked={prn.took} onCheckedChange={(v) => setPrnField('took', !!v)} />
+                <Label htmlFor="anxiety-prn-took" className="text-sm leading-tight">I took an as-needed medicine for this</Label>
+              </div>
+              {prn.took && (
+                <div className="space-y-3">
+                  <div>
+                    <Label htmlFor="anxiety-prn-which">Which medicine?</Label>
+                    <Input id="anxiety-prn-which" placeholder="e.g., hydroxyzine" value={prn.medName} onChange={(e) => setPrnField('medName', e.target.value)} />
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <Label htmlFor="anxiety-prn-minutes-in">How many minutes in did you take it?</Label>
+                      <Input id="anxiety-prn-minutes-in" type="number" inputMode="decimal" min="0" step="1" placeholder="e.g., 10" value={prn.minutesIn} onChange={(e) => setPrnField('minutesIn', e.target.value)} />
+                    </div>
+                    <div>
+                      <Label htmlFor="anxiety-prn-minutes-to-effect">How many minutes until it worked?</Label>
+                      <Input id="anxiety-prn-minutes-to-effect" type="number" inputMode="decimal" min="0" step="1" placeholder="e.g., 30" value={prn.minutesToEffect} onChange={(e) => setPrnField('minutesToEffect', e.target.value)} />
+                    </div>
+                  </div>
+                  <div>
+                    <Label htmlFor="anxiety-prn-response">Did it help?</Label>
+                    <Select value={prn.response} onValueChange={(v) => setPrnField('response', v as PrnResponse)}>
+                      <SelectTrigger id="anxiety-prn-response"><SelectValue placeholder="Not answered" /></SelectTrigger>
+                      <SelectContent>
+                        {PRN_RESPONSES.map(r => <SelectItem key={r.value} value={r.value}>{r.label}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <Label htmlFor="anxiety-prn-details">Dose, and anything else worth remembering</Label>
+                    <Input id="anxiety-prn-details" placeholder="e.g., 25 mg" value={prn.details} onChange={(e) => setPrnField('details', e.target.value)} />
+                  </div>
+                  <p className="text-xs text-muted-foreground">Leave blank whatever you don&apos;t remember. Blank means &quot;not recorded,&quot; never zero.</p>
+                </div>
+              )}
+            </div>
 
             {/* 🚨 988 / Crisis check */}
             <Collapsible open={openSections.crisis} onOpenChange={() => toggleSection('crisis')}>
@@ -410,7 +473,6 @@ export function GeneralAnxietyModal({ isOpen, onClose, onSave, editingEntry, ini
                     />
                   </div>
                   <div>
-                    <Label>Resistance level: {resistanceLevel}/10</Label>
                     <SeverityInput
                   value={resistanceLevel}
                   onChange={setResistanceLevel}
@@ -456,12 +518,16 @@ export function GeneralAnxietyModal({ isOpen, onClose, onSave, editingEntry, ini
               </CollapsibleTrigger>
               <CollapsibleContent className="pt-3">
                 <div className="grid grid-cols-2 gap-2 max-h-48 overflow-y-auto">
-                  {PHYSICAL_SYMPTOMS.map(s => (
+                  {withExtras(PHYSICAL_SYMPTOMS, physicalSymptoms).map(s => (
                     <div key={s} className="flex items-center space-x-2">
                       <Checkbox id={`ps-${s}`} checked={physicalSymptoms.includes(s)} onCheckedChange={() => toggleArr(physicalSymptoms, setPhysicalSymptoms)(s)} />
                       <Label htmlFor={`ps-${s}`} className="text-sm">{s}</Label>
                     </div>
                   ))}
+                </div>
+                <div className="mt-2">
+                  <Label htmlFor="anxiety-other-physical">Something else</Label>
+                  <Input id="anxiety-other-physical" placeholder="Type it in your own words" value={otherPhysical} onChange={(e) => setOtherPhysical(e.target.value)} />
                 </div>
               </CollapsibleContent>
             </Collapsible>
@@ -476,12 +542,16 @@ export function GeneralAnxietyModal({ isOpen, onClose, onSave, editingEntry, ini
               </CollapsibleTrigger>
               <CollapsibleContent className="pt-3">
                 <div className="grid grid-cols-2 gap-2 max-h-48 overflow-y-auto">
-                  {MENTAL_SYMPTOMS.map(s => (
+                  {withExtras(MENTAL_SYMPTOMS, mentalSymptoms).map(s => (
                     <div key={s} className="flex items-center space-x-2">
                       <Checkbox id={`ms-${s}`} checked={mentalSymptoms.includes(s)} onCheckedChange={() => toggleArr(mentalSymptoms, setMentalSymptoms)(s)} />
                       <Label htmlFor={`ms-${s}`} className="text-sm">{s}</Label>
                     </div>
                   ))}
+                </div>
+                <div className="mt-2">
+                  <Label htmlFor="anxiety-other-mental">Something else</Label>
+                  <Input id="anxiety-other-mental" placeholder="Type it in your own words" value={otherMental} onChange={(e) => setOtherMental(e.target.value)} />
                 </div>
               </CollapsibleContent>
             </Collapsible>
@@ -496,12 +566,16 @@ export function GeneralAnxietyModal({ isOpen, onClose, onSave, editingEntry, ini
               </CollapsibleTrigger>
               <CollapsibleContent className="pt-3 space-y-3">
                 <div className="grid grid-cols-2 gap-2 max-h-40 overflow-y-auto">
-                  {COMMON_TRIGGERS.map(t => (
+                  {withExtras(COMMON_TRIGGERS, triggers).map(t => (
                     <div key={t} className="flex items-center space-x-2">
                       <Checkbox id={`tr-${t}`} checked={triggers.includes(t)} onCheckedChange={() => toggleArr(triggers, setTriggers)(t)} />
                       <Label htmlFor={`tr-${t}`} className="text-sm">{t}</Label>
                     </div>
                   ))}
+                </div>
+                <div>
+                  <Label htmlFor="anxiety-other-trigger">Something else</Label>
+                  <Input id="anxiety-other-trigger" placeholder="Type it in your own words" value={otherTrigger} onChange={(e) => setOtherTrigger(e.target.value)} />
                 </div>
                 <div>
                   <Label htmlFor="general-anxiety-modal-where-were-you">Where were you?</Label>
@@ -575,7 +649,7 @@ export function GeneralAnxietyModal({ isOpen, onClose, onSave, editingEntry, ini
               </CollapsibleTrigger>
               <CollapsibleContent className="pt-3">
                 <div className="grid grid-cols-1 gap-2 max-h-48 overflow-y-auto">
-                  {COPING_STRATEGIES.map((c: any) => {
+                  {COPING_STRATEGIES.filter(c => c.value !== 'medication').map((c: any) => {
                     const v = c.value || c
                     const label = c.label || c
                     const emoji = c.emoji || ''

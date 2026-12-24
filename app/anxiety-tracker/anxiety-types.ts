@@ -21,6 +21,8 @@
  *
  * "Dreamed by Ren, implemented by Ace, inspired by mitochondria on strike"
  */
+import type { RescueResponse } from '../seizure/seizure-rescue'
+
 export type AnxietyEpisodeType =
   | 'generalized'
   | 'social'
@@ -70,6 +72,16 @@ export interface AnxietyEntry {
   phobiaTrigger?: string             // specific stimulus
   avoidanceUsed?: boolean
   
+  // 💊 AS-NEEDED (PRN) MEDICINE, its own section since 2026-12-24 (anxiety-prn.ts).
+  // Same field names as the seizure rescue section, so one reader understands both.
+  // The old coping checkbox ('medication' in copingStrategies) still counts.
+  rescueMedicationUsed?: boolean
+  rescueMedications?: string[]        // free text: which med(s)
+  rescueMinutesIn?: number | null     // blank = not recorded; 0 = right away
+  rescueResponse?: RescueResponse | null
+  rescueMinutesToEffect?: number | null
+  rescueMedicationDetails?: string    // dose, route, anything else
+
   // Physical Symptoms
   physicalSymptoms: string[] // racing heart, sweating, shaking, etc.
   
