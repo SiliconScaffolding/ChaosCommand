@@ -29,6 +29,26 @@ import { getCustomColors, applyCustomColors, clearAppliedCustomColors } from "@/
 
 const FONTS = ['font-atkinson', 'font-poppins', 'font-lexend', 'font-opendyslexic', 'font-cutecharm', 'font-livesimple', 'font-system']
 
+// 🔤 Fetch every weight of the letters in use right away. Browsers wait until a weight first appears, so the
+// first pop-up window would open in stand-in letters and then shuffle a few pixels when the real ones arrived.
+// Nothing in a window is allowed to move, so the letters get here before the window does.
+export function fetchLettersEarly() {
+  if (!document.fonts) return
+  const inUse = new Set<string>()
+  const add = (el: Element) => getComputedStyle(el).fontFamily.split(',').forEach(f => inUse.add(f.trim().replace(/["']/g, '')))
+  add(document.body)
+  // the kinds of text a window is made of, measured on an invisible scrap of page
+  const scrap = document.createElement('div')
+  scrap.hidden = true
+  for (const tag of ['h1', 'h2', 'h3', 'p', 'label', 'button', 'input', 'textarea', 'code']) scrap.appendChild(document.createElement(tag))
+  document.body.appendChild(scrap)
+  Array.from(scrap.children).forEach(add)
+  scrap.remove()
+  document.fonts.forEach(face => {
+    if (face.status === 'unloaded' && inUse.has(face.family.replace(/["']/g, ''))) face.load().catch(() => {})
+  })
+}
+
 // Swap the dynamically-loaded theme stylesheet + set the body theme class.
 // theme-calm is bundled in layout.tsx (default, no flash-of-unstyled); all others
 // load on demand from /styles/themes/.
@@ -41,6 +61,7 @@ function loadThemeCSS(themeId: string) {
     link.rel = 'stylesheet'
     link.href = `/styles/themes/${themeId}.css`
     link.setAttribute('data-theme', themeId)
+    link.onload = fetchLettersEarly
     link.onerror = () => {
       console.warn(`⚠️ Failed to load theme CSS: ${themeId}, falling back to calm`)
       document.body.className = document.body.className.replace(/theme-\w+/g, '') + ' theme-calm'
@@ -75,6 +96,8 @@ function applyAppearance() {
 
   // Scale all rem-based text together. 100% = leave the stylesheet default alone.
   document.documentElement.style.fontSize = savedTextScale === 100 ? '' : `${savedTextScale}%`
+
+  fetchLettersEarly()
 }
 
 export default function ThemeLoader() {

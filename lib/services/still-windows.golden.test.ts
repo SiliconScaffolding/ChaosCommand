@@ -24,6 +24,10 @@ const css = readFileSync('app/globals.css', 'utf8')
 check('the rule that outranks every theme is there', /:not\(#x\):not\(#y\) :is\(\[role="dialog"\], \[role="alertdialog"\]\):hover \{\s*transform: none !important;/.test(css))
 check('and covers what is inside a window', /\[role="alertdialog"\]\) :is\(\[class\*="card"\], button, a, input/.test(css))
 
+check('cards hold still while a calendar or list is pinned to one', /:has\(\[data-radix-popper-content-wrapper\][^{]*\[class\*="card"\]:hover \{\s*transform: none !important;\s*transition: none !important;/.test(css))
+check('lists and calendars fade in place', /\[data-radix-popper-content-wrapper\] > \* \{\s*--tw-enter-scale: 1 !important/.test(css))
+check('letters are fetched before a window opens', /fetchLettersEarly\(\)/.test(readFileSync('components/theme-loader.tsx', 'utf8')))
+
 const stronger: string[] = []
 const walk = (d: string) => { for (const f of readdirSync(d, { withFileTypes: true })) { const p = join(d, f.name).replace(/\\/g, '/'); if (f.isDirectory()) walk(p); else if (p.endsWith('.css') && /#[a-z][\w-]*[^{};]*:hover[^{}]*\{[^}]*transform/i.test(readFileSync(p, 'utf8'))) stronger.push(p) } }
 walk('styles')

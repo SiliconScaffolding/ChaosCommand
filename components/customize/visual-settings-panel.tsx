@@ -18,6 +18,7 @@ import { Label } from "@/components/ui/label"
 import { Collapsible, CollapsibleTrigger, CollapsibleContent } from "@/components/ui/collapsible"
 import { ChevronDown } from "lucide-react"
 import { AVAILABLE_EMOJIS, type ChosenEmoji } from "@/lib/sparkle-celebration"
+import { fetchLettersEarly } from "@/components/theme-loader"
 import { getPref, setPref, getPrefNumber } from "@/lib/prefs"
 import ColorCustomizer from "@/components/customize/color-customizer"
 import { ContrastCheckCard } from "@/components/customize/contrast-check-card"
@@ -112,6 +113,7 @@ export default function VisualSettingsPanel() {
     document.body.classList.add(fontId)
     setCurrentFont(fontId)
     setPref('chaos-font', fontId)
+    fetchLettersEarly()
   }
 
   const applyBounceIntensity = (percent: number) => {
