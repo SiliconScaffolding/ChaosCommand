@@ -864,7 +864,7 @@ export default function BrainFogTracker() {
               {/* Severity */}
               <div className="space-y-3">
                 <Label>Brain Fog Level (1-10)</Label>
-                <div className="grid grid-cols-5 md:grid-cols-10 gap-2">
+                <div className="grid grid-cols-[repeat(auto-fill,minmax(4.5rem,1fr))] gap-2">
                   {SEVERITY_LEVELS.map((level) => (
                     <Button
                       key={level.value}
@@ -887,7 +887,7 @@ export default function BrainFogTracker() {
               {/* Symptoms */}
               <div className="space-y-3">
                 <Label>Cognitive Symptoms</Label>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                <div className="grid grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] gap-2">
                   {BRAIN_FOG_SYMPTOMS.map((symptom) => (
                     <Button
                       key={symptom.value}
@@ -910,14 +910,14 @@ export default function BrainFogTracker() {
                 </div>
                 <div>
                   <Label htmlFor="brain-fog-other-symptom">Something else</Label>
-                  <Input id="brain-fog-other-symptom" placeholder="Type it in your own words" value={otherSymptom} onChange={(e) => setOtherSymptom(e.target.value)} />
+                  <Input id="brain-fog-other-symptom" placeholder="Your own words" value={otherSymptom} onChange={(e) => setOtherSymptom(e.target.value)} />
                 </div>
               </div>
 
               {/* Triggers */}
               <div className="space-y-3">
                 <Label>Possible Triggers</Label>
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+                <div className="grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-2">
                   {withExtras(COMMON_TRIGGERS, triggers).map((trigger) => (
                     <Button
                       key={trigger}
@@ -933,13 +933,13 @@ export default function BrainFogTracker() {
                 {triggers.includes('Medication') && (
                   <div>
                     <Label htmlFor="brain-fog-trigger-medication">Which medicine might have caused it?</Label>
-                    <Input id="brain-fog-trigger-medication" placeholder="e.g., a new dose of…" value={triggerMedication} onChange={(e) => setTriggerMedication(e.target.value)} />
+                    <Input id="brain-fog-trigger-medication" placeholder="Name, if you know" value={triggerMedication} onChange={(e) => setTriggerMedication(e.target.value)} />
                   </div>
                 )}
                 {triggers.includes(OTHER) && (
                   <div>
                     <Label htmlFor="brain-fog-other-trigger">What else?</Label>
-                    <Input id="brain-fog-other-trigger" placeholder="Type it in your own words" value={otherTrigger} onChange={(e) => setOtherTrigger(e.target.value)} />
+                    <Input id="brain-fog-other-trigger" placeholder="Your own words" value={otherTrigger} onChange={(e) => setOtherTrigger(e.target.value)} />
                   </div>
                 )}
               </div>
@@ -947,7 +947,7 @@ export default function BrainFogTracker() {
               {/* Treatments */}
               <div className="space-y-3">
                 <Label>Treatments Used</Label>
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+                <div className="grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-2">
                   {withExtras(COMMON_TREATMENTS, treatments).map((treatment) => (
                     <Button
                       key={treatment}
@@ -969,7 +969,7 @@ export default function BrainFogTracker() {
                 {treatments.includes(OTHER) && (
                   <div>
                     <Label htmlFor="brain-fog-other-treatment">What else helped?</Label>
-                    <Input id="brain-fog-other-treatment" placeholder="Type it in your own words" value={otherTreatment} onChange={(e) => setOtherTreatment(e.target.value)} />
+                    <Input id="brain-fog-other-treatment" placeholder="Your own words" value={otherTreatment} onChange={(e) => setOtherTreatment(e.target.value)} />
                   </div>
                 )}
               </div>

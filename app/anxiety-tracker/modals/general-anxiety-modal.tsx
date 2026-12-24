@@ -527,7 +527,7 @@ export function GeneralAnxietyModal({ isOpen, onClose, onSave, editingEntry, ini
                 </div>
                 <div className="mt-2">
                   <Label htmlFor="anxiety-other-physical">Something else</Label>
-                  <Input id="anxiety-other-physical" placeholder="Type it in your own words" value={otherPhysical} onChange={(e) => setOtherPhysical(e.target.value)} />
+                  <Input id="anxiety-other-physical" placeholder="Your own words" value={otherPhysical} onChange={(e) => setOtherPhysical(e.target.value)} />
                 </div>
               </CollapsibleContent>
             </Collapsible>
@@ -551,7 +551,7 @@ export function GeneralAnxietyModal({ isOpen, onClose, onSave, editingEntry, ini
                 </div>
                 <div className="mt-2">
                   <Label htmlFor="anxiety-other-mental">Something else</Label>
-                  <Input id="anxiety-other-mental" placeholder="Type it in your own words" value={otherMental} onChange={(e) => setOtherMental(e.target.value)} />
+                  <Input id="anxiety-other-mental" placeholder="Your own words" value={otherMental} onChange={(e) => setOtherMental(e.target.value)} />
                 </div>
               </CollapsibleContent>
             </Collapsible>
@@ -575,7 +575,7 @@ export function GeneralAnxietyModal({ isOpen, onClose, onSave, editingEntry, ini
                 </div>
                 <div>
                   <Label htmlFor="anxiety-other-trigger">Something else</Label>
-                  <Input id="anxiety-other-trigger" placeholder="Type it in your own words" value={otherTrigger} onChange={(e) => setOtherTrigger(e.target.value)} />
+                  <Input id="anxiety-other-trigger" placeholder="Your own words" value={otherTrigger} onChange={(e) => setOtherTrigger(e.target.value)} />
                 </div>
                 <div>
                   <Label htmlFor="general-anxiety-modal-where-were-you">Where were you?</Label>
@@ -718,9 +718,9 @@ export function GeneralAnxietyModal({ isOpen, onClose, onSave, editingEntry, ini
               </CollapsibleContent>
             </Collapsible>
 
-            <div className="flex gap-3 pt-4">
-              <Button type="button" variant="outline" onClick={handleClose} className="flex-1">Cancel</Button>
-              <Button type="button" onClick={handleSave} className="flex-1">
+            <div className="flex flex-wrap gap-3 pt-4">
+              <Button type="button" variant="outline" onClick={handleClose} className="flex-1 min-w-[8rem]">Cancel</Button>
+              <Button type="button" onClick={handleSave} className="flex-1 min-w-[8rem]">
                 <Plus className="h-4 w-4 mr-2" />
                 {editingEntry ? 'Update Entry' : 'Save Entry'}
               </Button>

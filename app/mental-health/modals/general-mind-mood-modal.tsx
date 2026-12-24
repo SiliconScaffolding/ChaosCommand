@@ -575,9 +575,9 @@ export function GeneralMindMoodModal({ isOpen, onClose, onSave, editingEntry, in
               </CollapsibleContent>
             </Collapsible>
 
-            <div className="flex gap-3 pt-4">
-              <Button type="button" variant="outline" onClick={handleClose} className="flex-1">Cancel</Button>
-              <Button type="button" onClick={handleSave} className="flex-1">
+            <div className="flex flex-wrap gap-3 pt-4">
+              <Button type="button" variant="outline" onClick={handleClose} className="flex-1 min-w-[8rem]">Cancel</Button>
+              <Button type="button" onClick={handleSave} className="flex-1 min-w-[8rem]">
                 <Plus className="h-4 w-4 mr-2" />
                 {editingEntry ? 'Update Entry' : 'Save Entry'}
               </Button>
