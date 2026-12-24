@@ -23,8 +23,8 @@ body.theme-phosphor {
   --muted-foreground: 120 40% 55%;
   --accent: 120 60% 15%;
   --accent-foreground: 120 100% 85%;
-  --destructive: 0 75% 45%;
-  --destructive-foreground: 0 0% 100%;
+  --destructive: 0 90% 68%;         /* bright red — >=6.2:1 on dark card, dark text 6.2:1 */
+  --destructive-foreground: 0 0% 8%;
   /* semantic status tokens (info/success/warning) — see 056 */
   --info: 205 90% 70%;
   --info-foreground: 0 0% 100%;

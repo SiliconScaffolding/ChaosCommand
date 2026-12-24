@@ -41,7 +41,12 @@ body.theme-glitter {
   --text-main: hsl(var(--foreground));
   --text-muted: hsl(var(--muted-foreground));
   --border-soft: hsl(var(--border));
+  --accent-purple: #7e1d5c;
 }
+
+/* Primary-colored text (headings/links) uses deep berry plum on light pastel cards;
+   .bg-primary keeps its sparkle-pink fill with dark plum foreground. */
+body.theme-glitter .text-primary { color: #7e1d5c; }
 
 /* ---- FLOURISH ---- */
 html:has(body.theme-glitter) { overflow: hidden !important; }

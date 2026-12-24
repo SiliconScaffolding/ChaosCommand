@@ -25,10 +25,10 @@ body.theme-taupe {
   --secondary: 39 21% 82%;
   --secondary-foreground: 35 12% 20%;
   --muted: 39 21% 82%;
-  --muted-foreground: 35 11% 34%;   /* #5f574c — 5.5:1 on bg */
+  --muted-foreground: 35 12% 26%;   /* #4a433a — >=6.5:1 on muted, >=8.0:1 on card */
   --accent: 39 21% 82%;
   --accent-foreground: 35 12% 20%;
-  --destructive: 9 44% 42%;         /* muted brick, not alarm-red */
+  --destructive: 9 58% 34%;         /* deep muted brick — >=7.1:1 on card, white text 8.1:1 */
   --destructive-foreground: 0 0% 100%;
   /* semantic status tokens (info/success/warning) — see 056 */
   --info: 211 85% 33%;
@@ -50,6 +50,7 @@ body.theme-taupe {
   --text-main: hsl(var(--foreground));
   --text-muted: hsl(var(--muted-foreground));
   --border-soft: hsl(var(--border));
+  --accent-purple: hsl(var(--primary));
 }
 
 /* ---- FLOURISH ---- */

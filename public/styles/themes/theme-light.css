@@ -18,10 +18,10 @@ body.theme-light {
   --secondary: 210 16% 93%;
   --secondary-foreground: 210 11% 15%;
   --muted: 210 17% 95%;
-  --muted-foreground: 210 7% 39%;   /* #5c636a — 6.1:1 on bg */
+  --muted-foreground: 210 9% 30%;   /* #464c53 — >=7.5:1 on bg, >=6.5:1 on muted */
   --accent: 210 16% 93%;
   --accent-foreground: 210 11% 15%;
-  --destructive: 0 65% 48%;
+  --destructive: 0 74% 38%;         /* #a91919 — >=7.0:1 on card, white text 7.4:1 */
   --destructive-foreground: 0 0% 100%;
   /* semantic status tokens (info/success/warning) — see 056 */
   --info: 211 85% 33%;
@@ -42,6 +42,7 @@ body.theme-light {
   --text-main: hsl(var(--foreground));
   --text-muted: hsl(var(--muted-foreground));
   --border-soft: hsl(var(--border));
+  --accent-purple: hsl(var(--primary));
 }
 
 /* ---- FLOURISH ---- */
