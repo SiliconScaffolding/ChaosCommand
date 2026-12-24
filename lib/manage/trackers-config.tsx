@@ -17,6 +17,7 @@ import {
   Pill,
   Stethoscope,
   Plus,
+  Dna,
 } from "lucide-react"
 import type { ReactNode } from "react"
 
@@ -116,6 +117,19 @@ export const TRACKERS: TrackerConfig[] = [
       { id: 'employment', name: 'Employment History', icon: '🏢' },
       { id: 'disability-apps', name: 'SSDI / Applications', icon: '📝' },
       { id: 'ssdi-guide', name: 'SSDI Guide', icon: '📚' },
+    ],
+  },
+  {
+    id: 'genetics',
+    name: 'Known Genetic Variants',
+    shortDescription: 'Your known variants & family variants in separate drawers — exact lab notation, copies, and dates',
+    helpContent: 'Keep your own genetic findings and family findings in two completely separate drawers. Stores gene, verbatim lab notation, copy count (zygosity), parent of origin, lab classification + date, inheritance mode, and verification confidence (germline, IGV, mosaic, artifact). Strictly on-device and OFF doctor/attorney printouts by default.',
+    icon: <Dna className="h-5 w-5" />,
+    status: 'available',
+    href: '/genetics',
+    subTrackers: [
+      { id: 'my-variants', name: 'My Known Variants', icon: '🧬' },
+      { id: 'family-variants', name: 'Family Known Variants', icon: '👥' },
     ],
   },
   {
