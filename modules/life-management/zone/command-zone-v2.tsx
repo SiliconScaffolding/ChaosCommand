@@ -202,7 +202,7 @@ export default function CommandZone() {
   const { saveData: saveDailyData, getSpecificData: getDailySpecific } = useDailyData()
   const [celebrationEmojis, setCelebrationEmojis] = useState<Array<{id: number, emoji: string, x: number, y: number}>>([])
 
-  // Luka's epic task celebration function! 🎉
+  // The epic task celebration function! 🎉
   const triggerLukasCelebration = useCallback(() => {
     // Respect the global Celebrations pref (Off / Subtle / Party / CHAOS).
     // Until 2026-05-05 this function bypassed it entirely, which was bad
@@ -514,7 +514,7 @@ export default function CommandZone() {
     const updatedTasks = dailyTasks.map(task => {
       if (task.id === taskId) {
         const newCompleted = !task.completed
-        // If task is being completed (not uncompleted), trigger Luka's celebration! 🎉
+        // If task is being completed (not uncompleted), trigger the celebration! 🎉
         if (newCompleted && !task.completed) {
           triggerLukasCelebration()
         }
@@ -1005,7 +1005,7 @@ export default function CommandZone() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-      {/* Luka's Epic Celebration Overlay! 🎉🐧 */}
+      {/* The Epic Celebration Overlay! 🎉🐧 */}
       {celebrationEmojis.length > 0 && (
         <div className="fixed inset-0 pointer-events-none z-50 overflow-hidden">
           {celebrationEmojis.map((emoji) => (

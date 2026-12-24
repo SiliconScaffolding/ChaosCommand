@@ -129,7 +129,7 @@ export class EpicParticleEngine {
           gravity: 0.2, // Graceful floating like consciousness itself
         };
 
-      case 'theme-chaos': // 🏀 Luka's Basketball Court with secret penguin confetti!
+      case 'theme-chaos': // 🏀 The Basketball Court with secret penguin confetti!
         return {
           colors: ['#ff8c00', '#ff6b35', '#1a1a1a', '#ffffff', '#f4e4bc'], // Basketball colors!
           shapes: ['penguin', 'basketball', 'circle', 'star', 'octopus'], // 🐧🏀🐙 The whole crew!

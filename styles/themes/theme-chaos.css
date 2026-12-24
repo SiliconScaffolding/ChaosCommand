@@ -1,4 +1,4 @@
-/* === 🏀 LUKA'S BASKETBALL COURT THEME === */
+/* === 🏀 BASKETBALL COURT THEME === */
 /* Orange and black sports vibes with secret basketball easter eggs! */
 
 /* Main theme variables */
@@ -78,7 +78,7 @@ body.theme-chaos h6 {
 body.theme-chaos .card,
 body.theme-chaos [class*="card"] {
   /* Light hardwood cards to match the court (was a near-black gradient — that was the
-     "it went dark" Luka saw; the page bg can be tan but every card read as black). */
+     "it went dark" one of our testers saw; the page bg can be tan but every card read as black). */
   background: linear-gradient(135deg,
     rgba(245, 230, 211, 0.96) 0%,
     rgba(232, 213, 196, 0.92) 50%,
@@ -230,7 +230,7 @@ body.theme-chaos ::-webkit-scrollbar-thumb:hover {
   background: linear-gradient(135deg, #ff6b35, #ff4500);
 }
 
-/* === 🏀 LUKA'S BASKETBALL COURT SIDEBAR BUTTONS === */
+/* === 🏀 BASKETBALL COURT SIDEBAR BUTTONS === */
 body.theme-chaos .sidebar-btn-1 { background-color: #ff8c00 !important; color: #ffffff !important; } /* Basketball Orange */
 body.theme-chaos .sidebar-btn-2 { background-color: #1a1a1a !important; color: #ff8c00 !important; } /* Court Black */
 body.theme-chaos .sidebar-btn-3 { background-color: #ff6b35 !important; color: #ffffff !important; } /* Bright Orange */
@@ -242,7 +242,7 @@ body.theme-chaos .sidebar-btn-custom { background-color: #ff4500 !important; col
 
 /* SECRET EASTER EGG: Konami code unlocks special basketball mode! */
 body.theme-chaos.konami-activated::after {
-  content: '🏀 LUKA MODE ACTIVATED! 🏀';
+  content: '🏀 COURT MODE ACTIVATED! 🏀';
   position: fixed;
   top: 50%;
   left: 50%;
@@ -254,11 +254,11 @@ body.theme-chaos.konami-activated::after {
   font-size: 24px;
   font-weight: bold;
   z-index: 9999;
-  animation: luka-celebration 3s ease-out forwards;
+  animation: court-celebration 3s ease-out forwards;
   pointer-events: none;
 }
 
-@keyframes luka-celebration {
+@keyframes court-celebration {
   0% { opacity: 0; transform: translate(-50%, -50%) scale(0); }
   50% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
   100% { opacity: 0; transform: translate(-50%, -50%) scale(1); }

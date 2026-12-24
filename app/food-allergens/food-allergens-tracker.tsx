@@ -16,7 +16,7 @@
  * - IgE pathway: skin + airway/breathing → EpiPen + 911
  * - Celiac/autoimmune: GI + brain fog + joint + fatigue (no EpiPen)
  *
- * Built fresh after Luka's celiac diagnosis 2026-05-10.
+ * Celiac gets its own episode type, separate from allergy.
  */
 
 'use client'

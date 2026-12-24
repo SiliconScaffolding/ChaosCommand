@@ -421,7 +421,7 @@ Theme readability overhaul: danger/911 colours now derive from each theme's --de
 - 🛡️ Migration guard: never wipe real data on PIN 1111 (data-loss fix)
 - 🚀 Merge v0.5.4: G-Spot redesign, honest backups, per-PIN delete, migration guard, demo fixture
 - ♿ a11y gate (axe+Playwright) + theme readability fixes [gate-verified]
-- 🎨 0.5.5 Customize: basketball fix (Luka) + motion labels + text slider + drop emoji picker
+- 🎨 0.5.5 Customize: basketball fix + motion labels + text slider + drop emoji picker
 - 🎨 v0.5.5 — Accessibility & Customization (a.k.a. "the smol bug fix")
 
 ### ♿ Accessibility

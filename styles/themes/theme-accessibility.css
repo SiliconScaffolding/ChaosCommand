@@ -37,7 +37,7 @@ body.theme-accessibility h6 {
 /* High contrast cards. Target specific component classes — NOT
  * [class*="card"], which silently matched Tailwind utilities like bg-card
  * and text-card-foreground and turned random elements into 3px-bordered
- * white-bg-black-text boxes (same bug we hit on the Luka Penguin theme). */
+ * white-bg-black-text boxes (same bug we hit on the Neon Penguin theme). */
 body.theme-accessibility .card,
 body.theme-accessibility .tracker-card,
 body.theme-accessibility .module-card {
