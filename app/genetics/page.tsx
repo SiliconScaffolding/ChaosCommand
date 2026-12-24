@@ -618,6 +618,11 @@ export default function GeneticsPage() {
             {/* How do we know? — multi-select, unranked */}
             <div className="space-y-2 rounded-md border border-border bg-muted/20 p-3">
               <Label className="text-sm font-medium">How do we know? (tick all that apply)</Label>
+              {/* Ren's rule, from chapter 1 of their genetics guide. It sits above the whole list, not beside
+                  any one kind of test, so nobody's evidence gets singled out as the bad kind. */}
+              <p className="text-sm">
+                All of this counts for understanding your body. But never ever make a life-altering medical decision from a result like this alone: clinical-grade test and a real geneticist first.
+              </p>
               <div className="space-y-2">
                 {EVIDENCE_OPTIONS.map(opt => {
                   const checked = evidenceTypes.includes(opt.value)
