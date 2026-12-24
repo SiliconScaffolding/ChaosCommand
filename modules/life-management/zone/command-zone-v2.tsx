@@ -26,6 +26,7 @@ import React, { useState, useEffect, useCallback } from 'react'
 import { getNamespaceId } from '@/lib/database/session-crypto'
 import { getPref, setPref } from '@/lib/prefs'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { pressWithKeys } from '@/components/ui/pressable'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
@@ -140,6 +141,8 @@ function CollapsibleSection({ id, title, icon, sections, children }: {
         onTouchEnd={(e) => { e.preventDefault(); sections.toggle(id) }}
         role="button"
         tabIndex={0}
+        onKeyDown={pressWithKeys}
+        aria-expanded={isOpen}
       >
         <CardTitle className="flex items-center justify-between pointer-events-none">
           <div className="flex items-center gap-2">
@@ -678,6 +681,7 @@ export default function CommandZone() {
                 </div>
                 <div className="flex gap-1">
                   <Button
+                    aria-label={`Edit ${block.name}`}
                     variant="ghost"
                     size="sm"
                     onClick={() => openEditBlock(block)}
@@ -686,6 +690,7 @@ export default function CommandZone() {
                     <Pencil className="h-4 w-4" />
                   </Button>
                   <Button
+                    aria-label={`Delete ${block.name}`}
                     variant="ghost"
                     size="sm"
                     onClick={() => deleteBlock(block.id)}
@@ -710,13 +715,14 @@ export default function CommandZone() {
           <div className="space-y-4">
             <div className="flex gap-2">
               <Input
+                aria-label="New task for today"
                 placeholder="Add a task for today..."
                 value={newTask}
                 onChange={(e) => setNewTask(e.target.value)}
                 onKeyPress={(e) => e.key === 'Enter' && addTask()}
                 className="flex-1"
               />
-              <Button onClick={addTask} size="sm">
+              <Button aria-label="Add task" onClick={addTask} size="sm">
                 <Plus className="h-4 w-4" />
               </Button>
               {dailyTasks.some(t => t.completed) && (
@@ -735,6 +741,7 @@ export default function CommandZone() {
               {dailyTasks.map(task => (
                 <div key={task.id} className="flex items-center gap-2 p-2 rounded hover:bg-muted/50">
                   <Checkbox
+                    aria-label={task.text}
                     checked={task.completed}
                     onCheckedChange={() => toggleTask(task.id)}
                   />
@@ -742,6 +749,7 @@ export default function CommandZone() {
                     {task.text}
                   </span>
                   <Button
+                    aria-label={`Delete task ${task.text}`}
                     variant="ghost"
                     size="sm"
                     className="h-6 w-6 p-0 text-muted-foreground hover:text-red-500"
@@ -765,13 +773,14 @@ export default function CommandZone() {
           <div className="space-y-4">
             <div className="flex gap-2">
               <Input
+                aria-label="New gear item"
                 placeholder="Add gear item (meds, kid stuff, etc.)"
                 value={newGearItem}
                 onChange={(e) => setNewGearItem(e.target.value)}
                 onKeyPress={(e) => e.key === 'Enter' && addGearItem()}
                 className="flex-1"
               />
-              <Button onClick={addGearItem} size="sm">
+              <Button aria-label="Add gear item" onClick={addGearItem} size="sm">
                 <Plus className="h-4 w-4" />
               </Button>
             </div>
@@ -780,6 +789,7 @@ export default function CommandZone() {
               {gearCheck.map(item => (
                 <div key={item.id} className="flex items-center gap-2 p-2 rounded hover:bg-muted/50">
                   <Checkbox
+                    aria-label={item.name}
                     checked={item.completed}
                     onCheckedChange={() => toggleGearItem(item.id)}
                   />
@@ -789,6 +799,7 @@ export default function CommandZone() {
                   <Button
                     variant="ghost"
                     size="sm"
+                    aria-label={`Remove ${item.name}`}
                     onClick={() => removeGearItem(item.id)}
                     className="text-[var(--crisis-accent)] hover:text-[var(--crisis-border)]"
                   >
@@ -809,6 +820,7 @@ export default function CommandZone() {
         <CollapsibleSection id="selfcare" title={`Did You Take Care of You? (${selfCareCompleted}/${selfCare.length})`} icon={<Sparkles className="h-5 w-5 text-accent" />} sections={sections}>
           <div className="flex justify-end mb-2">
             <Button
+              aria-label="Edit self-care list" aria-pressed={selfCareEditing} data-look="own"
               variant="ghost"
               size="sm"
               onClick={(e) => { e.stopPropagation(); setSelfCareEditing(!selfCareEditing) }}
@@ -832,11 +844,12 @@ export default function CommandZone() {
                 <div className="flex items-center gap-1">
                   {item.link && (
                     <Button
+                      aria-label={`Open ${item.label}`}
                       variant="ghost"
                       size="sm"
                       // No hover on touch — this open-link control was invisible and
                       // unreachable on mobile. Visible on touch, hover-reveal on desktop.
-                      className="h-11 w-11 p-0 text-muted-foreground opacity-100 transition-opacity md:h-6 md:w-6 md:opacity-0 md:group-hover:opacity-100"
+                      className="h-11 w-11 p-0 text-muted-foreground opacity-100 transition-opacity md:h-6 md:w-6 md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100"
                       onClick={() => router.push(item.link!)}
                     >
                       <ExternalLink className="h-3 w-3" />
@@ -844,6 +857,7 @@ export default function CommandZone() {
                   )}
                   {selfCareEditing && (
                     <Button
+                      aria-label={`Remove ${item.label}`}
                       variant="ghost"
                       size="sm"
                       className="h-6 w-6 p-0 text-muted-foreground hover:text-[var(--crisis-accent)]"
@@ -859,13 +873,14 @@ export default function CommandZone() {
             {selfCareEditing && (
               <div className="flex gap-2 pt-2">
                 <Input
+                  aria-label="New self-care item"
                   placeholder="Add self-care item..."
                   value={newSelfCareLabel}
                   onChange={(e) => setNewSelfCareLabel(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && addSelfCareItem()}
                   className="text-sm h-8"
                 />
-                <Button size="sm" variant="outline" className="h-8" onClick={addSelfCareItem}>
+                <Button aria-label="Add self-care item" size="sm" variant="outline" className="h-8" onClick={addSelfCareItem}>
                   <Plus className="h-3 w-3" />
                 </Button>
               </div>

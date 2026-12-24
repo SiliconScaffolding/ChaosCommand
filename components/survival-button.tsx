@@ -26,6 +26,7 @@
 import React, { useState, useEffect, useCallback, useRef } from "react"
 import { getPref } from "@/lib/prefs"
 import { Card, CardContent } from "@/components/ui/card"
+import { Pressable } from '@/components/ui/pressable'
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Check, Sparkles } from "lucide-react"
@@ -431,6 +432,9 @@ export default function SurvivalButton() {
         <div className="flex flex-col sm:flex-row items-start gap-4 sm:gap-6">
           <div className="flex flex-col items-center gap-2">
             <Button
+              role="checkbox"
+              aria-checked={checked}
+              aria-label="I survived today"
               onClick={handleCheckboxChange}
               variant={checked ? "default" : "outline"}
               size="lg"
@@ -458,6 +462,8 @@ export default function SurvivalButton() {
           </div>
 
           <div className="flex-1 space-y-3">
+            {/* 🔊 Says the affirmation out loud when the box is checked or a new one comes up. */}
+            <div role="status" className="sr-only">{checked ? currentPhrase : ''}</div>
             {!checked ? (
               <div className="p-4 bg-muted/50 rounded-lg border border-border">
                 <p className="text-foreground font-medium text-lg mb-2">
@@ -468,9 +474,10 @@ export default function SurvivalButton() {
                 </p>
               </div>
             ) : (
-              <div
+              <Pressable
                 className="p-4 bg-primary/10 rounded-lg border border-primary/30 flex flex-col items-center gap-3 text-center cursor-pointer hover:bg-primary/15 transition-colors"
                 onClick={cyclePhrase}
+                aria-label={`${currentPhrase} Press for another affirmation`}
                 title="Click for another affirmation!"
               >
                 <div className={`drop-shadow-lg flex-shrink-0 ${showGremlin ? 'animate-bounce' : ''}`}>
@@ -486,7 +493,7 @@ export default function SurvivalButton() {
                 <p className="text-foreground font-medium">
                   🎉 {currentPhrase}
                 </p>
-              </div>
+              </Pressable>
             )}
 
             {!checked && (
