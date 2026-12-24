@@ -257,6 +257,7 @@ export default function DiabetesTracker() {
         {/* Date Selector */}
         <div className="mb-6 text-center">
           <input
+            aria-label="Date"
             type="date"
             value={currentDate}
             onChange={(e) => setCurrentDate(e.target.value)}

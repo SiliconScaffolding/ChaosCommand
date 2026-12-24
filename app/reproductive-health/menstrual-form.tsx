@@ -70,6 +70,7 @@ export function MenstrualForm({ formData, updateFormData, onSave, isLoading }: M
           <div>
             <Label className="text-sm font-medium">Date of LMP</Label>
             <Input
+              aria-label="Date of LMP"
               type="date"
               value={formData.lmpDate || ''}
               onChange={(e) => updateFormData('lmpDate', e.target.value || null)}

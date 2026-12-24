@@ -392,6 +392,7 @@ export default function EnergyPacingTracker() {
             <div className="flex items-center gap-4">
               <Calendar className="h-5 w-5 text-muted-foreground" />
               <Input
+                aria-label="Date"
                 type="date"
                 value={selectedDate}
                 onChange={(e) => setSelectedDate(e.target.value)}

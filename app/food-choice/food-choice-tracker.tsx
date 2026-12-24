@@ -163,6 +163,7 @@ export default function FoodChoiceTracker() {
               </CardHeader>
               <CardContent>
                 <Input
+                  aria-label="Date"
                   type="date"
                   value={selectedDate}
                   onChange={(e) => setSelectedDate(e.target.value)}
@@ -277,6 +278,7 @@ export default function FoodChoiceTracker() {
               </CardHeader>
               <CardContent>
                 <Input
+                  aria-label="Date"
                   type="date"
                   value={selectedDate}
                   onChange={(e) => setSelectedDate(e.target.value)}
