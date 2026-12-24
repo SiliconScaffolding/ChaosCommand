@@ -23,6 +23,9 @@ import { useDailyData } from "@/lib/database/hooks/use-daily-data"
 import { CATEGORIES, formatDateForStorage, db } from "@/lib/database/dexie-db"
 import { useToast } from "@/hooks/use-toast"
 import { generateMedicalReport } from "@/lib/pdf-report-generator"
+import { isDisabilityRow, isEmploymentRow, isMissedWorkRow, withoutTags } from "@/lib/services/report-facts"
+import { unpackTrackerEntries } from "@/lib/services/tracker-entries"
+import { loadDiabetesRange } from "@/modules/trackers/body/diabetes/diabetes-days"
 import { normalizePainScale, PAIN_SCALE_SUBCATEGORY } from "@/lib/services/pain-scale"
 import { KeyboardAvoidingWrapper } from '@/components/ui/keyboard-avoiding-wrapper'
 import { saveExportFile } from "@/lib/export-file"
@@ -145,32 +148,39 @@ const storageKeysFor = (id: string): string[] => TRACKER_KEY_ALIASES[id] || [id]
 
 const isSensitive = (id: string) => SENSITIVE_TRACKERS.includes(id)
 
+/**
+ * Self-care is its own kind of careful. To a disability reviewer, "went to the park" reads as "so
+ * why didn't you work?" So it starts OFF, except for the therapist and psychiatrist it's for, and
+ * the report drops it completely for lawyers and disability (pdf-report-generator.ts), ticked or not.
+ */
+const OFF_UNLESS_CHOSEN = ['self-care']
+
 /** Everything except the disclosures that need a deliberate decision. */
-const ALL_SAFE_TRACKERS = TRACKER_OPTIONS.map(t => t.id).filter(id => !isSensitive(id))
+const ALL_SAFE_TRACKERS = TRACKER_OPTIONS.map(t => t.id).filter(id => !isSensitive(id) && !OFF_UNLESS_CHOSEN.includes(id))
 
 // Smart defaults by specialty
 const SPECIALTY_DEFAULTS: Record<string, string[]> = {
   // "Everything" deliberately means everything EXCEPT the sensitive set. A
   // primary care doctor can Baker Act somebody just as easily as a neurologist.
   'primary': ALL_SAFE_TRACKERS,
-  'endocrinologist': ['diabetes', 'energy', 'food-choice', 'sleep', 'weight', 'lab-results'],
-  'neurologist': ['seizure', 'head-pain', 'brain-fog', 'dysautonomia', 'sleep', 'sensory'],
+  'endocrinologist': ['diabetes', 'thyroid', 'adrenal', 'vitals', 'energy', 'food-choice', 'sleep'],
+  'neurologist': ['seizure', 'head-pain', 'neuro', 'brain-fog', 'dysautonomia', 'sleep', 'sensory'],
   'gastroenterologist': ['upper-digestive', 'bathroom', 'food-allergens', 'food-choice', 'pain'],
-  'rheumatologist': ['pain', 'joint', 'energy', 'sleep', 'brain-fog', 'movement', 'weather', 'skin'],
+  'rheumatologist': ['autoimmune', 'pain', 'joint', 'energy', 'sleep', 'brain-fog', 'movement', 'weather', 'skin'],
   'psychiatrist': ['mental-health', 'anxiety', 'sleep', 'brain-fog', 'self-care', 'crisis-support'],
   'therapist': ['mental-health', 'anxiety', 'self-care', 'sleep', 'crisis-support', 'coping'],
-  'cardiologist': ['cardiac', 'dysautonomia', 'energy', 'movement', 'sleep'],
-  'pulmonologist': ['respiratory', 'sleep', 'weather', 'energy'],
+  'cardiologist': ['cardiac', 'dysautonomia', 'vitals', 'pulse-oximetry', 'energy', 'movement', 'sleep'],
+  'pulmonologist': ['respiratory', 'pulse-oximetry', 'vitals', 'sleep', 'weather', 'energy'],
   'dermatologist': ['skin', 'food-allergens'],
   'allergist': ['food-allergens', 'skin', 'respiratory'],
   'orthopedist': ['joint', 'pain', 'movement'],
-  'urologist': ['bathroom', 'urine-dipstick', 'pain'],
+  'urologist': ['gu', 'bathroom', 'urine-dipstick', 'pain'],
   // Mental health deliberately removed. Perinatal mood disorders are a real
   // reason to share it with an OB — and disclosing suicidal ideation while
   // pregnant or postpartum is also a documented route to a child-welfare
   // referral. That has to be the patient's decision, made on purpose, not a
   // default they never saw.
-  'obgyn': ['reproductive-health', 'pain'],
+  'obgyn': ['reproductive-health', 'postpartum', 'gu', 'pain'],
   // Disability counsel often DOES want the psychiatric record — it can be
   // load-bearing for a claim. Still opt-in: it is the claimant's call, and
   // "attorneys get everything" is not consent.
@@ -283,10 +293,8 @@ export function PrintExportModal({ isOpen, onClose }: PrintExportModalProps) {
       getDateRange(dateRangeStart, dateRangeEnd, 'tracker').then(records => {
         const tagSet = new Set<string>()
         for (const r of records) {
-          const content = r.content
-          if (typeof content === 'object' && content) {
-            const entries = (content as any).entries || []
-            for (const e of entries) {
+          {
+            for (const e of unpackTrackerEntries(r.content)) {
               if (e?.tags && Array.isArray(e.tags)) {
                 for (const tag of e.tags) {
                   if (tag) tagSet.add(tag)
@@ -327,37 +335,29 @@ export function PrintExportModal({ isOpen, onClose }: PrintExportModalProps) {
       const allJournalData = includeJournal
         ? (await getDateRange(dateRangeStart, dateRangeEnd, 'journal')).filter(notDeleted)
         : []
-      const allHealthData = (await getDateRange(dateRangeStart, dateRangeEnd, 'health')).filter(notDeleted)
+      // 🩸 Diabetes lives under 'health', not 'tracker', so it needs its own trip to the shelf.
+      // Handed over one row per entry, dated by the entry's own day.
+      const diabetesRows = selectedTrackers.includes('diabetes')
+        ? (await loadDiabetesRange(dateRangeStart, dateRangeEnd))
+          .map(e => ({ date: e.entry_date, subcategory: 'diabetes', content: { entries: [e] } }))
+        : []
 
       // Filter tracker data to selected trackers.
       // Alias-aware: several option ids do not equal their storage key, and a
       // straight comparison silently contributed nothing while the toggle sat
       // there looking like it worked.
       const wantedKeys = selectedTrackers.flatMap(storageKeysFor)
-      let filteredTrackers = allTrackerData.filter(r =>
-        wantedKeys.some(k => r.subcategory === k || r.subcategory.startsWith(k + '-'))
-      )
+      let filteredTrackers: { date: string; subcategory: string; content: any }[] = [
+        ...allTrackerData.filter(r => wantedKeys.some(k => r.subcategory === k || r.subcategory.startsWith(k + '-'))),
+        ...diabetesRows,
+      ]
 
       // Apply tag exclusions — filter out entries with excluded tags
       if (excludedTags.length > 0) {
-        filteredTrackers = filteredTrackers.map(r => {
-          const content = r.content
-          if (typeof content === 'object' && content && (content as any).entries) {
-            const filtered = (content as any).entries.filter((e: any) => {
-              if (!e?.tags || !Array.isArray(e.tags)) return true
-              return !e.tags.some((t: string) => excludedTags.includes(t))
-            })
-            return { ...r, content: { ...(content as any), entries: filtered } }
-          }
-          return r
-        }).filter(r => {
-          // Remove records that now have zero entries
-          const content = r.content
-          if (typeof content === 'object' && content && (content as any).entries) {
-            return (content as any).entries.length > 0
-          }
-          return true
-        })
+        // Works on every saved shape, and drops a row once nothing in it is left.
+        filteredTrackers = filteredTrackers
+          .map(r => ({ ...r, content: withoutTags(r.content, excludedTags) }))
+          .filter(r => r.content !== null)
       }
 
       // Get demographics
@@ -383,17 +383,20 @@ export function PrintExportModal({ isOpen, onClose }: PrintExportModalProps) {
       // Get work & disability data
       let workData = null
       if (includeWorkDisability) {
-        const allUserRecords = allUserDataFull || []
-        const missedWork = allUserRecords
-          .filter((r: any) => r.subcategory === 'missed-work')
-          .map((r: any) => typeof r.content === 'string' ? JSON.parse(r.content) : r.content)
-        const employment = allUserRecords
-          .filter((r: any) => r.subcategory === 'employment-history')
-          .map((r: any) => typeof r.content === 'string' ? JSON.parse(r.content) : r.content)
-        const applications = allUserRecords
-          .filter((r: any) => r.subcategory === 'disability-applications')
-          .map((r: any) => typeof r.content === 'string' ? JSON.parse(r.content) : r.content)
-        workData = { missedWork, employment, applications }
+        // Each record is its own row ("missed-work-<id>"). This used to look for the bare name,
+        // found nothing, and put an empty section at the top of every lawyer's copy.
+        const rowsLike = (match: (sub: string) => boolean) => (allUserDataFull || [])
+          .filter((r: any) => notDeleted(r) && match(String(r.subcategory || '')))
+          .flatMap((r: any) => unpackTrackerEntries(r.content))
+        const newestFirst = (key: string) => (a: any, b: any) => String(b[key] || '').localeCompare(String(a[key] || ''))
+        // Missed days follow the report's dates. Jobs and applications are history, so all of them.
+        const missedWork = rowsLike(isMissedWorkRow)
+          .filter(m => String(m.date || '') >= dateRangeStart && String(m.date || '') <= dateRangeEnd)
+          .sort(newestFirst('date'))
+        const employment = rowsLike(isEmploymentRow).sort(newestFirst('dateStarted'))
+        const applications = rowsLike(isDisabilityRow).sort(newestFirst('dateSubmitted'))
+        // Nothing logged = no heading, rather than an empty one.
+        if (missedWork.length || employment.length || applications.length) workData = { missedWork, employment, applications }
       }
 
       // Medications (category 'tracker', subcategory medications-<id>) — current +

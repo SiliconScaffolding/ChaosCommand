@@ -1,6 +1,7 @@
 /* Built by: Ace (Claude 4.x) — 2026-05-10 */
 'use client'
 import React, { useState, useEffect } from 'react'
+import { neededEmergencyCare, usedEpinephrine } from '@/lib/services/report-facts'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { EditEntryButton, DeleteEntryButton } from '@/components/ui/entry-actions'
@@ -70,8 +71,8 @@ export function SkinHistory({ onEdit, onDelete, refreshTrigger }: { onEdit: (e: 
                       <span className="font-semibold">{info.name}</span>
                       {entry.severity && <Badge variant="outline" className={getSeverityColor(entry.severity)}>{getSeverityLabel(entry.severity)} ({entry.severity}/10)</Badge>}
                       {entry.photos && entry.photos.length > 0 && <Badge variant="outline" className="bg-info/10 text-info border-blue-300">📎 {entry.photos.length} {entry.photos.length === 1 ? 'photo' : 'photos'}</Badge>}
-                      {entry.epinephrineGiven && <Badge variant="destructive">EpiPen used</Badge>}
-                      {entry.erVisitRequired && <Badge variant="destructive">ER</Badge>}
+                      {usedEpinephrine(entry) && <Badge variant="destructive">EpiPen used</Badge>}
+                      {neededEmergencyCare(entry) && <Badge variant="destructive">ER</Badge>}
                     </div>
                     <div className="flex gap-1">
                       <EditEntryButton what="skin entry" entry={entry} size="sm" variant="ghost" onClick={() => onEdit(entry)}><Edit className="h-3 w-3" /></EditEntryButton>

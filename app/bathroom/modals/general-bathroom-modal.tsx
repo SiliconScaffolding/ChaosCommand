@@ -171,7 +171,7 @@ export function GeneralBathroomModal({ isOpen, onClose, onSave, editingEntry, in
     episodeType, bloodInStool, bloodColor, bloodInUrine, feverWithUrinary, flankPain,
     severeAbdominalPain, cantPassGas,
     noStoolDays: noStoolDays ? parseInt(noStoolDays) : undefined,
-    vomiting, urinaryType, painScore: painScore,
+    vomiting, urinaryType, painScore: painScore, urinaryPainScore,
   }
   const redFlags = getRedFlagWarnings(entryShape)
   const interimMeasures = getInterimMeasures(entryShape)

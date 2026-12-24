@@ -3,6 +3,7 @@
  * Date: 2026-05-10 (v0.4.5 — Tier 2 multi-modal)
  */
 
+import { hasBloodInUrine } from '../../lib/services/report-facts'
 import { BathroomEpisodeType } from './bathroom-types'
 
 export const EPISODE_TYPES = [
@@ -98,6 +99,7 @@ export const getRedFlagWarnings = (entry: {
   vomiting?: boolean
   urinaryType?: string
   painScore?: number
+  urinaryPainScore?: number
 }): string[] => {
   const flags: string[] = []
   if (entry.bloodColor === 'black-tarry') {
@@ -109,7 +111,7 @@ export const getRedFlagWarnings = (entry: {
   if (entry.feverWithUrinary && (entry.flankPain || entry.urinaryType === 'painful')) {
     flags.push(`UTI symptoms + fever + flank pain — possible kidney infection (pyelonephritis). Same-day evaluation.`)
   }
-  if (entry.bloodInUrine && !entry.flankPain) {
+  if (hasBloodInUrine(entry) && !entry.flankPain) {
     flags.push(`Visible blood in urine — needs evaluation if no obvious cause (no menstruation, no recent UTI confirmed).`)
   }
   if (entry.cantPassGas && (entry.vomiting || (entry.noStoolDays && entry.noStoolDays >= 3))) {
@@ -118,7 +120,8 @@ export const getRedFlagWarnings = (entry: {
   if (entry.noStoolDays && entry.noStoolDays >= 5 && entry.severeAbdominalPain) {
     flags.push(`5+ days no BM with severe abdominal pain — possible obstruction or impaction. ER.`)
   }
-  if (entry.urinaryType === 'retention' && (entry.painScore || 0) >= 7) {
+  // urinary entries keep their pain in urinaryPainScore; painScore is the bowel one
+  if (entry.urinaryType === 'retention' && Math.max(entry.urinaryPainScore || 0, entry.painScore || 0) >= 7) {
     flags.push(`Urinary retention + severe pain — possible obstruction / spinal issue. Same-day evaluation.`)
   }
   return flags
@@ -136,7 +139,7 @@ export const getRedFlagWarnings = (entry: {
 export const isBathroomRedFlag = (entry: Parameters<typeof getRedFlagWarnings>[0]): boolean =>
   entry.episodeType === 'blood-or-red-flag'
   || !!entry.bloodInStool
-  || !!entry.bloodInUrine
+  || hasBloodInUrine(entry)
   || getRedFlagWarnings(entry).length > 0
 
 export const getInterimMeasures = (entry: {

@@ -183,7 +183,7 @@ export const TRACKER_ANALYTICS: Record<string, TrackerAnalyticsConfig> = {
       // Neurological distribution (dermatomal, glove-and-stocking, etc.) is
       // this tracker's location analogue.
       locations: ['distribution', 'affectedAreas', 'bodyAreas'],
-      character: ['symptoms'],
+      character: ['character', 'symptoms'],
     },
     flagFields: { 'ER visits': 'erVisitRequired' },
   },
@@ -271,6 +271,15 @@ export const TRACKER_ANALYTICS: Record<string, TrackerAnalyticsConfig> = {
       character: ['wakeFeeling', 'quality', 'dreamType'],
     },
     flagFields: { 'Woke repeatedly': 'wokeUpMultipleTimes' },
+  },
+
+  sensory: {
+    key: 'sensory',
+    // Only the overload rating. Older entries also carry an energy and a stress of 5 that no one was
+    // ever asked about, and averaging those printed "Sensory: 5.0, steady" for everybody.
+    severityFields: ['overloadLevel'],
+    episodeTypeField: 'entryType',
+    listFields: { triggers: ['overloadTriggers', 'sensoryTriggers'], character: ['overloadType'] },
   },
 
   hydration: {

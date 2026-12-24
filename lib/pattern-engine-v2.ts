@@ -16,6 +16,7 @@
  */
 
 import { tookRescue } from '@/app/seizure/seizure-rescue'
+import { hasBloodInUrine, headPainRescueMeds, isAnaphylaxis, isMultiRescue, isSyncope, usedEpinephrine } from './services/report-facts'
 import { DailyDataRecord } from './database/dexie-db'
 import { PatternInsight, TrackerData } from './pattern-engine'
 import { differenceInDays, parseISO } from 'date-fns'
@@ -92,7 +93,7 @@ export function extractPainSignals(records: DailyDataRecord[]): PainSignals[] {
         bowelBladderChanges: !!e.bowelBladderChanges,
         pulsatileMass: !!e.pulsatileMass,
         isFlare,
-        flareDelta: isFlare ? (e.painLevel || 0) - (e.baselinePainLevel || 0) : null,
+        flareDelta: isFlare && typeof e.painLevel === 'number' ? e.painLevel - e.baselinePainLevel : null, // blank pain isn't a 0
         painLevel: e.painLevel || 0,
         episodeType: e.episodeType,
       })
@@ -123,9 +124,9 @@ export function extractHeadPainSignals(records: DailyDataRecord[]): HeadPainSign
         isWorstOfLife: !!e.worstHeadacheOfLife || e.episodeType === 'worst-of-life',
         isThunderclap: !!e.thunderclapOnset,
         hadAura: !!e.auraPresent,
-        rescueRedosed: !!e.rescueRedosed,
-        rescueMedCount: Array.isArray(e.rescueMedicationsTaken) ? e.rescueMedicationsTaken.length : 0,
-        flareDelta: baseline !== null ? (e.painIntensity || 0) - baseline : null,
+        rescueRedosed: isMultiRescue(e),
+        rescueMedCount: headPainRescueMeds(e).length, // preventives aren't rescues
+        flareDelta: baseline !== null && typeof e.painIntensity === 'number' ? e.painIntensity - baseline : null,
         painIntensity: e.painIntensity || 0,
         episodeType: e.episodeType,
       })
@@ -158,13 +159,13 @@ export function extractFoodReactionSignals(records: DailyDataRecord[]): FoodReac
       if (e.moodChangesAfter) aftermath.push('mood changes')
       out.push({
         date: e.date || r.date,
-        isAnaphylaxis: e.episodeType === 'severe-anaphylaxis' || !!e.epipenUsed,
+        isAnaphylaxis: isAnaphylaxis(e),
         isCeliacFamily: e.episodeType === 'celiac-autoimmune' || e.episodeType === 'intolerance',
         hadDelayedReaction: !!e.delayedReaction,
         delayedReactionHours: typeof e.delayedReactionHours === 'number' ? e.delayedReactionHours : undefined,
         hadAftermath: aftermath.length > 0,
         aftermathDomains: aftermath,
-        epipenUsed: !!e.epipenUsed,
+        epipenUsed: usedEpinephrine(e),
         allergenName: e.allergenName,
         episodeType: e.episodeType,
       })
@@ -252,7 +253,7 @@ export function extractBathroomSignals(records: DailyDataRecord[]): BathroomSign
       out.push({
         date: e.date || r.date,
         blackTarryStool: e.bloodColor === 'black-tarry',
-        bloodInUrine: !!e.bloodInUrine,
+        bloodInUrine: hasBloodInUrine(e),
         pyelonephritisPattern: !!(e.feverWithUrinary && e.flankPain),
         obstructionPattern: !!(e.cantPassGas && e.vomiting),
         noStoolDays: typeof e.noStoolDays === 'number' ? e.noStoolDays : undefined,
@@ -279,7 +280,7 @@ export function extractCardiacSignals(records: DailyDataRecord[]): CardiacSignal
       out.push({
         date: e.date || r.date,
         isVT: e.rhythmType === 'VT',
-        isSyncope: e.episodeType === 'syncope' || !!e.locOccurred,
+        isSyncope: isSyncope(e),
         hrPeak: typeof e.hrPeak === 'number' ? e.hrPeak : undefined,
         symptomSeverity: e.symptomSeverity || 0,
         episodeType: e.episodeType,

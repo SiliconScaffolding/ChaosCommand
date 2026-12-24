@@ -69,6 +69,9 @@ export function summarizeAdherence(records: AdherenceRecord[]): {
   const loggedDates = new Set<string>()
 
   for (const rec of records) {
+    // Ticking a dose and then unticking it leaves a day with nothing taken. That's "not logged",
+    // not "missed everything", so it doesn't count against anybody.
+    if (!Object.keys(rec.taken).length) continue
     loggedDates.add(rec.date)
     for (const med of rec.expected) {
       let s = byMed.get(med.id)

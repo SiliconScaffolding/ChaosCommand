@@ -22,6 +22,12 @@ import { analyticsConfigFor } from '@/lib/tracker-analytics-config'
 import { isNumericFieldType, severityMaxFor, summarizeSeverity } from '@/lib/services/forge-field-types'
 import { painScaleLines, PAIN_SCALE_TITLE, type PainScale } from '@/lib/services/pain-scale'
 import { unpackTrackerEntries } from '@/lib/services/tracker-entries'
+// 🔎 one place that knows every spot a person can write down the same fact
+import {
+  describeFields, EXTRA_SECTIONS, glucoseFacts, hasBloodInUrine, isAnaphylaxis, isCaudaEquinaPattern, isMultiRescue,
+  isSyncope, meanOrNull, medScheduleParts, movementEnergy, neededEmergencyCare, usedEpinephrine,
+} from '@/lib/services/report-facts'
+import { parseAdherence, summarizeAdherence, type AdherenceRecord } from '@/lib/medications/adherence'
 import { formatDateForStorage } from '@/lib/utils/local-day'
 // Seizure episode-type canon (single source of truth) so the report collapses
 // the slug ("focal-aware") and the legacy human label ("Focal Aware (Simple
@@ -121,6 +127,9 @@ function asciiGlyphs(s: string): string {
     .replace(/→/g, ' to ').replace(/←/g, ' <- ')
     .replace(/↑/g, ' up ').replace(/↓/g, ' down ')
     .replace(/≈/g, '~').replace(/≠/g, '!=')
+    .replace(/⇄/g, '<->')
+    // the font has no emoji: "🚨 1 anaphylaxis event" printed as "Ø=Þ¨ 1 ..." (© ® ™ do render, so they stay)
+    .replace(/(?![©®™])[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\u{1F3FB}-\u{1F3FF}\uFE0F\u200D\u20E3]/gu, '')
     .replace(/ {2,}/g, ' ') // collapse the double space the " to " arrow-swap can leave
 }
 
@@ -131,6 +140,12 @@ function formatSchedule(t: string): string {
   const s = String(t ?? '').trim()
   if (!s) return ''
   return s.split(/\s+/).map(tok => SCHEDULE_ABBR.has(tok.toLowerCase()) ? tok.toUpperCase() : tok).join(' ')
+}
+/** The dose times first, then the optional note: "8:00 AM, 8:00 PM (with food)". */
+function medSchedule(m: any): string {
+  const { times, note } = medScheduleParts(m)
+  const n = formatSchedule(note)
+  return times.length ? times.join(', ') + (n ? ` (${n})` : '') : n
 }
 
 /**
@@ -324,7 +339,6 @@ interface ReportData {
   labResults?: any[]
   journalEntries?: any[]
   timelineEvents?: any[]
-  healthData?: any[]
   includePatterns?: boolean
   /** Latest Patterns-page analysis snapshot (db.pattern_snapshots), passed by the
    *  caller. When present, the PDF renders THESE engine results — the exact
@@ -378,6 +392,7 @@ class PDFWriter {
   }
 
   title(text: string) {
+    text = asciiGlyphs(text).trim()
     this.checkPage(40)
     this.doc.setFontSize(18)
     this.doc.setTextColor(COLORS.title)
@@ -387,6 +402,7 @@ class PDFWriter {
   }
 
   subtitle(text: string) {
+    text = asciiGlyphs(text).trim()
     this.checkPage(20)
     this.doc.setFontSize(9)
     this.doc.setTextColor(COLORS.subtitle)
@@ -404,6 +420,7 @@ class PDFWriter {
   }
 
   sectionHeader(text: string) {
+    text = asciiGlyphs(text).trim()
     this.checkPage(35)
     this.y += 12 // more breathing room above section headers
     this.doc.setFontSize(14)
@@ -422,6 +439,7 @@ class PDFWriter {
   }
 
   subSection(text: string) {
+    text = asciiGlyphs(text).trim()
     this.checkPage(22)
     this.y += 6
     this.doc.setFontSize(10.5)
@@ -601,7 +619,12 @@ export function generateMedicalReport(data: ReportData): Blob {
   // person work?" first and use medical detail to support that finding —
   // doctor audience is the inverse, medical first.
   const isAttorney = data.audience === 'attorney'
-  const trackerData = data.trackerData || []
+  // Self-care stays out of anything going to a lawyer or a disability reviewer, whatever was ticked:
+  // "went to the park" gets read as "so why didn't you work?" (Ren, disability-law, 2026-05-30).
+  // For everyone else it's off unless the person turns it on (print-export-modal.tsx).
+  const forDisability = isAttorney || data.specialty === 'ssdi'
+  const trackerData = (data.trackerData || []).filter(r =>
+    !(forDisability && /^self-?care/.test(String(r.subcategory || ''))))
   const labResults = data.labResults || []
 
   // === UNIFIED PATTERN SOURCE (Ren's design, 2026-06-11) ===
@@ -613,6 +636,17 @@ export function generateMedicalReport(data: ReportData): Blob {
   // patient shows them. (Replaces the inline Pearson loop and the v2-only
   // require() — which could fail silently and drop the whole section.)
   let _patterns: { v1: any; v2: any; provenance: string } | null | undefined
+  // Rows by tracker. Sleep, hydration and friends save one row per entry ("sleep-<id>"), so they
+  // are gathered under the tracker's own name here; otherwise each night looks like its own tracker.
+  const groupByTracker = (): Record<string, any[]> => {
+    const grouped: Record<string, any[]> = {}
+    for (const r of trackerData) {
+      if (!r.subcategory) continue
+      const key = canonicalSub(r.subcategory)
+      ;(grouped[key] ||= []).push(r)
+    }
+    return grouped
+  }
   const getPatterns = () => {
     if (_patterns !== undefined) return _patterns
     if (!data.includePatterns) { _patterns = null; return _patterns }
@@ -627,12 +661,7 @@ export function generateMedicalReport(data: ReportData): Blob {
       return _patterns
     }
     try {
-      const grouped: Record<string, any[]> = {}
-      for (const r of trackerData) {
-        if (!r.subcategory) continue
-        if (!grouped[r.subcategory]) grouped[r.subcategory] = []
-        grouped[r.subcategory].push(r)
-      }
+      const grouped = groupByTracker()
       _patterns = {
         v1: analyzeAllPatterns(grouped as any),
         v2: analyzeV2Patterns(grouped as any, 90),
@@ -663,7 +692,6 @@ export function generateMedicalReport(data: ReportData): Blob {
   }
   const tn = (obj: Record<string, number>, n = 6) =>
     mergeVariants(obj).slice(0, n).map(([k, v]) => `${k} (${v}×)`).join(', ')
-  const meanOf = (a: number[]) => a.length ? (a.reduce((x, y) => x + y, 0) / a.length) : 0
 
   // === HEADER ===
   w.title('Patient Health Report')
@@ -719,12 +747,7 @@ export function generateMedicalReport(data: ReportData): Blob {
     const fromSnapshot = p?.v1?.symptomTrends
     if (Array.isArray(fromSnapshot) && fromSnapshot.length) return fromSnapshot
     try {
-      const grouped: Record<string, any[]> = {}
-      for (const r of trackerData) {
-        if (!r.subcategory) continue
-        if (!grouped[r.subcategory]) grouped[r.subcategory] = []
-        grouped[r.subcategory].push(r)
-      }
+      const grouped = groupByTracker()
       return computeSymptomTrends(grouped as any)
     } catch {
       return []
@@ -1138,16 +1161,16 @@ export function generateMedicalReport(data: ReportData): Blob {
     const activeSupp = active.filter(isSupplementOrOtc)
     if (activeRx.length) {
       w.subSection(`Current medications (${activeRx.length})`)
-      const rows = activeRx.map((m: any) => [nameOf(m), m.dose || '', formatSchedule(m.time), m.conditionTreating || ''])
-      w.table(['Medication', 'Dose', 'Schedule', 'Treating'], rows, [180, 70, 75, 115])
+      const rows = activeRx.map((m: any) => [nameOf(m), m.dose || '', medSchedule(m), m.conditionTreating || ''])
+      w.table(['Medication', 'Dose', 'Schedule', 'Treating'], rows, [165, 65, 115, 115])
     }
     if (activeSupp.length) {
       w.subSection(`Supplements & OTC (${activeSupp.length})`)
       const rows = activeSupp.map((m: any) => [
         nameOf(m) + (m.kind === 'otc' ? ' [OTC]' : ''),
-        m.dose || '', formatSchedule(m.time), m.conditionTreating || '',
+        m.dose || '', medSchedule(m), m.conditionTreating || '',
       ])
-      w.table(['Supplement / OTC', 'Dose', 'Schedule', 'For'], rows, [180, 70, 75, 115])
+      w.table(['Supplement / OTC', 'Dose', 'Schedule', 'For'], rows, [165, 65, 115, 115])
       w.body('Supplements & over-the-counter products are listed for completeness — they can interact with prescriptions. Please review the full list with a pharmacist or prescriber.')
     }
     if (active.length) {
@@ -1166,6 +1189,19 @@ export function generateMedicalReport(data: ReportData): Blob {
         const when = m.dateStopped ? ` (${m.dateStopped})` : ''
         w.body(`${nameOf(m)}${m.dose ? ` — ${m.dose}` : ''}${when}${reason}`)
       }
+    }
+  }
+
+  // === 💊 DOSES TICKED OFF — the daily "taken today" checklist ===
+  // "Not ticked" is printed as not ticked. It isn't proof of a missed dose, and the report says so.
+  {
+    const recs = trackerData.filter(r => r.subcategory === 'medication-adherence')
+      .map(r => parseAdherence(r.content)).filter((r): r is AdherenceRecord => !!r)
+    const s = summarizeAdherence(recs)
+    if (s.loggedDays) {
+      w.sectionHeader('Medication Checklist')
+      w.body(`The daily checklist was used on ${plural(s.loggedDays, 'day')}. A dose that wasn't ticked may still have been taken; days with nothing ticked are left out.`)
+      w.table(['Medication', 'Ticked as taken'], s.perMed.map(m => [m.name, `${m.takenDays} of ${m.expectedDays}`]), [300, 120])
     }
   }
 
@@ -1265,7 +1301,7 @@ export function generateMedicalReport(data: ReportData): Blob {
         }
         if (e.tearingQuality) tearingCount++
         if (e.thunderclapPattern) thunderclapCount++
-        if (e.legWeakness && e.bowelBladderChanges) cardaCount++
+        if (isCaudaEquinaPattern(e)) cardaCount++
         if (e.erVisitRequired) erCount++
         if (e.emergencyServicesCalled) emsCount++
         if (e.episodeType === 'chronic-flare' && typeof e.baselinePainLevel === 'number' && typeof e.painLevel === 'number') {
@@ -1314,7 +1350,7 @@ export function generateMedicalReport(data: ReportData): Blob {
     const flagLines: string[] = []
     if (tearingCount > 0) flagLines.push(`Tearing-quality pain reported ${tearingCount}× — aortic dissection differential`)
     if (thunderclapCount > 0) flagLines.push(`Thunderclap onset reported ${thunderclapCount}× — SAH/RCVS differential`)
-    if (cardaCount > 0) flagLines.push(`Cauda equina pattern (back + leg weakness + bowel/bladder) ${cardaCount}× — surgical-window emergency`)
+    if (cardaCount > 0) flagLines.push(`Cauda equina warning signs (back pain with leg weakness, bowel/bladder change or saddle numbness) ${cardaCount}× — surgical-window emergency`)
     if (erCount > 0) flagLines.push(`ER visit required ${erCount}×`)
     if (emsCount > 0) flagLines.push(`EMS contacted ${emsCount}×`)
     if (flagLines.length && isDoctor) {
@@ -1360,7 +1396,7 @@ export function generateMedicalReport(data: ReportData): Blob {
       for (const e of entries) {
         total++
         if (typeof e.painIntensity === 'number') intensities.push(e.painIntensity)
-        if (e.rescueRedosed || (Array.isArray(e.rescueMedicationsTaken) && e.rescueMedicationsTaken.length >= 2)) multiRescue++
+        if (isMultiRescue(e)) multiRescue++   // preventives (Emgality, Qulipta...) don't count as rescues
         if (e.auraPresent) withAura++
         if (e.worstHeadacheOfLife || e.episodeType === 'worst-of-life') whol++
         if (e.thunderclapOnset) thunderclap++
@@ -1383,7 +1419,7 @@ export function generateMedicalReport(data: ReportData): Blob {
     }
     if (whol > 0) w.finding(`"Worst headache of life" reported ${whol}× — SAH workup if not yet done.`)
     if (thunderclap > 0) w.finding(`Thunderclap onset reported ${thunderclap}× — SAH/RCVS differential.`)
-    if (multiRescue > 0) w.body(`Multi-rescue migraine days (Nurtec + Imitrex etc.): ${multiRescue} — suggests acute regimen may be undertreated; preventive escalation discussion warranted.`)
+    if (multiRescue > 0) w.body(`Headaches needing more than one rescue dose: ${multiRescue} — suggests acute regimen may be undertreated; preventive escalation discussion warranted.`)
     if (flareDeltas.length >= 2) {
       const avgD = flareDeltas.reduce((a, b) => a + b, 0) / flareDeltas.length
       const extreme = flareDeltas.filter(d => d >= 5).length
@@ -1467,7 +1503,7 @@ export function generateMedicalReport(data: ReportData): Blob {
   const foodEntries = trackerData.filter(r => r.subcategory === 'food-allergens')
   if (foodEntries.length && isDoctor) {
     w.sectionHeader('Food Reactions / Allergen Assessment')
-    let total = 0, anaphylaxis = 0, celiac = 0, intolerance = 0, epipen = 0, er = 0, hosp = 0
+    let total = 0, anaphylaxis = 0, celiac = 0, intolerance = 0, epipen = 0, er = 0, hosp = 0, airway = 0
     let aftermathBrainFog = 0, aftermathJoint = 0, aftermathFatigue = 0, aftermathMood = 0, delayed = 0
     const allergens: Record<string, number> = {}
     const sources: Record<string, number> = {}
@@ -1477,11 +1513,12 @@ export function generateMedicalReport(data: ReportData): Blob {
       for (const e of entries) {
         if (!e) continue
         total++
-        if (e.episodeType === 'severe-anaphylaxis' || e.epipenUsed) anaphylaxis++
+        if (isAnaphylaxis(e)) anaphylaxis++
         if (e.episodeType === 'celiac-autoimmune') celiac++
         if (e.episodeType === 'intolerance') intolerance++
-        if (e.epipenUsed) epipen++
-        if (e.erVisitRequired) er++
+        if (usedEpinephrine(e)) epipen++
+        if (neededEmergencyCare(e)) er++
+        if (e.throatTightness || e.difficultyBreathing) airway++
         if (e.hospitalizedOvernight) hosp++
         if (e.brainFogAfter) aftermathBrainFog++
         if (e.jointPainAfter) aftermathJoint++
@@ -1493,7 +1530,8 @@ export function generateMedicalReport(data: ReportData): Blob {
         if (e.exposureSource) sources[e.exposureSource] = (sources[e.exposureSource] || 0) + 1
       }
     }
-    w.body(`${plural(total, 'reaction')} tracked. Anaphylaxis: ${anaphylaxis} (EpiPen used ${epipen}×). Celiac/autoimmune: ${celiac}. Intolerance: ${intolerance}. ER: ${er}. Hospitalized: ${hosp}.`)
+    w.body(`${plural(total, 'reaction')} tracked. Anaphylaxis: ${anaphylaxis} (EpiPen used ${epipen}×). Celiac/autoimmune: ${celiac}. Intolerance: ${intolerance}. ER or 911: ${er}. Hospitalized: ${hosp}.`)
+    if (airway > 0) w.finding(`Throat tightness or trouble breathing in ${plural(airway, 'reaction')}.`)
     if (anaphylaxis > 0) w.finding(`Anaphylaxis events: ${anaphylaxis} — allergy/immunology referral + EpiPen Rx renewal indicated.`)
     if (celiac + intolerance >= 4) {
       const ce = celiac + intolerance
@@ -1526,7 +1564,7 @@ export function generateMedicalReport(data: ReportData): Blob {
       for (const e of entries) {
         if (!e) continue
         total++
-        if (e.episodeType === 'syncope' || e.locOccurred) syncope++
+        if (isSyncope(e)) syncope++   // the ticked symptom counts too
         if (e.rhythmType === 'VT') vt++
         if (e.erVisitRequired) er++
         if (Array.isArray(e.ecgStripImages) && e.ecgStripImages.length) ecgFiles += e.ecgStripImages.length
@@ -1554,7 +1592,8 @@ export function generateMedicalReport(data: ReportData): Blob {
   const respEntries = trackerData.filter(r => r.subcategory === 'respiratory')
   if (respEntries.length && isDoctor) {
     w.sectionHeader('Respiratory Assessment')
-    let total = 0, redZone = 0, asthma = 0, allergic = 0, er = 0
+    let total = 0, redZone = 0, asthma = 0, allergic = 0, er = 0, inhaler = 0, epi = 0, throat = 0, hives = 0
+    const inhalers: Record<string, number> = {}
     const types: Record<string, number> = {}
     // Objective vitals — field names verified against respiratory modals
     // (peakFlowReading L/min, spo2Lowest %); analytics flags desat at <92.
@@ -1568,6 +1607,10 @@ export function generateMedicalReport(data: ReportData): Blob {
         if (e.peakFlowZone === 'red') redZone++
         if (e.episodeType === 'asthma-attack') asthma++
         if (e.episodeType === 'allergic-reaction') allergic++
+        if (e.inhalerUsed) { inhaler++; if (e.inhalerName) inhalers[e.inhalerName] = (inhalers[e.inhalerName] || 0) + 1 }
+        if (usedEpinephrine(e)) epi++
+        if (e.throatTightness) throat++
+        if (e.hivesPresent) hives++
         if (e.erVisitRequired) er++
         if (e.episodeType) types[e.episodeType] = (types[e.episodeType] || 0) + 1
         if (typeof e.peakFlowReading === 'number') peakFlows.push(e.peakFlowReading)
@@ -1575,6 +1618,9 @@ export function generateMedicalReport(data: ReportData): Blob {
       }
     }
     w.body(`${plural(total, 'respiratory event')}. Asthma attacks: ${asthma}. Allergic reactions: ${allergic}. Red-zone peak flow: ${redZone}. ER: ${er}.`)
+    if (inhaler) w.body(`Rescue inhaler used in ${plural(inhaler, 'event')}${Object.keys(inhalers).length ? `: ${tn(inhalers)}` : ''}.`)
+    if (epi) w.finding(`Epinephrine given ${epi}×.`)
+    if (throat || hives) w.body(`${[throat ? `Throat tightness: ${throat}×` : '', hives ? `Hives: ${hives}×` : ''].filter(Boolean).join('. ')}.`)
     if (redZone >= 1) w.finding(`Red-zone peak flow recorded ${redZone}× — uncontrolled asthma / step-up therapy discussion.`)
     if (peakFlows.length) {
       const pfMin = Math.min(...peakFlows)
@@ -1639,14 +1685,25 @@ export function generateMedicalReport(data: ReportData): Blob {
     vitalsReadings.sort((a, b) => String(a.timestamp || a.date || '').localeCompare(String(b.timestamp || b.date || '')))
     const nums = (k: string): number[] => vitalsReadings.map((e: any) => e[k]).filter((v: any): v is number => typeof v === 'number')
     const sys = nums('systolic'), dia = nums('diastolic'), hr = nums('heartRate'),
-          spo2 = nums('spo2'), temp = nums('temperature'), wt = nums('weight')
-    const rng = (a: number[], unit = ''): string => a.length ? `${Math.min(...a)}–${Math.max(...a)}${unit}` : '—'
+          spo2 = nums('spo2')
+    // Degrees F and C, pounds and kilos: each unit keeps its own range.
+    const byUnit = (k: string, unitKey: string, fallback: string): string => {
+      const g: Record<string, number[]> = {}
+      for (const e of vitalsReadings) if (typeof e[k] === 'number') (g[e[unitKey] || fallback] ||= []).push(e[k])
+      return Object.entries(g).map(([u, a]) => rng(a, ` ${u}`)).join(' and ')
+    }
+    const rng = (a: number[], unit = ''): string => !a.length ? '—' : Math.min(...a) === Math.max(...a) ? `${a[0]}${unit}` : `${Math.min(...a)}–${Math.max(...a)}${unit}`
     let summary = `${vitalsReadings.length} reading${vitalsReadings.length !== 1 ? 's' : ''} recorded.`
-    if (sys.length && dia.length) summary += ` BP ${Math.min(...sys)}/${Math.min(...dia)}–${Math.max(...sys)}/${Math.max(...dia)} mmHg.`
+    // Top and bottom numbers get their own range: pairing the lowest of each would print a blood
+    // pressure nobody ever had.
+    if (sys.length) summary += ` Systolic ${rng(sys)} mmHg.`
+    if (dia.length) summary += ` Diastolic ${rng(dia)} mmHg.`
     if (hr.length) summary += ` HR ${rng(hr)} bpm.`
     if (spo2.length) summary += ` SpO2 ${rng(spo2, '%')}.`
-    if (temp.length) summary += ` Temp ${rng(temp)}°.`
-    if (wt.length) summary += ` Weight ${rng(wt)}.`
+    const tempText = byUnit('temperature', 'tempUnit', 'F'), weightText = byUnit('weight', 'weightUnit', 'lb'), rr = nums('respRate')
+    if (tempText) summary += ` Temp ${tempText}.`
+    if (rr.length) summary += ` Breathing rate ${rng(rr)}/min.`
+    if (weightText) summary += ` Weight ${weightText}.`
     w.body(summary)
     if (spo2.length) {
       const spo2Min = Math.min(...spo2)
@@ -1662,7 +1719,7 @@ export function generateMedicalReport(data: ReportData): Blob {
     }
     const rows = vitalsReadings.slice(-30).map((e: any) => [
       when(e),
-      (e.systolic != null && e.diastolic != null) ? `${e.systolic}/${e.diastolic}` : '—',
+      (e.systolic != null || e.diastolic != null) ? `${e.systolic ?? '?'}/${e.diastolic ?? '?'}` : '—',
       e.heartRate != null ? String(e.heartRate) : '—',
       e.spo2 != null ? `${e.spo2}%` : '—',
       e.temperature != null ? `${e.temperature}°${e.tempUnit || 'F'}` : '—',
@@ -1677,7 +1734,8 @@ export function generateMedicalReport(data: ReportData): Blob {
   const skinEntries = trackerData.filter(r => r.subcategory === 'skin')
   if (skinEntries.length && isDoctor) {
     w.sectionHeader('Skin Assessment')
-    let total = 0, photos = 0, throatTight = 0, mucous = 0, er = 0
+    let total = 0, photos = 0, throatTight = 0, mucous = 0, er = 0, epi = 0
+    const moles: string[] = []
     const types: Record<string, number> = {}
     for (const r of skinEntries) {
       const entries = Array.isArray(r.content?.entries) ? r.content.entries : [r.content]
@@ -1687,11 +1745,17 @@ export function generateMedicalReport(data: ReportData): Blob {
         if (Array.isArray(e.photos)) photos += e.photos.length
         if (e.throatTightness) throatTight++
         if (e.mucousMembraneInvolvement) mucous++
-        if (e.erVisitRequired) er++
+        if (neededEmergencyCare(e)) er++
+        if (usedEpinephrine(e)) epi++
+        const abcde = [e.asymmetric && 'uneven shape', e.borderIrregular && 'irregular border', e.colorVariable && 'mixed color',
+          e.diameterOver6mm && 'over 6 mm', e.evolving && 'changing'].filter(Boolean)
+        if (abcde.length) moles.push(`${e.date || r.date || 'undated'}: ${abcde.join(', ')}`)
         if (e.episodeType) types[e.episodeType] = (types[e.episodeType] || 0) + 1
       }
     }
-    w.body(`${plural(total, 'skin event')}. Photos captured: ${photos} (available in app for dermatology consult). ER: ${er}.` + nCaveat(total))
+    w.body(`${plural(total, 'skin event')}. Photos captured: ${photos} (available in app for dermatology consult). ER or urgent care: ${er}.` + nCaveat(total))
+    if (epi > 0) w.finding(`Epinephrine given for a skin reaction ${epi}×.`)
+    if (moles.length) w.finding(`Mole / lesion warning signs (ABCDE) noted: ${moles.slice(-8).join('; ')}. Dermatology skin check indicated.`)
     if (throatTight > 0) w.finding(`Throat tightness with skin reaction reported ${throatTight}× — anaphylaxis pattern.`)
     if (mucous > 0) w.finding(`Mucous membrane involvement ${mucous}× — SJS/TEN differential if drug-related.`)
     const typeRows = mergeVariants(types).map(([t, c]) => [t, String(c)])
@@ -1762,14 +1826,14 @@ export function generateMedicalReport(data: ReportData): Blob {
 
     if (romImpacts.length) {
       const avgRom = romImpacts.reduce((a, b) => a + b, 0) / romImpacts.length
-      w.body(`Range-of-motion impact: mean ${avgRom.toFixed(0)}% restriction (n=${romImpacts.length}).`)
+      w.body(`Range of motion during events: mean ${avgRom.toFixed(0)}% of normal (100% = full motion; n=${romImpacts.length}).`)
     }
     if (swelling > 0 || bruising > 0) w.body(`Swelling present: ${swelling}×. Bruising present: ${bruising}×.`)
     if (erVisits > 0) w.finding(`ER visit required for an MSK event ${erVisits}×.`)
     if (crossListed > 0) w.note(`${crossListed} of these event${crossListed !== 1 ? 's are' : ' is'} also logged under Neuro (cross-listed: shared entries shown for both specialties, not duplicates).`)
     if (treatmentResp.length) {
       const avgT = treatmentResp.reduce((a, b) => a + b, 0) / treatmentResp.length
-      w.body(`Mean treatment response: ${avgT.toFixed(1)}/10 (n=${treatmentResp.length}).`)
+      w.body(`Mean treatment response: ${avgT.toFixed(1)}/5 (n=${treatmentResp.length}).`)
     }
 
     // Episode-type distribution (weakness, subluxation, dislocation, cramping,
@@ -1995,7 +2059,8 @@ export function generateMedicalReport(data: ReportData): Blob {
   if (bathEntries.length && isDoctor) {
     w.sectionHeader('Bathroom Assessment')
     const bristolDist: Record<string, number> = {}
-    let total = 0, entryCount = 0, blackTarry = 0, bloodUrine = 0, pyelo = 0, obstruction = 0
+    let total = 0, entryCount = 0, blackTarry = 0, bloodUrine = 0, pyelo = 0, obstruction = 0, stoolBlood = 0
+    const bloodColors: Record<string, number> = {}, urinary: Record<string, number> = {}
     const types: Record<string, number> = {}
     for (const r of bathEntries) {
       const entries = Array.isArray(r.content?.entries) ? r.content.entries : [r.content]
@@ -2008,7 +2073,9 @@ export function generateMedicalReport(data: ReportData): Blob {
         total += times
         if (e.bristolScale) bristolDist[e.bristolScale] = (bristolDist[e.bristolScale] || 0) + times
         if (e.bloodColor === 'black-tarry') blackTarry++
-        if (e.bloodInUrine) bloodUrine++
+        if (hasBloodInUrine(e)) bloodUrine++
+        if (e.bloodInStool || e.bloodColor) { stoolBlood++; if (e.bloodColor) bloodColors[e.bloodColor] = (bloodColors[e.bloodColor] || 0) + 1 }
+        if (e.urinaryType && e.urinaryType !== 'normal' && e.urinaryType !== 'blood') urinary[e.urinaryType] = (urinary[e.urinaryType] || 0) + 1
         if (e.feverWithUrinary && e.flankPain) pyelo++
         if (e.cantPassGas && e.vomiting) obstruction++
         if (e.episodeType) types[e.episodeType] = (types[e.episodeType] || 0) + times
@@ -2020,6 +2087,8 @@ export function generateMedicalReport(data: ReportData): Blob {
     // can look contradictory side by side. Say so, so a doctor doesn't read it as an error.
     w.body('Note: "constipation"/"diarrhea" counts come from the episode type the patient chose; the Bristol distribution below comes from the stool type they recorded. The two are logged separately and need not match.')
     if (blackTarry > 0) w.finding(`Black tarry stool reported ${blackTarry}× — upper GI bleed differential, GI eval indicated.`)
+    if (stoolBlood > blackTarry) w.finding(`Blood with bowel movements reported ${stoolBlood}×${Object.keys(bloodColors).length ? `: ${tn(bloodColors)}` : ''}.`)
+    if (Object.keys(urinary).length) w.body(`Urinary symptoms: ${tn(urinary)}.`)
     if (pyelo > 0) w.finding(`Pyelonephritis pattern (UTI + fever + flank) ${pyelo}× — recurrent suggests urology workup for structural cause.`)
     if (obstruction > 0) w.finding(`Obstruction pattern (no gas + vomiting) ${obstruction}× — surgical evaluation if recent and unevaluated.`)
     if (bloodUrine > 0) w.finding(`Blood in urine ${bloodUrine}× — needs evaluation if no clear source.`)
@@ -2055,9 +2124,9 @@ export function generateMedicalReport(data: ReportData): Blob {
         if (t) types[t] = (types[t] || 0) + 1
       }
     }
-    if (anxLevels.length) {
-      const avg = anxLevels.reduce((a, b) => a + b, 0) / anxLevels.length
-      w.body(`${plural(total, 'entry', 'entries')}. Mean anxiety ${avg.toFixed(1)}/10. Panic attacks: ${panicAttacks}. Meltdowns: ${meltdowns}.` + nCaveat(total))
+    {
+      const avg = meanOrNull(anxLevels)
+      w.body(`${plural(total, 'entry', 'entries')}.${avg !== null ? ` Mean anxiety ${avg.toFixed(1)}/10.` : ''} Panic attacks: ${panicAttacks}. Meltdowns: ${meltdowns}.` + nCaveat(total))
     }
     if (si > 0 || sh > 0) {
       w.subSection('Crisis-flagged entries')
@@ -2075,7 +2144,7 @@ export function generateMedicalReport(data: ReportData): Blob {
   const mmEntries = trackerData.filter(r => r.subcategory === 'mental-health')
   if (mmEntries.length && isDoctor) {
     w.sectionHeader('Mind & Mood Assessment')
-    let total = 0, mixedState = 0, rapidCycling = 0
+    let total = 0, mixedState = 0, rapidCycling = 0, meltdowns = 0
     const depLevels: number[] = [], maniaLevels: number[] = [], energyLevels: number[] = [], fogLevels: number[] = []
     const types: Record<string, number> = {}
     for (const r of mmEntries) {
@@ -2089,11 +2158,15 @@ export function generateMedicalReport(data: ReportData): Blob {
         if (typeof e.brainFogSeverity === 'number') fogLevels.push(e.brainFogSeverity)
         if ((e.depressionLevel || 0) >= 7 && (e.maniaLevel || 0) >= 6) mixedState++
         if (e.moodSwingDirection === 'rapid-cycling') rapidCycling++
+        if (e.meltdownOccurred) meltdowns++
         if (e.episodeType) types[e.episodeType] = (types[e.episodeType] || 0) + 1
       }
     }
-    const avg = (arr: number[]) => arr.length ? (arr.reduce((a, b) => a + b, 0) / arr.length).toFixed(1) : '—'
-    w.body(`${plural(total, 'check-in')}. Mean depression ${avg(depLevels)}/10. Mean mania ${avg(maniaLevels)}/10. Mean energy ${avg(energyLevels)}/10. Mean brain fog ${avg(fogLevels)}/10.` + nCaveat(total))
+    // Only what was rated gets an average; a slider nobody used says nothing at all.
+    const rated = ([['depression', depLevels], ['mania', maniaLevels], ['energy', energyLevels], ['brain fog', fogLevels]] as [string, number[]][])
+      .filter(([, a]) => a.length).map(([name, a]) => `Mean ${name} ${meanOrNull(a)!.toFixed(1)}/10 (n=${a.length}).`)
+    w.body([`${plural(total, 'check-in')}.`, ...rated].join(' ') + nCaveat(total))
+    if (meltdowns > 0) w.body(`Meltdowns logged with a mood check-in: ${meltdowns}.`)
     if (mixedState > 0) w.finding(`Mixed-state days (high dep + high mania): ${mixedState} — highest suicide-risk window in mood disorders.`)
     if (rapidCycling > 0) w.finding(`Rapid cycling reported ${rapidCycling}× — affects medication choice; consider discussing with prescriber.`)
     const typeRows = mergeVariants(types).map(([t, c]) => [t, String(c)])
@@ -2104,7 +2177,7 @@ export function generateMedicalReport(data: ReportData): Blob {
   // EXPANDED TRACKER SECTIONS (CHA-246, 2026-05-30) — these trackers save real
   // data the v1 report dropped ENTIRELY (no section at all). Each reads via
   // gatherEntries() so it matches the tracker's true storage shape.
-  // NOTE: self-care is deliberately NOT exported — per Ren (disability-law), it's
+  // NOTE: self-care never goes to a lawyer or disability reviewer (filtered at the top) — per Ren (disability-law), it's
   // an adverse-inference risk for SSDI ("went to the park â†’ why didn't you work?").
   // ============================================================================
 
@@ -2116,17 +2189,21 @@ export function generateMedicalReport(data: ReportData): Blob {
       const types: Record<string, number> = {}, symptoms: Record<string, number> = {}
       const triggers: Record<string, number> = {}, treatments: Record<string, number> = {}
       const sev: number[] = []
+      const sevWords: Record<string, number> = {}   // the form saves words: mild ... extreme
       for (const e of ud) {
         if (e.episodeType) types[e.episodeType] = (types[e.episodeType] || 0) + 1
         if (typeof e.severity === 'number') sev.push(e.severity)
+        else if (e.severity) sevWords[e.severity] = (sevWords[e.severity] || 0) + 1
         ;(e.symptoms || []).forEach((s: string) => { symptoms[s] = (symptoms[s] || 0) + 1 })
         ;(e.triggers || []).forEach((t: string) => { triggers[t] = (triggers[t] || 0) + 1 })
         ;(e.treatments || []).forEach((t: string) => { treatments[t] = (treatments[t] || 0) + 1 })
       }
-      w.body(`${plural(ud.length, 'upper-GI episode')}.${sev.length ? ` Mean severity ${meanOf(sev).toFixed(1)}/10 (peak ${Math.max(...sev)}/10).` : ''}` + nCaveat(ud.length))
-      if (Object.keys(symptoms).length) w.body(`Top symptoms: ${tn(symptoms)}`)
-      if (Object.keys(triggers).length) w.body(`Top triggers: ${tn(triggers)}`)
-      if (Object.keys(treatments).length) w.body(`Treatments tried: ${tn(treatments)}`)
+      w.body(`${plural(ud.length, 'upper-GI episode')}.${sev.length ? ` Mean severity ${meanOrNull(sev)!.toFixed(1)}/10 (peak ${Math.max(...sev)}/10).` : ''}` + nCaveat(ud.length))
+      const plain = (o: Record<string, number>) => tn(o).replace(/_/g, ' ')
+      if (Object.keys(sevWords).length) w.body(`Severity: ${plain(sevWords)}`)
+      if (Object.keys(symptoms).length) w.body(`Top symptoms: ${plain(symptoms)}`)
+      if (Object.keys(triggers).length) w.body(`Top triggers: ${plain(triggers)}`)
+      if (Object.keys(treatments).length) w.body(`Treatments tried: ${plain(treatments)}`)
       const tr = mergeVariants(types).map(([t, c]) => [t, String(c)])
       if (tr.length) { w.subSection('Episode type distribution'); w.table(['Type', 'Count'], tr, [240, 80]) }
     }
@@ -2140,16 +2217,19 @@ export function generateMedicalReport(data: ReportData): Blob {
       const morning: number[] = [], spent: number[] = [], restored: number[] = [], eod: number[] = []
       let overBudget = 0, pemHigh = 0
       for (const d of days) {
-        if (typeof d.morningSpoons === 'number') morning.push(d.morningSpoons)
+        // 0 morning spoons is how the app saves "not set yet", so it isn't an answer
+        if (typeof d.morningSpoons === 'number' && d.morningSpoons > 0) morning.push(d.morningSpoons)
         if (typeof d.totalSpent === 'number') spent.push(d.totalSpent)
         if (typeof d.totalRestored === 'number') restored.push(d.totalRestored)
         if (typeof d.endOfDayEnergy === 'number') eod.push(d.endOfDayEnergy)
-        if (typeof d.totalSpent === 'number' && typeof d.morningSpoons === 'number' && d.totalSpent > d.morningSpoons) overBudget++
+        if (typeof d.totalSpent === 'number' && typeof d.morningSpoons === 'number' && d.morningSpoons > 0 && d.totalSpent > d.morningSpoons) overBudget++
         if (d.pemRisk === 'high' || d.pemRisk === 'danger') pemHigh++
       }
-      w.body(`${days.length} days tracked (spoon-theory pacing). Mean starting energy ${meanOf(morning).toFixed(1)} spoons; mean spent ${meanOf(spent).toFixed(1)}, mean restored ${meanOf(restored).toFixed(1)}.`)
-      if (eod.length) w.body(`Mean end-of-day energy: ${meanOf(eod).toFixed(1)}/5.`)
-      if (overBudget > 0) w.finding(`Energy over-budget (spent > available) on ${overBudget}/${days.length} days — post-exertional crash risk; supports activity-limitation in functional assessments.`)
+      const means = ([['starting energy', morning], ['spent', spent], ['restored', restored]] as [string, number[]][])
+        .filter(([, a]) => a.length).map(([name, a]) => `mean ${name} ${meanOrNull(a)!.toFixed(1)}`)
+      w.body(`${plural(days.length, 'day')} tracked (spoon-theory pacing).${means.length ? ` In spoons: ${means.join(', ')}.` : ''}`)
+      if (eod.length) w.body(`Mean end-of-day energy: ${meanOrNull(eod)!.toFixed(1)}/5.`)
+      if (overBudget > 0) w.finding(`Energy over-budget (spent > available) on ${overBudget}/${morning.length} days — post-exertional crash risk; supports activity-limitation in functional assessments.`)
       if (pemHigh > 0) w.finding(`High/danger post-exertional-malaise risk flagged on ${pemHigh} days — hallmark of ME/CFS.`)
     }
   }
@@ -2168,7 +2248,7 @@ export function generateMedicalReport(data: ReportData): Blob {
         ;(e.overloadTriggers || e.sensoryTriggers || []).forEach((t: string) => { trig[t] = (trig[t] || 0) + 1 })
         if (e.shutdownAfter) shutdowns++
       }
-      w.body(`${plural(overloads.length, 'sensory-overload episode')}${lvl.length ? `, mean intensity ${meanOf(lvl).toFixed(1)}/10 (peak ${Math.max(...lvl)}/10)` : ''}. Shutdown after ${shutdowns}.`)
+      w.body(`${plural(overloads.length, 'sensory-overload episode')}${lvl.length ? `, mean intensity ${meanOrNull(lvl)!.toFixed(1)}/10 (peak ${Math.max(...lvl)}/10)` : ''}.`)
       if (Object.keys(types).length) w.body(`Overload modalities: ${tn(types)}`)
       if (Object.keys(trig).length) w.body(`Top triggers: ${tn(trig)}`)
       if (shutdowns > 0) w.finding(`Post-overload shutdown reported ${shutdowns}× — functional impairment relevant to sensory-processing / autism accommodations.`)
@@ -2199,17 +2279,14 @@ export function generateMedicalReport(data: ReportData): Blob {
     if (mv.length && isDoctor) {
       w.sectionHeader('Movement & Activity Tolerance')
       const types: Record<string, number> = {}, feel: Record<string, number> = {}
-      const before: number[] = [], after: number[] = []
-      let worse = 0
       for (const e of mv) {
         if (e.type) types[e.type] = (types[e.type] || 0) + 1
         ;(e.bodyFeel || []).forEach((b: string) => { feel[b] = (feel[b] || 0) + 1 })
-        if (typeof e.energyBefore === 'number') before.push(e.energyBefore)
-        if (typeof e.energyAfter === 'number') after.push(e.energyAfter)
-        if (typeof e.energyBefore === 'number' && typeof e.energyAfter === 'number' && e.energyAfter < e.energyBefore) worse++
       }
-      w.body(`${plural(mv.length, 'movement session')}. Mean energy before ${meanOf(before).toFixed(1)}/10, after ${meanOf(after).toFixed(1)}/10. Energy dropped after activity on ${worse}/${mv.length} sessions${worse ? ' — exertion-intolerance signal relevant to functional capacity' : ''}.`)
-      if (Object.keys(types).length) w.body(`Activity types: ${tn(types)}`)
+      const en = movementEnergy(mv)
+      w.body(`${plural(mv.length, 'movement session')}.${en.rated ? ` Energy was rated on ${en.rated}: mean ${en.before!.toFixed(1)}/10 before, ${en.after!.toFixed(1)}/10 right after, and lower afterward on ${en.dropped}${en.dropped ? ' — exertion-intolerance signal relevant to functional capacity' : ''}.` : ''}`)
+      if (en.untouched) w.note(`${plural(en.untouched, 'session')} left at the form's starting value (5 and 5) ${en.untouched === 1 ? 'is' : 'are'} not counted as rated. Energy right after activity does not capture a crash that arrives a day or more later.`)
+      if (Object.keys(types).length) w.body(`Activity types: ${tn(types).replace(/_/g, ' ')}`)
       if (Object.keys(feel).length) w.body(`Body response: ${tn(feel)}`)
     }
   }
@@ -2222,7 +2299,7 @@ export function generateMedicalReport(data: ReportData): Blob {
       w.sectionHeader('Crisis & Safety Episodes')
       const types: Record<string, number> = {}
       const intensity: number[] = [], safety: number[] = []
-      let ems = 0, prof = 0, planUsed = 0
+      let ems = 0, prof = 0, planUsed = 0, friends = 0
       for (const e of cr) {
         if (e.crisisType) types[e.crisisType] = (types[e.crisisType] || 0) + 1
         if (typeof e.intensityLevel === 'number') intensity.push(e.intensityLevel)
@@ -2230,10 +2307,13 @@ export function generateMedicalReport(data: ReportData): Blob {
         if (e.emergencyServicesUsed) ems++
         if (e.professionalHelpSought) prof++
         if (e.safetyPlanUsed) planUsed++
+        if (Array.isArray(e.supportContacted) ? e.supportContacted.length : e.supportContacted) friends++
       }
-      w.body(`${cr.length} crisis episodes logged. Mean intensity ${meanOf(intensity).toFixed(1)}/10. Mean felt-safety ${meanOf(safety).toFixed(1)}/10.`)
+      // An unrated slider prints nothing. "Felt-safety 0.0/10" would read as maximum danger.
+      w.body(`${plural(cr.length, 'crisis episode')} logged.${intensity.length ? ` Mean intensity ${meanOrNull(intensity)!.toFixed(1)}/10.` : ''}${safety.length ? ` Mean felt-safety ${meanOrNull(safety)!.toFixed(1)}/10 (10 = safe).` : ''}`)
       if (ems > 0) w.finding(`Emergency services involved ${ems}× — documents acute-risk history.`)
-      w.body(`Protective factors: reached professional help ${prof}×, used safety plan ${planUsed}×.`)
+      const helped = [prof ? `reached professional help ${prof}×` : '', planUsed ? `used safety plan ${planUsed}×` : '', friends ? `reached out to someone they trust ${friends}×` : ''].filter(Boolean)
+      if (helped.length) w.body(`Protective factors: ${helped.join(', ')}.`)
       const tr = mergeVariants(types).map(([t, c]) => [t, String(c)])
       if (tr.length) { w.subSection('Crisis type distribution'); w.table(['Type', 'Count'], tr, [240, 80]) }
     }
@@ -2289,11 +2369,49 @@ export function generateMedicalReport(data: ReportData): Blob {
       const totalMeals = simple + detailed
       if (totalMeals) {
         w.sectionHeader('Food Intake Log')
-        w.body(`${plural(totalMeals, 'meal')} logged across ${fc.length} days (${ate} confirmed eaten). Supports nutrition / GI and appetite / ARFID assessment.`)
+        w.body(`${plural(totalMeals, 'meal')} logged across ${plural(fc.length, 'day')}.${simple ? ` ${ate} of ${plural(simple, 'quick entry', 'quick entries')} marked as eaten.` : ''} Supports nutrition / GI and appetite / ARFID assessment.`)
         if (Object.keys(meals).length) w.body(`Meal timing: ${tn(meals)}`)
         if (Object.keys(moods).length) w.body(`Mood around eating: ${tn(moods)}`)
       }
     }
+  }
+
+  // === 🩸 DIABETES ===
+  // Saved under a different category from every other tracker, so until 2026-12-24 not one glucose
+  // number ever reached this page. print-export-modal.tsx now hands the entries over.
+  {
+    const g = glucoseFacts(gatherEntries(s => s === 'diabetes'))
+    if (g.days) {
+      w.sectionHeader('Diabetes')
+      if (g.readings) {
+        w.body(`${plural(g.readings, 'glucose reading')} logged by hand over ${plural(g.days, 'day')}: mean ${g.mean!.toFixed(0)}, lowest ${g.min}, highest ${g.max} mg/dL.`)
+        w.body(`Below 70: ${g.below70}${g.below54 ? ` (${g.below54} below 54)` : ''}. Above 180: ${g.above180}${g.above250 ? ` (${g.above250} above 250)` : ''}.`)
+        w.note('These are the readings the patient chose to write down, not a continuous record, so they are not time-in-range or an estimated A1C.')
+        if (g.lows.length) {
+          w.subSection('Readings below 70 mg/dL')
+          w.table(['Date', 'Time', 'mg/dL'], g.lows.slice(0, 20).map(l => [l.date, l.time, String(l.value)]), [120, 90, 80])
+          if (g.lows.length > 20) w.note(`Most recent 20 of ${g.lows.length} shown. Lowest overall: ${g.min} mg/dL.`)
+        }
+      }
+      if (g.insulin.length) {
+        w.subSection('Insulin logged')
+        w.table(['Type', 'Doses', 'Total units'], g.insulin.map(i => [i.type.replace(/[-_]/g, ' '), String(i.doses), String(Math.round(i.units * 100) / 100)]), [220, 80, 90])
+      }
+      if (g.carbEntries) w.body(`Carbohydrates logged ${plural(g.carbEntries, 'time')}: ${Math.round(g.carbTotal)} g in total.`)
+      if (g.ketones.length) w.body(`Ketones: ${g.ketones.slice(-8).map(k => `${k.value} on ${k.date}`).join('; ')}.`)
+    }
+  }
+
+  // === 📋 THE TRACKERS THAT NEVER HAD A SECTION ===
+  // Which fields print, and why some don't: EXTRA_SECTIONS in lib/services/report-facts.ts
+  for (const spec of EXTRA_SECTIONS) {
+    const entries = gatherEntries(s => canonicalSub(s) === spec.key)
+    const lines = describeFields(entries, spec.fields)
+    if (!lines.length) continue
+    w.sectionHeader(spec.title)
+    w.body(`${plural(entries.length, spec.unit, spec.units)} in this period. Only what the patient filled in is listed.`)
+    for (const line of lines) w.body(line)
+    if (spec.note) w.note(spec.note)
   }
 
   // === DETECTED PATTERNS (Patterns engine — single source) ===

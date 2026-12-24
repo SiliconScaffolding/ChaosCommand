@@ -12,6 +12,7 @@
 import { emergencyNumber } from '@/lib/emergency/emergency-text'
 import { useEmergencyInfo } from '@/lib/emergency/use-emergency-info'
 import React, { useMemo, useState } from 'react'
+import { isAnaphylaxis, neededEmergencyCare, usedEpinephrine } from '@/lib/services/report-facts'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -45,11 +46,11 @@ export function FoodAllergensAnalytics({ entries }: Props) {
 
   const stats = useMemo(() => {
     const total = filtered.length
-    const epipenCount = filtered.filter(e => e.epipenUsed).length
-    const erCount = filtered.filter(e => e.erVisitRequired).length
+    const epipenCount = filtered.filter(usedEpinephrine).length
+    const erCount = filtered.filter(neededEmergencyCare).length
     const emsCount = filtered.filter(e => e.emergencyServicesCalled).length
     const hospCount = filtered.filter(e => e.hospitalizedOvernight).length
-    const anaphCount = filtered.filter(e => e.episodeType === 'severe-anaphylaxis').length
+    const anaphCount = filtered.filter(isAnaphylaxis).length
     const celiacCount = filtered.filter(e => e.episodeType === 'celiac-autoimmune').length
     const intoleranceCount = filtered.filter(e => e.episodeType === 'intolerance').length
 

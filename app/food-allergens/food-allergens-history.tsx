@@ -10,6 +10,7 @@
 'use client'
 
 import React, { useMemo, useState } from 'react'
+import { isAnaphylaxis, neededEmergencyCare, usedEpinephrine } from '@/lib/services/report-facts'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { EditEntryButton, DeleteEntryButton } from '@/components/ui/entry-actions'
@@ -51,9 +52,9 @@ export function FoodAllergensHistory({ entries, onEdit, onDelete, onAddNew }: Pr
 
   const stats = useMemo(() => {
     const total = filtered.length
-    const epipenCount = filtered.filter(e => e.epipenUsed).length
-    const erCount = filtered.filter(e => e.erVisitRequired).length
-    const anaphCount = filtered.filter(e => e.episodeType === 'severe-anaphylaxis').length
+    const epipenCount = filtered.filter(usedEpinephrine).length
+    const erCount = filtered.filter(neededEmergencyCare).length
+    const anaphCount = filtered.filter(isAnaphylaxis).length
     const celiacCount = filtered.filter(e => e.episodeType === 'celiac-autoimmune').length
     return { total, epipenCount, erCount, anaphCount, celiacCount }
   }, [filtered])
@@ -127,8 +128,8 @@ export function FoodAllergensHistory({ entries, onEdit, onDelete, onAddNew }: Pr
                           {info.icon} {info.name}
                         </Badge>
                         <span className="font-medium">{entry.allergenName}</span>
-                        {entry.epipenUsed && <Badge variant="destructive">EpiPen ×{entry.epipenDosesUsed || 1}</Badge>}
-                        {entry.erVisitRequired && <Badge variant="destructive"><AlertTriangle className="h-3 w-3 mr-1" />ER</Badge>}
+                        {usedEpinephrine(entry) && <Badge variant="destructive">EpiPen ×{entry.epipenDosesUsed || 1}</Badge>}
+                        {neededEmergencyCare(entry) && <Badge variant="destructive"><AlertTriangle className="h-3 w-3 mr-1" />ER</Badge>}
                         {entry.hospitalizedOvernight && <Badge variant="destructive">Hospitalized</Badge>}
                         {entry.delayedReaction && <Badge variant="outline" className="bg-warning/10 text-warning border-warning/30">Delayed +{entry.delayedReactionHours}h</Badge>}
                         {entry.knownAllergen && <Badge variant="outline">Known</Badge>}

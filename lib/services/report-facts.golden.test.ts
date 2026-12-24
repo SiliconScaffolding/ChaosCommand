@@ -1,0 +1,81 @@
+/*
+ * Copyright (c) 2025-2026 Chaos Cascade
+ * Created by: Ren & Ace (Claude Opus 5.6)
+ *
+ * report-facts.golden.test.ts: "Syncope: 0" after a ticked faint. Never again.
+ * 🔒 Every entry here is made up.
+ */
+import {
+  describeFields, EXTRA_SECTIONS, glucoseFacts, hasBloodInUrine, headPainRescueMeds, isAnaphylaxis, isCaudaEquinaPattern,
+  isDisabilityRow, isEmploymentRow, isMissedWorkRow, isMultiRescue, isSyncope, meanOrNull, medScheduleParts, movementEnergy,
+  neededEmergencyCare, usedEpinephrine, withoutTags,
+} from './report-facts'
+
+let failed = 0
+function check(name: string, got: unknown, want: unknown) {
+  const ok = JSON.stringify(got) === JSON.stringify(want)
+  console.log(`  ${ok ? 'PASS' : 'FAIL'}  ${name}${ok ? '' : `  (got ${JSON.stringify(got)}, want ${JSON.stringify(want)})`}`)
+  if (!ok) failed++
+}
+
+console.log('\n❤️ fainting')
+check('the ticked symptom counts', isSyncope({ symptoms: ['Dizziness', 'Syncope (full faint)'] }), true)
+check('the episode type still counts', isSyncope({ episodeType: 'syncope' }), true)
+check('a near-faint is not a faint', isSyncope({ symptoms: ['Pre-syncope (near-faint)'] }), false)
+check('nothing said', [isSyncope({}), isSyncope(null)], [false, false])
+
+console.log('\n🤯 head pain')
+check('the monthly shot is not a rescue', headPainRescueMeds({ rescueMedicationsTaken: ['cgrp-injectable', 'sumatriptan'] }), ['sumatriptan'])
+check('one rescue plus a preventive is not two rescues', isMultiRescue({ rescueMedicationsTaken: ['cgrp-injectable', 'sumatriptan'], rescueRedosed: true }), false)
+check('two real rescues are', isMultiRescue({ rescueMedicationsTaken: ['rimegepant', 'sumatriptan'] }), true)
+check('a second dose of the same one still counts', isMultiRescue({ rescueMedicationsTaken: ['sumatriptan'], rescueRedosed: true }), true)
+
+console.log('\n🚽 💉 the same fact in two places')
+check('blood picked in the dropdown', hasBloodInUrine({ urinaryType: 'blood' }), true)
+check('blood ticked in the box', hasBloodInUrine({ bloodInUrine: true }), true)
+check('no blood', hasBloodInUrine({ urinaryType: 'frequent' }), false)
+check('EpiPen as a food-reaction chip', usedEpinephrine({ treatmentGiven: ['EpiPen / Epinephrine auto-injector'] }), true)
+check('EpiPen as a skin chip', usedEpinephrine({ treatmentApplied: ['Epinephrine (EpiPen)'] }), true)
+check('an EpiPen means anaphylaxis was treated', isAnaphylaxis({ episodeType: 'moderate', treatmentGiven: ['EpiPen / Epinephrine auto-injector'] }), true)
+check('ER chips', [neededEmergencyCare({ treatmentGiven: ['Called 911'] }), neededEmergencyCare({ treatmentApplied: ['ER / urgent care'] }), neededEmergencyCare({ treatmentGiven: ['Rest and monitoring'] })], [true, true, false])
+check('cauda equina needs a back', [isCaudaEquinaPattern({ painLocations: ['Left knee'], legWeakness: true, bowelBladderChanges: true }), isCaudaEquinaPattern({ painLocations: ['Lower back'], saddleAnesthesia: true })], [false, true])
+
+console.log('\n🤐 silence is not a zero')
+check('no average of nothing', meanOrNull([]), null)
+check('untouched 5 and 5 is not an answer', movementEnergy([{ energyBefore: 5, energyAfter: 5 }]), { rated: 0, dropped: 0, before: null, after: null, untouched: 1 })
+check('a real drop shows', movementEnergy([{ energyBefore: 6, energyAfter: 2 }, { energyBefore: 5, energyAfter: 5 }, {}]), { rated: 1, dropped: 1, before: 6, after: 2, untouched: 1 })
+check('unticked boxes print nothing', describeFields([{ erVisit: false }, {}], [{ field: 'erVisit', label: 'ER', kind: 'yes' }]), [])
+check('a 0 pain that nobody chose is left out', describeFields([{ pain: 0, flow: 'none', bbt: 97.6, date: '2026-12-01' }], EXTRA_SECTIONS.find(s => s.key === 'reproductive-health')!.fields), ['Basal body temperature: 97.6 on 2026-12-01'])
+
+console.log('\n🩸 glucose')
+const g = glucoseFacts([
+  { entry_date: '2026-12-01', entry_time: '08:00', blood_glucose: 31 },
+  { entry_date: '2026-12-02', entry_time: '09:00', blood_glucose: '190', carbs: 30, insulin_type: 'rapid', insulin_amount: 2 },
+  { entry_date: '2026-12-02', entry_time: '12:00', blood_glucose: 65, insulin_type: 'rapid', insulin_amount: 1.5 },
+  { entry_date: '2026-12-03', entry_time: '12:00', carbs: 15 },
+])
+check('a scary number prints as itself', [g.min, g.lows[g.lows.length - 1]], [31, { date: '2026-12-01', time: '08:00', value: 31 }])
+check('counts', [g.readings, g.max, g.below70, g.below54, g.above180, g.days], [3, 190, 2, 1, 1, 3])
+check('newest low first', g.lows[0].value, 65)
+check('insulin and carbs', [g.insulin, g.carbEntries, g.carbTotal], [[{ type: 'rapid', doses: 2, units: 3.5 }], 2, 45])
+check('blank glucose is not a zero', glucoseFacts([{ blood_glucose: '' }, { carbs: 10 }]).readings, 0)
+
+console.log('\n💼 💊 finding the records')
+check('missed work, one row each', [isMissedWorkRow('missed-work-missed-1-a'), isEmploymentRow('employment-history-emp-1'), isDisabilityRow('disability-application-app-1')], [true, true, true])
+check('the older names too', [isMissedWorkRow('missed-work'), isEmploymentRow('employment-history'), isDisabilityRow('disability-applications')], [true, true, true])
+check('dose times come from the times', medScheduleParts({ time: 'with food', reminderTimes: ['8:00 AM', '8:00 PM'] }), { times: ['8:00 AM', '8:00 PM'], note: 'with food' })
+
+console.log('\n📋 lines a doctor can read')
+check('latest and range', describeFields([{ tsh: 6.4, date: '2026-10-01' }, { tsh: 2.1, date: '2026-12-01' }], [{ field: 'tsh', label: 'TSH', kind: 'num' }]), ['TSH: latest 2.1 on 2026-12-01, range 2.1 to 6.4 (2 recorded)'])
+check('thoughts of harm never ride along with a postpartum report', /thoughtsOfHarm|intrusive|moodLow/.test(JSON.stringify(EXTRA_SECTIONS)), false)
+
+console.log('\n🏷️ leaving out a tag, in every shape')
+const priv = { id: 'a', tags: ['private'] }, ok = { id: 'b', tags: ['x'] }
+check('list inside', withoutTags({ entries: [priv, ok] }, ['private']), { entries: [ok] })
+check('bare list', withoutTags([priv, ok], ['private']), [ok])
+check('one entry per row', withoutTags(priv, ['private']), null)
+check('one entry, saved as text', withoutTags(JSON.stringify(priv), ['private']), null)
+check('untagged stays', withoutTags(ok, ['private']), ok)
+
+console.log(failed ? `\n❌ ${failed} failed` : '\n✅ report-facts: all good')
+process.exit(failed ? 1 : 0)

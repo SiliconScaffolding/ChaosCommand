@@ -10,6 +10,7 @@
 
 import React, { useState, useEffect, useMemo } from 'react'
 import { getPref } from '@/lib/prefs'
+import { hasBloodInUrine } from '@/lib/services/report-facts'
 import AppCanvas from '@/components/app-canvas'
 import { Button } from '@/components/ui/button'
 import { EditEntryButton, DeleteEntryButton } from '@/components/ui/entry-actions'
@@ -198,7 +199,7 @@ export default function BathroomPage() {
     const urinaryCount = typeCount['urinary'] || 0
     const redFlagCount = filtered.filter(isBathroomRedFlag).length  // the entry's facts, not just the dropdown
     const erCount = filtered.filter(e => e.erVisitRequired).length
-    const bloodEvents = filtered.filter(e => e.bloodInStool || e.bloodInUrine).length
+    const bloodEvents = filtered.filter(e => e.bloodInStool || hasBloodInUrine(e)).length
 
     // Bristol distribution
     const bristolCount: Record<string, number> = {}
@@ -313,7 +314,7 @@ export default function BathroomPage() {
                                 {entry.bristolScale && <Badge variant="outline">Bristol {entry.bristolScale}</Badge>}
                                 {(() => { const n = entry.episodeType === 'urinary' ? entry.urineCount : (entry.bowelCount || entry.count); return n && n > 1 ? <Badge variant="outline">×{n}</Badge> : null })()}
                                 {entry.bloodInStool && <Badge variant="destructive">🩸 Stool</Badge>}
-                                {entry.bloodInUrine && <Badge variant="destructive">🩸 Urine</Badge>}
+                                {hasBloodInUrine(entry) && <Badge variant="destructive">🩸 Urine</Badge>}
                                 {entry.erVisitRequired && <Badge variant="destructive">ER</Badge>}
                               </div>
                               <div className="text-xs text-muted-foreground">
@@ -398,7 +399,7 @@ export default function BathroomPage() {
                               {entry.bristolScale && <Badge variant="outline">Bristol {entry.bristolScale}</Badge>}
                               {entry.bowelCount && entry.bowelCount > 1 && <Badge variant="outline">×{entry.bowelCount}</Badge>}
                               {entry.bloodInStool && <Badge variant="destructive">🩸 Stool</Badge>}
-                              {entry.bloodInUrine && <Badge variant="destructive">🩸 Urine</Badge>}
+                              {hasBloodInUrine(entry) && <Badge variant="destructive">🩸 Urine</Badge>}
                               {entry.erVisitRequired && <Badge variant="destructive"><AlertTriangle className="h-3 w-3 mr-1" />ER</Badge>}
                             </div>
                             <div className="flex gap-1">

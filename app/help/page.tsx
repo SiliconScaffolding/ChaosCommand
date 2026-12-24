@@ -246,7 +246,7 @@ export default function HelpPage() {
                   <Link href="/weather-environment" className="underline font-medium">
                     Weather &amp; Environment
                   </Link>
-                  , you can optionally turn on Open-Meteo auto-fill (off by default, no account, no API key, no GPS). Type a city or ZIP code to pull temperature, feels-like, humidity, barometric pressure (hPa and inHg), and how much each changed since yesterday. Command never assumes what your triggers are — your own entries show what affects you.
+                  , you can optionally turn on Open-Meteo auto-fill (off by default, no account, no API key, no GPS). Type a city or ZIP code — or a nearby one, which is close enough for weather and barometric pressure if privacy or safety is a concern — to pull temperature, feels-like, humidity, barometric pressure (hPa and inHg), and how much each changed since yesterday. Command never assumes what your triggers are — your own entries show what affects you.
                 </p>
               </div>
 
