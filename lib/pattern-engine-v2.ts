@@ -516,6 +516,11 @@ function detectFoodPatterns(opts: InsightOpts): PatternInsight[] {
 function detectAnxietyPatterns(opts: InsightOpts): PatternInsight[] {
   const insights: PatternInsight[] = []
   const sigs = extractAnxietySignals(opts.trackerData['anxiety'] || [])
+  // A meltdown can be ticked on a Mind & Mood check-in too. Same day in both = one meltdown, not two.
+  const anxietyMeltdownDays = new Set(sigs.filter(s => s.isMeltdown).map(s => s.date))
+  const moodMeltdowns = (opts.trackerData['mental-health'] || [])
+    .flatMap(r => getEntries(r).map((e: any) => ({ date: e.date || r.date, yes: !!e.meltdownOccurred })))
+    .filter(m => m.yes && !anxietyMeltdownDays.has(m.date)).length
   if (sigs.length === 0) return insights
 
   const siCount = sigs.filter(s => s.suicidalIdeation || s.selfHarmUrges).length
@@ -529,7 +534,7 @@ function detectAnxietyPatterns(opts: InsightOpts): PatternInsight[] {
     })
   }
 
-  const meltdownCount = sigs.filter(s => s.isMeltdown).length
+  const meltdownCount = sigs.filter(s => s.isMeltdown).length + moodMeltdowns
   if (meltdownCount >= 4) {
     insights.push({
       id: newId('anx-meltdown'),

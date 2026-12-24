@@ -731,7 +731,7 @@ export function PrintExportModal({ isOpen, onClose }: PrintExportModalProps) {
                 <Label>Date Range</Label>
                 <div className="flex gap-2 mt-1">
                   <Input aria-label="Start date" type="date" value={dateRangeStart} onChange={e => setDateRangeStart(e.target.value)} />
-                  <span className="self-center text-muted-foreground">to</span>
+                  <span className="self-center text-muted-foreground shrink-0">to</span>
                   <Input aria-label="End date" type="date" value={dateRangeEnd} onChange={e => setDateRangeEnd(e.target.value)} />
                 </div>
               </div>

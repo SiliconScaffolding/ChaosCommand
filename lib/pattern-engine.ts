@@ -21,6 +21,7 @@ import { symptomLabel, symptomKey } from './symptom-labels'
 // Do not replace this with a local list; that has now gone wrong twice.
 import { SEVERITY_FIELD_VOCABULARY } from './tracker-analytics'
 import { moodRank } from '../app/mental-health/mental-health-constants'
+import { moodIsOldDefault } from '../app/mental-health/mind-mood-answers'
 import {
   computeTrend, applyScaleDirection, describeTrend, scaleDirectionForField, mannWhitneyU,
   type TrendPoint, type SymptomTrend, type TrendDirection, type ScaleDirection,
@@ -174,7 +175,7 @@ export function extractSeverityField(record: DailyDataRecord): string | null {
   if (record.subcategory === 'pulse-oximetry') return 'desaturation'
   if (record.subcategory === 'mind-mood' || record.subcategory === 'mental-health') {
     const entries: any[] = Array.isArray((c as any).entries) ? (c as any).entries : []
-    if (entries.some(e => moodRank(e?.mood) !== null) || moodRank((c as any).mood) !== null) return 'mood'
+    if (entries.some(e => !moodIsOldDefault(e) && moodRank(e?.mood) !== null) || moodRank((c as any).mood) !== null) return 'mood'
   }
   const direct = pickSeverityFrom(c)
   if (direct) return direct.field
@@ -225,7 +226,8 @@ export function extractSeverity(record: DailyDataRecord): number | null {
   // aren't reported upside-down.
   if (record.subcategory === 'mind-mood' || record.subcategory === 'mental-health') {
     const entries: any[] = Array.isArray(c.entries) ? c.entries : []
-    const ranks = entries.map(e => moodRank(e?.mood)).filter((v): v is number => v !== null)
+    // an "okay" the form filled in by itself on a check-in that never asked is not a mood
+    const ranks = entries.filter(e => !moodIsOldDefault(e)).map(e => moodRank(e?.mood)).filter((v): v is number => v !== null)
     if (ranks.length > 0) return ranks.reduce((a, b) => a + b, 0) / ranks.length
     const own = moodRank((c as any).mood)
     if (own !== null) return own

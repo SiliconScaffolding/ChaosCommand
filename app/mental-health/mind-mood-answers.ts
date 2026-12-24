@@ -40,6 +40,15 @@ export function medsAnswerFromEntry(e: MindMoodAnswerFields | null | undefined):
   return ''
 }
 
+/**
+ * Could this saved mood only be the old form's starting value? Older entries saved "okay" on every
+ * check-in, including the kinds that never showed the mood question at all. On those it can't be an
+ * answer. On a Mood or General check-in it might be, so it stays.
+ */
+export function moodIsOldDefault(e: { mood?: string; episodeType?: string; blankMeansNotRecorded?: boolean } | null | undefined): boolean {
+  return !!e && !e.blankMeansNotRecorded && e.mood === 'okay' && !!e.episodeType && e.episodeType !== 'mood' && e.episodeType !== 'general'
+}
+
 /** One line for history, or null when nobody answered. */
 export function medsAnswerText(e: MindMoodAnswerFields): string | null {
   const a = medsAnswerFromEntry(e)

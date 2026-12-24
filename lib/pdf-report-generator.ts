@@ -39,6 +39,7 @@ import { formatDateForStorage } from '@/lib/utils/local-day'
 // catch because they're different WORDS, not just different casing.
 import { EPISODE_TYPES, LEGACY_TYPE_MAP } from '@/app/seizure/seizure-constants'
 import { rescueStats, rescueSummary, tookRescue } from '@/app/seizure/seizure-rescue'
+import { prnSummary, tookAnxietyPrn } from '@/app/anxiety-tracker/anxiety-prn'
 
 /**
  * Repair unit strings that were split by OCR / PDF text-extraction whitespace
@@ -709,7 +710,7 @@ export function generateMedicalReport(data: ReportData): Blob {
   // Personalization (CHA-261): falls back to the user's chosen name when there's
   // no clinical demographic name, and adds pronouns to the header when opted in.
   const pz = (() => { try { return getPersonalization() } catch { return null } })()
-  const patientName = demo.legalName || demo.preferredName || pz?.name || 'Patient'
+  const patientName = demo.legalName || demo.preferredName || pz?.name || ''
   const dob = demo.dateOfBirth || ''
   const dateRange = data.dateRange || { start: '?', end: '?' }
 
@@ -2114,6 +2115,8 @@ export function generateMedicalReport(data: ReportData): Blob {
     w.sectionHeader('Anxiety Assessment')
     let total = 0, si = 0, sh = 0, hopeless = 0, crisisContact = 0, hospConsidered = 0, meltdowns = 0, panicAttacks = 0
     const anxLevels: number[] = [], panicLevels: number[] = []
+    const prns: { date: string; e: any }[] = []
+    let anxEr = 0
     const types: Record<string, number> = {}
     for (const r of anxEntries) {
       const entries = Array.isArray(r.content?.entries) ? r.content.entries : [r.content]
@@ -2125,6 +2128,8 @@ export function generateMedicalReport(data: ReportData): Blob {
         if (e.feelingHopeless) hopeless++
         if (e.crisisContactMade) crisisContact++
         if (e.hospitalizationConsidered) hospConsidered++
+        if (tookAnxietyPrn(e)) prns.push({ date: String(e.date || r.date || ''), e })
+        if (neededEmergencyCare(e)) anxEr++
         if ((e.episodeType || e.anxietyType) === 'meltdown') meltdowns++
         if ((e.episodeType || e.anxietyType) === 'panic-attack') panicAttacks++
         if (typeof e.anxietyLevel === 'number') anxLevels.push(e.anxietyLevel)
@@ -2137,6 +2142,15 @@ export function generateMedicalReport(data: ReportData): Blob {
       const avg = meanOrNull(anxLevels)
       w.body(`${plural(total, 'entry', 'entries')}.${avg !== null ? ` Mean anxiety ${avg.toFixed(1)}/10.` : ''} Panic attacks: ${panicAttacks}. Meltdowns: ${meltdowns}.` + nCaveat(total))
     }
+    // 💊 the as-needed medicine, same questions as the seizure rescue block
+    if (prns.length) {
+      w.subSection('As-needed medication')
+      w.body(`Taken in ${prns.length} of ${plural(total, 'entry', 'entries')}.`)
+      const recent = [...prns].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 12)
+      w.table(['Date', 'What was taken, and what happened'], recent.map(x => [x.date, prnSummary(x.e) || 'as-needed medicine taken']), [80, 380])
+      if (prns.length > recent.length) w.note(`Most recent ${recent.length} of ${prns.length} shown.`)
+    }
+    if (anxEr) w.body(`Emergency care needed: ${anxEr}×.`)
     if (si > 0 || sh > 0) {
       w.subSection('Crisis-flagged entries')
       if (si > 0) w.finding(`Suicidal ideation flagged: ${plural(si, 'entry', 'entries')}.`)
@@ -2990,8 +3004,10 @@ export function generateMedicalReport(data: ReportData): Blob {
       let content = entry.content || {}
       if (typeof content === 'string') { try { content = JSON.parse(content) } catch { content = { text: content } } }
       const text = typeof content === 'object' ? (content.text || '') : String(content)
-      if (text) {
-        w.body(`${entry.date || ''}: ${text}`)
+      // photos stay in the app; their placeholders shouldn't print as code
+      const words = String(text).replace(/\[IMAGE:[^\]]*\]/g, '[photo]').trim()
+      if (words) {
+        w.body(`${entry.date || ''}: ${words}`)
       }
     }
   }

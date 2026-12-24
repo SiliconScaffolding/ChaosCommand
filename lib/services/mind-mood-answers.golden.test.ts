@@ -6,7 +6,7 @@
  *
  * 🔒 All entries here are made up.
  */
-import { answerFieldsForSave, medsAnswerFromEntry, medsAnswerText } from '../../app/mental-health/mind-mood-answers'
+import { answerFieldsForSave, medsAnswerFromEntry, medsAnswerText, moodIsOldDefault } from '../../app/mental-health/mind-mood-answers'
 
 let failed = 0
 function check(name: string, got: unknown, want: unknown) {
@@ -37,6 +37,12 @@ for (const e of [{ medicationTaken: true }, { medicationTaken: false, blankMeans
   const again = answerFieldsForSave({ mood: '', moodSwingDirection: '', meds: medsAnswerFromEntry(e) })
   check(`round trip ${JSON.stringify(e)}`, medsAnswerFromEntry(again), medsAnswerFromEntry(e))
 }
+
+console.log('\n🙂 an "okay" nobody picked')
+check('a check-in that never showed the question', moodIsOldDefault({ mood: 'okay', episodeType: 'cognitive' }), true)
+check('a mood check-in might mean it', moodIsOldDefault({ mood: 'okay', episodeType: 'mood' }), false)
+check('new entries always mean it', moodIsOldDefault({ mood: 'okay', episodeType: 'cognitive', blankMeansNotRecorded: true }), false)
+check('any other mood was picked by a person', moodIsOldDefault({ mood: 'good', episodeType: 'energy' }), false)
 
 if (failed) { console.log(`\n❌ ${failed} failed`); process.exit(1) }
 console.log('\n✅ mind-mood-answers: all passed')

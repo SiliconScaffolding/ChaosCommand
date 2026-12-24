@@ -114,7 +114,8 @@ const DialogHeader = ({
 }: React.HTMLAttributes<HTMLDivElement>) => (
   <div
     className={cn(
-      "flex flex-col space-y-1.5 text-center sm:text-left",
+      // side room for the ✕, which used to sit on top of the title at large text sizes
+      "flex flex-col space-y-1.5 px-10 text-center sm:pl-0 sm:text-left",
       className
     )}
     {...props}
