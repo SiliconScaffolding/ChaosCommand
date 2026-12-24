@@ -26,7 +26,7 @@ import { format, subDays, parseISO } from 'date-fns'
 import { useToast } from '@/hooks/use-toast'
 
 import type { PostpartumEntry, PostpartumSection } from './postpartum-types'
-import { SECTIONS, POSTPARTUM_SUBCATEGORY, SEVERITY_LABELS } from './postpartum-constants'
+import { SECTIONS, POSTPARTUM_SUBCATEGORY, SEVERITY_LABELS, hasPostpartumFlag } from './postpartum-constants'
 import { useDailyData, CATEGORIES } from '@/lib/database'
 import { useHistoryRange, HistoryRangePicker, HistoryDayChart } from '@/components/history/history-range'
 import { getDB } from '@/lib/database/dexie-db'
@@ -105,10 +105,7 @@ export function PostpartumHistory({ onEdit, onDelete, refreshTrigger }: Postpart
     const recoveryCount = filtered.filter(e => e.section === 'recovery').length
     const feedingCount = filtered.filter(e => e.section === 'feeding').length
     const infantCount = filtered.filter(e => e.section === 'infant').length
-    const redFlagCount = filtered.filter(e =>
-      e.fundusFirmness === 'boggy' || e.largeClots || ((e.padsSoakedPerHour ?? 0) >= 1) ||
-      e.thoughtsOfHarm || e.intrusiveThoughts || ((e.infantFeverTempF ?? 0) >= 100.4)
-    ).length
+    const redFlagCount = filtered.filter(hasPostpartumFlag).length
     return { total, recoveryCount, feedingCount, infantCount, redFlagCount }
   }, [filtered])
 

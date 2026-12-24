@@ -36,6 +36,7 @@ import {
   Plus,
 } from "lucide-react"
 
+import { storedDay } from "@/lib/utils/local-day"
 import Link from "next/link";
 
 // ============================================================================
@@ -162,7 +163,7 @@ export default function AddToTimelinePage() {
       }
       const subcategory = `${SUBCATEGORIES.MEDICAL_EVENTS}-${id}`
       await saveData(
-        formatDateForStorage(new Date(eventForm.date)),
+        formatDateForStorage(storedDay(eventForm.date)),
         CATEGORIES.USER,
         subcategory,
         JSON.stringify(newEvent)

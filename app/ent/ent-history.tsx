@@ -215,7 +215,7 @@ export function ENTHistory({ onEdit, onDelete, refreshTrigger }: ENTHistoryProps
                 // Left border color: destructive for safety-critical, warning for cautions, primary otherwise
                 const suddenHearing = entry.hearingChanged && entry.hearingSudden
                 const airway = entry.difficultyBreathing || entry.drooling
-                const mastoiditis = entry.episodeType === 'ear' && entry.feverPresent && entry.neckStiffness
+                const mastoiditis = entry.episodeType === 'ear' && entry.feverPresent && (entry.postAuricularSwelling || entry.neckStiffness)
                 const borderColor = (suddenHearing || airway || mastoiditis)
                   ? 'border-l-destructive'
                   : (entry.tinnitusPulsatile || entry.feverPresent)

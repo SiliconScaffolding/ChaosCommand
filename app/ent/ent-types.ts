@@ -108,7 +108,8 @@ export interface ENTEntry {
   // RED FLAG ESCALATIONS (user-recorded actions)
   difficultyBreathing?: boolean  // throat swelling → airway → emergency
   drooling?: boolean             // can't swallow secretions → epiglottitis concern
-  neckStiffness?: boolean        // + fever + ear = mastoiditis/meningitis concern
+  postAuricularSwelling?: boolean // redness/swelling BEHIND THE EAR: + fever + ear = mastoiditis concern
+  neckStiffness?: boolean        // older entries only: the behind-the-ear box used to save under this name
   erVisit?: boolean
   urgentCareVisit?: boolean
   entNotified?: boolean

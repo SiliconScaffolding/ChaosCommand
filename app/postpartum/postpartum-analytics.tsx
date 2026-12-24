@@ -26,7 +26,7 @@ import {
 } from 'recharts'
 
 import type { PostpartumEntry } from './postpartum-types'
-import { SECTIONS, POSTPARTUM_SUBCATEGORY } from './postpartum-constants'
+import { SECTIONS, POSTPARTUM_SUBCATEGORY, hasPostpartumFlag } from './postpartum-constants'
 import { useDailyData, CATEGORIES } from '@/lib/database'
 
 interface PostpartumAnalyticsProps {
@@ -72,16 +72,14 @@ export function PostpartumAnalytics({ refreshTrigger }: PostpartumAnalyticsProps
       sectionCounts[e.section] = (sectionCounts[e.section] || 0) + 1
     }
 
-    const feedingEntries = allEntries.filter(e => e.section === 'feeding')
-    const infantEntries = allEntries.filter(e => e.section === 'infant')
+    // by what was logged, not which tab it was logged from (a feed added under "General" counted as 0)
+    const feedingEntries = allEntries.filter(e => e.section === 'feeding' || e.feedMethod || e.feedDurationLeftMin || e.feedDurationRightMin || e.bottleAmountMl)
+    const infantEntries = allEntries.filter(e => e.section === 'infant' || e.diaperType || e.wetDiapers24h != null)
     const recoveryEntries = allEntries.filter(e => e.section === 'recovery')
 
     const feedingCount = feedingEntries.length
     const diaperCount = infantEntries.filter(e => !!e.diaperType).length
-    const redFlagCount = allEntries.filter(e =>
-      e.fundusFirmness === 'boggy' || e.largeClots || ((e.padsSoakedPerHour ?? 0) >= 1) ||
-      e.thoughtsOfHarm || e.intrusiveThoughts || ((e.infantFeverTempF ?? 0) >= 100.4)
-    ).length
+    const redFlagCount = allEntries.filter(hasPostpartumFlag).length
 
     // Bar chart data: section distribution
     const sectionChartData = SECTIONS

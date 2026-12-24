@@ -66,15 +66,19 @@ export default function MovementTracker() {
     }
 
     try {
+      // An edit stays on the entry's own day. Saving it under whichever day the page was showing
+      // left the original behind and made a second copy.
+      const day = editingEntry?.date || selectedDate
       const movementEntry: MovementEntry = {
         id: editingEntry?.id || `movement-${Date.now()}`,
         ...entryData,
+        date: day,
         createdAt: editingEntry?.createdAt || new Date().toISOString(),
         updatedAt: new Date().toISOString()
       }
 
       await saveData(
-        selectedDate,
+        day,
         'tracker',
         `movement-${movementEntry.id}`,
         JSON.stringify(movementEntry),

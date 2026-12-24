@@ -34,6 +34,12 @@ import {
 import { format } from 'date-fns'
 import { filterForAnalytics } from '@/lib/utils/analytics-filters'
 
+/** Average hours over the nights that HAVE hours, or null when none do. */
+const meanHours = (nights: SleepEntry[]): number | null => {
+  const h = nights.map(n => n.hoursSlept).filter((v): v is number => typeof v === 'number')
+  return h.length ? h.reduce((a, b) => a + b, 0) / h.length : null
+}
+
 interface SleepAnalyticsProps {
   refreshTrigger: number
 }
@@ -114,11 +120,11 @@ export function SleepAnalytics({ refreshTrigger }: SleepAnalyticsProps) {
     const totalEntries = entries.length
 
     // Average hours slept
-    const avgHours = entries.reduce((sum, e) => sum + e.hoursSlept, 0) / totalEntries
+    const avgHours = meanHours(entries)
 
     // Quality distribution
     const qualityCounts = entries.reduce((acc, entry) => {
-      acc[entry.quality] = (acc[entry.quality] || 0) + 1
+      if (entry.quality) acc[entry.quality] = (acc[entry.quality] || 0) + 1
       return acc
     }, {} as Record<string, number>)
 
@@ -195,7 +201,7 @@ export function SleepAnalytics({ refreshTrigger }: SleepAnalyticsProps) {
 
     return {
       totalEntries,
-      avgHours: Math.round(avgHours * 10) / 10,
+      avgHours: avgHours === null ? null : Math.round(avgHours * 10) / 10,
       qualityCounts,
       mostCommonQuality,
       wakeFeelingCounts,
@@ -219,10 +225,10 @@ export function SleepAnalytics({ refreshTrigger }: SleepAnalyticsProps) {
     const noCaffeineEntries = entries.filter(e => !e.preSleepFactors?.includes('caffeine'))
 
     if (caffeineEntries.length >= 3 && noCaffeineEntries.length >= 3) {
-      const caffeineAvg = caffeineEntries.reduce((s, e) => s + e.hoursSlept, 0) / caffeineEntries.length
-      const noCaffeineAvg = noCaffeineEntries.reduce((s, e) => s + e.hoursSlept, 0) / noCaffeineEntries.length
+      const caffeineAvg = meanHours(caffeineEntries)
+      const noCaffeineAvg = meanHours(noCaffeineEntries)
 
-      if (noCaffeineAvg - caffeineAvg > 0.5) {
+      if (noCaffeineAvg !== null && caffeineAvg !== null && noCaffeineAvg - caffeineAvg > 0.5) {
         insights.push(`You sleep ~${Math.round((noCaffeineAvg - caffeineAvg) * 10) / 10}h more without caffeine`)
       }
     }
@@ -348,7 +354,7 @@ export function SleepAnalytics({ refreshTrigger }: SleepAnalyticsProps) {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{stats.avgHours}h</div>
+            <div className="text-2xl font-bold">{stats.avgHours === null ? '—' : `${stats.avgHours}h`}</div>
             <p className="text-xs text-muted-foreground">
               Per night
             </p>

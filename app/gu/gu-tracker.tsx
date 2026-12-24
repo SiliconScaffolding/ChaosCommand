@@ -26,7 +26,7 @@ import { format } from 'date-fns'
 
 // Local imports
 import type { GUEntry } from './gu-types'
-import { EPISODE_TYPES, GU_SUBCATEGORY, SEVERITY_LABELS } from './gu-constants'
+import { EPISODE_TYPES, GU_SUBCATEGORY, SEVERITY_LABELS, guSymptoms } from './gu-constants'
 import { GUHistory } from './gu-history'
 import { GUAnalytics } from './gu-analytics'
 
@@ -280,9 +280,9 @@ export default function GUTracker() {
                             </div>
                             <div className="text-xs text-muted-foreground">
                               {format(new Date(entry.timestamp), 'h:mm a')}
-                              {entry.symptoms && entry.symptoms.length > 0 && (
-                                <> • {entry.symptoms.slice(0, 3).join(', ')}
-                                  {entry.symptoms.length > 3 && ` +${entry.symptoms.length - 3} more`}
+                              {guSymptoms(entry).length > 0 && (
+                                <> • {guSymptoms(entry).slice(0, 3).join(', ')}
+                                  {guSymptoms(entry).length > 3 && ` +${guSymptoms(entry).length - 3} more`}
                                 </>
                               )}
                             </div>

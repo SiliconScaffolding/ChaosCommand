@@ -375,7 +375,8 @@ export function BloodPressureModal({ isOpen, onClose, onSave, editingEntry }: Ep
                   allowNone={false}
                 />
               <div className="text-sm text-muted-foreground">
-                {interventionEffectiveness}/5 - {
+                {interventionEffectiveness === undefined ? 'not rated yet' : `${interventionEffectiveness}/5 - `}{
+                  interventionEffectiveness === undefined ? '' :
                   interventionEffectiveness === 1 ? 'Not helpful' :
                   interventionEffectiveness === 2 ? 'Slightly helpful' :
                   interventionEffectiveness === 3 ? 'Moderately helpful' :

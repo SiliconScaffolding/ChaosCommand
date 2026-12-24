@@ -30,6 +30,7 @@ import {
 } from "@/lib/database"
 import { FileText, CheckCircle, Monitor, FlaskConical, Sparkles } from "lucide-react"
 import { useIsMobilePlatform } from "@/lib/platform"
+import { storedDay } from "@/lib/utils/local-day"
 
 import Link from "next/link";
 
@@ -137,7 +138,7 @@ export default function ImportRecordsPage() {
       const id =
         raw.id ||
         `medical-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`
-      const date = raw.date || now.split("T")[0]
+      const date = raw.date || formatDateForStorage(new Date())
       const newEvent = {
         id,
         type: raw.type || "diagnosis",
@@ -158,7 +159,7 @@ export default function ImportRecordsPage() {
       try {
         const subcategory = `${SUBCATEGORIES.MEDICAL_EVENTS}-${id}`
         await saveData(
-          formatDateForStorage(new Date(date)),
+          formatDateForStorage(storedDay(date)),
           CATEGORIES.USER,
           subcategory,
           JSON.stringify(newEvent)

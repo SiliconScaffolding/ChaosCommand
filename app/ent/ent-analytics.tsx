@@ -205,7 +205,7 @@ export function ENTAnalytics({ refreshTrigger }: ENTAnalyticsProps) {
         </Card>
         <Card>
           <CardContent className="pt-4 pb-4">
-            <div className="text-xs uppercase tracking-wide text-muted-foreground">ER Visits</div>
+            <div className="text-xs uppercase tracking-wide text-muted-foreground">ER / urgent care</div>
             <div className="text-2xl font-bold">{stats.erCount}</div>
           </CardContent>
         </Card>

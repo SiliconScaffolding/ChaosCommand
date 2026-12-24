@@ -26,7 +26,7 @@ import { format, subDays, differenceInDays, parseISO } from 'date-fns'
 import { useToast } from '@/hooks/use-toast'
 
 import type { GUEntry, GUEpisodeType } from './gu-types'
-import { EPISODE_TYPES, GU_SUBCATEGORY, SEVERITY_LABELS } from './gu-constants'
+import { EPISODE_TYPES, GU_SUBCATEGORY, SEVERITY_LABELS, guSymptoms } from './gu-constants'
 import { useDailyData, CATEGORIES } from '@/lib/database'
 import { useHistoryRange, HistoryRangePicker, HistoryDayChart } from '@/components/history/history-range'
 import { getDB } from '@/lib/database/dexie-db'
@@ -283,10 +283,10 @@ export function GUHistory({ onEdit, onDelete, refreshTrigger }: GUHistoryProps) 
                         {entry.painSeverity && ` (${entry.painSeverity}/10)`}
                       </div>
                     )}
-                    {entry.symptoms && entry.symptoms.length > 0 && (
+                    {guSymptoms(entry).length > 0 && (
                       <div className="text-sm mb-1">
                         <span className="font-medium">Symptoms:</span>{' '}
-                        {entry.symptoms.join(', ')}
+                        {guSymptoms(entry).join(', ')}
                       </div>
                     )}
                     {entry.antibioticStarted && (

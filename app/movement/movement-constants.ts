@@ -48,7 +48,9 @@ export const INTENSITY_LEVELS: IntensityLevel[] = [
 export const BODY_FEELINGS = [
   "Energized", "Tired", "Relaxed", "Stiff", "Loose", "Strong", "Weak", 
   "Balanced", "Unsteady", "Comfortable", "Uncomfortable", "Proud", 
-  "Accomplished", "Frustrated", "Peaceful", "Invigorated"
+  "Accomplished", "Frustrated", "Peaceful", "Invigorated",
+  // for the days moving costs something ("Unsteady" was the closest thing to dizzy)
+  "Dizzy", "Lightheaded", "Short of breath", "Heart racing", "In pain"
 ]
 
 export const MOVEMENT_GOBLINISMS = [

@@ -314,7 +314,7 @@ export default function TimelinePage() {
       const subcategory = `${SUBCATEGORIES.MEDICAL_EVENTS}-${newEvent.id}`;
 
       console.log('🏥 SAVING TO DATABASE:', {
-        date: formatDateForStorage(new Date(newEvent.date)),
+        date: formatDateForStorage(storedDay(newEvent.date)),
         category: CATEGORIES.USER,
         subcategory: subcategory,
         event: newEvent
@@ -322,13 +322,22 @@ export default function TimelinePage() {
 
       // 🏖️ VACATION MODE: Save to Dexie (hybrid system commented out)
       await saveData(
-        formatDateForStorage(new Date(newEvent.date)),
+        formatDateForStorage(storedDay(newEvent.date)),
         CATEGORIES.USER,
         subcategory,
         JSON.stringify(newEvent)
       );
 
       console.log('✅ DEXIE DATABASE SAVE SUCCESSFUL!');
+
+      // Editing can change the event's day, and older versions filed events a day early. The new copy
+      // is safely saved by now, so clear any copy of this same event left under another day.
+      if (editingEvent) {
+        const savedUnder = formatDateForStorage(storedDay(newEvent.date));
+        const copies = await db.daily_data.where('subcategory').equals(subcategory)
+          .filter((r: any) => r.category === CATEGORIES.USER && r.date !== savedUnder).toArray();
+        for (const r of copies) if (r.id !== undefined) await db.daily_data.delete(r.id);
+      }
 
       if (editingEvent) {
         setMedicalEvents(prev => prev.map(event =>

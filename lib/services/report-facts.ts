@@ -171,13 +171,67 @@ export function glucoseFacts(entries: any[]): GlucoseFacts {
   }
 }
 
+// ─── 📈 Glucose from a sensor (its own drawer: health / glucose-sensor, one row per day) ─
+/** [minute of the day, mg/dL] and 'lo' / 'hi' when the sensor only said "Low" or "High". */
+export type SensorPoint = [number, number] | [number, number, 'lo' | 'hi']
+export interface SensorFacts {
+  days: number
+  readings: number
+  sources: string[]
+  mean: number
+  /** Percent of readings, to one decimal. They add up to the whole day the way an endo reads it. */
+  below54: number
+  from54to69: number
+  inRange: number
+  from181to250: number
+  above250: number
+  /** Times the sensor said "Low" / "High" instead of a number. */
+  saidLow: number
+  saidHigh: number
+  lowest: number | null
+  highest: number | null
+}
+/**
+ * Two sources on one day are usually the SAME sensor arriving twice (a Dexcom file plus Nightscout),
+ * so each day uses whichever one has more readings instead of counting everything double.
+ */
+export function sensorFacts(rows: { date: string; content: any }[]): SensorFacts | null {
+  const points: SensorPoint[] = []
+  const used = new Set<string>(), days = new Set<string>()
+  for (const row of rows) {
+    let c = row.content
+    if (typeof c === 'string') { try { c = JSON.parse(c) } catch { continue } }
+    const all = Object.entries((c?.sources || {}) as Record<string, SensorPoint[]>)
+      .filter(([, p]) => Array.isArray(p) && p.length).sort((a, b) => b[1].length - a[1].length)
+    if (!all.length) continue
+    used.add(all[0][0]); days.add(row.date)
+    points.push(...all[0][1].filter(p => Array.isArray(p) && num(p[1]) !== null))
+  }
+  if (!points.length) return null
+  const share = (test: (p: SensorPoint) => boolean) => Math.round(points.filter(test).length / points.length * 1000) / 10
+  // "Low" means under what the sensor can measure (40), so it always belongs in the lowest band
+  const lo = (p: SensorPoint) => p[2] === 'lo', hi = (p: SensorPoint) => p[2] === 'hi'
+  const numbers = points.filter(p => !lo(p) && !hi(p)).map(p => p[1])
+  return {
+    days: days.size, readings: points.length, sources: [...used],
+    mean: meanOrNull(points.map(p => p[1]))!,
+    below54: share(p => lo(p) || (!hi(p) && p[1] < 54)),
+    from54to69: share(p => !lo(p) && !hi(p) && p[1] >= 54 && p[1] < 70),
+    inRange: share(p => !lo(p) && !hi(p) && p[1] >= 70 && p[1] <= 180),
+    from181to250: share(p => !lo(p) && !hi(p) && p[1] > 180 && p[1] <= 250),
+    above250: share(p => hi(p) || (!lo(p) && p[1] > 250)),
+    saidLow: points.filter(lo).length, saidHigh: points.filter(hi).length,
+    lowest: numbers.length ? Math.min(...numbers) : null, highest: numbers.length ? Math.max(...numbers) : null,
+  }
+}
+
 // ─── 📋 Trackers that never had a section of their own ──────────────────────
 /**
  * num    a measurement        → "TSH: latest 2.1 on 2026-12-01, range 2.1 to 6.4 (3 recorded)"
  * yes    a ticked box         → "Also marked: Fever (2)". Never prints a zero: unticked is not "no".
  * tally  a choice or a list   → "Symptoms: fatigue (4), hair loss (2)"
  */
-export interface ReportField { field: string; label: string; kind: 'num' | 'yes' | 'tally'; ignore?: (string | number)[] }
+export interface ReportField { field: string; label: string; kind: 'num' | 'yes' | 'tally'; ignore?: (string | number)[]; oldName?: string }
 export interface ReportSpec { key: string; title: string; unit: string; units: string; fields: ReportField[]; note?: string }
 
 const n = (field: string, label: string, ignore?: (string | number)[]): ReportField => ({ field, label, kind: 'num', ignore })
@@ -257,7 +311,7 @@ export const EXTRA_SECTIONS: ReportSpec[] = [
       y('hearingChanged', 'Hearing change'), y('hearingSudden', 'Sudden hearing change'), y('tinnitusPresent', 'Tinnitus'), y('tinnitusPulsatile', 'Pulsing tinnitus'),
       t('vertigoType', 'Vertigo type'), t('sinusSymptoms', 'Sinus symptoms'), n('sinusDaysOngoing', 'Days of sinus symptoms'),
       t('throatSymptoms', 'Throat symptoms'), n('hoarsenessDays', 'Days hoarse'), n('nosebleedDurationMin', 'Nosebleed length (min)'),
-      y('difficultyBreathing', 'Difficulty breathing'), y('drooling', 'Unable to swallow saliva'), y('postAuricularSwelling', 'Swelling behind the ear'),
+      y('difficultyBreathing', 'Difficulty breathing'), y('drooling', 'Unable to swallow saliva'), { field: 'postAuricularSwelling', label: 'Swelling behind the ear', kind: 'yes', oldName: 'neckStiffness' },
       y('feverPresent', 'Fever'), y('erVisit', 'ER or urgent care'), n('severity', 'Severity (of 10)'),
     ],
   },
@@ -301,7 +355,7 @@ export function describeFields(entries: any[], fields: ReportField[]): string[] 
   for (const f of fields) {
     const skip = new Set<unknown>(f.ignore || [])
     if (f.kind === 'yes') {
-      const c = sorted.filter(e => e?.[f.field] === true).length
+      const c = sorted.filter(e => e?.[f.field] === true || (!!f.oldName && e?.[f.oldName] === true)).length
       if (c) ticked.push(`${f.label} (${c})`)
     } else if (f.kind === 'num') {
       const vals = sorted.map(e => ({ v: num(e?.[f.field]), d: when(e) }))

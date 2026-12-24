@@ -7,7 +7,7 @@
  */
 import {
   describeFields, EXTRA_SECTIONS, glucoseFacts, hasBloodInUrine, headPainRescueMeds, isAnaphylaxis, isCaudaEquinaPattern,
-  isDisabilityRow, isEmploymentRow, isMissedWorkRow, isMultiRescue, isSyncope, meanOrNull, medScheduleParts, movementEnergy,
+  isDisabilityRow, isEmploymentRow, isMissedWorkRow, isMultiRescue, isSyncope, meanOrNull, medScheduleParts, movementEnergy, sensorFacts,
   neededEmergencyCare, usedEpinephrine, withoutTags,
 } from './report-facts'
 
@@ -59,6 +59,16 @@ check('counts', [g.readings, g.max, g.below70, g.below54, g.above180, g.days], [
 check('newest low first', g.lows[0].value, 65)
 check('insulin and carbs', [g.insulin, g.carbEntries, g.carbTotal], [[{ type: 'rapid', doses: 2, units: 3.5 }], 2, 45])
 check('blank glucose is not a zero', glucoseFacts([{ blood_glucose: '' }, { carbs: 10 }]).readings, 0)
+
+console.log('\n📈 sensor readings')
+const day = sensorFacts([{ date: '2026-12-01', content: { sources: {
+  dexcom: [[0, 40, 'lo'], [5, 60], [10, 100], [15, 180], [20, 200], [25, 260], [30, 400, 'hi'], [35, 70], [40, 53], [45, 120]],
+  nightscout: [[0, 100]],
+} } }])!
+check('the same sensor arriving twice counts once', [day.readings, day.sources], [10, ['dexcom']])
+check('every reading lands in exactly one band', [day.below54, day.from54to69, day.inRange, day.from181to250, day.above250], [20, 10, 40, 10, 20])
+check('"Low" is kept as Low, never called a 40', [day.saidLow, day.saidHigh, day.lowest, day.highest], [1, 1, 53, 260])
+check('no sensor, no section', [sensorFacts([]), sensorFacts([{ date: '2026-12-01', content: { sources: {} } }])], [null, null])
 
 console.log('\n💼 💊 finding the records')
 check('missed work, one row each', [isMissedWorkRow('missed-work-missed-1-a'), isEmploymentRow('employment-history-emp-1'), isDisabilityRow('disability-application-app-1')], [true, true, true])

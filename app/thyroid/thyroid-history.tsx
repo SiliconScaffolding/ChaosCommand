@@ -300,7 +300,7 @@ export function ThyroidHistory({ onEdit, onDelete, refreshTrigger }: ThyroidHist
                     {entry.medName && (
                       <div className="text-sm mb-1">
                         <span className="font-medium">Med:</span> {entry.medName}
-                        {entry.medDoseMcg != null && ` ${entry.medDoseMcg} mcg`}
+                        {entry.medDose != null ? ` ${entry.medDose} ${entry.medDoseUnit || ''}` : entry.medDoseMcg != null && ` ${entry.medDoseMcg} mcg`}
                         {entry.takenFasting && ' (fasting)'}
                       </div>
                     )}

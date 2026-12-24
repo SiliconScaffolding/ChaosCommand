@@ -62,6 +62,7 @@ function sevToNum(s: string | number | undefined): number {
   if (m.includes('mild')) return 3
   if (m.includes('moderate')) return 5
   if (m.includes('severe')) return 8
+  if (m.includes('extreme')) return 10   // was falling to 0, so the worst days made the average look better
   const n = parseFloat(m)
   return isNaN(n) ? 0 : n
 }

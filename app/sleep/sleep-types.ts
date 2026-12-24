@@ -21,8 +21,9 @@ export interface SleepEntry {
   date: string
 
   // Core sleep data
-  hoursSlept: number
-  quality: QualityType
+  // All optional: somebody who didn't answer has no answer here (never a default)
+  hoursSlept?: number
+  quality?: QualityType
   bedTime?: string
   wakeTime?: string
 
@@ -32,10 +33,10 @@ export interface SleepEntry {
   disruptions: DisruptionType[]
 
   // How you woke up
-  wakeFeeling: WakeFeelingType
+  wakeFeeling?: WakeFeelingType
 
   // Dreams
-  dreamType: DreamType
+  dreamType?: DreamType
   dreamNotes?: string
 
   // Pre-sleep factors
@@ -79,9 +80,8 @@ export interface LegacySleepEntry {
 export function migrateLegacyEntry(legacy: LegacySleepEntry): SleepEntry {
   return {
     ...legacy,
-    disruptions: legacy.wokeUpMultipleTimes ? ['unknown'] : ['none'],
-    wakeFeeling: 'okay',
-    dreamType: 'none',
+    // the old form never asked how you woke, what you dreamed or what woke you, so no answers are made up
+    disruptions: legacy.wokeUpMultipleTimes ? ['unknown'] : [],
     preSleepFactors: [],
     sleepAids: [], // legacy entries never captured aids → NOT RECORDED, not a false 'none'
     environmentIssues: [], // ditto — legacy never captured environment → not recorded

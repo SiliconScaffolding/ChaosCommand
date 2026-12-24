@@ -62,7 +62,7 @@ export function SpO2EpisodeModal({ isOpen, onClose, onSave, editingEntry }: Epis
   const [durationValue, setDurationValue] = useState('')
   const [durationUnit, setDurationUnit] = useState('minutes')
   const [interventions, setInterventions] = useState<string[]>([])
-  const [interventionEffectiveness, setInterventionEffectiveness] = useState([3])
+  const [interventionEffectiveness, setInterventionEffectiveness] = useState<number | undefined>(undefined)
   const [notes, setNotes] = useState('')
   const [tags, setTags] = useState<string[]>([])
 
@@ -88,7 +88,7 @@ export function SpO2EpisodeModal({ isOpen, onClose, onSave, editingEntry }: Epis
       }
       
       setInterventions(editingEntry.interventions || [])
-      setInterventionEffectiveness([editingEntry.interventionEffectiveness || 3])
+      setInterventionEffectiveness(editingEntry.interventionEffectiveness ?? undefined)
       setNotes(editingEntry.notes || '')
       setTags(editingEntry.tags || [])
     } else {
@@ -109,7 +109,7 @@ export function SpO2EpisodeModal({ isOpen, onClose, onSave, editingEntry }: Epis
     setDurationValue('')
     setDurationUnit('minutes')
     setInterventions([])
-    setInterventionEffectiveness([3])
+    setInterventionEffectiveness(undefined)
     setNotes('')
     setTags([])
   }
@@ -151,7 +151,7 @@ export function SpO2EpisodeModal({ isOpen, onClose, onSave, editingEntry }: Epis
       positionChange: positionChange || undefined,
       duration: durationValue && durationUnit ? `${durationValue} ${durationUnit}` : undefined,
       interventions,
-      interventionEffectiveness: interventions.length > 0 ? interventionEffectiveness[0] : undefined,
+      interventionEffectiveness: interventions.length > 0 ? interventionEffectiveness : undefined,
       notes: notes.trim() || undefined,
       tags: tags.length > 0 ? tags : undefined
     }

@@ -145,15 +145,19 @@ export default function SleepTracker() {
   const handleSave = async (entryData: Omit<SleepEntry, 'id' | 'createdAt' | 'updatedAt'>) => {
     try {
       setIsLoading(true)
+      // An edit stays on the entry's own day. Saving it under whichever day the page was showing
+      // left the original behind and made a second copy.
+      const day = editingEntry?.date || selectedDate
       const sleepEntry: SleepEntry = {
         id: editingEntry?.id || `sleep-${Date.now()}`,
         ...entryData,
+        date: day,
         createdAt: editingEntry?.createdAt || new Date().toISOString(),
         updatedAt: new Date().toISOString()
       }
 
       await saveData(
-        selectedDate,
+        day,
         'tracker',
         `sleep-${sleepEntry.id}`,
         JSON.stringify(sleepEntry),
@@ -305,7 +309,7 @@ export default function SleepTracker() {
             {/* 📈 Per-day chart (Dustin's ask, 2026-12-08). Sleep is about one night a day, so it starts on hours slept. */}
             {!historyLoading && historyEntries.length > 0 && (
               <HistoryDayChart entries={historyEntries} range={historyRange} noun="nights logged"
-                getValue={(e) => e.hoursSlept} valueLabel="hours slept" defaultMetric="avg" />
+                getValue={(e) => e.hoursSlept ?? null} valueLabel="hours slept" defaultMetric="avg" />
             )}
             {/* Sleep History — the picked dates */}
             <Card>
@@ -337,7 +341,7 @@ export default function SleepTracker() {
                 ) : (
                   <div className="space-y-4">
                     {historyEntries.map((entry) => {
-                      const qualityOption = getQualityOption(entry.quality)
+                      const qualityOption = entry.quality ? getQualityOption(entry.quality) : { emoji: '😴' }
                       const disruptionLabels = getDisruptionLabels(entry.disruptions || [])
 
                       return (
@@ -348,7 +352,7 @@ export default function SleepTracker() {
                                 <span className="text-2xl">{qualityOption.emoji}</span>
                                 <div>
                                   <h3 className="font-semibold">
-                                    {entry.hoursSlept} hours - {entry.quality}
+                                    {entry.hoursSlept === undefined ? 'Hours not recorded' : `${entry.hoursSlept} hours`}{entry.quality ? ` - ${entry.quality}` : ''}
                                   </h3>
                                   <p className="text-sm text-muted-foreground">
                                     {entry.date ? formatLocalDateString(entry.date) : 'No date'}

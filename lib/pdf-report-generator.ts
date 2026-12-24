@@ -25,7 +25,7 @@ import { unpackTrackerEntries } from '@/lib/services/tracker-entries'
 // 🔎 one place that knows every spot a person can write down the same fact
 import {
   describeFields, EXTRA_SECTIONS, glucoseFacts, hasBloodInUrine, isAnaphylaxis, isCaudaEquinaPattern, isMultiRescue,
-  isSyncope, meanOrNull, medScheduleParts, movementEnergy, neededEmergencyCare, usedEpinephrine,
+  isSyncope, meanOrNull, medScheduleParts, sensorFacts, movementEnergy, neededEmergencyCare, usedEpinephrine,
 } from '@/lib/services/report-facts'
 import { parseAdherence, summarizeAdherence, type AdherenceRecord } from '@/lib/medications/adherence'
 import { formatDateForStorage } from '@/lib/utils/local-day'
@@ -336,6 +336,9 @@ interface ReportData {
   reportStyle?: string
   dateRange?: { start: string; end: string }
   trackerData?: any[]
+  /** Glucose sensor days (health / glucose-sensor). Kept apart from trackerData on purpose: thousands
+   *  of automatic readings must not be counted as things the person logged. */
+  sensorGlucose?: { date: string; content: any }[]
   labResults?: any[]
   journalEntries?: any[]
   timelineEvents?: any[]
@@ -2381,8 +2384,22 @@ export function generateMedicalReport(data: ReportData): Blob {
   // number ever reached this page. print-export-modal.tsx now hands the entries over.
   {
     const g = glucoseFacts(gatherEntries(s => s === 'diabetes'))
+    const cgm = sensorFacts(data.sensorGlucose || [])
+    if (g.days || cgm) w.sectionHeader('Diabetes')
+    if (cgm) {
+      w.subSection('Glucose sensor')
+      w.body(`${cgm.readings.toLocaleString('en-US')} sensor readings on ${plural(cgm.days, 'day')} (${cgm.sources.join(', ')}). Mean ${cgm.mean.toFixed(0)} mg/dL${cgm.lowest !== null ? `, lowest number ${cgm.lowest}, highest ${cgm.highest}` : ''}.`)
+      w.table(['mg/dL', 'Share of readings'], [
+        ['Below 54', `${cgm.below54}%`], ['54 to 69', `${cgm.from54to69}%`], ['70 to 180 (in range)', `${cgm.inRange}%`],
+        ['181 to 250', `${cgm.from181to250}%`], ['Above 250', `${cgm.above250}%`],
+      ], [200, 120])
+      if (cgm.saidLow || cgm.saidHigh) {
+        w.finding([cgm.saidLow ? `The sensor reported "Low" instead of a number ${cgm.saidLow}×: true glucose was below what it can measure.` : '',
+          cgm.saidHigh ? `It reported "High" ${cgm.saidHigh}×: above what it can measure.` : ''].filter(Boolean).join(' '))
+      }
+    }
     if (g.days) {
-      w.sectionHeader('Diabetes')
+      if (cgm) w.subSection('Entered by hand')
       if (g.readings) {
         w.body(`${plural(g.readings, 'glucose reading')} logged by hand over ${plural(g.days, 'day')}: mean ${g.mean!.toFixed(0)}, lowest ${g.min}, highest ${g.max} mg/dL.`)
         w.body(`Below 70: ${g.below70}${g.below54 ? ` (${g.below54} below 54)` : ''}. Above 180: ${g.above180}${g.above250 ? ` (${g.above250} above 250)` : ''}.`)

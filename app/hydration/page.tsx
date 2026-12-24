@@ -178,7 +178,12 @@ export default function HydrationTracker() {
 
   const loadGoals = async () => {
     try {
+      // The goal you set stays your goal: use this day's, or else the last one you set before it.
+      // (It used to go back to 64 oz the next morning, and streaks were measured against that.)
       const goalData = await getSpecificData(selectedDate, 'settings', 'hydration-goal')
+        ?? (await getDateRange('2000-01-01', selectedDate, 'settings'))
+          .filter(r => r.subcategory === 'hydration-goal' && !r.metadata?.deleted_at)
+          .sort((a, b) => b.date.localeCompare(a.date))[0]
       if (goalData) {
         // Check if content is already an object or needs parsing
         let goal: DailyHydrationGoal
@@ -376,15 +381,19 @@ export default function HydrationTracker() {
   const handleSave = async (entryData: Omit<HydrationEntry, 'id' | 'createdAt' | 'updatedAt'>) => {
     try {
       // Loading state is managed by useDailyData hook
+      // An edit stays on the entry's own day. Saving it under whichever day the page was showing
+      // left the original behind and made a second copy.
+      const day = editingEntry?.date || selectedDate
       const hydrationEntry: HydrationEntry = {
         id: editingEntry?.id || `hydration-${Date.now()}`,
         ...entryData,
+        date: day,
         createdAt: editingEntry?.createdAt || new Date().toISOString(),
         updatedAt: new Date().toISOString()
       }
 
       await saveData(
-        selectedDate,
+        day,
         'tracker',
         `hydration-${hydrationEntry.id}`,
         JSON.stringify(hydrationEntry),

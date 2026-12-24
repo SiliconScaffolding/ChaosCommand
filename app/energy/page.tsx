@@ -456,6 +456,22 @@ export default function EnergyPacingTracker() {
                     ))}
                   </div>
 
+                  {/* A one-spoon day used to have to be logged as a two */}
+                  <form
+                    className="flex items-end justify-center gap-2"
+                    onSubmit={(e) => {
+                      e.preventDefault()
+                      const typed = Number(new FormData(e.currentTarget).get('exact-spoons'))
+                      if (typed > 0) setMorningSpoons(typed)
+                    }}
+                  >
+                    <div className="space-y-1">
+                      <Label htmlFor="exact-spoons">Or type your own number</Label>
+                      <Input id="exact-spoons" name="exact-spoons" type="number" min="0.5" step="0.5" placeholder="e.g. 1" />
+                    </div>
+                    <Button type="submit" variant="outline">Use this</Button>
+                  </form>
+
                   <p className="text-sm text-muted-foreground text-center">
                     Not sure? Start with 6 and adjust as you learn your patterns.
                   </p>

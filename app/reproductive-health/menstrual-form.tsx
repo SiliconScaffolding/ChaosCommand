@@ -36,6 +36,7 @@ import { Droplets, Heart, Activity, Calendar } from 'lucide-react'
 import { TagInput } from "@/components/tag-input"
 import { ReproductiveHealthEntry, FLOW_LEVELS, MOOD_OPTIONS, SYMPTOM_OPTIONS } from './reproductive-health-tracker'
 import { SeverityInput } from '@/components/ui/severity-input'
+import { ratingText } from '@/lib/services/rating'
 
 interface MenstrualFormProps {
   formData: Partial<ReproductiveHealthEntry>
@@ -134,7 +135,7 @@ export function MenstrualForm({ formData, updateFormData, onSave, isLoading }: M
             />
             <div className="flex justify-between text-sm text-muted-foreground">
               <span>No pain</span>
-              <span className="font-medium text-lg">Pain Level: {formData.pain || 0}/10</span>
+              <span className="font-medium text-lg">Pain Level: {ratingText(formData.pain)}</span>
               <span>Severe pain</span>
             </div>
           </div>
@@ -223,7 +224,7 @@ export function MenstrualForm({ formData, updateFormData, onSave, isLoading }: M
             />
             <div className="flex justify-between text-sm text-muted-foreground">
               <span>No libido</span>
-              <span className="font-medium text-lg">Libido Level: {formData.libido || 0}/10</span>
+              <span className="font-medium text-lg">Libido Level: {ratingText(formData.libido)}</span>
               <span>High libido</span>
             </div>
           </div>

@@ -41,6 +41,10 @@ export const VOIDING_SYMPTOMS: { value: VoidingSymptom; label: string }[] = [
   { value: 'double-voiding', label: 'Double voiding' },
 ]
 
+/** The symptoms on an entry, in words. The form saves them as voidingSymptoms; the lists used to look for a name it never wrote. */
+export const guSymptoms = (e: { voidingSymptoms?: string[]; symptoms?: string[] }): string[] =>
+  [...(e.voidingSymptoms || []), ...(e.symptoms || [])].map(v => VOIDING_SYMPTOMS.find(s => s.value === v)?.label || v)
+
 export const PAIN_LOCATIONS: { value: PainLocation; label: string }[] = [
   { value: 'suprapubic', label: 'Suprapubic / lower belly' },
   { value: 'urethral', label: 'Urethral / burning with urination' },

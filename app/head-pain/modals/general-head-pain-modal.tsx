@@ -26,6 +26,7 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Slider } from '@/components/ui/slider'
 import { SeverityInput } from '@/components/ui/severity-input'
+import { headPainRescueMeds, isHeadPainPreventive, isMultiRescue } from '@/lib/services/report-facts'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
@@ -107,7 +108,7 @@ export function GeneralHeadPainModal({ isOpen, onClose, onSave, editingEntry, in
   const [residualSymptoms, setResidualSymptoms] = useState<string[]>([])
 
   // Functional impact
-  const [functionalImpact, setFunctionalImpact] = useState<FunctionalImpact>('mild')
+  const [functionalImpact, setFunctionalImpact] = useState<FunctionalImpact | undefined>(undefined)
   const [workImpact, setWorkImpact] = useState('')
 
   // Emergency
@@ -155,11 +156,12 @@ export function GeneralHeadPainModal({ isOpen, onClose, onSave, editingEntry, in
       setWeather(editingEntry.weather || '')
       setTreatments(editingEntry.treatments || [])
       setTreatmentEffectiveness(editingEntry.treatmentEffectiveness ?? undefined)
-      setRescueMedicationsTaken(editingEntry.rescueMedicationsTaken || [])
-      setRescueRedosed(editingEntry.rescueRedosed || false)
+      // older entries put preventives in with the rescues; opening one sorts them out
+      setRescueMedicationsTaken(headPainRescueMeds(editingEntry))
+      setRescueRedosed(isMultiRescue(editingEntry))
       setRecoveryTime(editingEntry.recoveryTime || '')
       setResidualSymptoms(editingEntry.residualSymptoms || [])
-      setFunctionalImpact(editingEntry.functionalImpact || 'mild')
+      setFunctionalImpact(editingEntry.functionalImpact)
       setWorkImpact(editingEntry.workImpact || '')
       setErVisitRequired(editingEntry.erVisitRequired || false)
       setEmergencyServicesCalled(editingEntry.emergencyServicesCalled || false)
@@ -557,8 +559,9 @@ export function GeneralHeadPainModal({ isOpen, onClose, onSave, editingEntry, in
                         checked={treatments.includes(t.value)}
                         onCheckedChange={() => {
                           toggleArr(treatments, setTreatments)(t.value)
-                          // Also track meds in rescueMedicationsTaken when category=medication
-                          if (t.category === 'medication') {
+                          // Medicines taken FOR this headache also count as rescues. A monthly shot or a daily
+                          // preventive doesn't: that made the printout say the acute plan was failing.
+                          if (t.category === 'medication' && !isHeadPainPreventive(t.value)) {
                             toggleArr(rescueMedicationsTaken, setRescueMedicationsTaken)(t.value)
                           }
                         }}
@@ -627,8 +630,8 @@ export function GeneralHeadPainModal({ isOpen, onClose, onSave, editingEntry, in
                 </Button>
               </CollapsibleTrigger>
               <CollapsibleContent className="pt-3 space-y-3">
-                <Select value={functionalImpact} onValueChange={(v) => setFunctionalImpact(v as FunctionalImpact)}>
-                  <SelectTrigger aria-label="Functional impact"><SelectValue /></SelectTrigger>
+                <Select value={functionalImpact ?? ''} onValueChange={(v) => setFunctionalImpact(v as FunctionalImpact)}>
+                  <SelectTrigger aria-label="Functional impact"><SelectValue placeholder="How much did it get in the way?" /></SelectTrigger>
                   <SelectContent>
                     {FUNCTIONAL_IMPACT_OPTIONS.map(o => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
                   </SelectContent>

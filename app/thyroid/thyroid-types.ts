@@ -66,7 +66,9 @@ export interface ThyroidEntry {
 
   // MEDICATION
   medName?: string          // levothyroxine, liothyronine, methimazole, PTU, etc.
-  medDoseMcg?: number
+  medDoseMcg?: number       // older entries, always labelled mcg
+  medDose?: number          // the number, with its own unit beside it
+  medDoseUnit?: 'mcg' | 'mg' | 'grains'
   takenFasting?: boolean    // levo absorption — should be empty stomach
   recentDoseChange?: boolean
 

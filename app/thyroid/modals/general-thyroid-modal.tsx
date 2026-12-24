@@ -59,7 +59,9 @@ export function GeneralThyroidModal({ isOpen, onClose, onSave, editingEntry }: T
 
   // Medication
   const [medName, setMedName] = useState('')
-  const [medDoseMcg, setMedDoseMcg] = useState('')
+  const [medDose, setMedDose] = useState('')
+  // methimazole and PTU come in mg, desiccated thyroid in grains; "10 mcg" of methimazole would be a wrong record
+  const [medDoseUnit, setMedDoseUnit] = useState<'mcg' | 'mg' | 'grains'>('mcg')
   const [takenFasting, setTakenFasting] = useState(false)
   const [recentDoseChange, setRecentDoseChange] = useState(false)
 
@@ -97,7 +99,8 @@ export function GeneralThyroidModal({ isOpen, onClose, onSave, editingEntry }: T
       setTrab(editingEntry.trab?.toString() ?? '')
       setLabNotes(editingEntry.labNotes ?? '')
       setMedName(editingEntry.medName ?? '')
-      setMedDoseMcg(editingEntry.medDoseMcg?.toString() ?? '')
+      setMedDose((editingEntry.medDose ?? editingEntry.medDoseMcg)?.toString() ?? '')
+      setMedDoseUnit(editingEntry.medDoseUnit ?? 'mcg')
       setTakenFasting(editingEntry.takenFasting ?? false)
       setRecentDoseChange(editingEntry.recentDoseChange ?? false)
       setFeverPresent(editingEntry.feverPresent ?? false)
@@ -112,7 +115,7 @@ export function GeneralThyroidModal({ isOpen, onClose, onSave, editingEntry }: T
       setEpisodeType('symptoms'); setSeverity(undefined)
       setDirection(''); setHypoSymptoms([]); setHyperSymptoms([])
       setTsh(''); setFreeT4(''); setFreeT3(''); setTpoAntibodies(''); setTrab(''); setLabNotes('')
-      setMedName(''); setMedDoseMcg(''); setTakenFasting(false); setRecentDoseChange(false)
+      setMedName(''); setMedDose(''); setMedDoseUnit('mcg'); setTakenFasting(false); setRecentDoseChange(false)
       setFeverPresent(false); setConfusionAgitation(false); setExtremeColdDrowsy(false)
       setErVisit(false); setEndoNotified(false)
       setNotes(''); setTags([])
@@ -138,7 +141,9 @@ export function GeneralThyroidModal({ isOpen, onClose, onSave, editingEntry }: T
       trab: trab ? parseFloat(trab) : undefined,
       labNotes: labNotes.trim() || undefined,
       medName: medName.trim() || undefined,
-      medDoseMcg: medDoseMcg ? parseFloat(medDoseMcg) : undefined,
+      medDose: medDose ? parseFloat(medDose) : undefined,
+      medDoseUnit: medDose ? medDoseUnit : undefined,
+      medDoseMcg: undefined, // replaced by the pair above
       takenFasting: takenFasting || undefined,
       recentDoseChange: recentDoseChange || undefined,
       feverPresent: feverPresent || undefined,
@@ -283,11 +288,28 @@ export function GeneralThyroidModal({ isOpen, onClose, onSave, editingEntry }: T
               <Label>Medication</Label>
               <div className="space-y-1">
                 <Label htmlFor="med-name" className="text-xs">Medication name</Label>
-                <Input id="med-name" value={medName} onChange={e => setMedName(e.target.value)} placeholder="levothyroxine, methimazole, etc." />
+                <Input id="med-name" value={medName} onChange={e => {
+                  const name = e.target.value
+                  setMedName(name)
+                  if (/methimazole|tapazole|carbimazole|propylthiouracil|\bptu\b/i.test(name)) setMedDoseUnit('mg')
+                  else if (/armour|np thyroid|desiccated/i.test(name)) setMedDoseUnit('grains')
+                  else if (/levothyroxine|synthroid|liothyronine|cytomel/i.test(name)) setMedDoseUnit('mcg')
+                }} placeholder="levothyroxine, methimazole, etc." />
               </div>
               <div className="space-y-1">
-                <Label htmlFor="med-dose" className="text-xs">Dose (mcg)</Label>
-                <Input id="med-dose" type="number" step="any" min="0" value={medDoseMcg} onChange={e => setMedDoseMcg(e.target.value)} placeholder="e.g. 75" />
+                <Label htmlFor="med-dose" className="text-xs">Dose</Label>
+                <div className="flex gap-2">
+                  <Input id="med-dose" type="number" step="any" min="0" value={medDose} onChange={e => setMedDose(e.target.value)} placeholder="e.g. 75" />
+                  <select
+                    aria-label="Dose unit" value={medDoseUnit}
+                    onChange={e => setMedDoseUnit(e.target.value as 'mcg' | 'mg' | 'grains')}
+                    className="rounded-md border border-input bg-background text-foreground px-3 h-10"
+                  >
+                    <option value="mcg">mcg</option>
+                    <option value="mg">mg</option>
+                    <option value="grains">grains</option>
+                  </select>
+                </div>
               </div>
               <div className="flex items-center gap-2">
                 <Checkbox id="fasting" checked={takenFasting} onCheckedChange={v => setTakenFasting(!!v)} />

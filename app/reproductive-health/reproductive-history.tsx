@@ -195,7 +195,7 @@ export function ReproductiveHistory({ entries, onDelete, onEdit }: ReproductiveH
                   <div className="flex items-center gap-2">
                     <Droplets className="h-4 w-4 text-red-500" />
                     <span className="text-sm font-medium">Flow:</span>
-                    <span className="text-sm">{getFlowEmoji(entry.flow)} {entry.flow}</span>
+                    <span className="text-sm">{entry.flow ? `${getFlowEmoji(entry.flow)} ${entry.flow}` : 'not recorded'}</span>
                   </div>
 
                   <div className="flex items-center gap-2">

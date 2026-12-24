@@ -130,7 +130,7 @@ export function GeneralENTModal({ isOpen, onClose, onSave, editingEntry }: ENTMo
       setNosebleedDurationMin(editingEntry.nosebleedDurationMin?.toString() ?? '')
       setDifficultyBreathing(editingEntry.difficultyBreathing ?? false)
       setDrooling(editingEntry.drooling ?? false)
-      setBehindEarSwelling(editingEntry.neckStiffness ?? false)
+      setBehindEarSwelling(editingEntry.postAuricularSwelling ?? editingEntry.neckStiffness ?? false)
       setRecentURI(editingEntry.recentURI ?? false)
       setRecentSwimming(editingEntry.recentSwimming ?? false)
       setRecentAirTravel(editingEntry.recentAirTravel ?? false)
@@ -182,7 +182,8 @@ export function GeneralENTModal({ isOpen, onClose, onSave, editingEntry }: ENTMo
       nosebleedDurationMin: nosebleedDurationMin ? parseInt(nosebleedDurationMin) : undefined,
       difficultyBreathing: difficultyBreathing || undefined,
       drooling: drooling || undefined,
-      neckStiffness: behindEarSwelling || undefined,
+      postAuricularSwelling: behindEarSwelling || undefined,
+      neckStiffness: undefined, // moved to its own name above
       recentURI: recentURI || undefined,
       recentSwimming: recentSwimming || undefined,
       recentAirTravel: recentAirTravel || undefined,
@@ -372,6 +373,12 @@ export function GeneralENTModal({ isOpen, onClose, onSave, editingEntry }: ENTMo
                 <Label htmlFor="sinus-days" className="text-xs">Days ongoing</Label>
                 <Input id="sinus-days" type="number" min="0" value={sinusDaysOngoing} onChange={e => setSinusDaysOngoing(e.target.value)} placeholder="e.g. 12" />
               </div>
+              {episodeType === 'sinus' && (<>
+              <div className="flex items-center gap-2">
+                <Checkbox id="fever-sinus" checked={feverPresent} onCheckedChange={v => setFeverPresent(!!v)} />
+                <Label htmlFor="fever-sinus" className="cursor-pointer">Fever present</Label>
+              </div>
+              </>)}
             </div>
           )}
 
@@ -393,6 +400,12 @@ export function GeneralENTModal({ isOpen, onClose, onSave, editingEntry }: ENTMo
                   <Input id="hoarse-days" type="number" min="0" value={hoarsenessDays} onChange={e => setHoarsenessDays(e.target.value)} placeholder="e.g. 21" />
                 </div>
               )}
+              {episodeType === 'throat' && (<>
+              <div className="flex items-center gap-2">
+                <Checkbox id="fever-throat" checked={feverPresent} onCheckedChange={v => setFeverPresent(!!v)} />
+                <Label htmlFor="fever-throat" className="cursor-pointer">Fever present</Label>
+              </div>
+              </>)}
               <div className="space-y-1.5 pt-1">
                 <div className="flex items-center gap-2">
                   <Checkbox id="breathing" checked={difficultyBreathing} onCheckedChange={v => setDifficultyBreathing(!!v)} />

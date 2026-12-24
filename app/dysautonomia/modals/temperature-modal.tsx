@@ -124,7 +124,7 @@ export function TemperatureModal({ isOpen, onClose, onSave, editingEntry }: Epis
       
       // Extract body temperature from notes if it exists
       const bodyTempMatch = editingEntry.notes?.match(/Body temperature: (.+?)(?:\n|$)/)
-      setBodyTemperature(bodyTempMatch ? bodyTempMatch[1] : '')
+      setBodyTemperature(editingEntry.temperature || (bodyTempMatch ? bodyTempMatch[1] : ''))
       
       setSymptoms(editingEntry.symptoms || [])
       setSeverity(editingEntry.severity ?? undefined)
@@ -202,6 +202,7 @@ export function TemperatureModal({ isOpen, onClose, onSave, editingEntry }: Epis
 
     const entryData: Omit<DysautonomiaEntry, 'id' | 'timestamp' | 'date'> = {
       episodeType: 'temperature',
+      temperature: bodyTemperature.trim() || undefined, // its own field, not only a line inside the notes
       symptoms,
       severity: severity,
       triggers,
@@ -376,7 +377,8 @@ export function TemperatureModal({ isOpen, onClose, onSave, editingEntry }: Epis
                   allowNone={false}
                 />
               <div className="text-sm text-muted-foreground">
-                {interventionEffectiveness}/5 - {
+                {interventionEffectiveness === undefined ? 'not rated yet' : `${interventionEffectiveness}/5 - `}{
+                  interventionEffectiveness === undefined ? '' :
                   interventionEffectiveness === 1 ? 'Not helpful' :
                   interventionEffectiveness === 2 ? 'Slightly helpful' :
                   interventionEffectiveness === 3 ? 'Moderately helpful' :

@@ -77,7 +77,7 @@ export function CycleAnalytics({ entries, lmpDate, averageCycleLength = 28, clas
 
   // Pain level distribution (simple)
   const painData = [
-    { level: 'None (0)', count: filteredEntries.filter(e => !e.pain || e.pain === 0).length },
+    { level: 'None (0)', count: filteredEntries.filter(e => e.pain === 0).length },
     { level: 'Mild (1-3)', count: filteredEntries.filter(e => e.pain && e.pain >= 1 && e.pain <= 3).length },
     { level: 'Moderate (4-6)', count: filteredEntries.filter(e => e.pain && e.pain >= 4 && e.pain <= 6).length },
     { level: 'Severe (7-10)', count: filteredEntries.filter(e => e.pain && e.pain >= 7 && e.pain <= 10).length }

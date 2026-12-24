@@ -103,6 +103,27 @@ export const DEHYDRATION_WARNING = `Too few wet diapers (under ~6/day after the 
 
 export const JAUNDICE_WARNING = `Jaundice that's spreading down the body (to the belly, arms, or legs), or a very yellow baby who is feeding poorly or hard to wake, needs prompt evaluation — call your pediatrician today.`
 
+/**
+ * 🚩 Everything the form warns about, asked in one place. The tiles used to have their own shorter
+ * list, so a hemorrhage banner could sit above "Red-flag: 0".
+ */
+export function postpartumFlags(e: {
+  fundusFirmness?: string; padsSoakedPerHour?: number; largeClots?: boolean; lochiaFlow?: string; recoverySymptoms?: string[]
+  feverPresent?: boolean; intrusiveThoughts?: boolean; thoughtsOfHarm?: boolean; infantFeverTempF?: number; wetDiapers24h?: number
+  jaundiceSpreading?: boolean; infantFeedingPoorly?: boolean
+}) {
+  return {
+    hemorrhage: e.fundusFirmness === 'boggy' || (e.padsSoakedPerHour ?? 0) >= 1 || !!e.largeClots || e.lochiaFlow === 'soaking',
+    mastitis: !!e.recoverySymptoms?.includes('mastitis-signs') && !!e.feverPresent,
+    moodCrisis: !!e.intrusiveThoughts || !!e.thoughtsOfHarm,
+    newbornFever: (e.infantFeverTempF ?? 0) >= 100.4,
+    dehydration: e.wetDiapers24h !== undefined && e.wetDiapers24h < 6,
+    jaundice: !!e.jaundiceSpreading,
+    feedingPoorly: !!e.infantFeedingPoorly,
+  }
+}
+export const hasPostpartumFlag = (e: Parameters<typeof postpartumFlags>[0]): boolean => Object.values(postpartumFlags(e)).some(Boolean)
+
 // Feeding-term helper — gender-neutral by default. Reads personalization pref later.
 export function feedingNoun(term: FeedingTerm = 'feeding'): string {
   return term === 'breastfeeding' ? 'breastfeeding' : term === 'chestfeeding' ? 'chestfeeding' : 'feeding'

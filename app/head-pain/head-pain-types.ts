@@ -90,7 +90,7 @@ export interface HeadPainEntry {
   residualSymptoms: string[]
 
   // FUNCTIONAL IMPACT
-  functionalImpact: FunctionalImpact
+  functionalImpact?: FunctionalImpact  // missing = nobody answered
   workImpact?: string
 
   // EMERGENCY
@@ -142,7 +142,7 @@ export interface HeadPainFormState {
   weather: string
   recoveryTime: string
   residualSymptoms: string[]
-  functionalImpact: FunctionalImpact
+  functionalImpact?: FunctionalImpact  // missing = nobody answered
   workImpact: string
   notes: string
   tags: string[]

@@ -71,6 +71,12 @@ const formatDuration = (minutes: number): string => {
   }
 }
 
+/** What was typed, kept between 1 and 10. An empty box is "not rated", never a 0. */
+const rating = (typed: string): number | undefined => {
+  const v = Number(typed)
+  return typed.trim() === '' || !Number.isFinite(v) ? undefined : Math.min(10, Math.max(1, v))
+}
+
 interface MovementFormProps {
   selectedDate: string
   editingEntry: MovementEntry | null
@@ -95,20 +101,32 @@ export function MovementForm({
   const [type, setType] = useState(editingEntry?.type || "")
   const [duration, setDuration] = useState(editingEntry?.duration || "")
   const [intensity, setIntensity] = useState(editingEntry?.intensity || "")
-  const [energyBefore, setEnergyBefore] = useState(editingEntry?.energyBefore || 5)
-  const [energyAfter, setEnergyAfter] = useState(editingEntry?.energyAfter || 5)
+  const [energyBefore, setEnergyBefore] = useState<number | undefined>(editingEntry?.energyBefore) // blank until somebody rates it
+  const [energyAfter, setEnergyAfter] = useState<number | undefined>(editingEntry?.energyAfter)
   const [bodyFeel, setBodyFeel] = useState<string[]>(editingEntry?.bodyFeel || [])
   const [location, setLocation] = useState(editingEntry?.location || "")
   const [notes, setNotes] = useState(editingEntry?.notes || "")
   const [tags, setTags] = useState<string[]>(editingEntry?.tags || [])
   const [tagInput, setTagInput] = useState("")
 
-  // Reset form when modal closes
+  // Blank when it closes; filled in with the real entry when it opens to edit one. (It used to
+  // open an edit completely blank, so saving would have wiped the notes and everything else.)
   useEffect(() => {
     if (!isOpen) {
       resetForm()
+    } else if (editingEntry) {
+      setTime(editingEntry.time || '')
+      setType(editingEntry.type || '')
+      setDuration(editingEntry.duration || '')
+      setIntensity(editingEntry.intensity || '')
+      setEnergyBefore(editingEntry.energyBefore)
+      setEnergyAfter(editingEntry.energyAfter)
+      setBodyFeel(editingEntry.bodyFeel || [])
+      setLocation(editingEntry.location || '')
+      setNotes(editingEntry.notes || '')
+      setTags(editingEntry.tags || [])
     }
-  }, [isOpen])
+  }, [isOpen, editingEntry])
 
   const handleSubmit = () => {
     if (!type) {
@@ -135,8 +153,8 @@ export function MovementForm({
     setType("")
     setDuration("")
     setIntensity("")
-    setEnergyBefore(5)
-    setEnergyAfter(5)
+    setEnergyBefore(undefined)
+    setEnergyAfter(undefined)
     setBodyFeel([])
     setLocation("")
     setNotes("")
@@ -259,25 +277,25 @@ export function MovementForm({
         {/* Energy Before/After */}
         <div className="grid grid-cols-2 gap-4">
           <div className="space-y-2">
-            <Label htmlFor="energy-before">Energy Before (1-10)</Label>
+            <Label htmlFor="energy-before">Energy Before (1-10, optional)</Label>
             <Input
               id="energy-before"
               type="number"
               min="1"
               max="10"
-              value={energyBefore}
-              onChange={(e) => setEnergyBefore(Number(e.target.value))}
+              value={energyBefore ?? ''}
+              onChange={(e) => setEnergyBefore(rating(e.target.value))}
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="energy-after">Energy After (1-10)</Label>
+            <Label htmlFor="energy-after">Energy After (1-10, optional)</Label>
             <Input
               id="energy-after"
               type="number"
               min="1"
               max="10"
-              value={energyAfter}
-              onChange={(e) => setEnergyAfter(Number(e.target.value))}
+              value={energyAfter ?? ''}
+              onChange={(e) => setEnergyAfter(rating(e.target.value))}
             />
           </div>
         </div>

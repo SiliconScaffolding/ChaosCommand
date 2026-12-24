@@ -54,8 +54,8 @@ export function SleepForm({
   isLoading = false
 }: SleepFormProps) {
   // Core sleep data
-  const [hoursSlept, setHoursSlept] = useState([7])
-  const [quality, setQuality] = useState<QualityType>("Okay")
+  const [hoursSlept, setHoursSlept] = useState<number | undefined>(undefined)
+  const [quality, setQuality] = useState<QualityType | undefined>(undefined)
   const [bedTime, setBedTime] = useState("")
   const [wakeTime, setWakeTime] = useState("")
 
@@ -65,8 +65,8 @@ export function SleepForm({
   const [disruptions, setDisruptions] = useState<DisruptionType[]>([])
 
   // Wake feeling & dreams
-  const [wakeFeeling, setWakeFeeling] = useState<WakeFeelingType>('okay')
-  const [dreamType, setDreamType] = useState<DreamType>('none')
+  const [wakeFeeling, setWakeFeeling] = useState<WakeFeelingType | undefined>(undefined)
+  const [dreamType, setDreamType] = useState<DreamType | undefined>(undefined)
   const [dreamNotes, setDreamNotes] = useState("")
 
   // Pre-sleep factors
@@ -114,15 +114,15 @@ export function SleepForm({
   }, [isOpen, editingEntry])
 
   const resetForm = () => {
-    setHoursSlept([7])
-    setQuality("Okay")
+    setHoursSlept(undefined)
+    setQuality(undefined)
     setBedTime("")
     setWakeTime("")
     setWokeUpMultipleTimes(false)
     setTimesWoken([1])
     setDisruptions([])
-    setWakeFeeling('okay')
-    setDreamType('none')
+    setWakeFeeling(undefined)
+    setDreamType(undefined)
     setDreamNotes("")
     setPreSleepFactors([])
     setSleepAids([])
@@ -144,15 +144,15 @@ export function SleepForm({
   }
 
   const populateFromEntry = (entry: SleepEntry) => {
-    setHoursSlept([entry.hoursSlept])
+    setHoursSlept(entry.hoursSlept)
     setQuality(entry.quality)
     setBedTime(entry.bedTime || "")
     setWakeTime(entry.wakeTime || "")
     setWokeUpMultipleTimes(entry.wokeUpMultipleTimes)
     setTimesWoken([entry.timesWoken || 1])
     setDisruptions(entry.disruptions || [])
-    setWakeFeeling(entry.wakeFeeling || 'okay')
-    setDreamType(entry.dreamType || 'none')
+    setWakeFeeling(entry.wakeFeeling)
+    setDreamType(entry.dreamType)
     setDreamNotes(entry.dreamNotes || "")
     setPreSleepFactors(entry.preSleepFactors || [])
     setSleepAids(entry.sleepAids || [])
@@ -166,7 +166,7 @@ export function SleepForm({
   const handleSubmit = () => {
     onSave({
       date: selectedDate,
-      hoursSlept: hoursSlept[0],
+      hoursSlept,
       quality,
       bedTime: bedTime || undefined,
       wakeTime: wakeTime || undefined,
@@ -227,12 +227,13 @@ export function SleepForm({
           {/* Hours Slept Slider */}
           <div className="space-y-3">
             <Label className="text-base font-semibold">
-              Hours Slept: {hoursSlept[0]} hours
+              Hours Slept: {hoursSlept === undefined ? 'not set yet' : `${hoursSlept} hours`}
             </Label>
             <Slider
               aria-label="Hours Slept"
-              value={hoursSlept}
-              onValueChange={setHoursSlept}
+              aria-valuetext={hoursSlept === undefined ? 'not set yet' : `${hoursSlept} hours`}
+              value={[hoursSlept ?? 0]}
+              onValueChange={(v) => setHoursSlept(v[0])}
               max={14}
               min={0}
               step={0.5}
@@ -295,7 +296,7 @@ export function SleepForm({
               <Button variant="outline" className="w-full justify-between">
                 <span className="flex items-center gap-2">
                   How did you feel when you woke up?
-                  {wakeFeeling !== 'okay' && (
+                  {wakeFeeling && (
                     <Badge variant="secondary">{WAKE_FEELINGS.find(w => w.value === wakeFeeling)?.label}</Badge>
                   )}
                 </span>
@@ -382,7 +383,7 @@ export function SleepForm({
               <Button variant="outline" className="w-full justify-between">
                 <span className="flex items-center gap-2">
                   Dreams
-                  {dreamType !== 'none' && (
+                  {dreamType && dreamType !== 'none' && (
                     <Badge variant="secondary">{DREAM_TYPES.find(d => d.value === dreamType)?.label}</Badge>
                   )}
                 </span>
@@ -405,7 +406,7 @@ export function SleepForm({
                   </Button>
                 ))}
               </div>
-              {dreamType !== 'none' && (
+              {dreamType && dreamType !== 'none' && (
                 <Textarea aria-label="Describe your dreams, optional"
                   placeholder="Describe your dreams (optional)..."
                   value={dreamNotes}

@@ -40,6 +40,10 @@ export function GeneralRespiratoryModal({ isOpen, onClose, onSave, editingEntry 
   const [hivesPresent, setHivesPresent] = useState(false)
   const [throatTightness, setThroatTightness] = useState(false)
   const [epinephrineGiven, setEpinephrineGiven] = useState(false)
+  const [inhalerUsed, setInhalerUsed] = useState(false)
+  const [inhalerName, setInhalerName] = useState('')
+  const [inhalerDoses, setInhalerDoses] = useState('')
+  const [inhalerResponse, setInhalerResponse] = useState<number | undefined>(undefined)
   const [symptoms, setSymptoms] = useState<string[]>([])
   const [triggers, setTriggers] = useState<string[]>([])
   const [timeToResolutionMin, setTimeToResolutionMin] = useState('')
@@ -78,6 +82,10 @@ export function GeneralRespiratoryModal({ isOpen, onClose, onSave, editingEntry 
       setHivesPresent(editingEntry.hivesPresent || false)
       setThroatTightness(editingEntry.throatTightness || false)
       setEpinephrineGiven(editingEntry.epinephrineGiven || false)
+      setInhalerUsed(editingEntry.inhalerUsed || false)
+      setInhalerName(editingEntry.inhalerName || '')
+      setInhalerDoses(editingEntry.inhalerDoses?.toString() || '')
+      setInhalerResponse(editingEntry.inhalerResponse ?? undefined)
       setSymptoms(editingEntry.symptoms || [])
       setTriggers(editingEntry.triggers || [])
       setTimeToResolutionMin(editingEntry.timeToResolutionMin?.toString() || '')
@@ -93,6 +101,7 @@ export function GeneralRespiratoryModal({ isOpen, onClose, onSave, editingEntry 
     setEpisodeType('general'); setSeverity(undefined); setBreathingPattern(''); setChestTightness([0])
     setSpo2Lowest(''); setHrAtEvent(''); setSwelling(false); setHivesPresent(false)
     setThroatTightness(false); setEpinephrineGiven(false); setSymptoms([]); setTriggers([])
+    setInhalerUsed(false); setInhalerName(''); setInhalerDoses(''); setInhalerResponse(undefined)
     setTimeToResolutionMin(''); setErVisitRequired(false); setAttachmentImages([])
     setNotes(''); setTags([])
   }
@@ -111,6 +120,10 @@ export function GeneralRespiratoryModal({ isOpen, onClose, onSave, editingEntry 
       spo2Lowest: spo2Lowest ? parseInt(spo2Lowest) : undefined,
       hrAtEvent: hrAtEvent ? parseInt(hrAtEvent) : undefined,
       swelling, hivesPresent, throatTightness, epinephrineGiven,
+      inhalerUsed: inhalerUsed || undefined,
+      inhalerName: inhalerUsed && inhalerName.trim() ? inhalerName.trim() : undefined,
+      inhalerDoses: inhalerUsed && inhalerDoses ? parseInt(inhalerDoses) : undefined,
+      inhalerResponse: inhalerUsed ? inhalerResponse : undefined,
       symptoms,
       triggers,
       timeToResolutionMin: timeToResolutionMin ? parseInt(timeToResolutionMin) : undefined,
@@ -189,6 +202,22 @@ export function GeneralRespiratoryModal({ isOpen, onClose, onSave, editingEntry 
               </div>
             </CollapsibleContent>
           </Collapsible>
+
+          {/* 💨 Out in the open. It used to be asked only under "Asthma attack", so an inhaler used for
+              anything else had nowhere to go. */}
+          <div className="space-y-3 rounded-lg border p-3">
+            <div className="flex items-center space-x-2"><Checkbox id="general-inhaler" checked={inhalerUsed} onCheckedChange={(v) => setInhalerUsed(!!v)} /><Label htmlFor="general-inhaler">Used a rescue inhaler</Label></div>
+            {inhalerUsed && (
+              <div className="space-y-3 pl-6">
+                <div className="grid grid-cols-2 gap-3">
+                  <div><Label htmlFor="general-inhaler-name">Which one</Label><Input id="general-inhaler-name" value={inhalerName} onChange={(e) => setInhalerName(e.target.value)} placeholder="e.g., Albuterol" /></div>
+                  <div><Label htmlFor="general-inhaler-doses">Number of doses</Label><Input id="general-inhaler-doses" type="number" min="0" value={inhalerDoses} onChange={(e) => setInhalerDoses(e.target.value)} placeholder="e.g., 2" /></div>
+                </div>
+                <SeverityInput value={inhalerResponse} kind="benefit" onChange={setInhalerResponse} max={5}
+                  title="How much the inhaler helped" voiceSlot="respiratory:inhalerResponse" allowNone={false} />
+              </div>
+            )}
+          </div>
 
           <Collapsible open={openSections.breathingPattern} onOpenChange={() => toggleSection('breathingPattern')}>
             <CollapsibleTrigger asChild>

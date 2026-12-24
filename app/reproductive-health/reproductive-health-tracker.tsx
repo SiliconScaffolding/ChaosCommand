@@ -70,11 +70,11 @@ export interface ReproductiveHealthEntry {
   id: string
   date: string
   // Menstrual tracking
-  flow: 'none' | 'spotting' | 'light' | 'medium' | 'heavy'
-  pain: number // 0-10 scale
+  flow?: 'none' | 'spotting' | 'light' | 'medium' | 'heavy'
+  pain?: number // 0-10 scale. Missing = not rated, which is not the same as 0
   mood: string[]
   symptoms: string[]
-  libido: number // 0-10 scale (moved here because everyone has libido!)
+  libido?: number // 0-10 scale (moved here because everyone has libido!)
   // Fertility tracking
   cervicalFluid: string
   bbt: number | null // Basal body temperature
@@ -137,11 +137,8 @@ export default function ReproductiveHealthTracker() {
 
   // Form state
   const [formData, setFormData] = useState<Partial<ReproductiveHealthEntry>>({
-    flow: 'none',
-    pain: 0,
     mood: [],
     symptoms: [],
-    libido: 0,
     cervicalFluid: '',
     bbt: null,
     energyLevel: '',
@@ -171,11 +168,8 @@ export default function ReproductiveHealthTracker() {
     } else {
       // Reset form for new date
       setFormData({
-        flow: 'none',
-        pain: 0,
         mood: [],
         symptoms: [],
-        libido: 0,
         cervicalFluid: '',
         bbt: null,
         energyLevel: '',
@@ -210,11 +204,8 @@ export default function ReproductiveHealthTracker() {
         return {
           id: record.id?.toString() || '',
           date: record.date,
-          flow: 'none',
-          pain: 0,
           mood: [],
           symptoms: [],
-          libido: 0,
           cervicalFluid: '',
           bbt: null,
           energyLevel: '',

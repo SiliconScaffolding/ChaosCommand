@@ -342,6 +342,12 @@ export function PrintExportModal({ isOpen, onClose }: PrintExportModalProps) {
           .map(e => ({ date: e.entry_date, subcategory: 'diabetes', content: { entries: [e] } }))
         : []
 
+      const sensorGlucose = selectedTrackers.includes('diabetes')
+        ? (await getDateRange(dateRangeStart, dateRangeEnd, 'health'))
+          .filter((r: any) => notDeleted(r) && r.subcategory === 'glucose-sensor')
+          .map((r: any) => ({ date: r.date, content: r.content }))
+        : []
+
       // Filter tracker data to selected trackers.
       // Alias-aware: several option ids do not equal their storage key, and a
       // straight comparison silently contributed nothing while the toggle sat
@@ -503,6 +509,7 @@ export function PrintExportModal({ isOpen, onClose }: PrintExportModalProps) {
           subcategory: r.subcategory,
           content: r.content,
         })),
+        sensorGlucose,
         labResults: labRecords.map(r => ({
           date: r.date,
           content: typeof r.content === 'string' ? JSON.parse(r.content) : r.content,

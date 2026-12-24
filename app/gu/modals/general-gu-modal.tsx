@@ -102,8 +102,9 @@ export function GeneralGUModal({ isOpen, onClose, onSave, editingEntry }: GUModa
   const [tags, setTags] = useState<string[]>([])
 
   // Red flag detection
-  const retentionMl = parseFloat(estimatedRetentionMl) || 0
-  const retentionRedFlag = retentionSuspected && retentionMl > RED_FLAGS.retention_threshold_ml
+  // The amount drained by catheter IS the amount that was retained, so it counts as well as the guess
+  const retentionMl = Math.max(parseFloat(estimatedRetentionMl) || 0, parseFloat(cathedVolumeOut) || 0)
+  const retentionRedFlag = (retentionSuspected || !!cathedVolumeOut) && retentionMl > RED_FLAGS.retention_threshold_ml
   const flankFeverRedFlag = flankPain && feverPresent
   const hematuriaRedFlag = bloodVisible
 
@@ -496,12 +497,23 @@ export function GeneralGUModal({ isOpen, onClose, onSave, editingEntry }: GUModa
                 <Checkbox id="flank" checked={flankPain} onCheckedChange={v => setFlankPain(!!v)} />
                 <Label htmlFor="flank" className="cursor-pointer">Flank pain (kidney area)</Label>
               </div>
+              {/* flank pain + fever is the kidney-infection warning, so both get asked right here */}
+              <div className="flex items-center gap-2">
+                <Checkbox id="fever-pain" checked={feverPresent} onCheckedChange={v => setFeverPresent(!!v)} />
+                <Label htmlFor="fever-pain" className="cursor-pointer">Fever present</Label>
+              </div>
             </div>
           )}
 
           {/* ── INFECTION ── */}
           {(episodeType === 'infection' || episodeType === 'general') && (
             <div className="space-y-3">
+              {episodeType === 'infection' && (
+                <div className="flex items-center gap-2">
+                  <Checkbox id="blood-inf" checked={bloodVisible} onCheckedChange={v => setBloodVisible(!!v)} />
+                  <Label htmlFor="blood-inf" className="cursor-pointer text-destructive font-medium">Visible blood</Label>
+                </div>
+              )}
               <div className="flex items-center gap-2">
                 <Checkbox id="infection" checked={infectionSuspected} onCheckedChange={v => setInfectionSuspected(!!v)} />
                 <Label htmlFor="infection" className="cursor-pointer">Infection suspected</Label>

@@ -79,6 +79,7 @@ export function ArrhythmiaEventModal({ isOpen, onClose, onSave, editingEntry }: 
   const [possibleElectrolyteLoss, setPossibleElectrolyteLoss] = useState(false)
   const [caffeineOnBoard, setCaffeineOnBoard] = useState(false)
   const [ecgStripImages, setEcgStripImages] = useState<string[]>([])
+  const [erVisitRequired, setErVisitRequired] = useState(false)
   const [notes, setNotes] = useState('')
   const [tags, setTags] = useState<string[]>([])
 
@@ -131,6 +132,7 @@ export function ArrhythmiaEventModal({ isOpen, onClose, onSave, editingEntry }: 
           setDurationUnit(m[2])
         }
       }
+      setErVisitRequired(editingEntry.erVisitRequired || false)
       setNotes(editingEntry.notes || '')
       setTags(editingEntry.tags || [])
     } else {
@@ -162,6 +164,7 @@ export function ArrhythmiaEventModal({ isOpen, onClose, onSave, editingEntry }: 
     setPossibleElectrolyteLoss(false)
     setCaffeineOnBoard(false)
     setEcgStripImages([])
+    setErVisitRequired(false)
     setNotes('')
     setTags([])
   }
@@ -194,6 +197,7 @@ export function ArrhythmiaEventModal({ isOpen, onClose, onSave, editingEntry }: 
       possibleDehydration,
       possibleElectrolyteLoss,
       caffeineOnBoard,
+      erVisitRequired: erVisitRequired || undefined,
       ecgStripImages: ecgStripImages.length > 0 ? ecgStripImages : undefined,
       notes: notes.trim() || undefined,
       tags: tags.length > 0 ? tags : undefined
@@ -546,6 +550,12 @@ export function ArrhythmiaEventModal({ isOpen, onClose, onSave, editingEntry }: 
               />
             </CollapsibleContent>
           </Collapsible>
+
+          {/* Out in the open, not in a fold: the printout counts these, and this form never asked */}
+          <div className="flex items-center space-x-2">
+            <Checkbox id="arrhythmia-er" checked={erVisitRequired} onCheckedChange={(v) => setErVisitRequired(!!v)} />
+            <Label htmlFor="arrhythmia-er">Needed the ER for this</Label>
+          </div>
 
           {/* Notes */}
           <Collapsible open={openSections.notes} onOpenChange={() => toggleSection('notes')}>
