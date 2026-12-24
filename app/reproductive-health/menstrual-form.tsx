@@ -25,6 +25,7 @@
 
 import React from 'react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { ToggleChip } from '@/components/ui/pressable'
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -152,14 +153,14 @@ export function MenstrualForm({ formData, updateFormData, onSave, isLoading }: M
         <CardContent>
           <div className="flex flex-wrap gap-2">
             {MOOD_OPTIONS.map((mood) => (
-              <Badge
+              <ToggleChip
                 key={mood}
-                variant={formData.mood?.includes(mood) ? "default" : "outline"}
+                pressed={!!formData.mood?.includes(mood)}
                 className="cursor-pointer hover:bg-primary/80"
                 onClick={() => updateFormData('mood', toggleArrayItem(formData.mood || [], mood))}
               >
                 {mood}
-              </Badge>
+              </ToggleChip>
             ))}
           </div>
         </CardContent>
@@ -179,14 +180,14 @@ export function MenstrualForm({ formData, updateFormData, onSave, isLoading }: M
         <CardContent>
           <div className="flex flex-wrap gap-2">
             {SYMPTOM_OPTIONS.map((symptom) => (
-              <Badge
+              <ToggleChip
                 key={symptom}
-                variant={formData.symptoms?.includes(symptom) ? "default" : "outline"}
+                pressed={!!formData.symptoms?.includes(symptom)}
                 className="cursor-pointer hover:bg-primary/80"
                 onClick={() => updateFormData('symptoms', toggleArrayItem(formData.symptoms || [], symptom))}
               >
                 {symptom}
-              </Badge>
+              </ToggleChip>
             ))}
           </div>
         </CardContent>

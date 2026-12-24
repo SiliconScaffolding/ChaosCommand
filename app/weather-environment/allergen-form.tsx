@@ -25,6 +25,7 @@
 
 import React, { useState, useEffect } from 'react'
 import { Button } from "@/components/ui/button"
+import { ToggleChip } from '@/components/ui/pressable'
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
@@ -205,14 +206,14 @@ export function AllergenForm({ isOpen, onClose, onSave, initialData, isEditing =
             <Label className="text-base font-medium">Symptoms</Label>
             <div className="grid grid-cols-2 gap-2">
               {COMMON_SYMPTOMS.map((symptom) => (
-                <Badge
+                <ToggleChip
                   key={symptom}
-                  variant={allergenSymptoms.includes(symptom) ? "default" : "outline"}
+                  pressed={allergenSymptoms.includes(symptom)}
                   className="cursor-pointer justify-center py-2"
                   onClick={() => toggleSymptom(symptom)}
                 >
                   {symptom}
-                </Badge>
+                </ToggleChip>
               ))}
             </div>
             {allergenSymptoms.length > 0 && (

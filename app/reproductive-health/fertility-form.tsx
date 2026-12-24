@@ -25,6 +25,7 @@
 
 import React from 'react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { ToggleChip } from '@/components/ui/pressable'
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -112,24 +113,24 @@ export function FertilityForm({ formData, updateFormData, onSave, isLoading }: F
                 <Label className="text-sm font-medium">Cervical Fluid</Label>
                 <div className="flex flex-wrap gap-2 mt-2">
                   {CERVICAL_FLUID_OPTIONS.map((option) => (
-                    <Badge
+                    <ToggleChip
                       key={option.value}
-                      variant={formData.cervicalFluid === option.value ? "default" : "outline"}
+                      pressed={formData.cervicalFluid === option.value}
                       className={`cursor-pointer hover:opacity-80 ${
                         formData.cervicalFluid === option.value ? '' : option.color
                       }`}
                       onClick={() => updateFormData('cervicalFluid', option.value)}
                     >
                       {option.label}
-                    </Badge>
+                    </ToggleChip>
                   ))}
-                  <Badge
-                    variant={!formData.cervicalFluid ? "default" : "outline"}
+                  <ToggleChip
+                    pressed={!formData.cervicalFluid}
                     className="cursor-pointer hover:opacity-80"
                     onClick={() => updateFormData('cervicalFluid', null)}
                   >
                     None noted
-                  </Badge>
+                  </ToggleChip>
                 </div>
                 <div className="mt-1 text-xs text-muted-foreground">
                   💡 Egg-white consistency often indicates peak fertility
@@ -239,14 +240,14 @@ export function FertilityForm({ formData, updateFormData, onSave, isLoading }: F
                 <Label className="text-sm font-medium">Fertility Symptoms</Label>
                 <div className="flex flex-wrap gap-2 mt-2">
                   {FERTILITY_SYMPTOM_OPTIONS.map((symptom) => (
-                    <Badge
+                    <ToggleChip
                       key={symptom}
-                      variant={formData.fertilitySymptoms?.includes(symptom) ? "default" : "outline"}
+                      pressed={!!formData.fertilitySymptoms?.includes(symptom)}
                       className="cursor-pointer hover:bg-primary/80"
                       onClick={() => updateFormData('fertilitySymptoms', toggleArrayItem(formData.fertilitySymptoms || [], symptom))}
                     >
                       {symptom}
-                    </Badge>
+                    </ToggleChip>
                   ))}
                 </div>
               </div>
