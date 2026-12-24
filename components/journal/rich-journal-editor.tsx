@@ -43,13 +43,16 @@ export function RichJournalEditor({ date, tabId, placeholder = "Start writing...
   const [content, setContent] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const editorRef = useRef<HTMLDivElement>(null);
-  const { saveData, getSpecificData } = useDailyData();
+  const { saveData, getSpecificData, deleteData } = useDailyData();
+  // ✍️ Did a person actually type on this page? Only then does an empty page mean "erase it".
+  const userTyped = useRef(false);
   
   const dateKey = formatDateForStorage(date);
 
   // Load existing content
   useEffect(() => {
     const loadContent = async () => {
+      userTyped.current = false; // a fresh page: nothing typed on it yet
       try {
         const record = await getSpecificData(dateKey, CATEGORIES.JOURNAL, tabId);
         if (record?.content) {
@@ -178,12 +181,25 @@ export function RichJournalEditor({ date, tabId, placeholder = "Start writing...
   // Handle content changes
   const handleInput = useCallback(() => {
     const newContent = extractContentFromEditor();
+    userTyped.current = true;
     setContent(newContent);
   }, []);
 
   // Auto-save with debounce
   useEffect(() => {
-    if (!content) return;
+    // 🗑️ Emptying a page used to keep the OLD text saved forever (and it still printed under
+    // "Patient Self-Report"). If somebody typed the page empty, erase the saved copy.
+    if (!content.trim()) {
+      if (!userTyped.current) return;
+      const eraseTimer = setTimeout(async () => {
+        try {
+          await deleteData(dateKey, CATEGORIES.JOURNAL, tabId);
+        } catch (error) {
+          console.error('Erasing an emptied journal page failed:', error);
+        }
+      }, 1000);
+      return () => clearTimeout(eraseTimer);
+    }
 
     const timer = setTimeout(async () => {
       try {
@@ -198,7 +214,7 @@ export function RichJournalEditor({ date, tabId, placeholder = "Start writing...
     }, 1000);
 
     return () => clearTimeout(timer);
-  }, [content, dateKey, tabId, saveData]);
+  }, [content, dateKey, tabId, saveData, deleteData]);
 
   // Handle paste events
   const handlePaste = async (e: React.ClipboardEvent<HTMLDivElement>) => {
