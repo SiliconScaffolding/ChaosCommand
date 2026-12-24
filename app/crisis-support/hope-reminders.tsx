@@ -23,7 +23,7 @@
  */
 "use client"
 
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -47,7 +47,7 @@ import {
 } from 'lucide-react'
 import { HopeReminder } from './crisis-types'
 import { DEFAULT_HOPE_REMINDERS } from './crisis-constants'
-import { useDailyData, CATEGORIES } from '@/lib/database'
+import { useDailyData, CATEGORIES, formatDateForStorage } from '@/lib/database'
 import { useToast } from '@/hooks/use-toast'
 
 export function HopeReminders() {
@@ -62,6 +62,9 @@ export function HopeReminders() {
   const [newContent, setNewContent] = useState('')
   const [newPersonalMeaning, setNewPersonalMeaning] = useState('')
 
+  // The day the reminder list is filed under, so edits go back where it came from.
+  const homeDate = useRef<string | null>(null)
+
   const { getAllCategoryData, saveData } = useDailyData()
   const { toast } = useToast()
 
@@ -72,7 +75,13 @@ export function HopeReminders() {
         setIsLoading(true)
         const data = await getAllCategoryData(CATEGORIES.TRACKER)
         
-        const hopeData = data.find(item => item.subcategory === 'hope-reminders')
+        // 💜 One list, kept in one row. Older versions wrote a new row each day but always
+        // read the oldest, so reminders you added were saved and then not shown. Read the
+        // newest row, and keep saving into that same one.
+        const hopeData = data
+          .filter(item => item.subcategory === 'hope-reminders' && item.content)
+          .sort((a, b) => String(b.metadata?.updated_at || b.date).localeCompare(String(a.metadata?.updated_at || a.date)))[0]
+        homeDate.current = hopeData?.date ?? null
         if (hopeData) {
           const reminders = typeof hopeData.content === 'string' 
             ? JSON.parse(hopeData.content) 
@@ -106,7 +115,7 @@ export function HopeReminders() {
   const saveHopeReminders = async (reminders: HopeReminder[]) => {
     try {
       await saveData(
-        new Date().toISOString().split('T')[0],
+        (homeDate.current ??= formatDateForStorage(new Date())),
         CATEGORIES.TRACKER,
         'hope-reminders',
         reminders,
