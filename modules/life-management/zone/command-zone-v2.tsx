@@ -206,7 +206,7 @@ export default function CommandZone() {
   const [celebrationEmojis, setCelebrationEmojis] = useState<Array<{id: number, emoji: string, x: number, y: number}>>([])
 
   // The epic task celebration function! 🎉
-  const triggerLukasCelebration = useCallback(() => {
+  const triggerBigCelebration = useCallback(() => {
     // Respect the global Celebrations pref (Off / Subtle / Party / CHAOS).
     // Until 2026-05-05 this function bypassed it entirely, which was bad
     // for migraine and sensory-sensitive users who'd correctly turned it
@@ -407,7 +407,7 @@ export default function CommandZone() {
   const toggleSelfCare = (itemId: string) => {
     const item = selfCare.find(i => i.id === itemId)
     if (item && !item.checked) {
-      triggerLukasCelebration()
+      triggerBigCelebration()
     }
     const updated = selfCare.map(i => i.id === itemId ? { ...i, checked: !i.checked } : i)
     setSelfCare(updated)
@@ -519,7 +519,7 @@ export default function CommandZone() {
         const newCompleted = !task.completed
         // If task is being completed (not uncompleted), trigger the celebration! 🎉
         if (newCompleted && !task.completed) {
-          triggerLukasCelebration()
+          triggerBigCelebration()
         }
         return { ...task, completed: newCompleted }
       }
@@ -550,7 +550,7 @@ export default function CommandZone() {
         const newCompleted = !item.completed
         // If gear item is being completed, trigger celebration too! 🎒✨
         if (newCompleted && !item.completed) {
-          triggerLukasCelebration()
+          triggerBigCelebration()
         }
         return { ...item, completed: newCompleted }
       }
